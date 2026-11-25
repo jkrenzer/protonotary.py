@@ -40,9 +40,14 @@ config:
         folder: arch/decisions           # where the documents are written
 ```
 
-A kind's data file holds that kind's section only, so it cannot also be listed under `include`.
-Moving records between these files changes no digest. A file shared by several kinds, with a key
-path to each kind's section, is planned for a later version.
+A kind's data file holds that kind's section only, so it cannot also be listed under `include`. A
+data file that does not exist yet means the kind has no records; this is no error and no
+degradation. Documents of the kind that already exist are kept, never deleted on that basis: `build`
+reports them as `orphan` or `untracked` and logs the missing path at INFO level (visible with `-v`),
+and `doctor` lists the kind and its documents as notes. A misspelt path therefore loses no
+documents; fix the path, or delete the documents yourself if the kind has no data any more. Moving
+records between these files changes no digest. A file shared by several kinds, with a key path to
+each kind's section, is planned for a later version.
 
 ## Versions and absolute IDs
 

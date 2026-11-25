@@ -65,6 +65,8 @@ def test_strict_fails_when_the_editable_source_is_incomplete(
     del project_dir
     incomplete = SourceDigest("c1:sha256:x", False, "compiled extension fast.so")
     monkeypatch.setattr(providers, "tree_digest", lambda root: incomplete)
+    # treat chancellor as editable even when the suite runs against a built wheel
+    monkeypatch.setattr(providers, "distribution_info", lambda name: ("0.1.0", True))
     code, _, err = cli("build", "--strict")
     assert code == ExitCode.DEGRADED and "editable-install" in err
     assert "compiled extension fast.so" in err

@@ -310,7 +310,7 @@ def build(
     for rel, status in result.statuses:
         if not (quiet and status == "unchanged"):
             typer.echo(f"{status}\t{rel}")
-        if status == "untracked":
+        if status == "untracked" and rel not in result.kept_for_missing_data:
             typer.echo(
                 f"warning: {rel} is named like a document but no record produces it; "
                 "kept (chancellor only deletes files it wrote)",
@@ -362,7 +362,7 @@ def explain(
 ) -> None:
     """Name the digest parts of a record's documents that moved since the lock.
 
-    Parts: data, refs, files, templates, config, api, providers.
+    Parts: data, refs, files, templates, meta, config, api, providers.
 
     Exit codes: 0 success, 1 configuration error or unknown ID, 2 invalid input,
     6 internal error.

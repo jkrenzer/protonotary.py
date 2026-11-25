@@ -10,6 +10,7 @@ still what chancellor wrote, reported and left alone when someone changed it.
 """
 
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -39,6 +40,8 @@ from .paths import confine, relative, template_suffix
 from .project import Project
 from .rendering import render_document
 from .write import apply
+
+logger = logging.getLogger(__name__)
 
 Status = Literal[
     "new", "changed", "modified", "unchanged", "removed", "orphan", "untracked"
@@ -75,6 +78,9 @@ class BuildResult:
     lock_changed: bool
     degradations: list[Degradation]
     written: bool
+    # Kept because their kind's data file is missing; reported once per kind at INFO
+    # (0.1.0:D0019), so the per-document untracked warning is not repeated for them.
+    kept_for_missing_data: frozenset[str] = frozenset()
 
     @property
     def drift(self) -> bool:
@@ -227,7 +233,9 @@ def run(project: Project, *, check: bool = False) -> BuildResult:
         statuses.append((document.rel, status))
         entries[document.rel] = _lock_entry(document, output)
     deletes = []
-    _settle_leftovers(project, built, old, entries, statuses, deletes)
+    kept_for_missing_data = _settle_leftovers(
+        project, built, old, entries, statuses, deletes
+    )
     degradations = _unique(built.environment.degradations)
     lock = _lock(project, built, entries, degradations)
     old_text = built.lock_path.read_text("utf-8") if built.lock_path.is_file() else None
@@ -241,6 +249,7 @@ def run(project: Project, *, check: bool = False) -> BuildResult:
         lock_changed=lock_changed,
         degradations=degradations,
         written=not check,
+        kept_for_missing_data=kept_for_missing_data,
     )
 
 
@@ -276,11 +285,11 @@ def _settle_leftovers(
     entries: dict[str, LockDocument],
     statuses: list[tuple[str, Status]],
     deletes: list[Path],
-) -> None:
+) -> frozenset[str]:
     """Documents the plan no longer produces: remove what chancellor provably wrote, keep the
     rest as orphans, and report files named like documents that nothing knows as untracked.
-    A kind whose data file is missing keeps all its documents, with a degradation
-    (0.1.0:D0035)."""
+    A kind whose data file is missing keeps all its documents and is reported at INFO, not
+    as a degradation (0.1.0:D0019). Returns the documents kept on that basis."""
     old_documents = old.documents if old else {}
     missing = dict(project.tree.missing_kind_data) if project.tree is not None else {}
     guarded: dict[str, list[str]] = {}
@@ -313,15 +322,15 @@ def _settle_leftovers(
         if kind in missing:
             guarded.setdefault(kind, []).append(rel)
     for kind, rels in sorted(guarded.items()):
-        built.environment.degradations.append(
-            Degradation(
-                "missing-data-file",
-                kind,
-                f"kinds.{kind}.data names {missing[kind]}, which does not exist, but "
-                f"{len(rels)} document(s) of {kind} do; they are kept, not deleted. Check the "
-                "path, or delete the documents yourself if the kind has no data any more",
-            )
+        logger.info(
+            "kinds.%s.data names %s, which does not exist, but %d document(s) of the kind "
+            "do; they are kept, not deleted. Check the path, or delete the documents "
+            "yourself if the kind has no data any more",
+            kind,
+            missing[kind],
+            len(rels),
         )
+    return frozenset(rel for rels in guarded.values() for rel in rels)
 
 
 def _unique(degradations: list[Degradation]) -> list[Degradation]:

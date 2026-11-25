@@ -11,7 +11,7 @@ from typing import get_args
 from pydantic import BaseModel
 
 from .api import MANIFEST_FILE
-from .build import plan, untracked_documents
+from .build import plan, untracked_by_kind
 from .config import bootstrap
 from .datatree import check_scoped
 from .errors import ChancellorError, ConfigError, InputError
@@ -62,6 +62,13 @@ def diagnose(data_file: Path | None, keys: ModuleKeys | None = None) -> Report:
         report.notes.append(
             f"historic reference: {kind}.{record_id} refers to {ref}; the record set is "
             f"version {project.record_set_version or '(none set)'}"
+        )
+    missing_data = project.tree.missing_kind_data if project.tree is not None else {}
+    for kind, name in sorted(missing_data.items()):
+        # No data yet is information, not a degradation (0.1.0:D0019); builds keep its documents.
+        report.notes.append(
+            f"kinds.{kind}.data: {name} does not exist; the kind has no records and "
+            "builds keep its existing documents"
         )
     scheme = project.version_scheme
     if scheme is not None and scheme.checks and project.record_set_version is None:
@@ -219,7 +226,15 @@ def _check_outputs(project: Project, report: Report) -> None:
     lock_paths = set(lock.documents) if lock is not None else stale
     for rel in sorted(lock_paths - planned):
         report.notes.append(f"orphan: {rel} is in the lock but no record produces it")
-    for rel in untracked_documents(project, planned | lock_paths):
+    missing_data = project.tree.missing_kind_data if project.tree is not None else {}
+    for kind, rel in untracked_by_kind(project, planned | lock_paths):
+        if kind in missing_data:
+            # Its kind has no data file: kept and listed, never a problem (0.1.0:D0019).
+            report.notes.append(
+                f"kept: {rel} is a document of {kind}, whose data file "
+                f"{missing_data[kind]} does not exist"
+            )
+            continue
         # A stale document chancellor no longer knows; a problem to act on (exit 1, 0.1.0:D0035).
         report.problems.append(
             f"untracked: {rel} is named like a document of its folder, but no record "

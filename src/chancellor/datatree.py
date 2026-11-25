@@ -1,10 +1,10 @@
 """Reading the data tree from one file or several.
 
-The top level holds exactly three kinds of key: `_api/<module>`, `config/<module>`, and one
-section per record kind. Several files merge by one rule: mappings merge key-wise, lists in
-kind sections concatenate, and a value defined in two files is an error naming both. File
-layout is not content; provenance is kept per section and per record for `explain` and the
-lock, but never enters a digest.
+The top level holds exactly four kinds of key: `_api/<module>`, `config/<module>`,
+`meta/<module>`, and one section per record kind. Several files merge by one rule: mappings
+merge key-wise, lists in kind sections concatenate, and a value defined in two files is an error
+naming both. File layout is not content; provenance is kept per section and per record for
+`explain` and the lock, but never enters a digest.
 """
 
 import logging
@@ -128,7 +128,7 @@ def merge_kind_data(
     tree.kind_files[name] = kind
     if not path.is_file():
         # No data yet, by design; the build guards existing documents of the kind (a typo in
-        # the path must not delete them, 0.1.0:D0035).
+        # the path must not delete them, 0.1.0:D0019).
         logger.info(
             "kinds.%s.data: %s does not exist yet; the kind has no data", kind, name
         )

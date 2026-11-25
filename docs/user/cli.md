@@ -61,14 +61,15 @@ contribute, followed by model overrides and the root model.
 ### `chancellor explain ID`
 
 Name the digest parts of a record's documents that moved since the lock: its data, what it reads of
-other records, files, templates, configuration (including `--set` overrides), the renderer, and the
-providers, naming the fingerprint that moved.
+other records, files, templates, the record-set version and absolute-ID format (`meta`),
+configuration (including `--set` overrides), the renderer, and the providers, naming the fingerprint
+that moved.
 
 ### `chancellor doctor`
 
 Check the project: declared providers missing on disk, links that only one side records, records
 nothing references, fields without description, a wrap width that differs from the Markdown lint,
-orphans and stale documents, and degradations.
+orphans and stale documents, kinds whose data file does not exist, and degradations.
 
 ### `chancellor lint [PATH ...]`
 

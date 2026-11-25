@@ -228,16 +228,18 @@ def code_fingerprint(
     """Fingerprint of `module` by where its code comes from (0.1.0:D0031, 0.1.0:D0005, 0.1.0:D0021).
 
     - A module of an installed distribution: the distribution's exact version string; when the
-      install is editable, also a source digest of its top-level package and an
-      `editable-install` degradation.
+      install is editable, also a source digest of its top-level package. Only an editable
+      install whose source cannot be digested completely records an `editable-install`
+      degradation (0.1.0:D0017).
     - Any other module: the digest of its own source and of every module it imports, found
       statically and without executing anything. The walk stops at the standard library, at
       installed distributions (which contribute their fingerprint) and at chancellor itself
       (covered by the renderer fingerprint). Package `__init__` files on the way are included.
       An import that cannot be resolved, or one whose name is computed, degrades the
       fingerprint (`unfingerprinted-code`); an optional import guarded by `except ImportError`
-      that does not resolve is recorded as absent instead. Not covered: the Python version and
-      files a module reads at runtime.
+      that does not resolve is recorded as absent instead. Not covered here: files a module reads
+      at runtime and the Python patch version; the Python implementation and its major.minor
+      version are in the `api` digest part instead.
 
     `label` names the module in the digest when its import name is not stable, such as a file
     loaded under a digest-derived name. Results are memoized until `reset_source_digests`.

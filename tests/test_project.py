@@ -1,12 +1,13 @@
 """Loading a project: layout, configuration, merging, paths, refs, root model (step 4)."""
 
+import logging
 import os
 from pathlib import Path
 
 import pytest
 
 from chancellor.build import plan, render
-from chancellor.errors import ConfigError, ExitCode, InputError
+from chancellor.errors import ConfigError, InputError
 from chancellor.keys import ModuleKeys
 from chancellor.paths import find_root
 from chancellor.project import Project
@@ -441,9 +442,11 @@ def test_two_kinds_cannot_share_a_data_file_yet(project_dir: Path) -> None:
         Project.load()
 
 
-def test_missing_data_file_never_deletes_documents(project_dir: Path, cli) -> None:
+def test_missing_data_file_never_deletes_documents(
+    project_dir: Path, cli, caplog: pytest.LogCaptureFixture
+) -> None:
     """A misspelt kind data path is "no data yet", but existing documents are kept, reported
-    as orphans, and the build degrades so --strict fails."""
+    as orphans and logged at INFO; no degradation, so --strict passes (0.1.0:D0019)."""
     data = load(project_dir / "chancellor.yaml")
     folder = project_dir / "arch" / "data"
     folder.mkdir(parents=True)
@@ -462,8 +465,26 @@ def test_missing_data_file_never_deletes_documents(project_dir: Path, cli) -> No
             record(d, "requirements", "R0001").update(addressed_by=["S0001"]),
         ),
     )
-    code, out, err = cli("build", "--strict")
-    assert code == ExitCode.DEGRADED
+    with caplog.at_level(logging.INFO, logger="chancellor.build"):
+        code, out, err = cli("build", "--strict")
+    assert code == 0
     assert "orphan\tarch/decisions/D0001-yaml-storage.md" in out
-    assert "missing-data-file" in err and "kept, not deleted" in err
+    assert "missing-data-file" not in err
+    assert (
+        "arch/data/decision.yaml" in caplog.text and "kept, not deleted" in caplog.text
+    )
     assert (project_dir / "arch/decisions/D0001-yaml-storage.md").is_file()
+    # From the second build on they are untracked: still INFO only, no warning per document.
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="chancellor.build"):
+        code, out, err = cli("build", "--strict")
+    assert code == 0
+    assert "untracked\tarch/decisions/D0001-yaml-storage.md" in out
+    assert "warning:" not in err
+    assert "kept, not deleted" in caplog.text
+    code, out, _ = cli("doctor")
+    assert code == 0
+    assert "kinds.decisions.data: arch/data/decision.yaml does not exist" in out
+    assert (
+        "kept: arch/decisions/D0001-yaml-storage.md is a document of decisions" in out
+    )
