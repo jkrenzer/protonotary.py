@@ -15,15 +15,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Editable install (`poetry install`), once without extras and once per extra.
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
-        extras:
-          - "--all-extras"
-          - ""
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        extras: ["", "git"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,12 +36,40 @@ jobs:
       - uses: abatilo/actions-poetry@v4
 
       - name: Install dependencies
-        run: |
-          if [ -n "${{ matrix.extras }}" ]; then
-            poetry install ${{ matrix.extras }}
-          else
-            poetry install
-          fi
+        env:
+          EXTRAS: ${{ matrix.extras }}
+        run: poetry install ${EXTRAS:+--extras "$EXTRAS"}
 
       - name: Run tests
         run: poetry do test
+
+  # The built wheel, installed as a user would get it, against the same suite.
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: abatilo/actions-poetry@v4
+
+      # `poetry install` also installs the poetry-dynamic-versioning plugin. It is configured but
+      # not enabled yet (`enable = false`, see docs/developer/releasing.md), so the wheel carries
+      # the version in pyproject.toml; once enabled, the version from git. --no-root: the package
+      # itself comes from the wheel.
+      - name: Install dependencies
+        run: poetry install --no-root --all-extras
+
+      - name: Build and install the wheel
+        run: |
+          poetry build --format wheel
+          poetry run pip install dist/*.whl
+
+      - name: Run tests against the wheel
+        run: |
+          poetry run python -c "import chancellor, sys; sys.exit('chancellor imported from the checkout' if '/src/' in chancellor.__file__ else 0)"
+          poetry do test
