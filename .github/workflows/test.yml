@@ -73,3 +73,20 @@ jobs:
         run: |
           poetry run python -c "import chancellor, sys; sys.exit('chancellor imported from the checkout' if '/src/' in chancellor.__file__ else 0)"
           poetry do test
+
+  # Names that must not appear in tracked files outside .agents/ (case-insensitive). The pattern is
+  # written as a bracket expression so that this file does not match itself.
+  name-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tracked files for forbidden names
+        # git grep exits 1 when nothing matches, 0 on a match and 128 on an error.
+        run: |
+          status=0
+          git grep -I -i -n -E 're[a]gan' -- ':(exclude).agents/' || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "::error::Forbidden name in tracked files outside .agents/ (see above), or git failed."
+            exit 1
+          fi
