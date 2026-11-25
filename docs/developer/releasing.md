@@ -6,14 +6,38 @@ Pushing a `v*` tag publishes the package to PyPI.
 
 Two tools share the work:
 
-- [bump-my-version](https://callowayproject.github.io/bump-my-version/) decides release numbers. It
-  writes the release version into `[tool.poetry] version` in `pyproject.toml` (and into any other
-  file listed under `[[tool.bumpversion.files]]`), commits, and creates the annotated tag
-  `v<version>`.
+- [bump-my-version](https://callowayproject.github.io/bump-my-version/) is the normative way to
+  raise the version: directly, or through the `poetry do release-*` tasks below. It writes the
+  release version into `[tool.poetry] version` in `pyproject.toml` (and into any other file listed
+  under `[[tool.bumpversion.files]]`), commits, and creates the annotated tag `v<version>`.
 - [poetry-dynamic-versioning](https://github.com/mtkennerly/poetry-dynamic-versioning) gives every
-  build its version from git. On a tagged commit that is the tag's version, e.g. `0.1.0`. Between
-  releases it is the next patch as a development release with the commit hash, e.g.
-  `0.1.1.dev3+g9f2c1ab` three commits after `v0.1.0`.
+  build its version from git, once enabled.
+
+```{note}
+Dynamic versioning is configured but not active yet: `[tool.poetry-dynamic-versioning]` in
+`pyproject.toml` has `enable = false`. With the plugin on, a `poetry do` task that fails, or
+`poetry do` without a task, exits before the plugin restores `pyproject.toml`, which then keeps the
+build-time version and `enable = false`. Whether and how to enable it is an open proposal for the
+maintainer (`.agents/tmp/release-plan/proposal-pdv-poe.md`). Until then every build, wheel and
+editable install reports the version in `[tool.poetry] version` (today `0.1.0`), whatever the
+commit. The rest of this section describes the behaviour once enabled.
+```
+
+Tags exist only for real releases: final versions and pre-releases (`a`, `b`, `rc`). A commit
+without a release tag, also on `main`, releases nothing; once dynamic versioning is enabled, its
+builds are development releases whose version poetry-dynamic-versioning derives from the last
+release tag. Nobody tags them.
+
+| Commit                     | Version of the build    |
+| -------------------------- | ----------------------- |
+| tagged `v0.1.0a1`          | `0.1.0a1`               |
+| 3 commits after `v0.1.0a1` | `0.1.0a2.dev3+g9f2c1ab` |
+| tagged `v0.1.0`            | `0.1.0`                 |
+| 3 commits after `v0.1.0`   | `0.1.1.dev3+g9f2c1ab`   |
+
+After a pre-release the development version counts towards the next pre-release of the same stage;
+after a final release, towards the next patch. `dev3` is the number of commits since the tag,
+`g9f2c1ab` the abbreviated commit hash.
 
 This applies to every way chancellor is built: wheels and sdists, `poetry install` in a checkout,
 and installs straight from the repository URL (`pip install git+https://…`). Archive downloads,
@@ -21,20 +45,49 @@ which carry no git history, take the version from `.git_archival.json`, which `g
 in. `chancellor.__version__` and `chancellor --version` read the installed package metadata.
 
 An editable install (`poetry install`) records the version at install time; it does not change with
-later commits until the next `poetry install`.
+later commits until the next `poetry install`. Poetry installs the plugin into `.poetry/` in the
+repository on the first `poetry install`, which therefore still records the version from
+`pyproject.toml`; run it a second time to get the version from git.
 
-Poetry installs the plugin into `.poetry/` in the repository on the first `poetry install`.
+(version-spelling)=
+
+## Version spelling: PEP 440 and SemVer
+
+The Python package uses [PEP 440](https://peps.python.org/pep-0440/) versions, because pip, PyPI and
+every other Python packaging tool parse, order and compare versions by PEP 440 only. Chancellor's
+own files, such as the record set in `arch/`, use [SemVer](https://semver.org/). The two spellings
+map one to one:
+
+| Package (PEP 440) | SemVer          |
+| ----------------- | --------------- |
+| `0.1.0a1`         | `0.1.0-alpha.1` |
+| `0.1.0b2`         | `0.1.0-beta.2`  |
+| `0.1.0rc1`        | `0.1.0-rc.1`    |
+| `0.1.0`           | `0.1.0`         |
+
+Tags use the package spelling: `v0.1.0a1`, not `v0.1.0-alpha.1`. Development releases have no SemVer
+counterpart in this mapping: they are not releases.
 
 ## Procedure
 
 1. Make sure `main` is green and checked out locally.
 
-2. Bump the version. This updates `pyproject.toml`, commits the change as
+2. Bump the version. Each task updates `pyproject.toml`, commits the change as
    `chore(release): bump version …` through the pre-commit hooks, and creates the tag `v<version>`:
 
-   ```bash
-   poetry do release-patch   # or release-minor, release-major
-   ```
+   | Task                                | Example                                             |
+   | ----------------------------------- | --------------------------------------------------- |
+   | `poetry do release-pre`             | `0.1.0a1` → `0.1.0a2` (refuses a final version)     |
+   | `poetry do release-stage`           | `0.1.0a2` → `0.1.0b1` → `0.1.0rc1` → `0.1.0`        |
+   | `poetry do release-patch`           | `0.1.0` → `0.1.1`                                   |
+   | `poetry do release-minor`           | `0.1.0` → `0.2.0`                                   |
+   | `poetry do release-major`           | `0.1.0` → `1.0.0`                                   |
+   | `poetry do release-version 0.2.0a1` | any version, e.g. the first pre-release of a series |
+
+   A major, minor or patch bump always gives a final version, also from a pre-release (`0.1.0rc1` →
+   `0.1.1` skips `0.1.0`): finish a series with `release-stage`. To start a pre-release series, name
+   its first version with `release-version`. To see what each bump would give, run
+   `poetry run bump-my-version show-bump`.
 
 3. Push the commit and the tag:
 
@@ -43,33 +96,34 @@ Poetry installs the plugin into `.poetry/` in the repository on the first `poetr
    git push origin v<version>
    ```
 
-4. The `release` workflow runs the full test matrix and checks that the tag equals the package
-   version. Only then does it build the package and publish it to PyPI through Trusted Publishing. A
-   tag pushed without `poetry do release-*`, or on a commit whose tests fail, publishes nothing.
+4. The `release` workflow runs the full test matrix and checks that the tag equals the version
+   bump-my-version wrote. Only then does it build the package and publish it to PyPI through Trusted
+   Publishing. A tag pushed without `poetry do release-*`, or on a commit whose tests fail,
+   publishes nothing.
 
 ## TestPyPI
 
 Running the `release` workflow manually (workflow dispatch) builds the package from the selected
 branch and publishes it to TestPyPI instead. This is a dry run of the build and of Trusted
-Publishing. Package indexes reject the `+g<hash>` part, so the job publishes the version without it,
-e.g. `0.1.1.dev3`. TestPyPI rejects a version that was already uploaded, so a second dispatch from
-the same commit fails.
+Publishing. Once dynamic versioning is enabled, package indexes reject the `+g<hash>` part, so the
+job publishes the version without it, e.g. `0.1.1.dev3`. While it is off, the job publishes the
+version in `pyproject.toml`. TestPyPI rejects a version that was already uploaded, so a second
+dispatch from the same commit fails.
 
 TestPyPI is a separate service with its own project names. A successful upload there says nothing
 about whether the name is available on PyPI.
 
 ## First release
 
-No release tag exists yet, so builds currently report `0.0.1.dev<n>+g<hash>`. `poetry do release-*`
-bumps *past* the version in `pyproject.toml`, so the first release, `0.1.0`, is tagged by hand on
-the release commit:
+No release tag exists yet. While dynamic versioning is off, builds report `0.1.0` from
+`pyproject.toml`, which was never released; once enabled, they report `0.0.1.dev<n>+g<hash>`. The
+first release is the pre-release `0.1.0a1`, named explicitly:
 
 ```bash
-git tag -a v0.1.0 -m "chore(release): 0.1.0"
-git push origin v0.1.0
+poetry do release-version 0.1.0a1
 ```
 
-From then on, use `poetry do release-*`.
+From then on, use the other `poetry do release-*` tasks.
 
 ## One-time setup
 

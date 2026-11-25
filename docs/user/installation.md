@@ -17,6 +17,14 @@ pip install chancellor
 The package is not yet published on PyPI. The first release follows the source migration.
 ```
 
+## Version numbers
+
+The package version, which pip and `chancellor --version` show, is spelt the Python way
+([PEP 440](https://peps.python.org/pep-0440/)), e.g. `0.1.0a1`. Versions inside chancellor's files,
+such as a record set's version, use [SemVer](https://semver.org/), e.g. `0.1.0-alpha.1`. Both name
+the same release; the developer notes on {ref}`version spelling <version-spelling>` give the full
+mapping.
+
 ## The `git` extra
 
 Chancellor runs without git. Git support is optional and installed through the `git` extra, which
