@@ -174,14 +174,35 @@ extensions.front-matter.enabled = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+# The package version uses PEP 440 (0.1.0a1, 0.1.0b2, 0.1.0rc1, 0.1.0); chancellor's own files use
+# SemVer (0.1.0-alpha.1). See docs/developer/releasing.md for the steps and the mapping.
 [tool.bumpversion]
 current_version = "0.1.0"
+parse = """(?x)
+    (?P<major>0|[1-9]\\d*)\\.
+    (?P<minor>0|[1-9]\\d*)\\.
+    (?P<patch>0|[1-9]\\d*)
+    (?:(?P<pre_l>a|b|rc)(?P<pre_n>[1-9]\\d*))?
+"""
+serialize = ["{major}.{minor}.{patch}{pre_l}{pre_n}", "{major}.{minor}.{patch}"]
 commit = true
 tag = true
 tag_name = "v{new_version}"
-# Annotated tags; pre-releases must use PEP 440 spelling (1.0.0rc1) for the tag pattern to match.
+# Annotated tags in PEP 440 spelling (v0.1.0rc1): poetry-dynamic-versioning's default pattern reads
+# them.
 tag_message = "chore(release): {new_version}"
 message = "chore(release): bump version {current_version} -> {new_version}"
+
+# Pre-release stage: a -> b -> rc -> final. A final version has no stage, so a major, minor or
+# patch bump gives a final version; a pre-release series starts with --new-version (0.2.0a1).
+[tool.bumpversion.parts.pre_l]
+values = ["a", "b", "rc", "final"]
+first_value = "final"
+optional_value = "final"
+
+# Pre-release number: 1, 2, ...; it restarts at 1 with each new stage.
+[tool.bumpversion.parts.pre_n]
+first_value = "1"
 
 # Anchored regex: a plain `version = "…"` search would also match `current_version = "…"`.
 # Matches the version in [tool.poetry]; [project] declares it dynamic.
@@ -220,6 +241,9 @@ sign-cla = { cmd = "python cla/sign.py", help = "Write your CLA signature record
 pyright-config = { cmd = "python .agents/scripts/pyright_config.py", help = "Point pyright at this venv (gitignored pyrightconfig.json)" }
 serena = { cmd = "uvx --from 'serena-agent>=2.1.0,<3' serena start-mcp-server --context ${context} --project ${POE_ROOT}", deps = ["pyright-config"], args = [{ name = "context", default = "claude-code", help = "Serena context: claude-code, codex, ..." }], help = "Start the Serena MCP server on stdio (needs --with agents)" }
 publish = "poetry publish --build"
-release-patch = "bump-my-version bump patch"
-release-minor = "bump-my-version bump minor"
-release-major = "bump-my-version bump major"
+release-patch = { cmd = "bump-my-version bump patch", help = "Release the next patch version: 0.1.0 -> 0.1.1" }
+release-minor = { cmd = "bump-my-version bump minor", help = "Release the next minor version: 0.1.0 -> 0.2.0" }
+release-major = { cmd = "bump-my-version bump major", help = "Release the next major version: 0.1.0 -> 1.0.0" }
+release-pre = { shell = "bump-my-version show current_version | grep -Eq '(a|b|rc)[0-9]+$' || { echo 'release-pre: the current version is no pre-release; use release-version' >&2; exit 1; }; bump-my-version bump pre_n", help = "Release the next pre-release of the same stage: 0.1.0a1 -> 0.1.0a2" }
+release-stage = { cmd = "bump-my-version bump pre_l", help = "Release the next stage: 0.1.0a2 -> 0.1.0b1 -> 0.1.0rc1 -> 0.1.0" }
+release-version = { cmd = "bump-my-version bump --new-version ${version}", args = [{ name = "version", positional = true, required = true, help = "PEP 440 version, e.g. 0.2.0a1" }], help = "Release an explicit version, e.g. the first pre-release of a series" }
