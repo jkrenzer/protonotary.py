@@ -98,7 +98,7 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
   - title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
     id: R0002
-    addressed_by: [D0026]
+    addressed_by: [D0026, D0039, D0040, S0011]
     short_title: Verbs and Agent Tools
     description: >-
       The `render`, `schema`, `hash`, `build`, `lint` and `serve` verbs stay available from the
@@ -139,8 +139,8 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
-      `serve` and the MCP tools are not built yet. `hash` and `schema` take the arguments
-      recorded in D0026.
+      `serve` and the MCP tools are not built yet. Commands and options are specified in
+      S0011 (D0039, D0040); `hash` and `schema` take the arguments recorded in D0026.
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
@@ -165,8 +165,8 @@ records:
         The project root is found by walking up from the data file. Chancellor's own location
         and its own `pyproject.toml` never take part in path resolution.
       - >-
-        Where no `pyproject.toml` is found above the data file, the root of the git checkout is
-        the fallback; that fallback has a test of its own.
+        A project root marker nearer the data file wins over one further up; this has a test
+        of its own.
       - >-
         Configured paths resolve against the project root, are stored repo-relative in POSIX form
         and must stay inside the root; a path or symlink escaping it is an error with a clear
@@ -288,8 +288,8 @@ records:
       reformatting generator upgrade should rebuild nothing.
     requirement:
       - >-
-        A model is fingerprinted by the JSON Schema it emits, canonicalized and digested like any
-        other data, plus its distribution version or, for a loose module, its source bytes.
+        A model is fingerprinted by the JSON Schema it emits, canonicalized and digested like
+        any other data, plus the fingerprint of the code that defines it (D0031).
       - >-
         A declarative provider's fingerprint is a digest over its canonicalized manifest, kind
         declarations and the loader's source string of each template it contributes.
@@ -298,7 +298,8 @@ records:
         string and never semver-compared.
       - >-
         A supplied root model is fingerprinted by the same rule and appears in `chancellor
-        providers`; it needs no degradation record.
+        providers`; like any other code, it records a degradation only when its code cannot be
+        fingerprinted completely (D0031).
     goals:
       - >-
         A hand-written, a committed generated and a load-time generated model fingerprint
@@ -309,8 +310,8 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
       In an editable install the version string does not change with the code, so the
-      fingerprint adds a digest of the package source; loose code is fingerprinted by its
-      static import closure (D0031).
+      fingerprint adds a digest of the package source (D0017); loose code is fingerprinted
+      by its static import closure (D0031).
 
   - title: A Record's Data Hash Covers Its Own Data Only
     id: R0007
@@ -370,8 +371,8 @@ records:
         contributed kinds; a provider that disappeared, moved or changed origin is detected,
         and every document is rebuilt.
       - >-
-        `explain ID` names the digest part that moved: data, refs, files, templates, config, api
-        or providers, and for providers which one.
+        `explain ID` names the digest part that moved: data, refs, files, templates, meta,
+        config, api or providers, and for providers which one.
       - >-
         A change under another module's `_api` or `config` moves no chancellor digest; a change
         in a shared kind section rebuilds exactly the documents that read it.
@@ -420,8 +421,9 @@ records:
     addressed_by: [D0012, D0027, D0028, S0002]
     short_title: Facet Namespacing
     description: >-
-      The top level of the data holds `_api/<module>`, `config/<module>` and one section per
-      record kind; chancellor owns only its own module keys and preserves the rest.
+      The top level of the data holds `_api/<module>`, `config/<module>`, `meta/<module>`
+      and one section per record kind; chancellor owns only its own module keys and
+      preserves the rest.
     tags:
       - area: data-tree
     author: jkrenzer
@@ -435,14 +437,15 @@ records:
       `[tool.<name>]`. Record kinds are the shared part.
     requirement:
       - >-
-        The top level holds exactly three kinds of key: `_api/<module>`, `config/<module>` and one
-        section per record kind; kinds are never nested under a module.
+        The top level holds exactly four kinds of key: `_api/<module>`, `config/<module>`,
+        `meta/<module>` and one section per record kind; kinds are never nested under a
+        module.
       - >-
-        Chancellor reads and writes `_api/chancellor` and `config/chancellor` only, and what it
-        does not own survives every write it makes.
+        Chancellor reads and writes `_api/chancellor`, `config/chancellor` and
+        `meta/chancellor` only, and what it does not own survives every write it makes.
       - >-
-        The module key is a variable: one default plus per-facet overrides for config, API meta
-        and providers. No comparison against the literal module name exists in the code.
+        The module key is a variable: one default plus per-facet overrides for config, API,
+        meta and providers. No comparison against the literal module name exists in the code.
     goals:
       - One YAML file can serve chancellor and other tools without either breaking the other.
     stakeholders:
@@ -486,7 +489,7 @@ records:
 
   - title: Configuration Loads in Two Phases Through a Loader Interface
     id: R0012
-    addressed_by: [D0004, D0020, D0034, S0002]
+    addressed_by: [D0004, D0020, D0034, D0042, S0002]
     short_title: Configuration Loading
     description: >-
       Configuration arrives through a loader interface, is validated against one merged model
@@ -505,8 +508,8 @@ records:
     requirement:
       - >-
         Configuration arrives through a loader interface, never a hard-wired file read. The
-        first release ships one loader reading the data file. Sources are ordered once:
-        CLI, environment, loaders in declared order, provider defaults, built-in defaults.
+        first release ships one loader reading the data file. Sources are ordered once, in the
+        order D0030 records.
       - >-
         Phase one reads `_api/chancellor` and the provider list against a fixed bootstrap schema;
         phase two validates all of `config/chancellor` against the merged model.
@@ -589,7 +592,7 @@ records:
 
   - title: A Consumer May Supply Its Own Root Model
     id: R0015
-    addressed_by: [D0030, S0002, S0004]
+    addressed_by: [D0030, D0042, S0002, S0004]
     short_title: Supplied Root Model
     description: >-
       A project may validate its data with its own Pydantic root model under a documented
@@ -916,7 +919,7 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
   - title: Records and the Record Set Carry Versions That Keep References Unambiguous
     id: R0024
-    addressed_by: [D0029, D0036, D0037, D0038, S0008, S0009, S0010]
+    addressed_by: [D0015, D0029, D0036, D0037, D0038, D0041, S0008, S0009, S0010]
     short_title: Versioned Records
     description: >-
       Every record and the record set as a whole are versioned under a decided and specified

@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:8ec383aee5095471da1021320bb2be1ffd35fca0c5b36944cf60018d92427d59
+data_hash: c1:sha256:0a9dd1c773d6a81d1450ce2ff97a07b608b78385736afb92bbca05d72c62ff31
 ---
 
 ## Context
@@ -47,8 +47,7 @@ This project uses the `semver` scheme of S0008 with the default absolute-ID form
 
 ## Conformance
 
-- Once the scheme is configured, `chancellor build` validates every version; until then reviewers
-  check.
+- `chancellor build --strict` over this repository validates every version.
 
 ## References and Links
 
@@ -57,5 +56,4 @@ This project uses the `semver` scheme of S0008 with the default absolute-ID form
 
 ## Notes
 
-`meta` and `versioning` are not configured in this repository yet; the data model support is
-pending.
+None.

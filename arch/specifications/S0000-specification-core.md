@@ -73,3 +73,5 @@ Following rules are to be applied to the links between records:
   a record's revision version and the record-set version, and by which category.
 - [S0010: SemVer Versions and Absolute IDs](S0010-semver-versions-and-absolute-ids.md): This
   project's versions of records and of the record set, and the form of its absolute IDs.
+- [S0011: Commands and Options](S0011-commands-and-options.md): The commands of the `chancellor`
+  console script, their arguments and options, and which of them write.

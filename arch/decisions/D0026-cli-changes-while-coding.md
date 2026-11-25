@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3d31f8ae687b9c5f9a06b49effa2fdb44bad8ac7f58306dcf4fe5534f2078806
+data_hash: c1:sha256:394a16a3497466905c2e4c26674da672f6382079a926193188680eda04b5e0ae
 ---
 
 ## Context
@@ -40,7 +40,10 @@ records, and the data-tree schema is named after the data tree.
 
 ## References and Links
 
-None.
+- **Specification**:
+  - [S0011: Commands and Options](../specifications/S0011-commands-and-options.md)
+- **Related decision**:
+  - [D0039: Commands and Options Specified](../decisions/D0039-commands-and-options-specified.md)
 
 ## Notes
 

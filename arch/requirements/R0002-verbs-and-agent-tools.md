@@ -3,6 +3,9 @@ title: Every Existing Verb and Agent Tool Stays Available From the Installed Com
 id: R0002
 addressed_by:
   - D0026
+  - D0039
+  - D0040
+  - S0011
 short_title: Verbs and Agent Tools
 description: >-
   The `render`, `schema`, `hash`, `build`, `lint` and `serve` verbs stay available from the
@@ -17,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:faf78d9540c27537bb5e2a92032da4524d31efccc7554b269a33eeae5d1c9762
+data_hash: c1:sha256:aed1f03fa815cc1014226d0667f231341f0d08ea238b8b384980e44c139f9c7b
 ---
 
 ## Context
@@ -55,5 +58,5 @@ None.
 
 ## Notes
 
-`serve` and the MCP tools are not built yet. `hash` and `schema` take the arguments recorded in
-D0026.
+`serve` and the MCP tools are not built yet. Commands and options are specified in S0011 (D0039,
+D0040); `hash` and `schema` take the arguments recorded in D0026.

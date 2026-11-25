@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6ad331f69f6da44da225aaf435386d3d99dcb97d9edaa85045b94649c3168cd3
+data_hash: c1:sha256:47e308b55ba678c6be2ed42a92135af535b709f0356c6eb35436f875585f6ddd
 ---
 
 ## Context
@@ -69,7 +69,8 @@ kinds:
 - `_api.version` is `1.0.0` and `_api.kind` is `chancellor_provider`.
 - `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour, as in
   `builtin.jkrenzer`.
-- `version` is optional; a local provider without one is a degradation.
+- `version` is optional; a provider without one raises an INFO message when it is hashed completely
+  and records `unversioned-provider` otherwise (D0021).
 - The top-level keys besides `_api`, `name` and `version` are the closed set of extension points:
   `kinds`, `templates`, `formatters`, `linters`, `config_loaders`, `version_schemes`. Any other key
   is an error naming the loaded providers.

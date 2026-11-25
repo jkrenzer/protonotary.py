@@ -8,8 +8,8 @@ addressed_by:
   - S0002
 short_title: Facet Namespacing
 description: >-
-  The top level of the data holds `_api/<module>`, `config/<module>` and one section per record
-  kind; chancellor owns only its own module keys and preserves the rest.
+  The top level of the data holds `_api/<module>`, `config/<module>`, `meta/<module>` and one
+  section per record kind; chancellor owns only its own module keys and preserves the rest.
 tags:
   - area: data-tree
 author: jkrenzer
@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2b819f783a0202707fa8575ea0b7b3905d05598cfd56bea5abecb3629685d720
+data_hash: c1:sha256:6bb69750a1e25641675b9460471821dfae318299fff427fcde34dd83fe8d08db
 ---
 
 ## Context
@@ -30,11 +30,11 @@ Several tools read the same project data, as `pyproject.toml` holds shared data 
 
 ## Requirement
 
-- The top level holds exactly three kinds of key: `_api/<module>`, `config/<module>` and one section
-  per record kind; kinds are never nested under a module.
-- Chancellor reads and writes `_api/chancellor` and `config/chancellor` only, and what it does not
-  own survives every write it makes.
-- The module key is a variable: one default plus per-facet overrides for config, API meta and
+- The top level holds exactly four kinds of key: `_api/<module>`, `config/<module>`, `meta/<module>`
+  and one section per record kind; kinds are never nested under a module.
+- Chancellor reads and writes `_api/chancellor`, `config/chancellor` and `meta/chancellor` only, and
+  what it does not own survives every write it makes.
+- The module key is a variable: one default plus per-facet overrides for config, API, meta and
   providers. No comparison against the literal module name exists in the code.
 
 ## Goals

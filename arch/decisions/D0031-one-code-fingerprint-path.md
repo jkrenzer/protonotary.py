@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:519e41afeff0860cd5b57956fb9a6d8a6cab9524b04070394dea1a92feba51a2
+data_hash: c1:sha256:7b8694b06c03d4f3a37d0c03288d8c7aeb049a00d96e92449dccfef3524aa324
 ---
 
 ## Context
@@ -30,7 +30,8 @@ them lets code change output unnoticed.
 
 - A module of an installed distribution is fingerprinted by the distribution's exact version string.
 - In an editable install, the fingerprint is the version plus a source digest of the top-level
-  package, and the build records an `editable-install` degradation.
+  package; the build records an `editable-install` degradation only when that source digest is
+  incomplete (D0017).
 - Any other module is fingerprinted by the digest of its own source and every module it imports,
   found statically without executing anything; the walk stops at the standard library, at installed
   distributions and at chancellor itself.
@@ -44,7 +45,8 @@ them lets code change output unnoticed.
 
 ## Consequences
 
-- The Python version and files a module reads at runtime stay outside every digest.
+- The Python patch version and files a module reads at runtime stay outside every digest; the Python
+  implementation and its major.minor version are in the `api` part (D0017).
 - Model overrides in both forms and their helper modules are fingerprinted (D0025).
 - The user documentation explains how chancellor fingerprints code.
 

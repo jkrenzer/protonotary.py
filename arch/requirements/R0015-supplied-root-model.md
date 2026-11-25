@@ -3,6 +3,7 @@ title: A Consumer May Supply Its Own Root Model
 id: R0015
 addressed_by:
   - D0030
+  - D0042
   - S0002
   - S0004
 short_title: Supplied Root Model
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:388cce6b9944fe0874d446a5891e9a3330925c8a81cbc4ee5a765df69b3f2c95
+data_hash: c1:sha256:47ad22b48d65f2776c4ec2b4b83e2b5ba26275f3b4d4fb99d2195e9ef11bf487
 ---
 
 ## Context

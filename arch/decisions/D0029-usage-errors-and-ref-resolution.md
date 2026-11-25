@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8f6d28e3a928a62c065656a01cdf271b3b8c4a0ce51c646d9492f1328cd75ec7
+data_hash: c1:sha256:77b8d5b8172f1121b916a1b6df9d2129028953829a22a7c4a5d33b425287c019
 ---
 
 ## Context
@@ -28,8 +28,8 @@ record ID from an external identifier.
 ## Decision
 
 - Command-line misuse exits 1, as a configuration error.
-- A ref shaped like an ID of a registered kind must resolve to a record, else the input is invalid;
-  any other value is an external identifier.
+- A ref shaped like an ID of a registered kind must resolve to a record, else the input is invalid,
+  except historic absolute references (S0008); any other value is an external identifier.
 - A dangling reference shaped like an ID fails with a hint to write an external reference as
   `<project>:<version>:<id>` or as a URL; a local absolute ID's first part parses as a version
   (S0008).

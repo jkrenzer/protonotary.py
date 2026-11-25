@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:adc5c4a41dd449df2dc961001984424c28fe8823d348665d8d3ac24a7dd7d157
+data_hash: c1:sha256:065092007a669242c7406a3d4b0651948e4fcabe7d222c1de48f1b5a4fa87ef3
 ---
 
 ## Context
@@ -29,8 +29,7 @@ publishes must not point into a repository the reader does not have.
 
 - The project root is found by walking up from the data file. Chancellor's own location and its own
   `pyproject.toml` never take part in path resolution.
-- Where no `pyproject.toml` is found above the data file, the root of the git checkout is the
-  fallback; that fallback has a test of its own.
+- A project root marker nearer the data file wins over one further up; this has a test of its own.
 - Configured paths resolve against the project root, are stored repo-relative in POSIX form and must
   stay inside the root; a path or symlink escaping it is an error with a clear message.
 - The published JSON schemas and built-in templates contain no path into another repository.

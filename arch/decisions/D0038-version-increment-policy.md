@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:01138fe560ba59101ecac98b78e7ccb248f5059aa76da8b6ad5f9fc659a04028
+data_hash: c1:sha256:df0dc7cf3e1cb1a4517579e5bfc1c1d13c2f806b6ef06d3fdf0b8a57c875cd1c
 ---
 
 ## Context
@@ -26,8 +26,9 @@ absolute ID such as `0.1.0:D0017` should keep meaning what it meant.
 
 ## Decision
 
-- Increments mark published states, committed to the shared history or released; all changes between
-  two published states fold into one increment by their highest category (S0009).
+- Increments mark published states, which are releases that increment chancellor's normal or
+  pre-release version (D0015); all changes between two published states fold into one increment by
+  their highest category (S0009).
 - MAJOR when an absolute ID would now lead a reader astray, MINOR when content is added or firmed up
   without invalidating what an absolute ID said, PATCH for corrections that do not change meaning.
 - Rendering, layout, configuration, lock and provider changes do not increment.
@@ -49,6 +50,8 @@ absolute ID such as `0.1.0:D0017` should keep meaning what it meant.
 
 - **Specification**:
   - [S0009: Version Increment Policy](../specifications/S0009-version-increment-policy.md)
+- **Related decision**:
+  - [D0015: Versions Freeze at Releases](../decisions/D0015-versions-freeze-at-releases.md)
 
 ## Notes
 

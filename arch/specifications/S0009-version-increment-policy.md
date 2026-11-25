@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:347a48d37084ad4b174a7973bfe6c73a12fed2d439d63813d1de5b0f3eecc0e9
+data_hash: c1:sha256:0791f718b7190a695ea075ada0613ad4319089480c9aba09279d8796bfcbfd74
 ---
 
 ## Context
@@ -31,7 +31,8 @@ The rules apply to this project's records and record set under SemVer (S0010).
 ## Terms
 
 - Category: MAJOR, MINOR or PATCH.
-- Published state: the records as committed to the project's shared history or released.
+- Published state: the records as released with a chancellor version whose normal or pre-release
+  version was incremented (D0015).
 - Batch: the record changes between two published states.
 
 ## Specification
@@ -39,8 +40,12 @@ The rules apply to this project's records and record set under SemVer (S0010).
 ### Published states
 
 - Increments mark published states. A version is incremented when a change is first published,
-  meaning committed to the project's shared history or released, not for each edit made while
-  working.
+  meaning released with an incremented normal or pre-release version (D0015), not for each edit or
+  commit made while working.
+- Commits, also to the shared history, and releases whose version differs from the last only in
+  build metadata publish nothing; the versions stay as they are.
+- A release is made with bump-my-version, directly or through the poe release tasks; untagged
+  development versions, PEP 440 `.devN`, publish nothing (D0015).
 - All changes between two published states are folded into a single increment, chosen by the highest
   category among them.
 - Published versions therefore follow each other without gaps.
@@ -99,6 +104,7 @@ PATCH applies to corrections that do not change meaning.
 
 - **Governing decision**:
   - [D0038: Version Increment Policy](../decisions/D0038-version-increment-policy.md)
+  - [D0015: Versions Freeze at Releases](../decisions/D0015-versions-freeze-at-releases.md)
 
 ## Notes
 

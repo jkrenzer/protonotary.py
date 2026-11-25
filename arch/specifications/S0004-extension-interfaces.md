@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2751976ec47ba0ecab247183bb8adbd756f61698242e116c4f55d4a94adf173f
+data_hash: c1:sha256:0480745c3733834ce0b3a3a72d60eb5d2dfed94750ddf0698bda486834fbbb63
 ---
 
 ## Context
@@ -48,10 +48,11 @@ Consumers extend chancellor by subclassing; the built-in types implement the sam
 - `Model.output_name(suffix)` gives the file name of a record's document.
 - `Model.inverse_refs` maps a `RecordRef` field to the field of the referenced record that must list
   this record back, e.g. `{"addresses": "addressed_by"}`; `doctor` reports one-sided links.
-- `CoreModel.index_records(records)` returns a copy of the core document with its generated index
-  filled in.
-- `ProjectModel`, `ApiTree`, `ConfigTree`, `ChancellorConfig`, `KindConfig` and `Section` are public
-  bases a supplied root model inherits from, with every field and its default (D0030).
+- `CoreModel.index_records(records, *, suffix=".md")` returns a copy of the core document with its
+  generated index filled in.
+- `ProjectModel`, `ApiTree`, `ConfigTree`, `MetaTree`, `MetaInfo`, `ChancellorConfig`,
+  `VersioningConfig`, `KindConfig` and `Section` are public bases a supplied root model inherits
+  from, with every field and its default (D0030, D0036).
 - A `ConfigLoader` is constructed with a `LoaderContext` and its configured arguments.
   - Note: proposed in D0034.
 - A `VersionScheme` parses and orders versions; the built-in schemes are `semver`, `pep440` (through
@@ -75,11 +76,15 @@ The hook names are recorded in D0024.
 - `RecordRef(depends=...)` marks a record ID and declares what flows over the reference: `"id"`
   (default), `"name"` or `"data"`; the value is written into the JSON Schema as
   `x-chancellor-record-ref`. `RecordRefs` is a list of `depends="id"` references (D0032).
-- A value shaped like an ID of a registered kind must resolve; any other value is external, written
-  as `<project>:<version>:<id>` or as a URL (D0029, S0008).
+- A value shaped like an ID of a registered kind must resolve, except a historic absolute reference
+  (S0008); any other value is external, written as `<project>:<version>:<id>` or as a URL (D0029,
+  S0008).
 - `DigestExclude` keeps a field out of `model_canonicalize`.
 - `Generated` marks a field chancellor fills in; it is excluded from the digest and rejected as
   input.
+- `Version` marks a string field as a version, written into the JSON Schema as
+  `x-chancellor-version`; under a scheme other than `free` every marked value must parse, and in a
+  list of models with a marked field the versions increase in list order (S0008).
 
 ### Extension point names
 

@@ -16,7 +16,7 @@ revisions:
   - version: 0.1.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:c14b5b9062060b8dbe0638845a19d1e44133d6da5d97eaec5a18f727c39ecc09
+data_hash: c1:sha256:1494e3e0ca2e134c3a3614222d04165c35047deee0312c8c48ee70755075589a
 ---
 
 ## Context
@@ -51,4 +51,5 @@ None.
 
 ## Notes
 
-None.
+The maintainer confirmed the priority order (D0030); the `loaders` key, the `LoaderContext`
+constructor and exit 1 on loader failure await confirmation.

@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:9da4d2ed2dc87a0d298715505e274bfbd438bb33fd94b24a000ac0bdc0552105
+data_hash: c1:sha256:a3e770a1403172fb3f105a17d639860132f060418af41b86d2d0982e872fefc4
 ---
 
 ## Context
@@ -33,6 +33,11 @@ HTML, pipe the output through pandoc or check it with something else.
 - `builtin.none` is the default linter, and `lint` under it exits 1 with "No linter set".
 - The wrap width becomes `config/chancellor/wrap_width`; `doctor` compares it with
   `[tool.pymarkdown]`.
+- `builtin.shell` runs its command as an argv list, without a shell.
+- A linter returns findings only: it prints them to stdout, `lint` exits 5 when there are findings,
+  and nothing of its run enters the lock.
+- A tool that can also repair is configured additionally as a formatter; as a linter it never
+  changes files.
 
 ## Alternatives Considered
 

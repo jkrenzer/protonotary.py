@@ -76,15 +76,17 @@ Following rules are to be applied to the content of a record:
   pymarkdownlnt and application-properties are dropped, and YAML is read and written with
   ruamel.yaml only.
 - [D0012: Facet-Scoped Data Tree](D0012-facet-scoped-data-tree.md): The data tree is scoped by facet
-  with chancellor's keys under `_api/chancellor` and `config/chancellor`, its kind is
-  `project_records`, and the old layout gets no shim.
+  with chancellor's keys under `_api/chancellor`, `config/chancellor` and `meta/chancellor`, its
+  kind is `project_records`, and the old layout gets no shim.
 - [D0013: Built-In Flavours](D0013-built-in-flavours.md): The first release ships the
   `builtin.jkrenzer` flavour only; Nygard joins the built-ins later and ECSS comes as a plugin
   module.
 - [D0014: Defer Prose Documents](D0014-defer-prose-documents.md): The first release builds records
   only and keeps rendering open for template-to-template rendering and document-walking functions.
-- [D0015: Version 0.1.0](D0015-version-0-1-0.md): The first release is an internal test and stays at
-  version `0.1.0`, which leaves room to change the documented public surface.
+- [D0015: Versions Freeze at Releases](D0015-versions-freeze-at-releases.md): Chancellor's version
+  and the document versions stay the same across commits and are frozen only by a release that
+  increments the SemVer normal version or pre-release version; a change in build metadata alone
+  never requires a new document version.
 - [D0016: No Markdown Import](D0016-no-markdown-import.md): Chancellor ships no command that parses
   records back from Markdown; a project that needs one subclasses the model's load hook.
 - [D0017: Editable Install Detected](D0017-editable-install-detected.md): An editable install of
@@ -146,3 +148,15 @@ Following rules are to be applied to the content of a record:
 - [D0038: Version Increment Policy](D0038-version-increment-policy.md): A version increments by the
   highest impact of the changes since the last version: MAJOR when an absolute ID would mislead,
   MINOR when content is added or firmed up, PATCH for corrections.
+- [D0039: Commands and Options Specified](D0039-commands-and-options-specified.md): Chancellor's
+  commands and options are covered by a specification; `build` writes by default, and every writing
+  command has an option that shows what would happen without writing.
+- [D0040: One Check Option Name](D0040-one-check-option-name.md): `--check` is the general preferred
+  name of the option that shows what a writing command would do without writing, for current and
+  future commands; there is no `--dry-run` and no `--write`.
+- [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md): Every version
+  written in chancellor's files and records follows SemVer 2.0.0; the Python package follows PEP
+  440, with a one-to-one mapping of pre-release spellings.
+- [D0042: Configuration Merge Rules](D0042-configuration-merge-rules.md): Proposed: `kinds` merges
+  field by field and other nested values replace each other whole; root-model and bootstrap rules
+  settle which source and model apply.

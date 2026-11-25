@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:73214b8bf749f673d1ccc28f3c62dcc1ae5a262360ab5b992cadb984d2bed07a
+data_hash: c1:sha256:0c72a8c6eac8768ae3f300d92894d49933b2a117769887f2767dbb02c62e02a4
 ---
 
 ## Context
@@ -38,7 +38,7 @@ prevent.
 - The lock records the resolved provider set with name, origin, type, fingerprint and contributed
   kinds; a provider that disappeared, moved or changed origin is detected, and every document is
   rebuilt.
-- `explain ID` names the digest part that moved: data, refs, files, templates, config, api or
+- `explain ID` names the digest part that moved: data, refs, files, templates, meta, config, api or
   providers, and for providers which one.
 - A change under another module's `_api` or `config` moves no chancellor digest; a change in a
   shared kind section rebuilds exactly the documents that read it.

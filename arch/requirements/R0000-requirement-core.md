@@ -78,8 +78,8 @@ Following rules are to be applied to the content of a record:
   recorded per build in the lock and fails `--strict`; an outdated lock is rebuilt, never an error.
   - Tags: `area: hashing`
 - [R0010: Facet Namespacing](R0010-facet-namespacing.md): The top level of the data holds
-  `_api/<module>`, `config/<module>` and one section per record kind; chancellor owns only its own
-  module keys and preserves the rest.
+  `_api/<module>`, `config/<module>`, `meta/<module>` and one section per record kind; chancellor
+  owns only its own module keys and preserves the rest.
   - Tags: `area: data-tree`
 - [R0011: Multi-File Data Tree](R0011-multi-file-data-tree.md): Several data files merge by one
   documented rule, and splitting or merging files changes no digest while provenance stays

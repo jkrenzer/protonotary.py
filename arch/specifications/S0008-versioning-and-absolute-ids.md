@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:213461abb9b066e8a6b8bf3e400e6a852a7540d8fe3d1902f6d7ed5ac6d060d6
+data_hash: c1:sha256:9b9da6dd45c758f2dae198608a430d7c890717eab738e4d5774acacf72363266
 ---
 
 ## Context
@@ -87,7 +87,7 @@ chancellor validates and exposes what the project configured.
 
 ## Conformance
 
-- Not implemented yet: the tests come with the data model support.
+- `tests/test_versioning.py`.
 
 ## References and Links
 

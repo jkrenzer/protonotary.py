@@ -5,6 +5,7 @@ addressed_by:
   - D0004
   - D0020
   - D0034
+  - D0042
   - S0002
 short_title: Configuration Loading
 description: >-
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bff8e9c79e66b5e7e931f83ce2aed37ebe8e519d90ac85c6e31c6cc50f8d756e
+data_hash: c1:sha256:b9b6c2f8bc56928d79d879b9303c10ddd39e32eb65dcf08813fa2cf8d127c9c4
 ---
 
 ## Context
@@ -31,8 +32,7 @@ the providers, but the provider list cannot depend on a provider.
 ## Requirement
 
 - Configuration arrives through a loader interface, never a hard-wired file read. The first release
-  ships one loader reading the data file. Sources are ordered once: CLI, environment, loaders in
-  declared order, provider defaults, built-in defaults.
+  ships one loader reading the data file. Sources are ordered once, in the order D0030 records.
 - Phase one reads `_api/chancellor` and the provider list against a fixed bootstrap schema; phase
   two validates all of `config/chancellor` against the merged model.
 - The merged model is the only configuration schema; `chancellor schema config` prints it for the

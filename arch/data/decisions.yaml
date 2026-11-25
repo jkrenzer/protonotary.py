@@ -149,7 +149,8 @@ records:
         The configuration part of every document's `input_hash` is one digest over the whole
         validated `config/chancellor`.
       - >-
-        The provider part is one fingerprint over the whole resolved provider set; any change in
+        The provider part is one fingerprint over the whole resolved provider set; any change
+        in
         it, too, rebuilds every document chancellor owns.
     alternatives:
       - >-
@@ -212,8 +213,8 @@ records:
         Accept schema input through a `[schema]` extra; a consumer committing generated models
         keeps the generator in its dev group.
       - >-
-        Fingerprint a model by its emitted JSON Schema, canonicalized, plus its distribution
-        version or the source bytes of a loose module, since validators never appear in a schema.
+        Fingerprint a model by its emitted JSON Schema, canonicalized, plus the fingerprint of
+        the code that defines it (D0031), since validators never appear in a schema.
     alternatives:
       - >-
         Fingerprinting the generator that wrote a model: rejected, because a generator upgrade
@@ -303,7 +304,8 @@ records:
     addresses: [R0018]
     short_title: Formatter and Linter by Type
     description: >-
-      Formatter and linter are configured as types resolved through the registry; mdformat is the
+      Formatter and linter are configured as types resolved through the registry; mdformat is
+      the
       default formatter and the default linter is none, which makes `lint` fail.
     author: jkrenzer
     state: accepted
@@ -327,6 +329,13 @@ records:
       - >-
         The wrap width becomes `config/chancellor/wrap_width`; `doctor` compares it with
         `[tool.pymarkdown]`.
+      - '`builtin.shell` runs its command as an argv list, without a shell.'
+      - >-
+        A linter returns findings only: it prints them to stdout, `lint` exits 5 when there
+        are findings, and nothing of its run enters the lock.
+      - >-
+        A tool that can also repair is configured additionally as a formatter; as a linter it
+        never changes files.
     alternatives:
       - >-
         A built-in pymarkdown linter: rejected, because chancellor would hard-wire one
@@ -420,7 +429,8 @@ records:
       Once the linter is the consumer's own command, chancellor no longer needs pymarkdown.
       mdformat shapes the bytes chancellor writes and must stay.
     decision:
-      - Runtime dependencies include mdformat, mdformat-gfm, `rfc8785` and pydantic-settings.
+      - Runtime dependencies include mdformat, mdformat-gfm, `rfc8785` and
+        pydantic-settings.
       - >-
         pymarkdownlnt and application-properties leave the runtime dependencies; pymarkdownlnt
         stays a dev dependency.
@@ -440,8 +450,9 @@ records:
     addresses: [R0010, R0013]
     short_title: Facet-Scoped Data Tree
     description: >-
-      The data tree is scoped by facet with chancellor's keys under `_api/chancellor` and
-      `config/chancellor`, its kind is `project_records`, and the old layout gets no shim.
+      The data tree is scoped by facet with chancellor's keys under `_api/chancellor`,
+      `config/chancellor` and `meta/chancellor`, its kind is `project_records`, and the old
+      layout gets no shim.
     author: jkrenzer
     state: accepted
     revisions:
@@ -453,7 +464,9 @@ records:
       unscoped layout, or a data-tree kind named after architecture records only, would tie the
       shared data to chancellor and to its first document type.
     decision:
-      - Top-level keys are `_api/<module>`, `config/<module>` and one section per record kind.
+      - >-
+        Top-level keys are `_api/<module>`, `config/<module>`, `meta/<module>` (D0036) and one
+        section per record kind.
       - '`_api/chancellor.kind` is renamed to `project_records` now.'
       - Data in an unscoped layout gets no compatibility path; it is refused.
       - The module key is a module-level default plus a mapping of per-facet overrides.
@@ -515,12 +528,14 @@ records:
     consequences:
       - The build pipeline keeps the template environment open to registered functions.
 
-  - title: Keep the Version at 0.1.0 for the First Internal Release
+  - title: Freeze Versions Only at Releases That Increment the Normal or Pre-release Version
     id: D0015
-    short_title: Version 0.1.0
+    addresses: [R0024]
+    short_title: Versions Freeze at Releases
     description: >-
-      The first release is an internal test and stays at version `0.1.0`, which leaves room to
-      change the documented public surface.
+      Chancellor's version and the document versions stay the same across commits and are frozen
+      only by a release that increments the SemVer normal version or pre-release version; a change
+      in build metadata alone never requires a new document version.
     author: jkrenzer
     state: accepted
     revisions:
@@ -528,14 +543,83 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      `chancellor.api` is documented as the public surface, so a change to it is breaking. The
-      first release is an internal test for now.
-    decision:
-      - The version stays `0.1.0`.
-      - '`chancellor.api` is still documented as the public surface.'
-    consequences:
-      - Under 0.x, breaking changes to `chancellor.api` remain possible before 1.0.
+      Work on a branch produces many commits, and versioning tools append the commit to the
+      version as build metadata. A document version that moved with every commit would mark
+      states that promise nothing. `chancellor.api` is documented as the public surface, so a
+      release that freezes a version says something about that surface.
 
+      The terms follow Semantic Versioning 2.0.0: the normal version is MAJOR.MINOR.PATCH; a
+      pre-release version follows a hyphen, as in `0.1.0-alpha.1`; build metadata follows a plus
+      sign, as in `0.1.0a2.dev3+g1a2b3c`, and is ignored when versions are compared for precedence.
+      Chancellor's distribution writes the same versions in PEP 440 spelling.
+    decision:
+      - >-
+        While work goes on, on a branch or in the shared history, and no new version of the software
+        is released, chancellor's released version stays the same however many commits are made,
+        and so do the document versions, meaning the record revision versions and the record-set
+        version.
+      - >-
+        A version is frozen only by a release with an incremented SemVer version: an increment
+        of the normal version or of the pre-release version, such as `rc.1` or `beta.2`,
+        raised with bump-my-version and marked by the release tag it writes. A frozen
+        version's content does not change; later changes belong to the next version.
+      - >-
+        bump-my-version is the normative way to raise chancellor's version, directly or
+        through the poe release tasks; dynamic versioning derives the package version from the
+        tag it writes.
+      - >-
+        Commits and releases whose version differs only in build metadata, the commit hash, do
+        not require a new document version: they serve continuous development and give no
+        guarantee on the API.
+      - >-
+        Untagged development versions, PEP 440 `.devN` with or without the local label
+        `+g<hash>`, are continuous development and freeze nothing. A commit to `main` without
+        a release tag freezes nothing.
+      - >-
+        Development builds get no tags; dynamic versioning derives their `.devN` suffix and
+        commit hash from the distance to the last release tag.
+      - >-
+        PEP 440 spellings map to SemVer terms one to one (D0041): `0.1.0a1` is the pre-release
+        `0.1.0-alpha.1`, `0.1.0b2` is `0.1.0-beta.2`, `0.1.0rc1` is `0.1.0-rc.1`, and the local
+        version label in `0.1.0a2.dev3+g1a2b3c` is build metadata.
+      - '`chancellor.api` is documented as the public surface.'
+    consequences:
+      - >-
+        Example: commits on a branch while chancellor's version is 0.1.0 keep chancellor at
+        0.1.0 and leave every document version as it is.
+      - >-
+        Example: the release 0.1.0-alpha.1, PEP 440 `0.1.0a1`, freezes that version; the
+        documents are published with the versions they carry at that release, and later
+        changes go into the next release, such as 0.1.0-alpha.2 or 0.1.0.
+      - >-
+        Example: `0.1.1.dev2+g1a2b3c` and `0.1.1.dev2+g4d5e6f` differ only in build metadata;
+        neither requires a new document version.
+      - >-
+        Example: three commits after the release tag `v0.1.0a1`, a build is versioned
+        `0.1.0a2.dev3+g1a2b3c`; it is a development version, freezes nothing and gets no tag,
+        and every document version stays as released with `0.1.0a1` until `0.1.0a2` is
+        released with bump-my-version.
+      - >-
+        Precedence follows SemVer: 0.1.0-alpha.1 < 0.1.0-alpha.2 < 0.1.0-beta.1 < 0.1.0-rc.1 <
+        0.1.0, and a pre-release never outranks its normal version.
+      - >-
+        Record revisions and the record-set version are incremented at these releases only, by
+        the rules of S0009.
+      - Under 0.x, breaking changes to `chancellor.api` remain possible before 1.0.
+    references:
+      - designation: Increment policy
+        pointers:
+          - >-
+            [S0009: Version Increment Policy](../specifications/S0009-version-increment-policy.md)
+          - '[D0038: Version Increment Policy](D0038-version-increment-policy.md)'
+      - designation: Semantic Versioning 2.0.0
+        pointers:
+          - '[semver.org/spec/v2.0.0](https://semver.org/spec/v2.0.0.html)'
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0041: SemVer for Files, PEP 440 for the
+            Package](D0041-semver-files-pep-440-package.md)
   - title: Ship No Markdown Import
     id: D0016
     addresses: [R0001]
@@ -661,7 +745,9 @@ records:
         `kinds.<kind>.data` names a file, relative to the project root and confined to it,
         holding the kind's section (`core`, `records`).
       - >-
-        A missing data file means the kind has no data yet; chancellor logs it at INFO level.
+        A missing data file means the kind has no data yet; chancellor reports it at INFO
+        level and never as a degradation. The kind's existing documents are never deleted on
+        that basis: `build` keeps them and reports them at INFO, and `doctor` lists them.
       - >-
         A file used as a kind's data and as a whole data tree, or by two kinds, is a
         configuration error.
@@ -674,6 +760,9 @@ records:
       - >-
         Data file paths are layout, not content, and stay out of the configuration digest
         (D0020).
+      - >-
+        A mistyped data path cannot wipe a kind's documents; the documents stay until a person
+        removes them.
     alternatives:
       - >-
         One shared file for every kind, addressed by the path to its top-level key: planned
@@ -889,6 +978,15 @@ records:
       - Keeping the old forms as aliases, rejected by the maintainer.
     consequences:
       - Scripts that call the earlier forms must change.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0039: Commands and Options
+            Specified](../decisions/D0039-commands-and-options-specified.md)
   - title: Log Every Top-Level Section at INFO Level
     id: D0027
     addresses: [R0010]
@@ -957,8 +1055,9 @@ records:
     decision:
       - Command-line misuse exits 1, as a configuration error.
       - >-
-        A ref shaped like an ID of a registered kind must resolve to a record, else the input is
-        invalid; any other value is an external identifier.
+        A ref shaped like an ID of a registered kind must resolve to a record, else the input
+        is invalid, except historic absolute references (S0008); any other value is an
+        external identifier.
       - >-
         A dangling reference shaped like an ID fails with a hint to write an external
         reference as `<project>:<version>:<id>` or as a URL; a local absolute ID's first part
@@ -1022,7 +1121,8 @@ records:
         version string.
       - >-
         In an editable install, the fingerprint is the version plus a source digest of the
-        top-level package, and the build records an `editable-install` degradation.
+        top-level package; the build records an `editable-install` degradation only when that
+        source digest is incomplete (D0017).
       - >-
         Any other module is fingerprinted by the digest of its own source and every module it
         imports, found statically without executing anything; the walk stops at the standard
@@ -1032,7 +1132,10 @@ records:
         `unfingerprinted-code` degradation; an optional import guarded by `except ImportError`
         that does not resolve is recorded as absent.
     consequences:
-      - The Python version and files a module reads at runtime stay outside every digest.
+      - >-
+        The Python patch version and files a module reads at runtime stay outside every
+        digest; the Python implementation and its major.minor version are in the `api` part
+        (D0017).
       - Model overrides in both forms and their helper modules are fingerprinted (D0025).
 
       - The user documentation explains how chancellor fingerprints code.
@@ -1112,7 +1215,8 @@ records:
       - >-
         A template that needs a second hop must have its record reference that target
         directly.
-  - title: Resolve Configuration Loaders Through the Registry and Accept Command-Line Overrides
+  - title: Resolve Configuration Loaders Through the Registry and Accept Command-Line
+      Overrides
     id: D0034
     addresses: [R0012]
     short_title: Config Loaders and Overrides
@@ -1149,6 +1253,9 @@ records:
       - >-
         A build with `--set` moves the configuration digest, so the next build without it
         rebuilds again.
+    notes: >-
+      The maintainer confirmed the priority order (D0030); the `loaders` key, the
+      `LoaderContext` constructor and exit 1 on loader failure await confirmation.
   - title: Keep and Report Documents Chancellor Cannot Vouch For
     id: D0035
     addresses: [R0014]
@@ -1184,6 +1291,13 @@ records:
       - >-
         A stale document after a lock-format change is visible instead of silent; removing it
         stays a person's decision.
+      - >-
+        Documents of a kind whose data file is missing are kept by the rule of D0019, not by
+        this record.
+    references:
+      - designation: Related decision
+        pointers:
+          - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
     notes: >-
       The maintainer confirmed that `doctor` exits 1 for untracked documents; the rest of
       the record is still proposed.
@@ -1262,7 +1376,6 @@ records:
           - >-
             [S0008: Versioning and Absolute
             IDs](../specifications/S0008-versioning-and-absolute-ids.md)
-    notes: The data model support is not implemented yet.
   - title: Use SemVer 2.0.0 for Record Revisions and the Record Set
     id: D0037
     addresses: [R0024]
@@ -1302,6 +1415,11 @@ records:
       - designation: Semantic Versioning 2.0.0
         pointers:
           - '[semver.org/spec/v2.0.0](https://semver.org/spec/v2.0.0.html)'
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0041: SemVer for Files, PEP 440 for the
+            Package](D0041-semver-files-pep-440-package.md)
   - title: Increment Versions by Their Impact on Absolute References
     id: D0038
     addresses: [R0024]
@@ -1321,9 +1439,9 @@ records:
       moved. An absolute ID such as `0.1.0:D0017` should keep meaning what it meant.
     decision:
       - >-
-        Increments mark published states, committed to the shared history or released; all
-        changes between two published states fold into one increment by their highest category
-        (S0009).
+        Increments mark published states, which are releases that increment chancellor's
+        normal or pre-release version (D0015); all changes between two published states fold
+        into one increment by their highest category (S0009).
       - >-
         MAJOR when an absolute ID would now lead a reader astray, MINOR when content is added
         or firmed up without invalidating what an absolute ID said, PATCH for corrections that
@@ -1347,3 +1465,181 @@ records:
         pointers:
           - >-
             [S0009: Version Increment Policy](../specifications/S0009-version-increment-policy.md)
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0015: Versions Freeze at
+            Releases](../decisions/D0015-versions-freeze-at-releases.md)
+  - title: Cover Commands and Options by a Specification
+    id: D0039
+    addresses: [R0002]
+    short_title: Commands and Options Specified
+    description: >-
+      Chancellor's commands and options are covered by a specification; `build` writes by
+      default, and every writing command has an option that shows what would happen without
+      writing.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-03
+        description: Initial record.
+    context: |-
+      R0002 keeps the verbs available but fixes neither their options nor which of them write.
+      While coding, `build` changed from the earlier renderer's form, which compared by default
+      and wrote only with `--write`, to writing by default, and no record carried the change.
+      D0026 records the new forms of `hash` and `schema` only.
+    decision:
+      - Commands and options are covered by a specification (S0011).
+      - >-
+        The specification may state each command on its own or one rule over a set of
+        commands, such as `plugin <plugin name> version`.
+      - '`build` writes by default.'
+      - >-
+        Every writing command has an option that checks what would happen without writing; the
+        option has one harmonized name across all commands (D0040).
+    consequences:
+      - A script that ran bare `build` to compare must add the check option.
+      - A new command or option is added to the specification with the code.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0040: One Check Option Name](../decisions/D0040-one-check-option-name.md)'
+          - >-
+            [D0026: CLI Changes While Coding](../decisions/D0026-cli-changes-while-coding.md)
+  - title: Name the Check Option of Every Writing Command --check
+    id: D0040
+    addresses: [R0002]
+    short_title: One Check Option Name
+    description: >-
+      `--check` is the general preferred name of the option that shows what a writing
+      command would do without writing, for current and future commands; there is no
+      `--dry-run` and no `--write`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-03
+        description: Initial record.
+    context: |-
+      D0039 asks for one harmonized name for the option that checks what a writing command would
+      do; the maintainer named `--check` or `--dry-run`. `build --check` exists already, and
+      exit code 3 reads "`--check` found drift" (S0005).
+    decision:
+      - >-
+        `--check` is the general preferred option name for showing what a writing command
+        would do, for current and future commands.
+      - >-
+        `--check` writes nothing, lists what would change, and exits 3 if anything would.
+      - >-
+        There is no `--dry-run` alias, and no `--write` option, since writing is the default.
+    alternatives:
+      - >-
+        `--dry-run`: not chosen, because `--check` is in use and exit code 3 is tied to it.
+      - >-
+        Both names, one as an alias: not chosen, because two spellings undo the harmonization.
+    consequences:
+      - Exit code 3 keeps its meaning for every writing command, current or planned.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+      - designation: Governing decision
+        pointers:
+          - >-
+            [D0039: Commands and Options
+            Specified](../decisions/D0039-commands-and-options-specified.md)
+  - title: Use SemVer in Chancellor's Files and PEP 440 for the Python Package
+    id: D0041
+    addresses: [R0024]
+    short_title: SemVer Files, PEP 440 Package
+    description: >-
+      Every version written in chancellor's files and records follows SemVer 2.0.0; the
+      Python package follows PEP 440, with a one-to-one mapping of pre-release spellings.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-04
+        description: Initial record.
+    context: |-
+      Records, the record set and the project's files are versioned with SemVer (D0037). Python
+      packaging tools, such as pip, Poetry and PyPI, accept and order versions only by PEP 440
+      and rewrite a SemVer pre-release such as `0.1.0-alpha.1` to `0.1.0a1`. A reader who meets
+      both spellings would wonder whether they are two versions.
+    decision:
+      - All of chancellor's files and records use SemVer 2.0.0 for their versions.
+      - The Python package uses PEP 440, for compatibility with Python packaging tools.
+      - >-
+        The two map one to one: PEP 440 `aN`, `bN` and `rcN` are SemVer `-alpha.N`, `-beta.N`
+        and `-rc.N`, so `0.1.0rc1` is `0.1.0-rc.1`; a local label such as `+g1a2b3c` is build
+        metadata.
+      - >-
+        PEP 440 `.devN` versions have no SemVer counterpart; they are untagged development
+        versions and freeze nothing (D0015).
+      - >-
+        The documentation points out the two spellings and explains briefly why they differ.
+    alternatives:
+      - >-
+        SemVer for the package as well: rejected, because Python packaging tools normalise or
+        reject SemVer pre-release spellings.
+      - >-
+        PEP 440 for the files and records as well: rejected, because SemVer states what each
+        component means for a reader (D0037).
+    consequences:
+      - >-
+        A release appears as `0.1.0a1` on PyPI and as `0.1.0-alpha.1` in records; both name
+        the same release.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0015: Versions Freeze at Releases](D0015-versions-freeze-at-releases.md)'
+          - '[D0037: SemVer for Records](D0037-semver-for-records.md)'
+      - designation: Version specifications
+        pointers:
+          - '[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)'
+          - '[PEP 440](https://peps.python.org/pep-0440/)'
+  - title: Merge Consumer, Provider and Built-In Configuration
+    id: D0042
+    addresses: [R0012, R0015]
+    short_title: Configuration Merge Rules
+    description: >-
+      Proposed: `kinds` merges field by field and other nested values replace each other
+      whole; root-model and bootstrap rules settle which source and model apply.
+    author: jkrenzer
+    state: proposed
+    revisions:
+      - version: "0.1.0"
+        date: 2026-11-04
+        description: Initial record.
+    context: |-
+      D0030 fixes the priority of configuration sources, which the maintainer confirmed. How
+      values of different sources combine, and which keys a source may set at all, were settled
+      while coding and are in the user documentation, but in no record.
+    decision:
+      - >-
+        Proposed: `kinds` merges field by field; other nested values replace each other whole.
+      - >-
+        Proposed: a consumer default for a kind no provider registers exits 1, and an explicit
+        `None` wins over a lower source.
+      - >-
+        Proposed: kinds a supplied root model declares are validated by it; undeclared kinds
+        go through the generated path.
+      - 'Proposed: model overrides are refused only for kinds the root model declares.'
+      - >-
+        Proposed: the bootstrap keys `providers`, `include`, `loaders` and `data_model` are
+        read only from the main data file, and `--set` cannot reach them.
+    consequences:
+      - A consumer can change one field of a kind without restating the others.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0030: Root Models by Inheritance](D0030-root-models-by-inheritance.md)'
+          - '[D0034: Config Loaders and Overrides](D0034-config-loaders-and-overrides.md)'
+      - designation: Specification
+        pointers:
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+    notes: The maintainer confirmed only the priority order (D0030).

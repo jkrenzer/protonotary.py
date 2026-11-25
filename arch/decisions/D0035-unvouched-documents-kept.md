@@ -16,7 +16,7 @@ revisions:
   - version: 0.1.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:24866866a335de17fa4e79196513cb49e738a9b3eded8f45e077ebf51f93b5f0
+data_hash: c1:sha256:7313f57df6419f9674fc55fa4611988dd3374d80b6595ed08058031370bcd333
 ---
 
 ## Context
@@ -41,10 +41,12 @@ documents the old lock tracked, so a renamed document stays behind and looks cur
 
 - A stale document after a lock-format change is visible instead of silent; removing it stays a
   person's decision.
+- Documents of a kind whose data file is missing are kept by the rule of D0019, not by this record.
 
 ## References and Links
 
-None.
+- **Related decision**:
+  - [D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)
 
 ## Notes
 

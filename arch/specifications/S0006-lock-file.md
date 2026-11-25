@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:65dda06a83be1be309d82c88df78abe920609200eb029ec2ccb42fe1d7fbea20
+data_hash: c1:sha256:eee24b359df714dd4149fc48d847c6497e0b95fbbd9ce22dec9e7c436f924882
 ---
 
 ## Context
@@ -37,8 +37,6 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 - `data_hash`: the digest of a record's own canonical data.
 - `input_hash`: the digest over all digest parts of one document.
-- Feeding provider: a provider contributing the kind, a template in the closure, the formatter or
-  the root model of a document.
 
 ## Specification
 
@@ -80,7 +78,10 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   document's index context (D0032).
 - A target's own references are neither exposed nor digested (D0033).
 - `files`: bytes of hashed file refs.
-- `templates`: source strings of every template reachable from the document's template.
+- `templates`: source strings of every template reachable from the document's template. A computed
+  template name cannot be followed; the build then records a `dynamic-template-reference`
+  degradation.
+- `meta`: the record-set version and the absolute-ID format (D0036, S0008).
 - `config`: the digest of the whole validated `config/chancellor`, without the layout keys `include`
   and `kinds.<kind>.data` (D0020).
   - Note: `loaders` is excluded as well; proposed in D0034.
@@ -95,6 +96,8 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 - A lock that cannot be read, or carries another `_api` version, is ignored and everything is
   rebuilt.
 - A document is rebuilt when any stored part differs, is missing or carries an unknown digest tag.
+- A tracked document whose inputs are current but whose file was edited on disk is `modified`:
+  `build` rewrites it, and `build --check` reports it as drift.
 - Deleting the lock and building yields the same documents as an incremental build.
 - A document in the lock that no record produces any more is an orphan: removed when the file is
   still what chancellor wrote, reported and kept otherwise.

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:128a14610444af25f0fdc7e51d53f64a7cfa97717df1814d32a9fb8d7a5bc001
+data_hash: c1:sha256:16bcea4786578f2bdaaa27510df31857079f90514a7651b89f273305fd5c08e2
 ---
 
 ## Context
@@ -30,8 +30,8 @@ must fingerprint alike, and generator formatting changes should rebuild nothing.
 - Import Pydantic v2 modules by default.
 - Accept schema input through a `[schema]` extra; a consumer committing generated models keeps the
   generator in its dev group.
-- Fingerprint a model by its emitted JSON Schema, canonicalized, plus its distribution version or
-  the source bytes of a loose module, since validators never appear in a schema.
+- Fingerprint a model by its emitted JSON Schema, canonicalized, plus the fingerprint of the code
+  that defines it (D0031), since validators never appear in a schema.
 
 ## Alternatives Considered
 

@@ -6,8 +6,9 @@ addresses:
   - R0013
 short_title: Facet-Scoped Data Tree
 description: >-
-  The data tree is scoped by facet with chancellor's keys under `_api/chancellor` and
-  `config/chancellor`, its kind is `project_records`, and the old layout gets no shim.
+  The data tree is scoped by facet with chancellor's keys under `_api/chancellor`,
+  `config/chancellor` and `meta/chancellor`, its kind is `project_records`, and the old layout gets
+  no shim.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ef90c780af60fe491f23ccb5eb95f4d25bb3c952d462a936c103db917990f553
+data_hash: c1:sha256:a2bcd6ad65b8935e549f2c1da0bb41b2e34005da36cd419afb94ee3bd5ab431f
 ---
 
 ## Context
@@ -28,7 +29,8 @@ chancellor and to its first document type.
 
 ## Decision
 
-- Top-level keys are `_api/<module>`, `config/<module>` and one section per record kind.
+- Top-level keys are `_api/<module>`, `config/<module>`, `meta/<module>` (D0036) and one section per
+  record kind.
 - `_api/chancellor.kind` is renamed to `project_records` now.
 - Data in an unscoped layout gets no compatibility path; it is refused.
 - The module key is a module-level default plus a mapping of per-facet overrides.

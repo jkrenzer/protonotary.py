@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:55d305c09549a6236270879ff2f7486349b86dde050ba37c9e3f78e5ab03dbb4
+data_hash: c1:sha256:59ef667ad691e581c6f0d72ef3a5f8078f27945658440bf3ee3af9dd9756cd0f
 ---
 
 ## Context
@@ -55,7 +55,9 @@ _api:
     kind: project_records
 config:
   chancellor:
-    include: [arch/data]
+    kinds:
+      decisions:
+        data: arch/data/decisions.yaml
 decisions:
   core: {}
   records: []
@@ -81,13 +83,17 @@ decisions:
 - `kinds.<kind>.folder` and `kinds.<kind>.templates`: per-kind output folder and template addresses,
   defaulting to the provider's.
 - `kinds.<kind>.data`: the file holding the kind's section, relative to the project root; a missing
-  file means no data yet (D0019).
+  file means no data yet, reported at INFO and never a degradation, and the kind's documents are
+  kept (D0019).
 - `kinds.<kind>.model` and `kinds.<kind>.core_model`: a subclass of the provider's record or core
   model, as `path/to/file.py:Class` or `module:Class` (D0025).
 - `data_model`: a supplied root model as `module:Class`, built from chancellor's public bases;
   output folders stay configurable alongside it (D0030).
 - `snapshot`: optional path for a JSON export of the validated data.
 - `lock`: lock file path, default `chancellor.lock`.
+- The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from the main
+  data file, and `--set` cannot reach them.
+  - Note: proposed in D0042.
 - An unknown key is an error naming the loaded providers and the nearest valid keys.
 - A setting can be overridden for one run with `--set KEY=VALUE`.
   - Note: proposed in D0034.
@@ -102,7 +108,7 @@ decisions:
 
 ### Paths
 
-- The project root is the nearest folder above the data file holding `pyproject.toml`, else `.git`,
+- The project root is the nearest folder above the data file holding `pyproject.toml` or `.git`,
   else the data file's folder.
 - Every configured path is relative to the project root and must resolve inside it, symlinks
   included.
@@ -113,7 +119,8 @@ decisions:
 - Top level and configuration: `chancellor schema config` prints the merged configuration schema;
   the scoped-layout tests in `tests/test_project.py`.
 - Merging: a split-file test shows equal digests for one file and several.
-- This repository: `chancellor build --check` over `chancellor.yaml` with `include: [arch/data]`.
+- This repository: `chancellor build --check` over `chancellor.yaml`, which names each kind's file
+  with `kinds.<kind>.data`.
 
 ## References and Links
 
@@ -123,6 +130,7 @@ decisions:
   - [D0025: Model Override in Configuration](../decisions/D0025-model-override-in-configuration.md)
   - [D0027: Log Top-Level Sections](../decisions/D0027-log-top-level-sections.md)
   - [D0030: Root Models by Inheritance](../decisions/D0030-root-models-by-inheritance.md)
+  - [D0042: Configuration Merge Rules](../decisions/D0042-configuration-merge-rules.md)
 
 ## Notes
 

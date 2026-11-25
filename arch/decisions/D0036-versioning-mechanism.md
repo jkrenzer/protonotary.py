@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:6972de889c7582897224356d0eef9a50fcf02a5f9fadc0093818e0223b8fc852
+data_hash: c1:sha256:0e4a63b64558d9167277c093dffeead769fc7fa764e2e3d8b7a336626b08c8c0
 ---
 
 ## Context
@@ -73,4 +73,4 @@ records.
 
 ## Notes
 
-The data model support is not implemented yet.
+None.
