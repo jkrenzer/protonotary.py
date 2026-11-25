@@ -111,9 +111,14 @@ poethepoet = { version = ">=0.49.0,<0.50", extras = ["poetry_plugin"]}
 [tool.poetry.group.agents]
 optional = true
 
-# Version from git: the tag on a release commit (0.1.0), the next patch as a dev release with the
-# commit hash in between (0.1.1.dev3+g9f2c1ab). Archive downloads read .git_archival.json.
+# Version from git (docs/developer/releasing.md): the tag's version on a release commit (0.1.0a1,
+# 0.1.0); in between a dev release of the next version with the commit hash: the next pre-release
+# after a pre-release tag (0.1.0a2.dev3+g9f2c1ab), the next patch after a final one
+# (0.1.1.dev3+g9f2c1ab). No tag is ever written for a dev release. Archive downloads read
+# .git_archival.json.
 [tool.poetry-dynamic-versioning]
+# Still off: a `poetry do` that fails or only lists tasks exits before the plugin restores this
+# file, which then keeps the build-time version and `enable = false`.
 enable = false
 vcs = "git"
 style = "pep440"
@@ -121,7 +126,9 @@ style = "pep440"
 pattern = "default"
 format-jinja = """
 {%- if distance == 0 -%}
-{{ base }}
+{{ serialize_pep440(base, stage, revision) }}
+{%- elif stage -%}
+{{ serialize_pep440(base, stage, (revision or 0) + 1, dev=distance, metadata=["g" ~ commit]) }}
 {%- else -%}
 {{ serialize_pep440(bump_version(base), dev=distance, metadata=["g" ~ commit]) }}
 {%- endif -%}
