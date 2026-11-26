@@ -20,13 +20,30 @@ Global options come before the subcommand: `chancellor [OPTIONS] COMMAND [ARGS]`
 
 ## Commands
 
-### `chancellor render KIND INPUT`
+### `chancellor render KIND INPUT [--lint]`
 
 Validate one record and print its document to stdout; nothing is written. `KIND` is a kind name or
 alias: `decisions` (`adr`), `requirements` (`arr`), `specifications` (`asr`), `adr-core`,
 `arr-core`, `asr-core`, or a kind a provider contributes. `INPUT` is a YAML file with the record, or
 `-` for stdin. Without a data file, the built-in defaults apply. A core document's index is
 generated from the project's records of that kind.
+
+- `--lint`: print the document only if it lints clean, as a safeguard. The configured linter checks
+  the document as `lint` does. On findings, stdout stays empty, the findings go to stderr, and the
+  command exits 5. Without a linter, it fails with a configuration error.
+
+**stdout:** the document, or nothing under `--lint` when the linter reports problems.
+
+### `chancellor lint KIND INPUT`
+
+Validate one record and render its document as `render` does, then run the configured linter
+(`config/chancellor/linter`, see {ref}`formatter and linter <formatter-and-linter>`) on it; nothing
+is written. The linter checks a temporary file outside the project, named like the document, so its
+findings name that file. Findings exit 5. Without a linter, it fails with a configuration error.
+Nothing of a linter run enters the lock.
+
+**stdout:** the linter's findings, its own output unchanged, only when it reports problems. Output
+of a clean run goes to stderr.
 
 ### `chancellor schema NAME`
 
@@ -70,11 +87,6 @@ that moved.
 Check the project: declared providers missing on disk, links that only one side records, records
 nothing references, fields without description, a wrap width that differs from the Markdown lint,
 orphans and stale documents, kinds whose data file does not exist, and degradations.
-
-### `chancellor lint [PATH ...]`
-
-Run the configured linter (`config/chancellor/linter`). Without a linter, it fails with a
-configuration error.
 
 ## Exit codes
 

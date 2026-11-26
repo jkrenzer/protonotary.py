@@ -669,15 +669,17 @@ class Project:
             "absolute_id": self.absolute_id(record.id),
         }
 
-    def document_path(self, kind: str, record: Model) -> Path:
-        """Output path of a record's document, by the kind's template for its part."""
+    def document_path(self, kind: str, record: Model, part: str | None = None) -> Path:
+        """Output path of a record's document, by the kind's template for its part; without
+        `part`, the part the record has in the project's section of the kind."""
         spec = self.registry.kinds[kind]
         section = self.sections.get(kind)
-        part = (
-            "core_document"
-            if section is not None and section.core is record
-            else "records"
-        )
+        if part is None:
+            part = (
+                "core_document"
+                if section is not None and section.core is record
+                else "records"
+            )
         return output_path_for(self.root, spec.folder, record, spec.template(part))
 
     def resolved_refs(self, record: Model) -> list[str]:

@@ -8,6 +8,7 @@ formatters:
   none: chancellor.formatting:NoneFormatter
 linters:
   none: chancellor.linting:NoneLinter
+  shell: chancellor.linting:ShellLinter
 config_loaders:
   data_file: chancellor.config:DataTreeLoader
 version_schemes:

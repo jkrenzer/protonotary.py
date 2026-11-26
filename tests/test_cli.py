@@ -89,7 +89,7 @@ def test_invalid_input_exits_2(cli, project_dir: Path) -> None:
 
 @pytest.mark.usefixtures("project_dir")
 def test_lint_without_linter_exits_1(cli) -> None:
-    code, _, err = cli("lint")
+    code, _, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
     assert code == ExitCode.CONFIG and "No linter set" in err
 
 
@@ -112,17 +112,19 @@ def test_lint_problems_exit_5(cli, project_dir: Path) -> None:
             d["config"]["chancellor"].update(linter={"type": "extprov.strict"}),
         ),
     )
-    code, out, _ = cli("lint")
+    code, out, _ = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
     assert code == ExitCode.LINT and "finding" in out
 
 
 def test_unknown_linter_type_lists_available(cli, project_dir: Path) -> None:
     edit(
         project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(linter={"type": "builtin.shell"}),
+        lambda d: d["config"]["chancellor"].update(
+            linter={"type": "builtin.pymarkdown"}
+        ),
     )
-    code, _, err = cli("lint")
-    assert code == ExitCode.CONFIG and "available: builtin.none" in err
+    code, _, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
+    assert code == ExitCode.CONFIG and "available: builtin.none, builtin.shell" in err
 
 
 @pytest.mark.usefixtures("project_dir")
@@ -290,7 +292,7 @@ def test_formatter_and_linter_by_import_path(cli, project_dir: Path) -> None:
     assert cli("build")[0] == 0
     text = (project_dir / "arch/decisions/D0001-yaml-storage.md").read_text("utf-8")
     assert "## CONTEXT" in text
-    code, out, _ = cli("lint")
+    code, out, _ = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
     assert code == ExitCode.LINT and "from file" in out
     module.write_text(FORMATTER.replace("text.upper()", "text.lower()"), "utf-8")
     code, out, _ = cli("explain", "D0001")

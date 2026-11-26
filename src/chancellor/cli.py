@@ -10,6 +10,7 @@ import json
 import logging
 import sys
 import traceback
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
@@ -18,7 +19,7 @@ import typer
 from pydantic import ValidationError
 
 from . import __version__
-from .api import LintContext, ProviderManifest
+from .api import LintContext, Linter, LintResult, ProviderManifest
 from .build import explain as explain_record
 from .build import run as run_build
 from .config import config_model, parse_overrides
@@ -36,6 +37,7 @@ from .lock import Lock
 from .paths import template_suffix
 from .project import Project, config_class
 from .rendering import render_document
+from .write import scratch_file
 from .yamlio import parse as parse_yaml
 
 EPILOG = "\b\nExit codes:\n" + EXIT_CODE_HELP
@@ -170,30 +172,42 @@ def _read_input(source: Path) -> Any:
     return parse_yaml(text, str(source))
 
 
-@app.command("render", epilog=EPILOG)
-def render_command(
-    ctx: typer.Context,
-    kind: Annotated[
-        str,
-        typer.Argument(
-            help="Kind or alias: decisions (adr), requirements (arr), specifications (asr), "
-            "adr-core, arr-core, asr-core, or a provider's kind."
-        ),
-    ],
-    source: Annotated[
-        Path,
-        typer.Argument(
-            metavar="INPUT", help="YAML mapping with the record; '-' reads stdin."
-        ),
-    ],
-) -> None:
-    """Validate one record and print its document to stdout; nothing is written.
+KindArgument = Annotated[
+    str,
+    typer.Argument(
+        help="Kind or alias: decisions (adr), requirements (arr), specifications (asr), "
+        "adr-core, arr-core, asr-core, or a provider's kind."
+    ),
+]
+InputArgument = Annotated[
+    Path,
+    typer.Argument(
+        metavar="INPUT", help="YAML mapping with the record; '-' reads stdin."
+    ),
+]
 
-    Without a data file the built-in defaults apply. A core document's index is generated
-    from the project's records of that kind, if a project is found.
 
-    Exit codes: 0 success, 1 configuration error, 2 invalid input, 6 internal error.
-    """
+@dataclass(frozen=True)
+class _Rendered:
+    """One record's document, rendered in memory."""
+
+    project: Project
+    kind: str
+    part: str
+    record: Any
+    text: str
+
+    def lint(self) -> LintResult:
+        """Run the configured linter on the document, in a temporary file named like the
+        document, outside the project (0.1.0:R0018)."""
+        linter = _linter(self.project)
+        name = self.project.document_path(self.kind, self.record, self.part).name
+        with scratch_file(name, self.text.encode("utf-8")) as path:
+            return linter.lint([path], LintContext(root=self.project.root))
+
+
+def _render(ctx: typer.Context, kind: str, source: Path) -> _Rendered:
+    """Validate one record from `source` and render its document; nothing is written."""
     project = _load(ctx, require_data=False)
     spec, part = project.registry.lookup(kind)
     model = spec.model_for(part)
@@ -208,19 +222,74 @@ def render_command(
             section.records if section else [],
             suffix=template_suffix(spec.templates.records),
         )
-    typer.echo(
-        render_document(
-            record,
-            spec.template(part),
-            registry=project.registry,
-            formatter=project.formatter(),
-            context=project.format_context(),
-            data_hash=data_hash(record),
-            refs=project.ref_context(record),
-            extras=project.template_extras(record),
-        ),
-        nl=False,
+    text = render_document(
+        record,
+        spec.template(part),
+        registry=project.registry,
+        formatter=project.formatter(),
+        context=project.format_context(),
+        data_hash=data_hash(record),
+        refs=project.ref_context(record),
+        extras=project.template_extras(record),
     )
+    return _Rendered(project, spec.name, part, record, text)
+
+
+def _echo_raw(text: str, *, err: bool = False) -> None:
+    """Print `text` as it is, ending it with a newline if it lacks one."""
+    if text:
+        typer.echo(text, nl=not text.endswith("\n"), err=err)
+
+
+@app.command("render", epilog=EPILOG)
+def render_command(
+    ctx: typer.Context,
+    kind: KindArgument,
+    source: InputArgument,
+    lint_document: Annotated[
+        bool,
+        typer.Option(
+            "--lint",
+            help="Print the document only if the configured linter finds nothing; "
+            "otherwise print the findings to stderr and exit 5.",
+        ),
+    ] = False,
+) -> None:
+    """Validate one record and print its document to stdout; nothing is written.
+
+    Without a data file the built-in defaults apply. A core document's index is generated
+    from the project's records of that kind, if a project is found. With --lint, the
+    configured linter checks the document in a temporary file named like the document, and
+    stdout carries the document or nothing.
+
+    Exit codes: 0 success, 1 configuration error (including no linter set under --lint),
+    2 invalid input, 5 the linter reported problems, 6 internal error.
+    """
+    rendered = _render(ctx, kind, source)
+    if lint_document:
+        result = rendered.lint()
+        _echo_raw(result.output, err=True)
+        if result.problems:
+            raise ResultCode(ExitCode.LINT)
+    typer.echo(rendered.text, nl=False)
+
+
+@app.command(epilog=EPILOG)
+def lint(ctx: typer.Context, kind: KindArgument, source: InputArgument) -> None:
+    """Lint one record's document, rendered like render, and print the findings to stdout.
+
+    The record is validated and rendered as by render; nothing is written. The configured
+    linter (config/chancellor/linter) checks the document in a temporary file named like the
+    document. stdout carries the linter's output only when it reports problems; a clean
+    run's output goes to stderr.
+
+    Exit codes: 0 no problems, 1 configuration error (including no linter set), 2 invalid
+    input, 5 the linter reported problems, 6 internal error.
+    """
+    result = _render(ctx, kind, source).lint()
+    _echo_raw(result.output, err=not result.problems)
+    if result.problems:
+        raise ResultCode(ExitCode.LINT)
 
 
 @app.command(epilog=EPILOG)
@@ -390,31 +459,14 @@ def doctor(ctx: typer.Context) -> None:
         raise ResultCode(ExitCode.INPUT)
 
 
-@app.command(epilog=EPILOG)
-def lint(
-    ctx: typer.Context,
-    paths: Annotated[
-        list[Path] | None,
-        typer.Argument(help="Files to check; default: what the linter decides."),
-    ] = None,
-) -> None:
-    """Run the configured linter (config/chancellor/linter).
-
-    Exit codes: 0 no problems, 1 configuration error (including no linter set), 5 the linter
-    reported problems, 6 internal error.
-    """
-    project = _load(ctx, require_data=False)
+def _linter(project: Project) -> Linter:
+    """The configured linter (config/chancellor/linter), built from its arguments."""
     ref = project.config.linter
     linter_type = project.type_class("linters", ref.type)
     try:
-        linter = linter_type(**ref.arguments())
+        return linter_type(**ref.arguments())
     except ValidationError as exc:
         raise ConfigError(f"Invalid arguments for linter {ref.type}: {exc}") from exc
-    result = linter.lint(paths or [], LintContext(root=project.root))
-    if result.output:
-        typer.echo(result.output, nl=not result.output.endswith("\n"))
-    if result.problems:
-        raise ResultCode(ExitCode.LINT)
 
 
 USAGE_EXIT = 2

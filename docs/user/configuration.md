@@ -88,6 +88,35 @@ show the current record of that ID.
 Templates see the record-set version as `meta.version` and each record's absolute ID as
 `absolute_id`. A change of the version or of the format rebuilds every document.
 
+(formatter-and-linter)=
+
+## Formatter and linter
+
+`config/chancellor/formatter` shapes every rendered document: `builtin.mdformat` (the default, at
+`wrap_width`), `builtin.none`, or a provider's type. `config/chancellor/linter` checks documents for
+`lint` and `render --lint`. A linter only reports findings; it never changes a file. A tool that can
+also repair is configured as a formatter for that.
+
+The default linter `builtin.none` makes `lint` fail with "No linter set". `builtin.shell` runs a
+command of the project:
+
+```yaml
+config:
+  chancellor:
+    linter:
+      type: builtin.shell
+      command: [pymarkdown, scan]   # an argv list, run without a shell
+      input: paths                  # or stdin
+      timeout: 60                   # whole seconds; unset waits
+```
+
+The command runs in the project root. `lint` and `render --lint` hand it the rendered document as a
+temporary file outside the project, named like the document. With `input: paths`, the file to check
+is appended to the command. With `input: stdin`, the command reads the file's content on stdin. Exit
+status 0 means no findings, any other status means findings (exit 5). The command's stdout and
+stderr together are the findings. A command that cannot be started or does not finish in time is a
+configuration error (exit 1).
+
 ## Looking into problems with the data file
 
 Chancellor reads every top-level section of the data tree. Sections it does not own, such as another
