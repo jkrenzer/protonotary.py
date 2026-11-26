@@ -202,7 +202,10 @@ comes from:
 - **An installed distribution:** its exact version string. No degradation.
 - **An editable install** (`pip install -e`, `poetry install`): its version plus a digest of all its
   package's files. No degradation while every file can be hashed; a compiled extension or an
-  unreadable file makes it an `editable-install` degradation.
+  unreadable file makes it an `editable-install` degradation. The version counts by its release part
+  only: a development build's `.devN` and local `+g<commit>` segments, which dynamic versioning
+  changes with every commit, are left out, because the digest already catches every code change.
+  `0.1.1.dev3+g9f2c1ab` counts as `0.1.1`.
 - **A file in the project, or a module no distribution owns:** a digest of its source and of every
   module it imports. No degradation.
 - **Code whose imports cannot all be followed:** a digest of what could be followed, and an
@@ -219,4 +222,6 @@ on degradations.
 The renderer's own fingerprint covers chancellor's version (and its source, in an editable install),
 the Python version, and the installed versions of the libraries that shape the output. So the same
 digest means the same bytes from the same input; `build --strict` fails only where that cannot be
-guaranteed. Files that code reads while it runs are outside every fingerprint.
+guaranteed. Files that code reads while it runs are outside every fingerprint. The lock's `renderer`
+field records chancellor's version by its release part too, so committing does not make a lock
+stale.

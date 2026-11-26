@@ -13,9 +13,10 @@ parts, each stored in the lock so `explain` can name the one that moved:
 - `templates`: source strings of every template reachable from the document's;
 - `meta`: the record-set version and the absolute-ID format, which templates can show;
 - `config`: the digest of the whole validated `config/chancellor`;
-- `api`: the data-tree format version and the renderer fingerprint: chancellor's version (plus
-  its source digest in an editable install), the Python implementation and version, and the
-  installed versions of every distribution that shapes the output (0.1.0:D0017);
+- `api`: the data-tree format version and the renderer fingerprint: chancellor's version (in an
+  editable install its release part plus its source digest), the Python implementation and
+  version, and the installed versions of every distribution that shapes the output
+  (0.1.0:D0017);
 - `providers`: the same for every document (0.1.0:D0018): the resolved provider set and every
   fingerprint of the build (providers, root model, model overrides, import-path code, the
   kinds' schema digests). Any change rebuilds everything chancellor owns.
@@ -32,19 +33,25 @@ from typing import Any
 from . import providers
 from .api import Degradation, Generated, Model, marked_fields
 from .canonical import digest_of
-from .codeload import source_digest
+from .codeload import release_version, source_digest
 from .config import DATA_API_VERSION
 from .project import Project
 
 PARTS = ("data", "refs", "files", "templates", "meta", "config", "api", "providers")
 
 
-def renderer_version() -> str:
-    """Chancellor's own version string, recorded unchanged."""
+def installed_version() -> str:
+    """Chancellor's installed version string, as its metadata gives it."""
     try:
         return version("chancellor")
     except PackageNotFoundError:
         return "unknown"
+
+
+def renderer_version() -> str:
+    """Chancellor's version as the lock's `renderer` records it: its release part, so a
+    development commit does not make the lock stale (0.1.0:D0015)."""
+    return release_version(installed_version())
 
 
 OUTPUT_DISTRIBUTIONS = (
@@ -64,10 +71,14 @@ def renderer_fingerprint() -> str:
     """What the `api` part records about the code that ran (0.1.0:D0017: same digest, same
     bytes): chancellor's version, plus its source digest when it is an editable install;
     the Python implementation and version; the installed versions of every distribution that
-    shapes the output and of their requirements."""
-    version_string = renderer_version()
+    shapes the output and of their requirements. Next to the source digest, the version counts
+    by its release part; without one, the full version is all that names the code."""
     if providers.distribution_info("chancellor")[1]:
-        version_string += f" source {source_digest(files('chancellor'))}"
+        version_string = (
+            f"{renderer_version()} source {source_digest(files('chancellor'))}"
+        )
+    else:
+        version_string = installed_version()
     python = f"{platform.python_implementation()} {sys.version_info[0]}.{sys.version_info[1]}"
     return digest_of(
         {

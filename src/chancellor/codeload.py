@@ -13,6 +13,7 @@ import importlib
 import importlib.machinery
 import importlib.util
 import json
+import re
 import sys
 from dataclasses import dataclass
 from importlib.metadata import (
@@ -25,6 +26,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from packaging.version import InvalidVersion, Version
 from pydantic import BaseModel
 
 from .api import Degradation
@@ -47,6 +49,29 @@ def distribution_info(name: str) -> tuple[str | None, bool]:
         except (ValueError, AttributeError):
             editable = False
     return dist.version, editable
+
+
+_DEV_SEGMENT = re.compile(r"\.dev\d+$")
+
+
+def release_version(text: str) -> str:
+    """The release part of a version: without its dev (`.devN`) and local (`+g<commit>`)
+    segments (0.1.0:D0015, 0.1.0:D0017).
+
+    Dynamic versioning gives every development commit its own version, `0.1.1.dev3+g9f2c1ab`.
+    Recorded next to a source digest, which catches every code change anyway, the release part
+    keeps the lock the same between two tagged releases. It is the release the build leads to,
+    not the last one tagged: `0.1.0a3.dev2` gives `0.1.0a3`. Only the installed metadata is
+    read, so it works the same for a wheel and a checkout. Text that is no PEP 440 version is
+    returned unchanged; so is a version without either segment.
+    """
+    try:
+        parsed = Version(text)
+    except InvalidVersion:
+        return text
+    if parsed.dev is None and parsed.local is None:
+        return text
+    return _DEV_SEGMENT.sub("", parsed.public)
 
 
 def load_file_module(path: Path, namespace: str) -> tuple[ModuleType, bytes]:
@@ -228,9 +253,9 @@ def code_fingerprint(
     """Fingerprint of `module` by where its code comes from (0.1.0:D0031, 0.1.0:D0005, 0.1.0:D0021).
 
     - A module of an installed distribution: the distribution's exact version string; when the
-      install is editable, also a source digest of its top-level package. Only an editable
-      install whose source cannot be digested completely records an `editable-install`
-      degradation (0.1.0:D0017).
+      install is editable, its release part and a source digest of its top-level package. Only
+      an editable install whose source cannot be digested completely records an
+      `editable-install` degradation (0.1.0:D0017).
     - Any other module: the digest of its own source and of every module it imports, found
       statically and without executing anything. The walk stops at the standard library, at
       installed distributions (which contribute their fingerprint) and at chancellor itself
@@ -333,6 +358,8 @@ class _Closure:
         version, editable = distribution_info(dist)
         value = f"version:{version}"
         if editable:
+            # The source digest names the code; the version counts by its release part.
+            value = f"version:{release_version(version) if version else version}"
             location = _package_location(_find_spec(top))
             tree = tree_digest(location) if location is not None else None
             if tree is not None:

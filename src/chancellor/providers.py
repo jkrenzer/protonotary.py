@@ -6,7 +6,8 @@
 
 All three produce a `ManifestProvider` from a manifest; only the fingerprint rule and the way
 modules are imported differ. A code provider (built-in, plugin) is fingerprinted by its
-distribution's version string, compared exactly. A local provider is declarative and
+distribution's version string, compared exactly; an editable install by the version's release
+part and its source digest. A local provider is declarative and
 fingerprinted by a digest over its manifest, its template sources and any module it loads
 from its own folder.
 """
@@ -46,6 +47,7 @@ from .codeload import (
     code_fingerprint,
     distribution_info,
     load_file_module,
+    release_version,
     source_digest,
     tree_digest,
 )
@@ -179,8 +181,9 @@ class ManifestProvider(Provider):
                 else False
             )
             if editable and self.source_root is not None:
-                # An editable install keeps its version across edits; the source decides.
-                return f"{version} source {source_digest(self.source_root)}"
+                # An editable install keeps its version across edits; the source decides, and
+                # the version counts by its release part (0.1.0:D0017).
+                return f"{release_version(version)} source {source_digest(self.source_root)}"
             return version
         return digest_of(
             {
