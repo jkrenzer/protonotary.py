@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:7b8694b06c03d4f3a37d0c03288d8c7aeb049a00d96e92449dccfef3524aa324
+data_hash: c1:sha256:ef6fba9551d53fce02a4c25859369eaf69e782dfe37c86e3353d5e61d9dc179a
 ---
 
 ## Context
@@ -28,16 +28,24 @@ them lets code change output unnoticed.
 
 ## Decision
 
-- A module of an installed distribution is fingerprinted by the distribution's exact version string.
-- In an editable install, the fingerprint is the version plus a source digest of the top-level
-  package; the build records an `editable-install` degradation only when that source digest is
-  incomplete (D0017).
+- A module of an installed distribution is fingerprinted by the distribution's version string; a
+  development version (`.devN`, local `+g<hash>`) of a non-editable installed distribution, such as
+  a development wheel, keeps its full version, because nothing else identifies its code.
+- In an editable install, the fingerprint is the version, reduced to the release it leads to, plus a
+  source digest of the top-level package; the build records an `editable-install` degradation only
+  when that source digest is incomplete (D0017).
 - Any other module is fingerprinted by the digest of its own source and every module it imports,
   found statically without executing anything; the walk stops at the standard library, at installed
   distributions and at chancellor itself.
 - An import that cannot be resolved, or whose name is computed, records an `unfingerprinted-code`
   degradation; an optional import guarded by `except ImportError` that does not resolve is recorded
   as absent.
+- Where a source digest sits next to a version, the recorded version is the version stripped of its
+  `.devN` and local `+<label>` parts, which is the release the build leads to
+  (`0.1.0a3.dev2+g1a2b3c` is recorded as `0.1.0a3`), not the last tagged release, because a wheel
+  cannot see tags. This applies to the lock's `renderer`, to editable installs, to code providers
+  including third-party plugins and to distributions in code closures. Changes between releases are
+  covered by the source digest, so the lock stays stable across development commits (D0015).
 
 ## Alternatives Considered
 

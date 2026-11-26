@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a34508c9d1868083924ce62662caa31a0c1563718406693b1ae6db4d3ce4caf4
+data_hash: c1:sha256:6a60b8fec09755ea05eb3ce58ad5ab2fe748f3c34144672d882927ac728108a6
 ---
 
 ## Context
@@ -58,9 +58,10 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 - The lock is JSON with sorted keys and two-space indentation, ending with a newline.
 - In a write transaction the lock file is written last (S0012).
 - `_api` is `{kind: chancellor_lock, version: "2.0.0"}`; the format version is SemVer (D0041).
-- `renderer` is chancellor's distribution version, `chancellor.__version__` unchanged, PEP 440
-  development and local parts included; in an editable install the renderer fingerprint also carries
-  a digest of the package source (D0017, D0031).
+- `renderer` is chancellor's distribution version stripped of its `.devN` and local `+<label>`
+  parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the
+  renderer fingerprint also carries a digest of the package source, which covers changes between
+  releases (D0015, D0017, D0031).
 - `environment` holds the `api`, `config` and `providers` digests and the whole fingerprint map
   under `fingerprints`.
 - `providers` lists the resolved provider set: name, origin, type `code` or `declarative`,
