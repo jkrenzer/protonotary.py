@@ -1194,12 +1194,8 @@ records:
             degradations; its report, notes and problems, is its stdout, one finding per line
             (D0048).
           - >-
-            `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and
-            renders its document in memory, runs the configured linter on it and prints the
-            findings to stdout, with the linter's own output unchanged and only when it reports
-            problems; the output of a clean run goes to stderr; findings exit 5, and nothing of
-            the run enters the lock (D0048). Linting files on disk is open (maintainer's question
-            2, 2026-11-26).
+            `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its document in memory, runs the configured linter on it and prints the findings to stdout, with the linter's own output unchanged and only when it reports problems; the output of a clean run goes to stderr; findings exit 5, and nothing of the run enters the lock (D0048).
+          - '`lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no document exits 1 (D0048). Planned for 0.1.0a1.'
       - designation: Commands that write
         statements:
           - >-

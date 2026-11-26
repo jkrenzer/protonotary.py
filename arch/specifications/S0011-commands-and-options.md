@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:0b401ccc0dca554e5fb0fad6bf5dd5063342dfcb93fbb27c8df5677eec32fa1d
+data_hash: c1:sha256:3683e953f16bc2b2badfd3af3a25c633ec47cb267ac05ab0ec112f744d1a1987
 ---
 
 ## Context
@@ -81,8 +81,10 @@ D0039 puts them into one specification.
 - `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its
   document in memory, runs the configured linter on it and prints the findings to stdout, with the
   linter's own output unchanged and only when it reports problems; the output of a clean run goes to
-  stderr; findings exit 5, and nothing of the run enters the lock (D0048). Linting files on disk is
-  open (maintainer's question 2, 2026-11-26).
+  stderr; findings exit 5, and nothing of the run enters the lock (D0048).
+- `lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or
+  `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no
+  document exits 1 (D0048). Planned for 0.1.0a1.
 
 ### Commands that write
 

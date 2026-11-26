@@ -9,6 +9,7 @@ addressed_by:
   - D0048
   - S0011
   - D0049
+  - D0050
 short_title: Verbs and Agent Tools
 description: >-
   Scripts, task runners and agent configurations keep calling chancellor's verbs and agent tools by
@@ -23,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a31d1e26af31138ce9750e9aef4dacf0adb08d16011529da03eca6a2191eaee4
+data_hash: c1:sha256:4ee7ddd191c7cf4bdc9b992c71f18bf849deafcba81de344d09c2be6096f5948
 ---
 
 ## Context

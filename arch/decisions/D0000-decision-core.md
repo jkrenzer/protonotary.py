@@ -178,5 +178,8 @@ Following rules are to be applied to the content of a record:
 - [D0048: Stdout for Results Only](D0048-stdout-for-results-only.md): stdout carries only a
   command's documented results; progress, state, warnings and errors go to stderr, and a structured
   mode delivers both together.
-- [D0049: Build Output Streams](D0049-build-output-streams.md): Proposed: `build` prints each
-  document's status and the lock line to stdout and its degradations to stderr.
+- [D0049: Build Output Streams](D0049-build-output-streams.md): `build` prints each document's
+  status and the lock line to stdout and its degradations to stderr.
+- [D0050: Files Qualifying for lint --files](D0050-files-qualifying-for-lint-files.md):
+  `lint --files` accepts a path if it is the document of a record or of a lock entry, ignores lock
+  entries outside the project root, and exits 1 for any other or missing path.

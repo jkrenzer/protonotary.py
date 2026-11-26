@@ -5,31 +5,30 @@ addresses:
   - R0002
 short_title: Build Output Streams
 description: >-
-  Proposed: `build` prints each document's status and the lock line to stdout and its degradations
-  to stderr.
+  `build` prints each document's status and the lock line to stdout and its degradations to stderr.
 tags: []
 author: jkrenzer
 date: '2026-11-26'
-state: proposed
-version: 0.1.0
+state: accepted
+version: 1.0.0
 revisions:
-  - version: 0.1.0
+  - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:9b27c756aac0381bde6fe462a77069a4c5864da71344cbfb10dfc235e3dfd830
+data_hash: c1:sha256:c7c7431a9955d0970569e1bb6ff1e7f0fb215ec294926150c2b29b57446e28af
 ---
 
 ## Context
 
 D0048 keeps stdout for a command's results. `build` lists one line per document with its status and
-a line for the lock; degradations are warnings about the build. Whether degradations belong on
-stderr is open (maintainer's question 3, 2026-11-26).
+a line for the lock; degradations are warnings about the build. The maintainer decided on 2026-11-26
+that degradations go to stderr.
 
 ## Decision
 
-- Proposed: `build` prints one line per document, `status<TAB>path`, then `updated<TAB>path`
-  (`stale<TAB>path` under `--check`) when the lock changes, to stdout.
-- Proposed: warnings about untracked files and degradations go to stderr.
+- `build` prints one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path`
+  under `--check`) when the lock changes, to stdout.
+- warnings about untracked files and degradations go to stderr.
 
 ## Alternatives Considered
 

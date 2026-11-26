@@ -2060,25 +2060,20 @@ records:
       - R0002
     short_title: Build Output Streams
     description: >-
-      Proposed: `build` prints each document's status and the lock line to stdout and its
-      degradations to stderr.
+      `build` prints each document's status and the lock line to stdout and its degradations to stderr.
     author: jkrenzer
-    state: proposed
+    state: accepted
     revisions:
-      - version: 0.1.0
+      - version: 1.0.0
         date: 2026-11-26
         description: Initial record.
     context: >-
-      D0048 keeps stdout for a command's results. `build` lists one line per document with
-      its status and a line for the lock; degradations are warnings about the build. Whether
-      degradations belong on stderr is open (maintainer's question 3, 2026-11-26).
+      D0048 keeps stdout for a command's results. `build` lists one line per document with its status and a line for the lock; degradations are warnings about the build. The maintainer decided on 2026-11-26 that degradations go to stderr.
     decision:
       - >-
-        Proposed: `build` prints one line per document, `status<TAB>path`, then
-        `updated<TAB>path` (`stale<TAB>path` under `--check`) when the lock changes, to
-        stdout.
+        `build` prints one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path` under `--check`) when the lock changes, to stdout.
       - >-
-        Proposed: warnings about untracked files and degradations go to stderr.
+        warnings about untracked files and degradations go to stderr.
     alternatives:
       - >-
         Degradations as part of the stdout report: not proposed, because a caller processing
@@ -2090,4 +2085,33 @@ records:
     references:
       - designation: Related decision
         pointers:
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
+  - title: Select the Files of lint --files by Their Documents
+    id: D0050
+    addresses:
+      - R0002
+    short_title: Files Qualifying for lint --files
+    description: >-
+      `lint --files` accepts a path if it is the document of a record or of a lock entry, ignores lock entries outside the project root, and exits 1 for any other or missing path.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-11-26
+        description: Initial record.
+    context: >-
+      `lint --files` (S0011) lints files on disk with the configured linter, which is project-wide; the paths given decide what is linted. The maintainer confirmed the rule below on 2026-11-26.
+    decision:
+      - A path qualifies if it is the document of a record or of a lock entry; documents that only the lock knows count.
+      - Lock entries that point outside the project root are ignored.
+      - Any other path, and a path that does not exist, makes the command exit 1 with a message.
+    alternatives:
+      - 'Select the files by file extension or by the kind of a folder: not proposed, because the lock and the records already say which files are documents.'
+    consequences:
+      - A file that is not a built document cannot be linted through chancellor.
+      - Orphaned documents that are still in the lock can be linted.
+    references:
+      - designation: Related records
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
           - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'

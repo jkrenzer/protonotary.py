@@ -97,7 +97,7 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
   - title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
     id: R0002
-    addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049]
+    addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049, D0050]
     short_title: Verbs and Agent Tools
     description: >-
       Scripts, task runners and agent configurations keep calling chancellor's verbs and
