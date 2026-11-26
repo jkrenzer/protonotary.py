@@ -75,6 +75,18 @@ jobs:
           poetry build --format wheel
           poetry run pip install dist/*.whl
 
+      # The version in the wheel's file name is the one the build produced; the installed CLI
+      # must report exactly that one.
+      - name: Check the version the CLI reports
+        run: |
+          built=$(basename dist/*.whl | cut -d- -f2)
+          reported=$(poetry run chancellor --version)
+          echo "built: $built, chancellor --version: $reported"
+          if [ "$reported" != "$built" ]; then
+            echo "::error::chancellor --version reports $reported, the wheel is $built."
+            exit 1
+          fi
+
       - name: Run tests against the wheel
         run: |
           poetry run python -c "import chancellor, sys; sys.exit('chancellor imported from the checkout' if '/src/' in chancellor.__file__ else 0)"
