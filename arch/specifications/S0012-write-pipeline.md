@@ -1,0 +1,160 @@
+---
+title: 'Write Pipeline: State Tree, Journal, Apply and Recover'
+id: S0012
+addresses:
+  - R0025
+short_title: Write Pipeline
+description: >-
+  How chancellor applies a change set to the project as a journalled transaction with backups, how
+  it settles an interrupted one, and how writers take turns.
+tags: []
+author: jkrenzer
+date: '2026-11-25'
+state: accepted
+version: 1.0.0
+revisions:
+  - version: 1.0.0
+    date: '2026-11-25'
+    description: Initial record.
+data_hash: c1:sha256:31d9e46dd71424c8b8ac75d7f34435fb2d096d8de21d43f38179d8e8a7768b25
+---
+
+## Context
+
+Every file chancellor writes into the project goes through `apply` (D0023): built documents, the
+lock, the snapshot, later data write-back and generated models. D0046 makes each apply a recoverable
+transaction.
+
+## Subject
+
+- The state tree, the journal, `apply`, `recover`, the write lock and their exit codes.
+- Excluded: the MCP authority tiers and tools, which are specified with the MCP server.
+
+## Terms
+
+- Change set: the ordered operations of one write, `write <path> <bytes>` or `delete <path>`, each
+  with its base, the digest of the file when planned or `absent`.
+- Proposal: a change set saved in the state tree with its staged bytes, under an ID.
+- Transaction: one run of `apply` over a change set, with an ID `<UTC yyyymmddThhmmssZ>-<6 hex>`.
+- Backup: the bytes a transaction replaces or deletes, saved before the change.
+- Journal: a file of JSON lines per transaction recording its progress.
+- Write lock: a file proving that one process is applying.
+
+## Specification
+
+### State tree
+
+- The state tree is `.chancellor/` at the project root; `config/chancellor/state` moves it, confined
+  to the root like `lock`; the key is a layout key.
+- It holds `.gitignore` with `*`, `write.lock` while a transaction runs, `proposals/<id>/` with
+  `change-set.json` and the staged files, and `tx/<id>/` with `journal.ndjson` and `backup/`.
+- It is never scanned for data, never reported by `doctor` as untracked, never part of a digest, and
+  refused as a kind folder, `lock` or `snapshot` path (exit 1).
+
+### Journal
+
+- One JSON object per line, UTF-8, LF; each line is flushed to disk before the step it announces or
+  after the step it confirms.
+- Fields: `v` (format version 1), `tx`, `seq`, `ts`, `event` (`begin`, `backup`, `done`, `commit`,
+  `rollback`, `restored`, `end`), `op` (`write` or `delete`), `path`, `before` and `after` digests;
+  `begin` also carries the whole change set and `command`, `pid`, `host` and `version`.
+- A transaction without a journal or ending in `end` is closed; `begin` without `commit` is open;
+  `commit` without `end` is committed; `rollback` without `end` is rolling back. Every state but
+  closed is an incomplete journal.
+
+### Apply
+
+- Apply creates `write.lock` exclusively, with pid, host, command, transaction ID and start time,
+  and holds it for the transaction only.
+- It refuses with exit 7 while any journal is incomplete, and when any target's current digest
+  differs from its base, before a byte is written.
+- It journals `begin`, then applies documents and the snapshot, then deletes, then the lock file
+  last.
+- Before each change it backs up the current file (hard link, else copy) and journals `backup`; a
+  write goes to a temporary file in the target folder, is flushed and renamed onto the target, and
+  the folder is flushed on POSIX; a delete renames the target into the backup; each is journalled
+  `done`.
+- On success it journals `commit`, removes the proposal, keeps the backups of the last three
+  transactions, and journals `end`.
+- On failure it rolls back at once and exits 6; if the rollback fails too, the journal stays open
+  and the message names `chancellor recover`.
+- Each file changes atomically; the change set is all or nothing by rollback, and a reader may
+  briefly see a mix of old and new files.
+- Files are written as UTF-8 with LF; an existing file's newline style is not kept.
+- On Windows a rename onto a file held open is retried a few times, then the transaction fails and
+  rolls back.
+
+### Recover
+
+- `recover` settles every transaction with an incomplete journal.
+- An open or rolling-back transaction is rolled back: each `done` in reverse order is restored when
+  the target still has its `after` digest; a target changed since is kept, the backup is copied
+  beside it as `<name>.chancellor-backup`, and `recover` exits 1 at the end, naming the kept files.
+- A committed transaction only has its clean-up finished.
+- After a successful roll-back `recover` reports what it restored and exits 0; when a roll-back
+  fails, the journal stays open and `recover` exits 1.
+- A write lock with no open journal, or whose process is gone on this host, is removed; a lock from
+  another host needs `recover --break-lock`.
+- `recover` never rolls forward; `build` redoes the work.
+- `recover --check` reports what recovery would do and exits 3 if it would do anything.
+- While a journal is incomplete, reading commands warn, `doctor` reports a problem (exit 1), and
+  writing commands and `build --check` refuse with exit 7.
+
+### Writers and the server
+
+- The write lock covers one transaction; a long-running server never holds it while idle.
+- A held lock refuses at once with exit 7, or an error result naming the holder over MCP.
+- The lock is an exclusively created file checked by pid, not an operating-system advisory lock.
+- The server loads data, configuration and lock again for each tool call.
+- A proposal is applied only while its bases still hold, so a proposal older than a later build is
+  refused, not merged.
+- The pipeline's state lives on an object owned by the project or the server, never in module
+  globals.
+
+### Exit codes
+
+- 0: `recover` rolled back every interrupted transaction and reported what it restored.
+- 7: write blocked, nothing was written: the write lock is held, a journal is incomplete, or a base
+  changed (S0005).
+- 6: an I/O failure during apply, rolled back or not; the message names `recover` when needed.
+- 1: the state tree path is misconfigured, or `recover` kept a changed file or failed to roll back.
+- 3: `recover --check` or `apply --check` would change something.
+
+### Data write-back
+
+- A data-file change is a `write` operation with its base, in the same change set as the documents
+  it re-renders.
+- Target files and round-trip rules are those of S0002, "Writing data".
+- A new record is inserted in ID order within its kind section, its fields in model order;
+  `model_save` decides the values (D0045).
+
+### Test seams
+
+- File access goes through a store interface with a real and an in-memory implementation; a wrapper
+  fails the n-th operation.
+- A failure at every step of a five-file change set leaves the old tree or the new one byte for byte
+  after rollback; so does `recover` after a journal cut off after any line.
+
+## Conformance
+
+- Tests with the failing store over every step of a change set, and `recover` after a truncated
+  journal.
+
+## References and Links
+
+- **Governing decisions**:
+  - [D0023: One Write Path](../decisions/D0023-one-write-path.md)
+  - [D0046: Journalled Write Transactions](../decisions/D0046-journalled-write-transactions.md)
+  - [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+- **Related specifications**:
+  - [S0002: Project Data Tree](S0002-project-data-tree.md)
+  - [S0005: Exit Codes](S0005-exit-codes.md)
+  - [S0006: Lock File](S0006-lock-file.md)
+  - [S0011: Commands and Options](S0011-commands-and-options.md)
+
+## Notes
+
+The state tree, journal, apply, recover and the write lock are planned for 0.1.0a1; proposals, the
+server rules and data write-back for 0.1.0a2. For 0.1.0a2: the pipeline writes every file with LF,
+but write-back of data files must keep comments, order, quoting (S0002); decide whether data files
+keep their newline style or write-back normalizes to LF.

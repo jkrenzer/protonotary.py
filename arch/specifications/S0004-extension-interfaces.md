@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0480745c3733834ce0b3a3a72d60eb5d2dfed94750ddf0698bda486834fbbb63
+data_hash: c1:sha256:84d440d653b2408532acb229683d9fed4c580f1bb4b4da25a44fb4460003b696
 ---
 
 ## Context
@@ -53,8 +53,7 @@ Consumers extend chancellor by subclassing; the built-in types implement the sam
 - `ProjectModel`, `ApiTree`, `ConfigTree`, `MetaTree`, `MetaInfo`, `ChancellorConfig`,
   `VersioningConfig`, `KindConfig` and `Section` are public bases a supplied root model inherits
   from, with every field and its default (D0030, D0036).
-- A `ConfigLoader` is constructed with a `LoaderContext` and its configured arguments.
-  - Note: proposed in D0034.
+- A `ConfigLoader` is constructed with a `LoaderContext` and its configured arguments (D0034).
 - A `VersionScheme` parses and orders versions; the built-in schemes are `semver`, `pep440` (through
   the `packaging` library) and `free`, and providers may contribute more (S0008).
 
@@ -124,4 +123,5 @@ The hook names are recorded in D0024.
 
 ## Notes
 
-None.
+Planned additions: an extension point for template filters and tests, and a per-kind `formatter`
+key. Until then the template helpers are built in only (D0045).

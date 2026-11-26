@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:cdb5c91f84cf8b67568d17ee9593fb07e68961a585596d4fc98bea339b641b7f
+data_hash: c1:sha256:0b401ccc0dca554e5fb0fad6bf5dd5063342dfcb93fbb27c8df5677eec32fa1d
 ---
 
 ## Context
@@ -45,8 +45,15 @@ D0039 puts them into one specification.
 - Every writing command takes `--check`: it then writes nothing, lists what it would change and
   exits 3 if anything would change (D0040).
 - No command takes `--dry-run` or `--write`.
-- A command that writes nothing takes no `--check`.
+- Which commands take `--check` follows from their effect class: `write` and `destructive` commands
+  take it, `read` and `stage` commands do not (D0047).
+- Each command has an effect class (D0047): `render`, `schema`, `hash`, `providers`, `explain`,
+  `doctor`, `lint` and `proposals` are `read`; `propose` is `stage`; `build`, `apply` and `recover`
+  are `write`; `proposals --discard` and `recover --break-lock` are `destructive`, so they take
+  `--check` as well.
 - Each command's help states its arguments, its options and the exit codes it can return (S0005).
+- stdout carries only a command's results as stated here; progress, state, warnings and errors go to
+  stderr (D0048).
 
 ### Global options
 
@@ -59,17 +66,23 @@ D0039 puts them into one specification.
 
 ### Commands that write nothing
 
-- `render <kind> <INPUT>`: validates one record, read from a YAML file or from stdin for `-`, and
-  prints its document to stdout; `<kind>` is a kind, an alias or a provider's kind.
+- `render <kind> <INPUT> [--lint]`: validates one record, read from a YAML file or from stdin for
+  `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a provider's kind. With
+  `--lint` it prints the document only if the configured linter finds nothing; otherwise stdout
+  stays empty, the findings go to stderr and it exits 5 (D0048).
 - `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`, `provider` or
   `lock` (D0026).
 - `hash [<id>...]`: prints the data hash of the named records, of all records without an ID (D0026).
 - `providers`: lists the loaded providers in load order with name, origin, type, fingerprint and
   kinds.
 - `explain <id>`: names the digest parts of a record's documents that moved since the lock.
-- `doctor`: checks the project: declared providers, sections, wrap width, outputs and degradations.
-- `lint [<path>...]`: runs the configured linter on the paths, or on what the linter decides without
-  paths.
+- `doctor`: checks the project: declared providers, sections, wrap width, outputs and degradations;
+  its report, notes and problems, is its stdout, one finding per line (D0048).
+- `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its
+  document in memory, runs the configured linter on it and prints the findings to stdout, with the
+  linter's own output unchanged and only when it reports problems; the output of a clean run goes to
+  stderr; findings exit 5, and nothing of the run enters the lock (D0048). Linting files on disk is
+  open (maintainer's question 2, 2026-11-26).
 
 ### Commands that write
 
@@ -83,10 +96,21 @@ D0039 puts them into one specification.
 
 Not implemented yet; their arguments and options are not specified until they are designed.
 
-- `serve`: starts the MCP server (R0002).
-- `propose`, `apply` and `recover`: the staged write path (D0023); whether they are commands awaits
-  the pipeline specification.
+- `serve`: starts the MCP server from the installed command with the nine agent tools under their
+  existing names and arguments and a generic `render_record` tool for any registered kind; authority
+  flags decide which tools appear; the pydantic-ai toolset sits behind an optional extra and is
+  never imported at module level (R0002).
+- `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back;
+  `--break-lock` removes a write lock from another host (S0012). Planned for 0.1.0a1.
+- `propose`: stages a change set in the state tree and writes no project file; effect class `stage`,
+  no `--check`. Planned for 0.1.0a2.
+- `apply [<id>] [--check]`: applies a staged proposal while its bases hold. Planned for 0.1.0a2.
+- `proposals [--discard <id> [--check]]`: lists staged proposals, or discards one; discarding is
+  `destructive`. Planned for 0.1.0a2.
 - `model generate`: generates record models, in the `[schema]` extra (R0017, D0007).
+- A structured mode, with options such as `--json-output` and `--json-input`, delivers results,
+  messages and state in one documented data structure, rendered documents with their findings
+  included (D0048); its release is not planned yet.
 - A planned command that writes follows the general rules, `--check` included.
 
 ## Conformance
@@ -101,8 +125,12 @@ Not implemented yet; their arguments and options are not specified until they ar
   - [D0039: Commands and Options Specified](../decisions/D0039-commands-and-options-specified.md)
   - [D0040: One Check Option Name](../decisions/D0040-one-check-option-name.md)
   - [D0026: CLI Changes While Coding](../decisions/D0026-cli-changes-while-coding.md)
+  - [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+  - [D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)
 - **Exit codes**:
   - [S0005: Exit Codes](S0005-exit-codes.md)
+- **Write pipeline**:
+  - [S0012: Write Pipeline](S0012-write-pipeline.md)
 
 ## Notes
 

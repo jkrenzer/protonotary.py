@@ -6,8 +6,7 @@ addressed_by:
   - S0001
 short_title: Single Registry
 description: >-
-  One registry is the only lookup from a kind to its provider, model, templates, defaults and
-  folders, and `chancellor providers` shows what it holds.
+  Every kind is resolved in exactly one place, and a user can see what was loaded and from where.
 tags:
   - area: extension
 author: jkrenzer
@@ -18,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:45b6713f1e9cefc457572170c848974ee09acfcfd9e69ab4d1a42acb9de09de5
+data_hash: c1:sha256:caad89fa603d20b0082906ef8b726b4d358aba9deb9b50185567a24cf052194f
 ---
 
 ## Context
@@ -28,10 +27,9 @@ invisible unless it can be listed.
 
 ## Requirement
 
-- Nothing outside the registry resolves a kind.
-- `chancellor providers` lists every loaded provider with name, origin, fingerprint and contributed
-  kinds.
-- `doctor` reports a provider declared in configuration but absent on disk.
+- A kind resolves to its provider, model, templates, defaults and folders in exactly one place.
+- A user can list every loaded provider with its name, origin, fingerprint and contributed kinds.
+- A provider declared in configuration but missing on disk is reported.
 
 ## Goals
 

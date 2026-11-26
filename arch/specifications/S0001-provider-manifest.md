@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:47e308b55ba678c6be2ed42a92135af535b709f0356c6eb35436f875585f6ddd
+data_hash: c1:sha256:8124b3e3274864e033c0dc5c0323533275a70eb0598ba004383a02ebd27c88a3
 ---
 
 ## Context
@@ -98,6 +98,8 @@ kinds:
 - Every contribution is addressed by its provider's name; templates as `<provider>/<file>`.
 - The built-in providers `builtin` and `builtin.jkrenzer` load through the same code path as a local
   one.
+- One registry is the only lookup from a kind to its provider, model, templates, defaults and
+  folders; nothing outside it resolves a kind (D0002).
 
 ### Fingerprints
 
@@ -111,6 +113,9 @@ kinds:
 - A declarative provider's fingerprint is a digest over its canonicalized manifest, its kind
   declarations and the loader's source string of each template it contributes.
 - A model's contribution to a fingerprint is the digest of the JSON Schema it emits.
+- A model is fingerprinted by the JSON Schema it emits plus the fingerprint of the code that defines
+  it (D0031); a supplied root model is fingerprinted by the same rule and listed by
+  `chancellor providers`.
 
 ## Conformance
 

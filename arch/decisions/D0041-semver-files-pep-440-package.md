@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:c0c7f065d5e2b5cbc09462a60bc3daaa126d21ed16b8e2975f1080c4e32f08ec
+data_hash: c1:sha256:8a1f0d0e4ffed7d21a141174593e4249026a8fcda86029b14d2dfdf05314375f
 ---
 
 ## Context
@@ -29,6 +29,8 @@ whether they are two versions.
 ## Decision
 
 - All of chancellor's files and records use SemVer 2.0.0 for their versions.
+- File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like the data
+  tree's.
 - The Python package uses PEP 440, for compatibility with Python packaging tools.
 - The two map one to one: PEP 440 `aN`, `bN` and `rcN` are SemVer `-alpha.N`, `-beta.N` and `-rc.N`,
   so `0.1.0rc1` is `0.1.0-rc.1`; a local label such as `+g1a2b3c` is build metadata.

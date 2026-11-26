@@ -5,8 +5,8 @@ addressed_by:
   - S0002
 short_title: Project-Relative Paths
 description: >-
-  Chancellor finds the project root from the data file, keeps every configured path inside it, and
-  publishes nothing that points into another repository.
+  Chancellor resolves paths against the consuming project and keeps them inside it, and nothing it
+  publishes points into another repository.
 tags:
   - area: paths
 author: jkrenzer
@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:065092007a669242c7406a3d4b0651948e4fcabe7d222c1de48f1b5a4fa87ef3
+data_hash: c1:sha256:01b9b9e7303880f34ebb7bd03768bfadd28b5594285517e5a8ada5d52f201f4f
 ---
 
 ## Context
@@ -27,11 +27,13 @@ publishes must not point into a repository the reader does not have.
 
 ## Requirement
 
-- The project root is found by walking up from the data file. Chancellor's own location and its own
-  `pyproject.toml` never take part in path resolution.
-- A project root marker nearer the data file wins over one further up; this has a test of its own.
-- Configured paths resolve against the project root, are stored repo-relative in POSIX form and must
-  stay inside the root; a path or symlink escaping it is an error with a clear message.
+- Running chancellor from any folder of a project finds the same project root, wherever chancellor
+  itself is installed; chancellor's own installation never takes part in path resolution.
+- When several project root markers lie above the data file, the nearest one wins; this has a test
+  of its own.
+- Configured paths resolve inside the project; a path or symlink escaping it is an error with a
+  clear message.
+- Stored paths read the same on every platform.
 - The published JSON schemas and built-in templates contain no path into another repository.
 
 ## Goals

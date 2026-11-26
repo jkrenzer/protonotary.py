@@ -46,7 +46,7 @@ records:
     short_title: Model Owns Record Logic
     description: >-
       Record models validate, default and serialize; templates render the body only and
-      never repair, default or re-check data.
+      never repair or re-check data.
     author: jkrenzer
     state: accepted
     revisions:
@@ -63,13 +63,14 @@ records:
         readable error that lists every violation.
       - >-
         Derived values, such as the short title, the creation date and the version, are
-        computed on the model in one place; templates do no defaulting.
+        computed on the model in one place.
       - >-
         Chancellor serializes the front matter from the model; templates render the body only,
         and front matter and body are produced separately, never split back apart.
       - >-
-        Templates run with `StrictUndefined`; the `required_text` and `required_list` filters
-        stay available, but the built-in templates do not rely on them for correctness.
+        Templates run with a strict undefined that tolerates chained access (D0045); the
+        `required_text` and `required_list` filters stay available, but the built-in templates
+        do not rely on them for correctness.
       - Each kind's model declares its ID pattern and its core document's ID.
       - >-
         Chancellor orders records by ID and generates each core document's index; the index is
@@ -85,6 +86,9 @@ records:
       - designation: Specification
         pointers:
           - '[S0007: Built-In Record Kinds](../specifications/S0007-built-in-record-kinds.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0045: Template Helpers](D0045-template-helpers.md)'
   - title: Contribute Kinds and Templates Through Providers Addressed by Prefix
     id: D0002
     addresses: [R0004, R0005]
@@ -289,10 +293,12 @@ records:
       - >-
         `chancellor model generate` lives in a plugin module inside the `[schema]` extra and
         owns the generator settings.
-      - Every setting is documented with its upstream CLI flag.
       - >-
-        Chancellor ships `.pre-commit-hooks.yaml` entries for generation and the check
-        commands.
+        Every setting is documented in one table with its upstream CLI flag;
+        `disable_timestamp` comes first.
+      - >-
+        Chancellor ships `.pre-commit-hooks.yaml` entries for generation and for the check
+        forms of `build` and `lint`; they take staged files.
     consequences:
       - >-
         The `[schema]` extra pulls in datamodel-code-generator, and with it PyYAML
@@ -330,12 +336,18 @@ records:
         The wrap width becomes `config/chancellor/wrap_width`; `doctor` compares it with
         `[tool.pymarkdown]`.
       - '`builtin.shell` runs its command as an argv list, without a shell.'
+      - '`builtin.python` takes an import path, a callable and parameters.'
       - >-
-        A linter returns findings only: it prints them to stdout, `lint` exits 5 when there
-        are findings, and nothing of its run enters the lock.
+        A linter returns findings only: `lint <kind> <input>` prints them to stdout when there
+        are any, and the output of a clean run goes to stderr (D0048), exits 5 when there are
+        findings, and nothing of its run enters the lock.
       - >-
         A tool that can also repair is configured additionally as a formatter; as a linter it
         never changes files.
+      - >-
+        `render --lint` runs the configured linter on the rendered document and prints the
+        document only if it lints clean; otherwise stdout stays empty, the findings go to
+        stderr and it exits 5 (D0048).
     alternatives:
       - >-
         A built-in pymarkdown linter: rejected, because chancellor would hard-wire one
@@ -344,6 +356,10 @@ records:
       - A project points `builtin.shell` at its own lint task, such as `poe lint`.
       - A script calling `lint` without a linter fails loudly instead of passing silently.
 
+    references:
+      - designation: Related decision
+        pointers:
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
   - title: Give Every Extension Point an Abstract Class and the Model Six Hooks
     id: D0009
     addresses: [R0019]
@@ -381,12 +397,12 @@ records:
           - '[S0004: Extension Interfaces](../specifications/S0004-extension-interfaces.md)'
           - '[D0024: Model Hook Names](D0024-model-hook-names.md)'
 
-  - title: Use a Fixed Seven-Value Exit-Code Table
+  - title: Use a Fixed Exit-Code Table With One Meaning per Code
     id: D0010
     addresses: [R0020]
-    short_title: Seven Exit Codes
+    short_title: Fixed Exit Codes
     description: >-
-      Chancellor returns one of seven exit codes with fixed meanings from every command.
+      Chancellor returns one of eight exit codes with fixed meanings from every command.
     author: jkrenzer
     state: accepted
     revisions:
@@ -398,11 +414,16 @@ records:
       own code instead of a habit of returning 1.
     decision:
       - >-
-        Codes 0 to 6 mean success, configuration error, invalid input, drift, degradations,
-        lint findings and internal error.
+        Codes 0 to 7 mean success, configuration error, invalid input, drift, degradations,
+        lint findings, internal error and write blocked.
       - >-
         Exit code 2 is for record data errors, including one-sided links that `doctor` finds and
         record data defined twice across files.
+      - >-
+        Code 7, write blocked, means that nothing was written and the write can be retried or
+        settled with `recover` (D0046). `recover` itself exits 0 after a successful roll-back
+        and reports what it restored, and 1 when a roll-back fails or keeps a changed file; it
+        never exits 7 after writing.
     consequences:
       - Hooks and CI can react to drift, degradation and lint findings separately.
     notes: >-
@@ -429,8 +450,7 @@ records:
       Once the linter is the consumer's own command, chancellor no longer needs pymarkdown.
       mdformat shapes the bytes chancellor writes and must stay.
     decision:
-      - Runtime dependencies include mdformat, mdformat-gfm, `rfc8785` and
-        pydantic-settings.
+      - Runtime dependencies include mdformat, mdformat-gfm, `rfc8785` and pydantic-settings.
       - >-
         pymarkdownlnt and application-properties leave the runtime dependencies; pymarkdownlnt
         stays a dev dependency.
@@ -469,7 +489,9 @@ records:
         section per record kind.
       - '`_api/chancellor.kind` is renamed to `project_records` now.'
       - Data in an unscoped layout gets no compatibility path; it is refused.
-      - The module key is a module-level default plus a mapping of per-facet overrides.
+      - >-
+        The module key is a module-level default plus a mapping of per-facet overrides for
+        config, API, meta and providers; no code compares against the literal module name.
     alternatives:
       - >-
         A compatibility shim for the unscoped layout: rejected, because no released data uses
@@ -712,6 +734,10 @@ records:
       - >-
         The lock stores the whole fingerprint map, and `explain` names the entries that
         differ.
+      - >-
+        The fingerprint of a dataset's model is digested in the `datasets` part of the
+        documents that reach the dataset, not in the `providers` part, so a change of it
+        rebuilds only those documents (D0043).
     alternatives:
       - >-
         A per-document provider part that rebuilds only the documents a changed provider
@@ -719,10 +745,14 @@ records:
     consequences:
       - >-
         Any change of a provider or model rebuilds every document chancellor owns; the loaders
-        proposed in D0034 would join the providers part.
+        of D0034 join the providers part. A dataset's model is the exception (D0043).
       - >-
         Lock entries carry no per-document list of feeding providers; the lock format version
-        is 2.
+        is `2.0.0` (D0041).
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
   - title: Read Each Kind's Records From Its Own Data File
     id: D0019
     addresses: [R0014, R0011]
@@ -747,7 +777,8 @@ records:
       - >-
         A missing data file means the kind has no data yet; chancellor reports it at INFO
         level and never as a degradation. The kind's existing documents are never deleted on
-        that basis: `build` keeps them and reports them at INFO, and `doctor` lists them.
+        that basis: `build` keeps them and reports them at INFO, and `doctor` lists them as
+        notes, not as problems.
       - >-
         A file used as a kind's data and as a whole data tree, or by two kinds, is a
         configuration error.
@@ -787,12 +818,14 @@ records:
       - '`ConfigLoader.load()` returns the raw mapping and its origin, no digest.'
       - Chancellor digests the validated configuration with defaults filled.
       - >-
-        Layout keys, `include` and `kinds.<kind>.data`, are excluded from the digest.
+        Layout keys, `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and
+        `state`, are excluded from the digest.
+      - >-
+        The `linter` setting is a report-only key, excluded from the digest as well, because
+        linting writes nothing into documents or the lock.
     consequences:
       - Moving configuration between loaders changes no digest.
 
-      - >-
-        A `loaders` key would be a layout key as well; it is proposed in D0034.
   - title: Treat Completely Hashed Code as No Degradation
     id: D0021
     addresses: [R0009, R0006]
@@ -851,15 +884,19 @@ records:
         and template.
       - Its renders are committed under `tests/golden/` and compared byte for byte.
       - '`poe golden` regenerates them deliberately.'
+      - >-
+        On pull requests, CI fails when a golden file differs from the base branch and the
+        package version was not bumped.
     consequences:
       - A CI check against unbumped versions is still to be built.
 
   - title: Write Every File Through One Propose-and-Apply Path
     id: D0023
+    addresses: [R0025]
     short_title: One Write Path
     description: >-
-      Nothing is written outside a staging tree except by `apply`, and `output_path_for` is the
-      only place output paths are built.
+      Nothing is written outside the state tree except by `apply`, and `output_path_for` is
+      the only place output paths are built.
     author: jkrenzer
     state: accepted
     revisions:
@@ -870,17 +907,24 @@ records:
       When commands write files on their own and tools build paths on their own, partial writes
       and divergent path rules follow.
     decision:
-      - One write path; nothing is written outside the staging tree except by `apply`.
+      - One write path; nothing is written outside the state tree except by `apply`.
       - >-
         `output_path_for` is the only place an output path is constructed; paths are never
         parsed back into records.
     consequences:
       - The MCP server's authority tiers default to `propose`.
+      - >-
+        `build` proposes and applies in one process, with the staged bytes kept in memory
+        (S0012).
     notes: >-
-      Staging inside the repository, backups during the write phase, an NDJSON journal and
-      `recover` are pending a pipeline specification for the maintainer's review. Today
-      `write.apply` is the single write function.
+      The write pipeline is specified in S0012 and decided in D0046 and D0047.
 
+    references:
+      - designation: Related records
+        pointers:
+          - '[D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)'
+          - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
   - title: Name the Model Hooks After Pydantic's Conventions
     id: D0024
     addresses: [R0019]
@@ -1215,18 +1259,17 @@ records:
       - >-
         A template that needs a second hop must have its record reference that target
         directly.
-  - title: Resolve Configuration Loaders Through the Registry and Accept Command-Line
-      Overrides
+  - title: Resolve Configuration Loaders Through the Registry and Accept Command-Line Overrides
     id: D0034
     addresses: [R0012]
     short_title: Config Loaders and Overrides
     description: >-
-      Proposed: `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE`
-      overrides a setting for one run, recorded in the lock.
+      `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE` overrides
+      a setting for one run, recorded in the lock.
     author: jkrenzer
-    state: proposed
+    state: accepted
     revisions:
-      - version: "0.1.0"
+      - version: "1.0.0"
         date: 2026-10-30
         description: Initial record.
     context: |-
@@ -1253,21 +1296,17 @@ records:
       - >-
         A build with `--set` moves the configuration digest, so the next build without it
         rebuilds again.
-    notes: >-
-      The maintainer confirmed the priority order (D0030); the `loaders` key, the
-      `LoaderContext` constructor and exit 1 on loader failure await confirmation.
   - title: Keep and Report Documents Chancellor Cannot Vouch For
     id: D0035
     addresses: [R0014]
     short_title: Unvouched Documents Kept
     description: >-
-      Proposed: documents an unusable lock still names are reported as orphans and kept, and
-      unknown files in a kind's output folder are warned about and kept; `doctor` flags
-      them.
+      Documents an unusable lock still names are reported as orphans and kept, and unknown
+      files in a kind's output folder are warned about and kept; `doctor` flags them.
     author: jkrenzer
-    state: proposed
+    state: accepted
     revisions:
-      - version: "0.1.0"
+      - version: "1.0.0"
         date: 2026-10-30
         description: Initial record.
     context: |-
@@ -1298,9 +1337,6 @@ records:
       - designation: Related decision
         pointers:
           - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
-    notes: >-
-      The maintainer confirmed that `doctor` exits 1 for untracked documents; the rest of
-      the record is still proposed.
   - title: Version the Record Set in a meta Facet With a Configurable Scheme
     id: D0036
     addresses: [R0024]
@@ -1543,6 +1579,7 @@ records:
         Both names, one as an alias: not chosen, because two spellings undo the harmonization.
     consequences:
       - Exit code 3 keeps its meaning for every writing command, current or planned.
+      - Which commands take `--check` follows from their effect class (D0047).
     references:
       - designation: Specification
         pointers:
@@ -1572,6 +1609,9 @@ records:
       both spellings would wonder whether they are two versions.
     decision:
       - All of chancellor's files and records use SemVer 2.0.0 for their versions.
+      - >-
+        File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like
+        the data tree's.
       - The Python package uses PEP 440, for compatibility with Python packaging tools.
       - >-
         The two map one to one: PEP 440 `aN`, `bN` and `rcN` are SemVer `-alpha.N`, `-beta.N`
@@ -1607,12 +1647,12 @@ records:
     addresses: [R0012, R0015]
     short_title: Configuration Merge Rules
     description: >-
-      Proposed: `kinds` merges field by field and other nested values replace each other
-      whole; root-model and bootstrap rules settle which source and model apply.
+      `kinds` merges field by field and other nested values replace each other whole;
+      root-model and bootstrap rules settle which source and model apply.
     author: jkrenzer
-    state: proposed
+    state: accepted
     revisions:
-      - version: "0.1.0"
+      - version: "1.0.0"
         date: 2026-11-04
         description: Initial record.
     context: |-
@@ -1621,17 +1661,17 @@ records:
       while coding and are in the user documentation, but in no record.
     decision:
       - >-
-        Proposed: `kinds` merges field by field; other nested values replace each other whole.
+        `kinds` merges field by field; other nested values replace each other whole.
       - >-
-        Proposed: a consumer default for a kind no provider registers exits 1, and an explicit
-        `None` wins over a lower source.
+        A consumer default for a kind no provider registers exits 1, and an explicit `None`
+        wins over a lower source.
       - >-
-        Proposed: kinds a supplied root model declares are validated by it; undeclared kinds
-        go through the generated path.
-      - 'Proposed: model overrides are refused only for kinds the root model declares.'
+        Kinds a supplied root model declares are validated by it; undeclared kinds go through
+        the generated path.
+      - 'Model overrides are refused only for kinds the root model declares.'
       - >-
-        Proposed: the bootstrap keys `providers`, `include`, `loaders` and `data_model` are
-        read only from the main data file, and `--set` cannot reach them.
+        The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only
+        from the main data file, and `--set` cannot reach them.
     consequences:
       - A consumer can change one field of a kind without restating the others.
     references:
@@ -1642,4 +1682,412 @@ records:
       - designation: Specification
         pointers:
           - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
-    notes: The maintainer confirmed only the priority order (D0030).
+  - title: Load Additional Data Files Into the Template Context as Datasets
+    id: D0043
+    addresses: [R0026]
+    short_title: Datasets in Templates
+    description: >-
+      Configured data files, each with an optional model, are visible to templates as
+      `datasets.<name>`; a document rebuilds only when a dataset it reaches changes.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Templates see a record's own data, its references and the record-set metadata. Some
+      documents need data that is not a record, such as the list of a project's branches; a
+      record kind per such list was rejected by the maintainer.
+    decision:
+      - >-
+        `config/chancellor/datasets.<name>` declares a dataset as `{file, model}`: `file` is a
+        path relative to the project root and confined to it, `model` an optional import path
+        written like `kinds.<kind>.model`.
+      - >-
+        Templates read a dataset as `datasets.<name>`, and `datasets` is a reserved name of
+        the template context. With a model the data is validated and templates see its JSON
+        form; without one they see the YAML as JSON-compatible values.
+      - >-
+        A missing dataset file is reported at INFO level, like a missing kind data file
+        (D0019); a template that reads the dataset then fails unless it uses `default` or
+        `optional` (D0045).
+      - >-
+        A digest part `datasets` holds, per document, the digests of the datasets the document
+        reaches, found statically in its templates and templated data fields; a use that
+        cannot be resolved statically reaches every dataset.
+      - >-
+        `datasets.<name>.file` is a layout key: moving or reformatting a dataset file rebuilds
+        nothing.
+      - >-
+        A change of the code or schema of a dataset's model rebuilds only the documents that
+        reach the dataset; adding, removing or re-pointing a dataset changes `config`, so it
+        rebuilds every document; this amends D0018.
+      - >-
+        The lock records the `datasets` part per document and every dataset's digest, so
+        `explain` names a changed dataset.
+    alternatives:
+      - >-
+        A top-level `datasets` facet in any data file: rejected, because the top level holds
+        only module keys and kind sections (D0012, S0002) and the merge rules would need an
+        exception.
+      - 'A record kind per dataset: rejected by the maintainer.'
+      - 'Context names `data` or `context`: not chosen.'
+    consequences:
+      - >-
+        Editing a dataset rebuilds only the documents that read it, and `explain` says so.
+      - The lock gains a digest part, so its format version rises to `3.0.0`.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0018: Whole-Set Provider Part](D0018-whole-set-provider-part.md)'
+          - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
+          - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
+          - '[D0045: Template Helpers](D0045-template-helpers.md)'
+    notes: >-
+      Implementation is planned for 0.1.0a2; S0002, S0004 and S0006 are amended with it.
+  - title: Render Model-Marked Data Fields as Jinja2 Templates
+    id: D0044
+    addresses: [R0022]
+    short_title: Templated Data Fields
+    description: >-
+      A model marks the fields whose strings are Jinja2 templates; chancellor renders them
+      once, sandboxed, before the document template.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Some record text is best generated, such as a table of branches drawn from a dataset
+      (D0043). The maintainer asked for Jinja2 template syntax in data fields, so that a
+      statement can hold a loop that generates a list or a table.
+    decision:
+      - >-
+        A model marks each field whose strings are Jinja2 templates with the `Templated`
+        marker, written into the JSON Schema as `x-chancellor-templated`; unmarked strings
+        stay literal.
+      - Front-matter fields may be marked as well.
+      - >-
+        Marked strings are rendered before the document template, and once: their output is
+        not rendered again, and they see the raw values of sibling fields.
+      - >-
+        They render in a sandboxed environment with the same helpers as document templates
+        (D0045), and see the record's raw data as `record`, `refs`, `meta`, `absolute_id` and
+        `datasets`.
+      - >-
+        A data template may include provider templates and import their macros; `extends` is
+        not allowed, because a data string is a fragment, not a document; the templates it
+        reaches join the document's `templates` digest part.
+      - >-
+        The raw template text is the record's data and enters its `data_hash`; what a data
+        template reads is digested in the parts that cover it already.
+      - >-
+        A failing data template is an input error naming the record, the field path and the
+        line.
+    alternatives:
+      - >-
+        A filter per field in the provider's template: not chosen, because a data author could
+        not see where Jinja2 works.
+      - >-
+        Jinja2 in every string: rejected, because a literal `{{`, such as `${{ }}`, would
+        silently change meaning.
+      - 'Data templates without include or import: not chosen by the maintainer.'
+      - '`extends` in data templates: rejected by the maintainer.'
+    consequences:
+      - >-
+        Marking a field changes the model's schema digest, so every document rebuilds once
+        (D0018).
+      - >-
+        The first use is the branch specification, whose branch list is generated from a
+        dataset.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
+          - '[D0045: Template Helpers](D0045-template-helpers.md)'
+    notes: >-
+      Implementation is planned for 0.1.0a2.
+  - title: Offer Template Helpers for Missing, Unset and Unmodelled Values
+    id: D0045
+    addresses: [R0022]
+    short_title: Template Helpers
+    description: >-
+      Templates tolerate chained access to undefined values and get the helpers `default`,
+      `optional`, `defined` with a field argument and `modeled`, usable on any field.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Datasets without a model and missing dataset files bring values that may be absent. Under
+      Jinja2's strict undefined, `a.b.c | default("d")` fails at `a.b` before the filter runs,
+      and the built-in `defined` test cannot tell a value the data gave from a default the model
+      filled in.
+    decision:
+      - >-
+        Templates run with a strict undefined that tolerates chained access: attribute and
+        item access on an undefined value yields it again, while printing, iterating,
+        comparing and truth tests still fail and name the first missing attribute.
+      - >-
+        `default` is Jinja2's built-in filter, unchanged: the value, or the fallback if it is
+        undefined; an explicit null stays null.
+      - >-
+        The new filter `optional` gives the value if it is defined and not null, else an empty
+        value that renders as an empty string, iterates as empty and is false.
+      - >-
+        The `defined` test takes an optional field argument: `obj is defined("field")` is true
+        when the data gave the field, even as null, and false when the model filled in a
+        default.
+      - >-
+        The new test `modeled`: `obj is modeled("field")` is true when the object's model
+        declares the field, present in the data or not, and false for unmodelled data.
+      - The helpers may be used on any field, modelled or not.
+      - >-
+        Data write-back serializes with `exclude_unset`, so a field the data gave stays given
+        after a write.
+      - >-
+        The helpers are built in; there is no extension point for template filters yet
+        (S0004).
+    alternatives:
+      - >-
+        Prefixed names such as `ch_default`, or a namespace: not chosen, because they drop the
+        names the maintainer chose.
+      - 'Defaulting for unmodelled data only: not chosen by the maintainer.'
+      - >-
+        Write-back with `exclude_defaults`: rejected, because an explicit value equal to the
+        default would be lost and `defined` would turn false.
+    consequences:
+      - A template can render optional data without a guard per level.
+      - A missing value still fails a template that neither guards nor defaults it.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0001: Model Owns Record Logic](D0001-model-owns-record-logic.md)'
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
+          - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
+    notes: Implementation is planned for 0.1.0a2.
+  - title: Apply Every Write as a Journalled Transaction With Backups
+    id: D0046
+    addresses: [R0025]
+    short_title: Journalled Write Transactions
+    description: >-
+      Every `apply` is a journalled, all-or-nothing transaction with atomic file writes and
+      backups; `recover` rolls an interrupted one back, and a blocked write exits 7.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      D0023 routes every write through `apply`, but `apply` wrote files in place: an interrupted
+      build could leave a mix of old and new files, and a hand-edited document was overwritten
+      without a copy.
+    decision:
+      - >-
+        A state tree, `.chancellor/` at the project root by default and configurable, holds
+        proposals, transactions and the write lock; it ignores itself in git and is never read
+        as data or digested.
+      - >-
+        Each `apply` is a transaction: it journals its change set and progress, backs up every
+        file it replaces or deletes, and writes each file atomically through a temporary file
+        and a rename.
+      - >-
+        A transaction is all or nothing by rollback: on failure the backups are restored.
+      - The lock file is written last in a transaction.
+      - The backups of the last three transactions are kept.
+      - >-
+        One transaction at a time holds a write lock; a held lock refuses at once, without
+        waiting.
+      - >-
+        `recover` settles an interrupted transaction by rolling it back only; a rebuild redoes
+        the work.
+      - A blocked write exits with the new code 7, write blocked; this amends D0010.
+      - >-
+        Files and journal lines are always flushed to disk in 0.1.0a1; the cost is measured.
+      - Data write-back goes through the same path (S0002).
+    alternatives:
+      - '`recover` rolling forward from staged bytes, or both directions: not chosen.'
+      - 'Deleting backups at commit, or keeping them until discarded: not chosen.'
+      - 'The state tree under `tmp/` or beside the lock file: not chosen.'
+      - >-
+        Blocked writes mapped onto codes 1 and 3: not chosen, because a script can retry 7 and
+        must fix 1, and 3 means drift.
+      - 'Waiting for the write lock with a timeout by default: not chosen.'
+      - 'Flushing only journal lines, or a setting: not chosen for 0.1.0a1.'
+    consequences:
+      - An interrupted build is settled by `recover` and redone by `build`.
+      - >-
+        A hand-edited document that `build` overwrote stays recoverable from the backups.
+      - Git is not the undo mechanism; chancellor makes no git calls.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0023: One Write Path](D0023-one-write-path.md)'
+          - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
+          - '[D0010: Fixed Exit Codes](D0010-fixed-exit-codes.md)'
+    notes: >-
+      The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and
+      exit code 7 are planned for 0.1.0a1; proposals and data write-back for 0.1.0a2.
+  - title: Classify Every Operation by Its Effect on the Project
+    id: D0047
+    addresses: [R0002, R0025, R0018]
+    short_title: Operation Effect Classes
+    description: >-
+      Each operation declares an effect class, `read`, `stage`, `write` or `destructive`,
+      and whether it executes external processes; options and MCP exposure follow from it.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Which option a command takes, which MCP authority tier may call it, and whether it runs
+      external processes all follow from what it can do to the project. Stating this per command
+      invites drift.
+    decision:
+      - >-
+        Each operation has an effect class: `read` writes nothing; `stage` writes into the
+        state tree only; `write` changes project files, each change backed up; `destructive`
+        removes what chancellor cannot restore.
+      - >-
+        The flag `executes` marks an operation that runs an external process: `lint` with
+        `builtin.shell` or `builtin.python`, and `render --lint`. `builtin.python` is gated
+        like `builtin.shell`.
+      - The class is the most an operation can do, not what one call does.
+      - >-
+        Every `write` or `destructive` operation takes `--check`; `propose` is `stage` and
+        takes none.
+      - >-
+        One descriptor table in code declares each operation's class, `executes` and
+        stability; the command line is written by hand, and a test checks it against the
+        table.
+      - The command line offers `build`, `propose`, `apply`, `proposals` and `recover`.
+      - MCP authority tiers gate writes and external processes.
+      - >-
+        Tiers do not gate project code: opening a project imports its Python code, such as
+        local providers, model overrides and loaders, in every tier, and the documentation
+        says so.
+    alternatives:
+      - '`propose` as a writing command with its own `--check`: not chosen.'
+      - >-
+        Only `build` and `recover` on the command line, proposals through MCP only: not
+        chosen.
+      - 'A command line generated from the descriptor table: not chosen for 0.1.0.'
+      - 'Tiers that refuse project-local code outside an execution tier: not chosen.'
+    consequences:
+      - The `--check` rule of D0040 becomes a test over the descriptor table.
+      - >-
+        Serving a project to an agent trusts the project's code as much as running chancellor
+        on it.
+    references:
+      - designation: Specifications
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0023: One Write Path](D0023-one-write-path.md)'
+          - '[D0040: One Check Option Name](D0040-one-check-option-name.md)'
+          - '[D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)'
+    notes: >-
+      `recover` is planned for 0.1.0a1; the descriptor table, `propose`, `apply`,
+      `proposals` and the MCP tiers for 0.1.0a2. The tiers themselves are specified with the
+      MCP tools.
+  - title: Keep stdout for a Command's Documented Results
+    id: D0048
+    addresses: [R0002]
+    short_title: Stdout for Results Only
+    description: >-
+      stdout carries only a command's documented results; progress, state, warnings and
+      errors go to stderr, and a structured mode delivers both together.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-26
+        description: Initial record.
+    context: |-
+      Scripts and agents pipe chancellor's output into other tools. In the maintainer's words:
+      "Imagine a command expecting e.g. a list of files returned on stdout but getting log
+      messages warning." Lint findings went to stdout from both `lint` and `render --lint`,
+      where stdout also carries the rendered document.
+    decision:
+      - >-
+        stdout carries only the results a command is meant to output, results that a caller
+        may process further; messages on progress, state, warnings and errors go to stderr.
+      - >-
+        Whether findings are a result depends on the command: where they are its intended
+        result they go to stdout, where they are a by-product they go to stderr.
+      - Every command documents what it writes to stdout, or to files, and holds to it.
+      - >-
+        A caller that wants results, messages and state together uses a structured mode with a
+        documented data structure; options such as `--json-output` and `--json-input` are
+        planned for it.
+      - >-
+        `lint` is a command of its own, a sibling of `render`, and its stdout is the findings,
+        printed only when there are any; a clean linter's output goes to stderr. `doctor`'s
+        report is its stdout.
+      - >-
+        `render --lint` is a safeguard: it prints the document only if it lints clean;
+        otherwise it prints nothing to stdout, reports the findings on stderr and exits 5.
+      - The structured mode may return rendered documents together with their findings.
+    alternatives:
+      - >-
+        `render --lint` printing the document and its findings on stderr: not chosen, because
+        a document that fails linting would still reach stdout.
+    consequences:
+      - A script can pipe any command's stdout without filtering messages out of it.
+      - Each command's help states its stdout, as S0011 does for its commands.
+    references:
+      - designation: Related records
+        pointers:
+          - '[D0008: Formatter and Linter by Type](D0008-formatter-and-linter-by-type.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+          - '[D0049: Build Output Streams](D0049-build-output-streams.md)'
+    notes: The structured mode is a backlog item whose release is not planned yet.
+  - title: Report Build Results on stdout and Degradations on stderr
+    id: D0049
+    addresses:
+      - R0002
+    short_title: Build Output Streams
+    description: >-
+      Proposed: `build` prints each document's status and the lock line to stdout and its
+      degradations to stderr.
+    author: jkrenzer
+    state: proposed
+    revisions:
+      - version: 0.1.0
+        date: 2026-11-26
+        description: Initial record.
+    context: >-
+      D0048 keeps stdout for a command's results. `build` lists one line per document with
+      its status and a line for the lock; degradations are warnings about the build. Whether
+      degradations belong on stderr is open (maintainer's question 3, 2026-11-26).
+    decision:
+      - >-
+        Proposed: `build` prints one line per document, `status<TAB>path`, then
+        `updated<TAB>path` (`stale<TAB>path` under `--check`) when the lock changes, to
+        stdout.
+      - >-
+        Proposed: warnings about untracked files and degradations go to stderr.
+    alternatives:
+      - >-
+        Degradations as part of the stdout report: not proposed, because a caller processing
+        the document list would have to filter them out.
+    consequences:
+      - A script can process the status lines without filtering out warnings.
+      - >-
+        `--strict` still reports degradations through exit code 4 (S0005).
+    references:
+      - designation: Related decision
+        pointers:
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'

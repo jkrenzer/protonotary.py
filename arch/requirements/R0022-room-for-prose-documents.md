@@ -3,6 +3,8 @@ title: The First Release Leaves Room for Reports and Prose Documents
 id: R0022
 addressed_by:
   - D0014
+  - D0044
+  - D0045
 short_title: Room for Prose Documents
 description: >-
   Chancellor builds no reports or prose documents yet, but its rendering must allow
@@ -17,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:1313c47e2b32941fcd4e8c49a0686d821e0d4cfd24d679c84b1eeaafe7218827
+data_hash: c1:sha256:7a64bc112fdf503a159f3e842b6d6ce82d7fe566e2022656a9a407daf896e010
 ---
 
 ## Context

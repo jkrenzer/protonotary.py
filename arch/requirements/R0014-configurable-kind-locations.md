@@ -7,8 +7,8 @@ addressed_by:
   - S0002
 short_title: Configurable Kind Locations
 description: >-
-  Each kind maps to exactly one configurable folder, falling back to its provider's default, and
-  provider folders are never read as record data.
+  Where each kind's documents go is configurable with defaults from its provider, and nothing but
+  the project's record data is read as record data.
 tags:
   - area: paths
 author: jkrenzer
@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e3b98cd475e240946102f236745421515ccb1cdb60db43c310a40310e4ca4b62
+data_hash: c1:sha256:83ee0210a821aee810cc1d473cfce6fcc123fcf617530d637dd083d5e94eaf45
 ---
 
 ## Context
@@ -30,11 +30,10 @@ kind.
 
 ## Requirement
 
-- The location of every kind is configurable; an omitted key falls back to the provider default.
-- A kind maps to exactly one directory in this version; a list of folders is a later extension, not
-  improvised with globs.
-- Provider directories are never scanned as record data; the duplicate-ID pass and ref resolution
-  run over the configured data only.
+- The location of every kind is configurable, and an omitted setting falls back to the default of
+  the kind's provider.
+- Files a provider ships are never read as record data; duplicate IDs and references are checked
+  over the project's data only.
 
 ## Goals
 

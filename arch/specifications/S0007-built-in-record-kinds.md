@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:12a30830f62695cd056d67642bce1e9bc5cdb24dd369337ab803d0846addf233
+data_hash: c1:sha256:52aa58aaecbcbd1af6f72bba4bdde572c6a3fedf04a9807897ffe9d06774bd68
 ---
 
 ## Context
@@ -42,6 +42,7 @@ source of truth for the accepted inputs; this record states them in one place.
 
 - The kinds are `decisions`, `requirements` and `specifications`, with the aliases `adr`, `arr` and
   `asr` for their records and `adr-core`, `arr-core` and `asr-core` for their core documents.
+- The kinds ship as the built-in provider `builtin.jkrenzer`, loaded from package resources.
 - The default output folders are `arch/decisions`, `arch/requirements` and `arch/specification`.
 - Record IDs match `D####`, `R####` and `S####`; the core documents are `D0000`, `R0000` and
   `S0000`.
@@ -54,10 +55,12 @@ source of truth for the accepted inputs; this record states them in one place.
 - `short_title` defaults to `title` and `date` to the first revision's date; `version` is computed
   from the last revision.
 - A tag is a nonempty string or a nonempty mapping of strings to strings.
+- An optional value that is not given validates as absent, a null list as an empty list.
 - A revision has `version`, `date` and `description`; revisions are at least one, oldest first and
   unique by version, and versions follow the configured versioning scheme (S0008).
 - Text must contain non-whitespace characters; an unknown field name fails; every violation is
   reported, and the command exits 2.
+- Every model field carries a description written for human authors and AI agents.
 
 ### Record fields
 

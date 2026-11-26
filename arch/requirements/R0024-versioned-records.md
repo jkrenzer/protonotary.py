@@ -25,7 +25,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:e3bf8982f268864915e53cf622276c248de253c8b5c0cb005fd8781ad619cf65
+data_hash: c1:sha256:f1373c1b1784e77209ce2fcff2e2aa9bb6a5ce2cfaf4940a0b434a04ff73e870
 ---
 
 ## Context
@@ -36,7 +36,7 @@ it meant after the records have moved on.
 
 ## Requirement
 
-- Every record carries a version that changes when the record changes.
+- Two releases in which a record's content differs give it different versions; policy D0015, S0009.
 - The record set as a whole carries a version.
 - The versioning scheme and the policy for incrementing versions are decided and specified for the
   project.

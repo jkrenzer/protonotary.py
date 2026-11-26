@@ -5,18 +5,18 @@ addresses:
   - R0014
 short_title: Unvouched Documents Kept
 description: >-
-  Proposed: documents an unusable lock still names are reported as orphans and kept, and unknown
-  files in a kind's output folder are warned about and kept; `doctor` flags them.
+  Documents an unusable lock still names are reported as orphans and kept, and unknown files in a
+  kind's output folder are warned about and kept; `doctor` flags them.
 tags: []
 author: jkrenzer
 date: '2026-10-30'
-state: proposed
-version: 0.1.0
+state: accepted
+version: 1.0.0
 revisions:
-  - version: 0.1.0
+  - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:7313f57df6419f9674fc55fa4611988dd3374d80b6595ed08058031370bcd333
+data_hash: c1:sha256:c52d2f3e0a69c470103e651c5285838f975a2a5394733833a1b85ccf9c03d6d6
 ---
 
 ## Context
@@ -50,5 +50,4 @@ documents the old lock tracked, so a renamed document stays behind and looks cur
 
 ## Notes
 
-The maintainer confirmed that `doctor` exits 1 for untracked documents; the rest of the record is
-still proposed.
+None.

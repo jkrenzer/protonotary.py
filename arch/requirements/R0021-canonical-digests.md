@@ -9,8 +9,8 @@ addressed_by:
   - S0004
 short_title: Canonical Digests
 description: >-
-  Record data, the config subtree, model schemas and provider manifests are digested from one
-  canonical byte form, with exclusions declared on the model and a tagged digest format.
+  Equal content hashes equal on every platform and from every input form, and a digest says how it
+  was made.
 tags:
   - area: hashing
 author: jkrenzer
@@ -21,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:211cf56f1c7c573a334d84b55dc62d0019996ad8d8938c68a83ee45f8dd65816
+data_hash: c1:sha256:ce49a75f62dc587f9b86e29cb2dfaf903efd82c58c62c393952118c8c7715e50
 ---
 
 ## Context
@@ -31,11 +31,12 @@ move a digest.
 
 ## Requirement
 
-- Canonical bytes are produced by one function from the validated dump with defaults filled, never
-  the raw parsed input.
-- Fields kept out of a digest are declared on the model with a marker from `chancellor.api`.
-- A digest names the canonicalization spec that produced it, and one with an unknown tag rebuilds
-  instead of being compared.
+- Data that means the same hashes the same, whatever its input form, its defaults written or
+  omitted, its file layout or the platform.
+- Which fields stay out of a digest is declared where the data is defined, not decided by each
+  caller.
+- A digest says which canonical form produced it, and a digest of an unknown form leads to a
+  rebuild, never to a comparison.
 
 ## Goals
 

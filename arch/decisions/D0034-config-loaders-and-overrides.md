@@ -5,18 +5,18 @@ addresses:
   - R0012
 short_title: Config Loaders and Overrides
 description: >-
-  Proposed: `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE` overrides a
-  setting for one run, recorded in the lock.
+  `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE` overrides a setting
+  for one run, recorded in the lock.
 tags: []
 author: jkrenzer
 date: '2026-10-30'
-state: proposed
-version: 0.1.0
+state: accepted
+version: 1.0.0
 revisions:
-  - version: 0.1.0
+  - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:1494e3e0ca2e134c3a3614222d04165c35047deee0312c8c48ee70755075589a
+data_hash: c1:sha256:4d7a97b85ef1c0f22a608237f9989c7dd2fec4cd4bdc9d6df1fda3782f90e547
 ---
 
 ## Context
@@ -51,5 +51,4 @@ None.
 
 ## Notes
 
-The maintainer confirmed the priority order (D0030); the `loaders` key, the `LoaderContext`
-constructor and exit 1 on loader failure await confirmation.
+None.

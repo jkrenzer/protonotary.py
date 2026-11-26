@@ -6,10 +6,11 @@ addressed_by:
   - D0011
   - S0002
   - S0005
+  - D0047
 short_title: Formatter and Linter Types
 description: >-
-  The formatter and the linter are configuration resolved as types through the registry; chancellor
-  hard-wires neither and records what the linter reports.
+  Formatting and linting of rendered documents follow the project's own workflow: chancellor
+  hard-wires neither, and reports what the linter finds.
 tags:
   - area: formatting
 author: jkrenzer
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:94c8acd52a1c62c04c5da99d484929c50c2f4ccd04f054d41540c0a4a7e9fce0
+data_hash: c1:sha256:789b1cb50bcba4acc1b858fbde9fcb17c929b270167ba5c622ec3aa7ca29d318
 ---
 
 ## Context
@@ -30,19 +31,15 @@ emit HTML or use another checker.
 
 ## Requirement
 
-- `config/chancellor/linter` names a type and its arguments: `builtin.shell`, `builtin.python` and
-  `builtin.none` ship, and plugins may contribute more.
-- `builtin.shell` runs an argv list without a shell and without record content in the command;
-  `builtin.python` takes an import path, a callable and parameters.
-- `builtin.none` is the default, and under it `lint` fails with "No linter set" and a code distinct
-  from "the linter found problems".
-- The linter is run, not trusted: its exit status and output are recorded and neither is part of
-  what chancellor wrote. Under MCP the shell type runs only in a tier that permits execution.
-- The wrap width is a key in `config/chancellor`; `doctor` compares it with `[tool.pymarkdown]`
-  where that exists.
-- `config/chancellor/formatter` selects `builtin.mdformat` (the default), `builtin.none` or a plugin
-  type.
-- `render --lint` runs the configured linter on the rendered document; its findings exit 5.
+- A project chooses how rendered documents are formatted and linted, from built-in choices or its
+  own, without changing chancellor.
+- Asking to lint without a configured linter fails, distinctly from a lint finding.
+- Record content can never become part of a command chancellor runs.
+- A linter is run, not trusted: what it reports is shown and is never part of what chancellor wrote.
+- An agent runs external programs only with the user's permission.
+- The line width is a setting, and a mismatch with the project's Markdown linter settings is
+  reported.
+- A document can be linted as it is rendered.
 
 ## Goals
 
@@ -62,4 +59,5 @@ None.
 
 ## Notes
 
-Only `builtin.none` exists among the linter types so far.
+Only `builtin.none` exists among the linter types so far. `builtin.shell` and `render --lint` are
+planned for 0.1.0a1, `builtin.python` for 0.1.0a2.

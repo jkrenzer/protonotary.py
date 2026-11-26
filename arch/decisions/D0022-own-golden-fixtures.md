@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2db9b7fdad5b28e619c34f11fd9a9fa4db8322e5438b3570b641cca06f41852f
+data_hash: c1:sha256:c3c6a95ca3fd0e8592fc34cef0c3457b3d534955f07446200900ab4d5c61a4ef
 ---
 
 ## Context
@@ -28,6 +28,8 @@ changes without a version bump breaks that silently.
 - A synthetic sample project under `tests/fixtures/sample/` covers every built-in kind and template.
 - Its renders are committed under `tests/golden/` and compared byte for byte.
 - `poe golden` regenerates them deliberately.
+- On pull requests, CI fails when a golden file differs from the base branch and the package version
+  was not bumped.
 
 ## Alternatives Considered
 

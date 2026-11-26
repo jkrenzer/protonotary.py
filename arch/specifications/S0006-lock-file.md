@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:eee24b359df714dd4149fc48d847c6497e0b95fbbd9ce22dec9e7c436f924882
+data_hash: c1:sha256:a34508c9d1868083924ce62662caa31a0c1563718406693b1ae6db4d3ce4caf4
 ---
 
 ## Context
@@ -44,7 +44,7 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 ```json
 {
-  "_api": {"kind": "chancellor_lock", "version": "2"},
+  "_api": {"kind": "chancellor_lock", "version": "2.0.0"},
   "renderer": "0.1.0",
   "environment": {"api": "c1:sha256:…", "config": "c1:sha256:…", "providers": "c1:sha256:…",
                 "fingerprints": {"builtin.jkrenzer": "0.1.0"}},
@@ -56,19 +56,21 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 ```
 
 - The lock is JSON with sorted keys and two-space indentation, ending with a newline.
-- `_api` is `{kind: chancellor_lock, version: "2"}`.
-- `renderer` is chancellor's distribution version, unchanged; in an editable install the renderer
-  fingerprint also carries a digest of the package source (D0017, D0031).
+- In a write transaction the lock file is written last (S0012).
+- `_api` is `{kind: chancellor_lock, version: "2.0.0"}`; the format version is SemVer (D0041).
+- `renderer` is chancellor's distribution version, `chancellor.__version__` unchanged, PEP 440
+  development and local parts included; in an editable install the renderer fingerprint also carries
+  a digest of the package source (D0017, D0031).
 - `environment` holds the `api`, `config` and `providers` digests and the whole fingerprint map
   under `fingerprints`.
 - `providers` lists the resolved provider set: name, origin, type `code` or `declarative`,
   fingerprint and contributed kinds.
-- `degradations` lists each degradation of the build with code, subject and message.
+- `degradations` lists each degradation of the build with code, subject and message; every
+  degradation passes through one handler, which counts them for `--strict`.
 - `documents` maps each output path to its ID, kind, part (`records` or `core_document`),
   `data_hash`, `input_hash`, digest `parts`, the digest of the bytes written as `output`, and its
   source data files.
-- `cli_overrides` records the settings overridden with `--set` for the build. - Note: proposed in
-  D0034.
+- `cli_overrides` records the settings overridden with `--set` for the build (D0034).
 
 ### Digest parts
 
@@ -82,9 +84,9 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   template name cannot be followed; the build then records a `dynamic-template-reference`
   degradation.
 - `meta`: the record-set version and the absolute-ID format (D0036, S0008).
-- `config`: the digest of the whole validated `config/chancellor`, without the layout keys `include`
-  and `kinds.<kind>.data` (D0020).
-  - Note: `loaders` is excluded as well; proposed in D0034.
+- `config`: the digest of the whole validated `config/chancellor`, without the layout keys
+  `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and `state`, and without `linter`
+  (D0020).
 - `api`: the data-tree format version and the renderer fingerprint: chancellor's version, plus its
   source digest in an editable install, the Python implementation and major.minor version, and the
   installed versions of the libraries that shape output (D0017).
@@ -97,7 +99,9 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   rebuilt.
 - A document is rebuilt when any stored part differs, is missing or carries an unknown digest tag.
 - A tracked document whose inputs are current but whose file was edited on disk is `modified`:
-  `build` rewrites it, and `build --check` reports it as drift.
+  `build` rewrites it, and `build --check` reports it as drift. Until the write pipeline keeps
+  backups (S0012), `build` overwrites the edit without a copy; from then on it stays recoverable
+  from the backups of the last transactions.
 - Deleting the lock and building yields the same documents as an incremental build.
 - A document in the lock that no record produces any more is an orphan: removed when the file is
   still what chancellor wrote, reported and kept otherwise.

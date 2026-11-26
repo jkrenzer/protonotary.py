@@ -6,8 +6,8 @@ addressed_by:
   - S0006
 short_title: Renderer Version in the Lock
 description: >-
-  The lock records which chancellor version produced the documents, including the commit for
-  unreleased builds, and the documents never contain it.
+  The lock tells exactly which chancellor produced the documents, also for unreleased builds, and
+  the documents never carry it.
 tags:
   - area: hashing
 author: jkrenzer
@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:f609f62c983b7a8ae7eb61632a56939d8413e644916c260ab37fe235d67c9110
+data_hash: c1:sha256:a29f2142adbc1879705245fe4b441d2ad3073cdefaa3c7523767c695dae0abee
 ---
 
 ## Context
@@ -28,9 +28,10 @@ releases. A lock should trace back to the renderer source.
 
 ## Requirement
 
-- The lock records `chancellor.__version__` unchanged, PEP 440 dev and local parts included.
-- The version enters only the lock and other metadata, never a rendered document.
-- An editable install, whose version may be stale, is handled by a documented rule.
+- The lock records the exact version of chancellor that wrote it, including what identifies an
+  unreleased build.
+- That version appears only in the lock and other metadata, never in a rendered document.
+- An installation whose version may be stale is handled by a documented rule.
 
 ## Goals
 

@@ -10,8 +10,8 @@ addressed_by:
   - S0006
 short_title: Rebuild Scope and Explain
 description: >-
-  The provider set and `config/chancellor` enter every document's digest, the lock records the
-  provider set, and `explain` names the digest part that moved.
+  A change in the environment rebuilds every document it may affect, and a user can find out why a
+  document was rebuilt.
 tags:
   - area: hashing
 author: jkrenzer
@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0c72a8c6eac8768ae3f300d92894d49933b2a117769887f2767dbb02c62e02a4
+data_hash: c1:sha256:436e98cec2cef50c310b4276db15936d61899badd8e21151ec380cc48e8fe445
 ---
 
 ## Context
@@ -33,15 +33,13 @@ prevent.
 
 ## Requirement
 
-- One fingerprint covers the resolved provider set and one digest the whole of `config/chancellor`;
-  a change in either rebuilds every document chancellor owns.
-- The lock records the resolved provider set with name, origin, type, fingerprint and contributed
-  kinds; a provider that disappeared, moved or changed origin is detected, and every document is
-  rebuilt.
-- `explain ID` names the digest part that moved: data, refs, files, templates, meta, config, api or
-  providers, and for providers which one.
-- A change under another module's `_api` or `config` moves no chancellor digest; a change in a
-  shared kind section rebuilds exactly the documents that read it.
+- A change of the provider set or of chancellor's configuration rebuilds every document it may
+  affect; a needless rebuild is preferred over a stale document.
+- A provider that disappeared, moved or changed origin is detected, and the documents it may affect
+  are rebuilt.
+- For a rebuilt document, one command names the input that moved, and for providers which one.
+- A change in another tool's part of the data tree rebuilds nothing; a change in shared record data
+  rebuilds exactly the documents that read it.
 
 ## Goals
 

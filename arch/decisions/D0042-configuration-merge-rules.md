@@ -6,18 +6,18 @@ addresses:
   - R0015
 short_title: Configuration Merge Rules
 description: >-
-  Proposed: `kinds` merges field by field and other nested values replace each other whole;
-  root-model and bootstrap rules settle which source and model apply.
+  `kinds` merges field by field and other nested values replace each other whole; root-model and
+  bootstrap rules settle which source and model apply.
 tags: []
 author: jkrenzer
 date: '2026-11-04'
-state: proposed
-version: 0.1.0
+state: accepted
+version: 1.0.0
 revisions:
-  - version: 0.1.0
+  - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:9727652b3fb588b662612589bfa03fe38d2c082b9c795672219ce705f443f965
+data_hash: c1:sha256:9de2a7b70d92244edc4024dc82dca04e543808d7867fd49967b7a5c8d126ee6c
 ---
 
 ## Context
@@ -28,14 +28,14 @@ in the user documentation, but in no record.
 
 ## Decision
 
-- Proposed: `kinds` merges field by field; other nested values replace each other whole.
-- Proposed: a consumer default for a kind no provider registers exits 1, and an explicit `None` wins
-  over a lower source.
-- Proposed: kinds a supplied root model declares are validated by it; undeclared kinds go through
-  the generated path.
-- Proposed: model overrides are refused only for kinds the root model declares.
-- Proposed: the bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from
-  the main data file, and `--set` cannot reach them.
+- `kinds` merges field by field; other nested values replace each other whole.
+- A consumer default for a kind no provider registers exits 1, and an explicit `None` wins over a
+  lower source.
+- Kinds a supplied root model declares are validated by it; undeclared kinds go through the
+  generated path.
+- Model overrides are refused only for kinds the root model declares.
+- The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from the main
+  data file, and `--set` cannot reach them.
 
 ## Alternatives Considered
 
@@ -55,4 +55,4 @@ in the user documentation, but in no record.
 
 ## Notes
 
-The maintainer confirmed only the priority order (D0030).
+None.

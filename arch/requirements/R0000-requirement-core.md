@@ -43,96 +43,97 @@ Following rules are to be applied to the content of a record:
 
 ## Requirements
 
-- [R0001: Built-In Record Kinds](R0001-built-in-record-kinds.md): Chancellor ships decision,
-  requirement and specification kinds with their core documents, strict validation and lint-clean
-  rendering, usable from an empty configuration.
+- [R0001: Built-In Record Kinds](R0001-built-in-record-kinds.md): Chancellor ships ready-to-use
+  kinds for decision, requirement and specification records, so that a project keeps validated
+  architecture records without writing models or templates of its own.
   - Tags: `area: records`
-- [R0002: Verbs and Agent Tools](R0002-verbs-and-agent-tools.md): The `render`, `schema`, `hash`,
-  `build`, `lint` and `serve` verbs stay available from the installed console script, and the nine
-  agent tools keep their names and arguments.
+- [R0002: Verbs and Agent Tools](R0002-verbs-and-agent-tools.md): Scripts, task runners and agent
+  configurations keep calling chancellor's verbs and agent tools by their names and arguments from
+  the installed command.
   - Tags: `area: cli`
-- [R0003: Project-Relative Paths](R0003-project-relative-paths.md): Chancellor finds the project
-  root from the data file, keeps every configured path inside it, and publishes nothing that points
-  into another repository.
+- [R0003: Project-Relative Paths](R0003-project-relative-paths.md): Chancellor resolves paths
+  against the consuming project and keeps them inside it, and nothing it publishes points into
+  another repository.
   - Tags: `area: paths`
-- [R0004: Providers](R0004-providers.md): Record kinds, templates and other contributions come from
-  providers, addressed as `<provider>/<name>`, loaded from the distribution, from entry points and
-  from local folders by one code path.
+- [R0004: Project Contributions](R0004-project-contributions.md): Projects add their own record
+  kinds, templates and other contributions without changing chancellor, from named, versioned
+  sources that never shadow one another silently.
   - Tags: `area: extension`
-- [R0005: Single Registry](R0005-single-registry.md): One registry is the only lookup from a kind to
-  its provider, model, templates, defaults and folders, and `chancellor providers` shows what it
-  holds.
+- [R0005: Single Registry](R0005-single-registry.md): Every kind is resolved in exactly one place,
+  and a user can see what was loaded and from where.
   - Tags: `area: extension`
-- [R0006: Contribution Fingerprints](R0006-contribution-fingerprints.md): Every provider, model and
-  supplied root model has a fingerprint that moves exactly when what it contributes changes.
+- [R0006: Contribution Fingerprints](R0006-contribution-fingerprints.md): Everything a provider or
+  project contributes has a fingerprint that moves exactly when the contribution changes.
   - Tags: `area: hashing`
 - [R0007: Data Hash Scope](R0007-data-hash-scope.md): `data_hash` is the digest of the record's own
   canonical data, the same standalone and in the project, and never includes the schema that
   validated it.
   - Tags: `area: hashing`
-- [R0008: Rebuild Scope and Explain](R0008-rebuild-scope-and-explain.md): The provider set and
-  `config/chancellor` enter every document's digest, the lock records the provider set, and
-  `explain` names the digest part that moved.
+- [R0008: Rebuild Scope and Explain](R0008-rebuild-scope-and-explain.md): A change in the
+  environment rebuilds every document it may affect, and a user can find out why a document was
+  rebuilt.
   - Tags: `area: hashing`
 - [R0009: Degradations](R0009-degradations.md): An input chancellor cannot fingerprint reliably is
-  recorded per build in the lock and fails `--strict`; an outdated lock is rebuilt, never an error.
+  made visible and can fail a strict build; an outdated lock is never an error.
   - Tags: `area: hashing`
-- [R0010: Facet Namespacing](R0010-facet-namespacing.md): The top level of the data holds
-  `_api/<module>`, `config/<module>`, `meta/<module>` and one section per record kind; chancellor
-  owns only its own module keys and preserves the rest.
+- [R0010: Facet Namespacing](R0010-facet-namespacing.md): Chancellor and other tools can share one
+  data tree: each tool's part is kept apart, and what belongs to others survives chancellor.
   - Tags: `area: data-tree`
-- [R0011: Multi-File Data Tree](R0011-multi-file-data-tree.md): Several data files merge by one
-  documented rule, and splitting or merging files changes no digest while provenance stays
-  explainable.
+- [R0011: Multi-File Data Tree](R0011-multi-file-data-tree.md): Data may be spread over several
+  files without changing any digest, and the origin of every part stays explainable.
   - Tags: `area: data-tree`
-- [R0012: Configuration Loading](R0012-configuration-loading.md): Configuration arrives through a
-  loader interface, is validated against one merged model built from the provider set, and rejects
-  unknown keys with suggestions.
+- [R0012: Configuration Loading](R0012-configuration-loading.md): Configuration can come from more
+  than one source, is validated as a whole against what the loaded providers accept, and an unknown
+  key is reported with suggestions.
   - Tags: `area: config`
-- [R0013: Scoped Layout Only](R0013-scoped-layout-only.md): Only the scoped layout with
-  `_api/chancellor.kind: project_records` is accepted; the old unscoped layout is refused with a
-  message naming the new shape.
+- [R0013: One Data Layout](R0013-one-data-layout.md): Chancellor accepts one data layout; data in an
+  older layout is refused with a message showing the current shape.
   - Tags: `area: data-tree`
-- [R0014: Configurable Kind Locations](R0014-configurable-kind-locations.md): Each kind maps to
-  exactly one configurable folder, falling back to its provider's default, and provider folders are
-  never read as record data.
+- [R0014: Configurable Kind Locations](R0014-configurable-kind-locations.md): Where each kind's
+  documents go is configurable with defaults from its provider, and nothing but the project's record
+  data is read as record data.
   - Tags: `area: paths`
-- [R0015: Supplied Root Model](R0015-supplied-root-model.md): A project may validate its data with
-  its own Pydantic root model under a documented protocol, inheriting chancellor's fields and
-  defaults.
+- [R0015: Supplied Root Model](R0015-supplied-root-model.md): A project may validate its data tree
+  with its own root model and still get chancellor's behaviour, fields and defaults.
   - Tags: `area: extension`
-- [R0016: Golden Output Guard](R0016-golden-output-guard.md): Chancellor's own synthetic records
-  over every built-in kind and template are rendered and compared byte for byte with committed
-  golden files.
+- [R0016: Deliberate Output Changes](R0016-deliberate-output-changes.md): Unintended changes of
+  rendered output are caught before they reach a release.
   - Tags: `area: testing`
-- [R0017: Generator and Hooks](R0017-generator-and-hooks.md): Schema-to-model generation runs
-  through chancellor with documented settings, and the check forms of its commands ship as
-  pre-commit hooks.
+- [R0017: Generator and Hooks](R0017-generator-and-hooks.md): Projects that generate models from
+  schemas get the same documented generation for every consumer, and ready-made hooks for it and for
+  the check commands.
   - Tags: `area: tooling`
-- [R0018: Formatter and Linter Types](R0018-formatter-and-linter-types.md): The formatter and the
-  linter are configuration resolved as types through the registry; chancellor hard-wires neither and
-  records what the linter reports.
+- [R0018: Formatter and Linter Types](R0018-formatter-and-linter-types.md): Formatting and linting
+  of rendered documents follow the project's own workflow: chancellor hard-wires neither, and
+  reports what the linter finds.
   - Tags: `area: formatting`
-- [R0019: Public Extension Interfaces](R0019-public-extension-interfaces.md): Formatter, linter,
-  model, provider and config loader each have an abstract base class in `chancellor.api`,
-  implemented by the built-ins too and documented as the public surface.
+- [R0019: Public Extension Interfaces](R0019-public-extension-interfaces.md): Every extension point
+  is a public, documented interface that the built-ins implement too, so that consumers extend
+  chancellor without forking it.
   - Tags: `area: extension`
-- [R0020: Exit Codes](R0020-exit-codes.md): All commands use the same seven exit codes, documented
-  in help and asserted in tests, so a script can tell a misconfiguration from a finding.
+- [R0020: Exit Codes](R0020-exit-codes.md): A script can tell from chancellor's exit code what kind
+  of result it got, the same way for every command.
   - Tags: `area: cli`
-- [R0021: Canonical Digests](R0021-canonical-digests.md): Record data, the config subtree, model
-  schemas and provider manifests are digested from one canonical byte form, with exclusions declared
-  on the model and a tagged digest format.
+- [R0021: Canonical Digests](R0021-canonical-digests.md): Equal content hashes equal on every
+  platform and from every input form, and a digest says how it was made.
   - Tags: `area: hashing`
 - [R0022: Room for Prose Documents](R0022-room-for-prose-documents.md): Chancellor builds no reports
   or prose documents yet, but its rendering must allow template-to-template rendering and functions
   that walk documents.
   - Tags: `area: rendering`
-- [R0023: Renderer Version in the Lock](R0023-renderer-version-in-the-lock.md): The lock records
-  which chancellor version produced the documents, including the commit for unreleased builds, and
-  the documents never contain it.
+- [R0023: Renderer Version in the Lock](R0023-renderer-version-in-the-lock.md): The lock tells
+  exactly which chancellor produced the documents, also for unreleased builds, and the documents
+  never carry it.
   - Tags: `area: hashing`
 - [R0024: Versioned Records](R0024-versioned-records.md): Every record and the record set as a whole
   are versioned under a decided and specified versioning scheme and increment policy, so a reference
   to a record stays unambiguous over time.
   - Tags: `area: records`
+- [R0025: Recoverable Writes](R0025-recoverable-writes.md): An interrupted or failed write never
+  leaves the project in a state chancellor cannot name and undo, and a change can be looked at
+  before it takes effect.
+  - Tags: `area: writing`
+- [R0026: Non-Record Project Data](R0026-non-record-project-data.md): A document can show project
+  data that is not a record, such as a list kept in a data file, without that data becoming a record
+  kind.
+  - Tags: `area: rendering`

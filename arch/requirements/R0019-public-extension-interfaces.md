@@ -1,5 +1,5 @@
 ---
-title: Every Extension Point Is a Documented Abstract Class in chancellor.api
+title: Consumers Extend Every Step Through Public, Documented Interfaces
 id: R0019
 addressed_by:
   - D0001
@@ -10,8 +10,8 @@ addressed_by:
   - S0004
 short_title: Public Extension Interfaces
 description: >-
-  Formatter, linter, model, provider and config loader each have an abstract base class in
-  `chancellor.api`, implemented by the built-ins too and documented as the public surface.
+  Every extension point is a public, documented interface that the built-ins implement too, so that
+  consumers extend chancellor without forking it.
 tags:
   - area: extension
 author: jkrenzer
@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:aebb78b75c0c927a26b5c6524bf49ad2f3e360ba4af83e46bc3071f2b0cc182f
+data_hash: c1:sha256:dd677eadf89f6209810223e120bc75a9bf15a65433a22b7d8c3e72092d4dc029
 ---
 
 ## Context
@@ -32,14 +32,14 @@ cheaper to support than an option for every edge case.
 
 ## Requirement
 
-- Every extension point has an abstract base class in `chancellor.api`, and the built-in types
-  implement those same classes on no privileged path.
-- Every point accepts a consumer's subclass named by import path and class; interfaces carry hook
-  methods rather than switches.
-- `chancellor.api` is documented as the public surface: every class with its contract, hooks and a
-  minimal working subclass.
-- The model interface has six hooks: loading, validation, canonicalization, indexing, serialization
-  and saving.
+- Every extension point is a public interface, and the built-in types implement the same interfaces
+  on no privileged path.
+- A consumer can supply its own implementation of any extension point, named in configuration.
+- A consumer changes one step of a built-in behaviour without reimplementing the rest.
+- The public interfaces are documented: every class with its contract, its hooks and a minimal
+  working example.
+- A record model can change each step of a record's handling: loading, validation, canonicalization,
+  indexing, serialization and saving.
 
 ## Goals
 

@@ -5,8 +5,8 @@ addressed_by:
   - D0007
 short_title: Generator and Hooks
 description: >-
-  Schema-to-model generation runs through chancellor with documented settings, and the check forms
-  of its commands ship as pre-commit hooks.
+  Projects that generate models from schemas get the same documented generation for every consumer,
+  and ready-made hooks for it and for the check commands.
 tags:
   - area: tooling
 author: jkrenzer
@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3c5dd36044164943f3def9b08a2d962e9fb64fc150b1ea18d69d5f48bae17731
+data_hash: c1:sha256:56c70080c7e0d75e3b5c8c05c12bf72c97d949a9f75e850eb71fe1d06fcfa371
 ---
 
 ## Context
@@ -27,12 +27,13 @@ its documents in step with the data before a commit lands.
 
 ## Requirement
 
-- The `[schema]` extra ships a plugin module exposing `chancellor model generate`, which owns the
-  generator settings, `disable_timestamp` first.
-- Every setting the plugin applies is documented in one table with the equivalent upstream CLI flag;
-  a setting changed in the plugin and not in the table is a defect.
-- `model generate` and the check forms of `build` and `lint` take staged files, exit non-zero on a
-  difference and write nothing unexpected; chancellor ships the `.pre-commit-hooks.yaml` entries.
+- Generating models from a schema runs through chancellor, with the same settings for every
+  consumer.
+- Every generation setting is documented next to the generator's own option; a setting changed
+  without its documentation is a defect.
+- Generating twice from the same input gives the same output.
+- Generation and the check commands run as pre-commit hooks on staged files without hook scripts of
+  the consumer's own; they exit non-zero on a difference and write nothing unexpected.
 
 ## Goals
 

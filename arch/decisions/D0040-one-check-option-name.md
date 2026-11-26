@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:924430a32ecd2f6d83ba68a87bf01b52dde5d77ca9cad5de54f7d3f6abbdcd29
+data_hash: c1:sha256:8e0942810b3f1eadc82b60f8561eb164f4fa20fc34b448da01bb175d71de1995
 ---
 
 ## Context
@@ -40,6 +40,7 @@ maintainer named `--check` or `--dry-run`. `build --check` exists already, and e
 ## Consequences
 
 - Exit code 3 keeps its meaning for every writing command, current or planned.
+- Which commands take `--check` follows from their effect class (D0047).
 
 ## References and Links
 

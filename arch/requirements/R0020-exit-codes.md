@@ -7,8 +7,8 @@ addressed_by:
   - S0005
 short_title: Exit Codes
 description: >-
-  All commands use the same seven exit codes, documented in help and asserted in tests, so a script
-  can tell a misconfiguration from a finding.
+  A script can tell from chancellor's exit code what kind of result it got, the same way for every
+  command.
 tags:
   - area: cli
 author: jkrenzer
@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:06fd7b13bf158ebd88e3185ca5b0e02cee02d896db234d37e795403cb81be555
+data_hash: c1:sha256:8efc794a0213822a1ffe6b0c5e1ca99d314cf3ac70f97dfc0f8469732533b219
 ---
 
 ## Context
@@ -29,10 +29,10 @@ correctly.
 
 ## Requirement
 
-- Every command returns only codes of the exit-code table.
-- The codes are documented in the CLI help and in the docstring of each command that can return
-  them.
-- Each code is asserted in tests.
+- Every command returns only codes from one fixed table, each code with one meaning across all
+  commands.
+- The codes are documented in the command-line help, and each command names the codes it can return.
+- Each code is covered by tests.
 
 ## Goals
 

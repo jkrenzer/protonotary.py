@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a3e770a1403172fb3f105a17d639860132f060418af41b86d2d0982e872fefc4
+data_hash: c1:sha256:6eeb362efcbb0fa5f7d8c172f0bb317fd6e1936b4e3fb0351356cec7efd49788
 ---
 
 ## Context
@@ -34,10 +34,14 @@ HTML, pipe the output through pandoc or check it with something else.
 - The wrap width becomes `config/chancellor/wrap_width`; `doctor` compares it with
   `[tool.pymarkdown]`.
 - `builtin.shell` runs its command as an argv list, without a shell.
-- A linter returns findings only: it prints them to stdout, `lint` exits 5 when there are findings,
-  and nothing of its run enters the lock.
+- `builtin.python` takes an import path, a callable and parameters.
+- A linter returns findings only: `lint <kind> <input>` prints them to stdout when there are any,
+  and the output of a clean run goes to stderr (D0048), exits 5 when there are findings, and nothing
+  of its run enters the lock.
 - A tool that can also repair is configured additionally as a formatter; as a linter it never
   changes files.
+- `render --lint` runs the configured linter on the rendered document and prints the document only
+  if it lints clean; otherwise stdout stays empty, the findings go to stderr and it exits 5 (D0048).
 
 ## Alternatives Considered
 
@@ -51,7 +55,8 @@ HTML, pipe the output through pandoc or check it with something else.
 
 ## References and Links
 
-None.
+- **Related decision**:
+  - [D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)
 
 ## Notes
 

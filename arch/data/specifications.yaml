@@ -143,6 +143,9 @@ records:
           - >-
             The built-in providers `builtin` and `builtin.jkrenzer` load through the same code
             path as a local one.
+          - >-
+            One registry is the only lookup from a kind to its provider, model, templates,
+            defaults and folders; nothing outside it resolves a kind (D0002).
       - designation: Fingerprints
         statements:
           - >-
@@ -162,6 +165,10 @@ records:
             A declarative provider's fingerprint is a digest over its canonicalized manifest, its
             kind declarations and the loader's source string of each template it contributes.
           - A model's contribution to a fingerprint is the digest of the JSON Schema it emits.
+          - >-
+            A model is fingerprinted by the JSON Schema it emits plus the fingerprint of the code
+            that defines it (D0031); a supplied root model is fingerprinted by the same rule and
+            listed by `chancellor providers`.
     conformance:
       - >-
         Manifest keys and kind declarations: `chancellor schema` of the manifest model and the
@@ -230,7 +237,9 @@ records:
           ```
         statements:
           - >-
-            The top level holds `_api`, `config`, `meta` and kind sections, nothing else (S0008).
+            Chancellor reads its own keys `_api.chancellor`, `config.chancellor` and
+            `meta.chancellor` (S0008) and the kind sections; any other top-level section belongs
+            to another module (R0010) and is ignored.
           - '`_api.chancellor` has `version: "2.0.0"` and `kind: project_records`.'
           - >-
             A kind section holds `core`, the core document, and `records`, the list of records.
@@ -246,16 +255,19 @@ records:
             `providers`: list of local providers, each `{name, path}`; only in the main data file.
           - >-
             `include`: data-tree files or folders to merge, relative to the project root; a folder
-            contributes its `*.yaml` files in name order; only in the main data file.
-          - |-
-            `loaders`: the configuration loaders, default `["builtin.data_file"]`, by type address or
-            import path.
-            - Note: proposed in D0034.
+            contributes its `*.yaml` files in name order; only in the main data file. The write
+            pipeline's state tree is never included (S0012).
+          - >-
+            `loaders`: the configuration loaders, default `["builtin.data_file"]`, by type address
+            or import path (D0034).
           - '`wrap_width`: positive integer, default 100.'
-          - "`formatter` and `linter`: a type address under `type` plus the type's arguments."
+          - >-
+            `formatter` and `linter`: a type address under `type` plus the type's arguments;
+            `linter` is a report-only key and stays out of the configuration digest (D0020).
           - >-
             `kinds.<kind>.folder` and `kinds.<kind>.templates`: per-kind output folder and
-            template addresses, defaulting to the provider's.
+            template addresses, defaulting to the provider's. A kind has exactly one folder; a
+            list of folders is a later extension, never globs.
           - >-
             `kinds.<kind>.data`: the file holding the kind's section, relative to the project
             root; a missing file means no data yet, reported at INFO and never a degradation, and
@@ -266,16 +278,23 @@ records:
           - >-
             `data_model`: a supplied root model as `module:Class`, built from chancellor's public
             bases; output folders stay configurable alongside it (D0030).
-          - '`snapshot`: optional path for a JSON export of the validated data.'
-          - '`lock`: lock file path, default `chancellor.lock`.'
-          - |-
-            The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from
-            the main data file, and `--set` cannot reach them.
-            - Note: proposed in D0042.
+          - >-
+            `snapshot`: optional path for a JSON export of the validated data; a layout key
+            (D0020, D0028).
+          - '`lock`: lock file path, default `chancellor.lock`; a layout key (D0020).'
+          - >-
+            `state`: the write pipeline's state tree, default `.chancellor/` at the project root;
+            a layout key (D0020, S0012).
+          - >-
+            The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only
+            from the main data file, and `--set` cannot reach them (D0042).
           - An unknown key is an error naming the loaded providers and the nearest valid keys.
+          - >-
+            Configuration loads in two phases: phase one reads `_api/chancellor` and the provider
+            list against a fixed bootstrap schema; phase two validates all of `config/chancellor`
+            against the model merged from the provider set, the only configuration schema (D0004).
           - |-
-            A setting can be overridden for one run with `--set KEY=VALUE`.
-            - Note: proposed in D0034.
+            A setting can be overridden for one run with `--set KEY=VALUE` (D0034).
       - designation: Merging files
         statements:
           - Mappings merge key-wise.
@@ -285,11 +304,26 @@ records:
           - >-
             The file layout enters no digest; provenance per section and record is recorded in the
             lock.
+      - designation: Writing data
+        description: >-
+          Data write-back is planned for 0.1.0a2; it goes through the write pipeline (S0012).
+        statements:
+          - >-
+            Chancellor writes no key another module owns; it writes a kind section only through
+            the kind model's `model_save` (R0010).
+          - A changed record is written back to the file it came from.
+          - >-
+            A new record goes to the kind's `kinds.<kind>.data` file when one is set, else to the
+            main data file.
+          - Writing keeps comments, key order and quoting where the YAML round trip can.
       - designation: Paths
         statements:
           - >-
             The project root is the nearest folder above the data file holding `pyproject.toml` or
             `.git`, else the data file's folder.
+          - >-
+            Chancellor's own location and its own `pyproject.toml` never take part in finding the
+            root.
           - >-
             Every configured path is relative to the project root and must resolve inside it,
             symlinks included.
@@ -419,9 +453,9 @@ records:
             `ProjectModel`, `ApiTree`, `ConfigTree`, `MetaTree`, `MetaInfo`, `ChancellorConfig`,
             `VersioningConfig`, `KindConfig` and `Section` are public bases a supplied root model
             inherits from, with every field and its default (D0030, D0036).
-          - |-
-            A `ConfigLoader` is constructed with a `LoaderContext` and its configured arguments.
-            - Note: proposed in D0034.
+          - >-
+            A `ConfigLoader` is constructed with a `LoaderContext` and its configured arguments
+            (D0034).
           - >-
             A `VersionScheme` parses and orders versions; the built-in schemes are `semver`,
             `pep440` (through the `packaging` library) and `free`, and providers may contribute
@@ -509,11 +543,14 @@ records:
             Resolution](../decisions/D0029-usage-errors-and-ref-resolution.md)
 
 
+    notes: >-
+      Planned additions: an extension point for template filters and tests, and a per-kind
+      `formatter` key. Until then the template helpers are built in only (D0045).
   - title: Exit Codes of Every Chancellor Command
     id: S0005
     addresses: [R0018, R0020]
     short_title: Exit Codes
-    description: The seven exit codes every chancellor command returns and what each means.
+    description: The exit codes every chancellor command returns and what each means.
     author: jkrenzer
     state: accepted
     revisions:
@@ -532,11 +569,12 @@ records:
     specification:
       - designation: Codes
         statements:
-          - '0: success.'
+          - '0: success, including `recover` after a successful roll-back (S0012).'
           - >-
             1: configuration error, including `builtin.none` under `lint`, command-line misuse
             (D0029) and problems `doctor` finds outside the record data, such as untracked
-            documents (D0035).
+            documents (D0035), and `recover` when a roll-back fails or keeps a changed file
+            (S0012).
           - >-
             2: record data invalid: duplicate IDs, also across files, dangling refs, one-sided
             links found by `doctor`, a record failing its model.
@@ -544,6 +582,10 @@ records:
           - '4: `--strict` found degradations.'
           - '5: the linter reported problems.'
           - '6: internal error.'
+          - >-
+            7: write blocked: nothing was written; another writer holds the write lock, a write
+            was interrupted and awaits `recover`, or a file changed since the change was prepared
+            (S0012).
       - designation: Documentation
         statements:
           - >-
@@ -555,12 +597,16 @@ records:
     references:
       - designation: Governing decision
         pointers:
-          - '[D0010: Seven Exit Codes](../decisions/D0010-seven-exit-codes.md)'
+          - '[D0010: Fixed Exit Codes](../decisions/D0010-fixed-exit-codes.md)'
           - >-
             [D0029: Usage Errors and Ref
             Resolution](../decisions/D0029-usage-errors-and-ref-resolution.md)
 
 
+          - >-
+            [D0046: Journalled Write
+            Transactions](../decisions/D0046-journalled-write-transactions.md)
+    notes: Code 7 arrives with the write pipeline, planned for 0.1.0a1.
   - title: Lock File and Document Input Hash
     id: S0006
     addresses: [R0006, R0007, R0008, R0009, R0023]
@@ -590,7 +636,7 @@ records:
         description: |
           ```json
           {
-            "_api": {"kind": "chancellor_lock", "version": "2"},
+            "_api": {"kind": "chancellor_lock", "version": "2.0.0"},
             "renderer": "0.1.0",
             "environment": {"api": "c1:sha256:…", "config": "c1:sha256:…", "providers": "c1:sha256:…",
                           "fingerprints": {"builtin.jkrenzer": "0.1.0"}},
@@ -603,23 +649,29 @@ records:
         statements:
           - >-
             The lock is JSON with sorted keys and two-space indentation, ending with a newline.
-          - '`_api` is `{kind: chancellor_lock, version: "2"}`.'
+          - In a write transaction the lock file is written last (S0012).
           - >-
-            `renderer` is chancellor's distribution version, unchanged; in an editable install the
-            renderer fingerprint also carries a digest of the package source (D0017, D0031).
+            `_api` is `{kind: chancellor_lock, version: "2.0.0"}`; the format version is SemVer
+            (D0041).
+          - >-
+            `renderer` is chancellor's distribution version, `chancellor.__version__` unchanged,
+            PEP 440 development and local parts included; in an editable install the renderer
+            fingerprint also carries a digest of the package source (D0017, D0031).
           - >-
             `environment` holds the `api`, `config` and `providers` digests and the whole
             fingerprint map under `fingerprints`.
           - >-
             `providers` lists the resolved provider set: name, origin, type `code` or
             `declarative`, fingerprint and contributed kinds.
-          - '`degradations` lists each degradation of the build with code, subject and message.'
+          - >-
+            `degradations` lists each degradation of the build with code, subject and message;
+            every degradation passes through one handler, which counts them for `--strict`.
           - >-
             `documents` maps each output path to its ID, kind, part (`records` or
             `core_document`), `data_hash`, `input_hash`, digest `parts`, the digest of the bytes
             written as `output`, and its source data files.
-          - |-
-            `cli_overrides` records the settings overridden with `--set` for the build. - Note: proposed in D0034.
+          - >-
+            `cli_overrides` records the settings overridden with `--set` for the build (D0034).
       - designation: Digest parts
         statements:
           - "`data`: the record's own `data_hash`."
@@ -635,10 +687,10 @@ records:
             A computed template name cannot be followed; the build then records a
             `dynamic-template-reference` degradation.
           - '`meta`: the record-set version and the absolute-ID format (D0036, S0008).'
-          - |-
-            `config`: the digest of the whole validated `config/chancellor`, without the layout keys
-            `include` and `kinds.<kind>.data` (D0020).
-            - Note: `loaders` is excluded as well; proposed in D0034.
+          - >-
+            `config`: the digest of the whole validated `config/chancellor`, without the layout
+            keys `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and `state`, and
+            without `linter` (D0020).
           - >-
             `api`: the data-tree format version and the renderer fingerprint: chancellor's
             version, plus its source digest in an editable install, the Python implementation and
@@ -657,7 +709,9 @@ records:
             digest tag.
           - >-
             A tracked document whose inputs are current but whose file was edited on disk is
-            `modified`: `build` rewrites it, and `build --check` reports it as drift.
+            `modified`: `build` rewrites it, and `build --check` reports it as drift. Until the
+            write pipeline keeps backups (S0012), `build` overwrites the edit without a copy; from
+            then on it stays recoverable from the backups of the last transactions.
           - Deleting the lock and building yields the same documents as an incremental build.
           - >-
             A document in the lock that no record produces any more is an orphan: removed when the
@@ -724,6 +778,9 @@ records:
             `adr`, `arr` and `asr` for their records and `adr-core`, `arr-core` and `asr-core` for
             their core documents.
           - >-
+            The kinds ship as the built-in provider `builtin.jkrenzer`, loaded from package
+            resources.
+          - >-
             The default output folders are `arch/decisions`, `arch/requirements` and
             `arch/specification`.
           - >-
@@ -740,12 +797,15 @@ records:
             is computed from the last revision.
           - A tag is a nonempty string or a nonempty mapping of strings to strings.
           - >-
+            An optional value that is not given validates as absent, a null list as an empty list.
+          - >-
             A revision has `version`, `date` and `description`; revisions are at least one, oldest
             first and unique by version, and versions follow the configured versioning scheme
             (S0008).
           - >-
             Text must contain non-whitespace characters; an unknown field name fails; every
             violation is reported, and the command exits 2.
+          - Every model field carries a description written for human authors and AI agents.
       - designation: Record fields
         statements:
           - >-
@@ -981,6 +1041,9 @@ records:
         statements:
           - A record's own revision version follows the same rules, applied to that record.
           - >-
+            A new record's first revision is `1.0.0` when the record is accepted and `0.1.0` when
+            it is proposed.
+          - >-
             The record-set version moves by the highest category among the record changes since
             the last record-set version.
           - >-
@@ -1081,10 +1144,20 @@ records:
             Every writing command takes `--check`: it then writes nothing, lists what it would
             change and exits 3 if anything would change (D0040).
           - No command takes `--dry-run` or `--write`.
-          - A command that writes nothing takes no `--check`.
+          - >-
+            Which commands take `--check` follows from their effect class: `write` and
+            `destructive` commands take it, `read` and `stage` commands do not (D0047).
+          - >-
+            Each command has an effect class (D0047): `render`, `schema`, `hash`, `providers`,
+            `explain`, `doctor`, `lint` and `proposals` are `read`; `propose` is `stage`; `build`,
+            `apply` and `recover` are `write`; `proposals --discard` and `recover --break-lock`
+            are `destructive`, so they take `--check` as well.
           - >-
             Each command's help states its arguments, its options and the exit codes it can return
             (S0005).
+          - >-
+            stdout carries only a command's results as stated here; progress, state, warnings and
+            errors go to stderr (D0048).
       - designation: Global options
         statements:
           - >-
@@ -1099,9 +1172,11 @@ records:
       - designation: Commands that write nothing
         statements:
           - >-
-            `render <kind> <INPUT>`: validates one record, read from a YAML file or from stdin for
-            `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a provider's
-            kind.
+            `render <kind> <INPUT> [--lint]`: validates one record, read from a YAML file or from
+            stdin for `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a
+            provider's kind. With `--lint` it prints the document only if the configured linter
+            finds nothing; otherwise stdout stays empty, the findings go to stderr and it exits 5
+            (D0048).
           - >-
             `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`,
             `provider` or `lock` (D0026).
@@ -1116,10 +1191,15 @@ records:
             lock.
           - >-
             `doctor`: checks the project: declared providers, sections, wrap width, outputs and
-            degradations.
+            degradations; its report, notes and problems, is its stdout, one finding per line
+            (D0048).
           - >-
-            `lint [<path>...]`: runs the configured linter on the paths, or on what the linter
-            decides without paths.
+            `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and
+            renders its document in memory, runs the configured linter on it and prints the
+            findings to stdout, with the linter's own output unchanged and only when it reports
+            problems; the output of a clean run goes to stderr; findings exit 5, and nothing of
+            the run enters the lock (D0048). Linting files on disk is open (maintainer's question
+            2, 2026-11-26).
       - designation: Commands that write
         statements:
           - >-
@@ -1135,12 +1215,30 @@ records:
           Not implemented yet; their arguments and options are not specified until they are
           designed.
         statements:
-          - '`serve`: starts the MCP server (R0002).'
           - >-
-            `propose`, `apply` and `recover`: the staged write path (D0023); whether they are
-            commands awaits the pipeline specification.
+            `serve`: starts the MCP server from the installed command with the nine agent tools
+            under their existing names and arguments and a generic `render_record` tool for any
+            registered kind; authority flags decide which tools appear; the pydantic-ai toolset
+            sits behind an optional extra and is never imported at module level (R0002).
+          - >-
+            `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling
+            them back; `--break-lock` removes a write lock from another host (S0012). Planned for
+            0.1.0a1.
+          - >-
+            `propose`: stages a change set in the state tree and writes no project file; effect
+            class `stage`, no `--check`. Planned for 0.1.0a2.
+          - >-
+            `apply [<id>] [--check]`: applies a staged proposal while its bases hold. Planned for
+            0.1.0a2.
+          - >-
+            `proposals [--discard <id> [--check]]`: lists staged proposals, or discards one;
+            discarding is `destructive`. Planned for 0.1.0a2.
           - >-
             `model generate`: generates record models, in the `[schema]` extra (R0017, D0007).
+          - >-
+            A structured mode, with options such as `--json-output` and `--json-input`, delivers
+            results, messages and state in one documented data structure, rendered documents with
+            their findings included (D0048); its release is not planned yet.
           - A planned command that writes follows the general rules, `--check` included.
     conformance:
       - >-
@@ -1156,6 +1254,199 @@ records:
           - '[D0040: One Check Option Name](../decisions/D0040-one-check-option-name.md)'
           - >-
             [D0026: CLI Changes While Coding](../decisions/D0026-cli-changes-while-coding.md)
+          - >-
+            [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+          - '[D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)'
       - designation: Exit codes
         pointers:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'
+      - designation: Write pipeline
+        pointers:
+          - '[S0012: Write Pipeline](S0012-write-pipeline.md)'
+  - title: 'Write Pipeline: State Tree, Journal, Apply and Recover'
+    id: S0012
+    addresses: [R0025]
+    short_title: Write Pipeline
+    description: >-
+      How chancellor applies a change set to the project as a journalled transaction with
+      backups, how it settles an interrupted one, and how writers take turns.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Every file chancellor writes into the project goes through `apply` (D0023): built
+      documents, the lock, the snapshot, later data write-back and generated models. D0046 makes
+      each apply a recoverable transaction.
+    subject:
+      - >-
+        The state tree, the journal, `apply`, `recover`, the write lock and their exit codes.
+      - >-
+        Excluded: the MCP authority tiers and tools, which are specified with the MCP server.
+    terms:
+      - >-
+        Change set: the ordered operations of one write, `write <path> <bytes>` or `delete
+        <path>`, each with its base, the digest of the file when planned or `absent`.
+      - >-
+        Proposal: a change set saved in the state tree with its staged bytes, under an ID.
+      - >-
+        Transaction: one run of `apply` over a change set, with an ID `<UTC
+        yyyymmddThhmmssZ>-<6 hex>`.
+      - 'Backup: the bytes a transaction replaces or deletes, saved before the change.'
+      - 'Journal: a file of JSON lines per transaction recording its progress.'
+      - 'Write lock: a file proving that one process is applying.'
+    specification:
+      - designation: State tree
+        statements:
+          - >-
+            The state tree is `.chancellor/` at the project root; `config/chancellor/state` moves
+            it, confined to the root like `lock`; the key is a layout key.
+          - >-
+            It holds `.gitignore` with `*`, `write.lock` while a transaction runs,
+            `proposals/<id>/` with `change-set.json` and the staged files, and `tx/<id>/` with
+            `journal.ndjson` and `backup/`.
+          - >-
+            It is never scanned for data, never reported by `doctor` as untracked, never part of a
+            digest, and refused as a kind folder, `lock` or `snapshot` path (exit 1).
+      - designation: Journal
+        statements:
+          - >-
+            One JSON object per line, UTF-8, LF; each line is flushed to disk before the step it
+            announces or after the step it confirms.
+          - >-
+            Fields: `v` (format version 1), `tx`, `seq`, `ts`, `event` (`begin`, `backup`, `done`,
+            `commit`, `rollback`, `restored`, `end`), `op` (`write` or `delete`), `path`, `before`
+            and `after` digests; `begin` also carries the whole change set and `command`, `pid`,
+            `host` and `version`.
+          - >-
+            A transaction without a journal or ending in `end` is closed; `begin` without `commit`
+            is open; `commit` without `end` is committed; `rollback` without `end` is rolling
+            back. Every state but closed is an incomplete journal.
+      - designation: Apply
+        statements:
+          - >-
+            Apply creates `write.lock` exclusively, with pid, host, command, transaction ID and
+            start time, and holds it for the transaction only.
+          - >-
+            It refuses with exit 7 while any journal is incomplete, and when any target's current
+            digest differs from its base, before a byte is written.
+          - >-
+            It journals `begin`, then applies documents and the snapshot, then deletes, then the
+            lock file last.
+          - >-
+            Before each change it backs up the current file (hard link, else copy) and journals
+            `backup`; a write goes to a temporary file in the target folder, is flushed and
+            renamed onto the target, and the folder is flushed on POSIX; a delete renames the
+            target into the backup; each is journalled `done`.
+          - >-
+            On success it journals `commit`, removes the proposal, keeps the backups of the last
+            three transactions, and journals `end`.
+          - >-
+            On failure it rolls back at once and exits 6; if the rollback fails too, the journal
+            stays open and the message names `chancellor recover`.
+          - >-
+            Each file changes atomically; the change set is all or nothing by rollback, and a
+            reader may briefly see a mix of old and new files.
+          - >-
+            Files are written as UTF-8 with LF; an existing file's newline style is not kept.
+          - >-
+            On Windows a rename onto a file held open is retried a few times, then the transaction
+            fails and rolls back.
+      - designation: Recover
+        statements:
+          - '`recover` settles every transaction with an incomplete journal.'
+          - >-
+            An open or rolling-back transaction is rolled back: each `done` in reverse order is
+            restored when the target still has its `after` digest; a target changed since is kept,
+            the backup is copied beside it as `<name>.chancellor-backup`, and `recover` exits 1 at
+            the end, naming the kept files.
+          - A committed transaction only has its clean-up finished.
+          - >-
+            After a successful roll-back `recover` reports what it restored and exits 0; when a
+            roll-back fails, the journal stays open and `recover` exits 1.
+          - >-
+            A write lock with no open journal, or whose process is gone on this host, is removed;
+            a lock from another host needs `recover --break-lock`.
+          - '`recover` never rolls forward; `build` redoes the work.'
+          - >-
+            `recover --check` reports what recovery would do and exits 3 if it would do anything.
+          - >-
+            While a journal is incomplete, reading commands warn, `doctor` reports a problem (exit
+            1), and writing commands and `build --check` refuse with exit 7.
+      - designation: Writers and the server
+        statements:
+          - >-
+            The write lock covers one transaction; a long-running server never holds it while
+            idle.
+          - >-
+            A held lock refuses at once with exit 7, or an error result naming the holder over
+            MCP.
+          - >-
+            The lock is an exclusively created file checked by pid, not an operating-system
+            advisory lock.
+          - The server loads data, configuration and lock again for each tool call.
+          - >-
+            A proposal is applied only while its bases still hold, so a proposal older than a
+            later build is refused, not merged.
+          - >-
+            The pipeline's state lives on an object owned by the project or the server, never in
+            module globals.
+      - designation: Exit codes
+        statements:
+          - >-
+            0: `recover` rolled back every interrupted transaction and reported what it restored.
+          - >-
+            7: write blocked, nothing was written: the write lock is held, a journal is
+            incomplete, or a base changed (S0005).
+          - >-
+            6: an I/O failure during apply, rolled back or not; the message names `recover` when
+            needed.
+          - >-
+            1: the state tree path is misconfigured, or `recover` kept a changed file or failed to
+            roll back.
+          - '3: `recover --check` or `apply --check` would change something.'
+      - designation: Data write-back
+        statements:
+          - >-
+            A data-file change is a `write` operation with its base, in the same change set as the
+            documents it re-renders.
+          - Target files and round-trip rules are those of S0002, "Writing data".
+          - >-
+            A new record is inserted in ID order within its kind section, its fields in model
+            order; `model_save` decides the values (D0045).
+      - designation: Test seams
+        statements:
+          - >-
+            File access goes through a store interface with a real and an in-memory
+            implementation; a wrapper fails the n-th operation.
+          - >-
+            A failure at every step of a five-file change set leaves the old tree or the new one
+            byte for byte after rollback; so does `recover` after a journal cut off after any
+            line.
+    conformance:
+      - >-
+        Tests with the failing store over every step of a change set, and `recover` after a
+        truncated journal.
+    references:
+      - designation: Governing decisions
+        pointers:
+          - '[D0023: One Write Path](../decisions/D0023-one-write-path.md)'
+          - >-
+            [D0046: Journalled Write
+            Transactions](../decisions/D0046-journalled-write-transactions.md)
+          - >-
+            [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+      - designation: Related specifications
+        pointers:
+          - '[S0002: Project Data Tree](S0002-project-data-tree.md)'
+          - '[S0005: Exit Codes](S0005-exit-codes.md)'
+          - '[S0006: Lock File](S0006-lock-file.md)'
+          - '[S0011: Commands and Options](S0011-commands-and-options.md)'
+    notes: >-
+      The state tree, journal, apply, recover and the write lock are planned for 0.1.0a1;
+      proposals, the server rules and data write-back for 0.1.0a2. For 0.1.0a2: the pipeline
+      writes every file with LF, but write-back of data files must keep comments, order,
+      quoting (S0002); decide whether data files keep their newline style or write-back
+      normalizes to LF.

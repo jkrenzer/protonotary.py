@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a2bcd6ad65b8935e549f2c1da0bb41b2e34005da36cd419afb94ee3bd5ab431f
+data_hash: c1:sha256:99ec27e264e280caa5ccd79cd36892194dadfb73aaf06b306d5f01c99e06a8b0
 ---
 
 ## Context
@@ -33,7 +33,8 @@ chancellor and to its first document type.
   record kind.
 - `_api/chancellor.kind` is renamed to `project_records` now.
 - Data in an unscoped layout gets no compatibility path; it is refused.
-- The module key is a module-level default plus a mapping of per-facet overrides.
+- The module key is a module-level default plus a mapping of per-facet overrides for config, API,
+  meta and providers; no code compares against the literal module name.
 
 ## Alternatives Considered
 

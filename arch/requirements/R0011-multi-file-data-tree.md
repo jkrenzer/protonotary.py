@@ -7,8 +7,8 @@ addressed_by:
   - S0002
 short_title: Multi-File Data Tree
 description: >-
-  Several data files merge by one documented rule, and splitting or merging files changes no digest
-  while provenance stays explainable.
+  Data may be spread over several files without changing any digest, and the origin of every part
+  stays explainable.
 tags:
   - area: data-tree
 author: jkrenzer
@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:36aa8744c7404fb20ecb1a3ffef651c6fe468dff5824c186d6625ee69d71812d
+data_hash: c1:sha256:995fd5601a3a29d3ca296fcfea14b08f961e4c716d6cbd6128d6742f727b3dd4
 ---
 
 ## Context
@@ -28,10 +28,10 @@ A single file suits small projects; larger ones split by kind or topic. File lay
 
 ## Requirement
 
-- Mappings merge key-wise, kind sections concatenate, a scalar defined in two files is an error
-  naming both sites, and a duplicate record ID names the files and the records.
-- Splitting a source file into several, or merging them back, changes no digest; a test covers it.
-- Provenance is tracked per section, reported by `explain` and recorded in the lock.
+- Data can be split over several files by one documented rule.
+- A conflicting definition across files is an error naming every site involved.
+- Splitting a file into several, or merging them back, changes no digest; a test covers it.
+- The origin of every section and record can be explained.
 
 ## Goals
 

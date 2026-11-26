@@ -8,8 +8,8 @@ addressed_by:
   - S0004
 short_title: Supplied Root Model
 description: >-
-  A project may validate its data with its own Pydantic root model under a documented protocol,
-  inheriting chancellor's fields and defaults.
+  A project may validate its data tree with its own root model and still get chancellor's behaviour,
+  fields and defaults.
 tags:
   - area: extension
 author: jkrenzer
@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:47ad22b48d65f2776c4ec2b4b83e2b5ba26275f3b4d4fb99d2195e9ef11bf487
+data_hash: c1:sha256:ba770a8a176131d2b9ac7bafc861b07d34f147cfde2e3ce528439d6a6391fc87
 ---
 
 ## Context
@@ -30,11 +30,11 @@ provider declarations.
 
 ## Requirement
 
-- The root-model contract is a documented Protocol in `chancellor.api`: it exposes sections, the
-  records in each, and per record its ID, kind, data and refs; chancellor supplies canonicalization,
-  hashing, ref extraction and rendering.
-- A supplied root model inherits from chancellor's base classes, which bring every field and its
-  default, configuration included; output folders stay configurable alongside it.
+- A project can validate its data with a root model of its own.
+- The contract such a model meets is public and documented.
+- Chancellor still canonicalizes, hashes, extracts references and renders for such a model.
+- A supplied root model gets every chancellor field and default, configuration included, without
+  restating them, and output folders stay configurable alongside it.
 
 ## Goals
 

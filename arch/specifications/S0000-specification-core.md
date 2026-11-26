@@ -59,8 +59,8 @@ Following rules are to be applied to the links between records:
 - [S0004: Extension Interfaces](S0004-extension-interfaces.md): The abstract classes, the six model
   hooks, the field markers and the root-model protocol that make up chancellor's public extension
   surface.
-- [S0005: Exit Codes](S0005-exit-codes.md): The seven exit codes every chancellor command returns
-  and what each means.
+- [S0005: Exit Codes](S0005-exit-codes.md): The exit codes every chancellor command returns and what
+  each means.
 - [S0006: Lock File](S0006-lock-file.md): Structure of the lock file and the digest parts of a
   document's `input_hash` that decide whether a document is rebuilt.
 - [S0007: Built-In Record Kinds](S0007-built-in-record-kinds.md): Fields, validation rules, core
@@ -75,3 +75,6 @@ Following rules are to be applied to the links between records:
   project's versions of records and of the record set, and the form of its absolute IDs.
 - [S0011: Commands and Options](S0011-commands-and-options.md): The commands of the `chancellor`
   console script, their arguments and options, and which of them write.
+- [S0012: Write Pipeline](S0012-write-pipeline.md): How chancellor applies a change set to the
+  project as a journalled transaction with backups, how it settles an interrupted one, and how
+  writers take turns.

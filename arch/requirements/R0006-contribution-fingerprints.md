@@ -10,8 +10,8 @@ addressed_by:
   - S0006
 short_title: Contribution Fingerprints
 description: >-
-  Every provider, model and supplied root model has a fingerprint that moves exactly when what it
-  contributes changes.
+  Everything a provider or project contributes has a fingerprint that moves exactly when the
+  contribution changes.
 tags:
   - area: hashing
 author: jkrenzer
@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:91cfc6e1a7baae895a1b130736384de85c5906861210196e3805fa28e1c1cb87
+data_hash: c1:sha256:4cf6142fab4a6c4dafefb8dc27b3bf8484b9922d3bb1c8f0e4bba22956d3c3aa
 ---
 
 ## Context
@@ -32,15 +32,10 @@ generator upgrade should rebuild nothing.
 
 ## Requirement
 
-- A model is fingerprinted by the JSON Schema it emits, canonicalized and digested like any other
-  data, plus the fingerprint of the code that defines it (D0031).
-- A declarative provider's fingerprint is a digest over its canonicalized manifest, kind
-  declarations and the loader's source string of each template it contributes.
-- A code provider's fingerprint is its distribution version string, compared as an exact string and
-  never semver-compared.
-- A supplied root model is fingerprinted by the same rule and appears in `chancellor providers`;
-  like any other code, it records a degradation only when its code cannot be fingerprinted
-  completely (D0031).
+- Every provider, model and supplied root model has a fingerprint that moves when what it
+  contributes changes, and only then.
+- A contribution whose fingerprint cannot be trusted is reported (R0009), never silently accepted.
+- A supplied root model is listed with the loaded providers.
 
 ## Goals
 
@@ -60,6 +55,6 @@ None.
 
 ## Notes
 
-In an editable install the version string does not change with the code, so the fingerprint adds a
-digest of the package source (D0017); loose code is fingerprinted by its static import closure
-(D0031).
+Goals, not requirements: a hand-written, a committed generated and a load-time generated model
+fingerprint alike, and an upgrade of a generator that only reformats its output rebuilds nothing. A
+model's fingerprint includes the code that defines it (S0001, D0031), so both can move it.

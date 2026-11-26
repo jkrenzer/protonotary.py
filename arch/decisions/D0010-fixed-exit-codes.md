@@ -1,10 +1,10 @@
 ---
-title: Use a Fixed Seven-Value Exit-Code Table
+title: Use a Fixed Exit-Code Table With One Meaning per Code
 id: D0010
 addresses:
   - R0020
-short_title: Seven Exit Codes
-description: Chancellor returns one of seven exit codes with fixed meanings from every command.
+short_title: Fixed Exit Codes
+description: Chancellor returns one of eight exit codes with fixed meanings from every command.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -14,7 +14,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:004a6e95a94921185a61b9bcff7b828f7ea73b4ac9f30121ef45735ea4ae073e
+data_hash: c1:sha256:e2205162d5000dd1cbe0f7561ac68a9151cfe2d954800e695de2b9d3aa444641
 ---
 
 ## Context
@@ -24,10 +24,13 @@ instead of a habit of returning 1.
 
 ## Decision
 
-- Codes 0 to 6 mean success, configuration error, invalid input, drift, degradations, lint findings
-  and internal error.
+- Codes 0 to 7 mean success, configuration error, invalid input, drift, degradations, lint findings,
+  internal error and write blocked.
 - Exit code 2 is for record data errors, including one-sided links that `doctor` finds and record
   data defined twice across files.
+- Code 7, write blocked, means that nothing was written and the write can be retried or settled with
+  `recover` (D0046). `recover` itself exits 0 after a successful roll-back and reports what it
+  restored, and 1 when a roll-back fails or keeps a changed file; it never exits 7 after writing.
 
 ## Alternatives Considered
 

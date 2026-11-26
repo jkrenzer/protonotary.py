@@ -45,7 +45,7 @@ Following rules are to be applied to the content of a record:
 ## Decisions
 
 - [D0001: Model Owns Record Logic](D0001-model-owns-record-logic.md): Record models validate,
-  default and serialize; templates render the body only and never repair, default or re-check data.
+  default and serialize; templates render the body only and never repair or re-check data.
 - [D0002: Providers With Prefix Addressing](D0002-providers-with-prefix-addressing.md): One
   mechanism, the provider, carries every contribution, and each contribution is addressed as
   `<provider>/<name>` so nothing shadows anything silently.
@@ -70,7 +70,7 @@ Following rules are to be applied to the content of a record:
   Every extension point is an abstract base class in `chancellor.api`, implemented by the built-ins
   too, and the model interface has six hooks for loading, validation, canonicalization, indexing,
   serialization and saving.
-- [D0010: Seven Exit Codes](D0010-seven-exit-codes.md): Chancellor returns one of seven exit codes
+- [D0010: Fixed Exit Codes](D0010-fixed-exit-codes.md): Chancellor returns one of eight exit codes
   with fixed meanings from every command.
 - [D0011: Runtime Dependencies](D0011-runtime-dependencies.md): mdformat and `rfc8785` are required,
   pymarkdownlnt and application-properties are dropped, and YAML is read and written with
@@ -105,7 +105,7 @@ Following rules are to be applied to the content of a record:
   completely raises only an INFO message.
 - [D0022: Own Golden Fixtures](D0022-own-golden-fixtures.md): Synthetic sample records and their
   committed renders guard chancellor's output between versions.
-- [D0023: One Write Path](D0023-one-write-path.md): Nothing is written outside a staging tree except
+- [D0023: One Write Path](D0023-one-write-path.md): Nothing is written outside the state tree except
   by `apply`, and `output_path_for` is the only place output paths are built.
 - [D0024: Model Hook Names](D0024-model-hook-names.md): The six model hooks are named `model_load`,
   `model_validate`, `model_canonicalize`, `model_index`, `model_serialize` and `model_save`.
@@ -133,12 +133,12 @@ Following rules are to be applied to the content of a record:
   rebuild the document or reach its template.
 - [D0033: One-Hop References](D0033-one-hop-references.md): A template sees a referenced record's
   declared context but not that record's own references; reaching further is an error.
-- [D0034: Config Loaders and Overrides](D0034-config-loaders-and-overrides.md): Proposed:
+- [D0034: Config Loaders and Overrides](D0034-config-loaders-and-overrides.md):
   `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE` overrides a setting
   for one run, recorded in the lock.
-- [D0035: Unvouched Documents Kept](D0035-unvouched-documents-kept.md): Proposed: documents an
-  unusable lock still names are reported as orphans and kept, and unknown files in a kind's output
-  folder are warned about and kept; `doctor` flags them.
+- [D0035: Unvouched Documents Kept](D0035-unvouched-documents-kept.md): Documents an unusable lock
+  still names are reported as orphans and kept, and unknown files in a kind's output folder are
+  warned about and kept; `doctor` flags them.
 - [D0036: Versioning Mechanism](D0036-versioning-mechanism.md): Chancellor keeps the record-set
   version in a `meta` facet, validates versions through a pluggable version scheme that defaults to
   no checks, and resolves bare and absolute references.
@@ -157,6 +157,26 @@ Following rules are to be applied to the content of a record:
 - [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md): Every version
   written in chancellor's files and records follows SemVer 2.0.0; the Python package follows PEP
   440, with a one-to-one mapping of pre-release spellings.
-- [D0042: Configuration Merge Rules](D0042-configuration-merge-rules.md): Proposed: `kinds` merges
-  field by field and other nested values replace each other whole; root-model and bootstrap rules
-  settle which source and model apply.
+- [D0042: Configuration Merge Rules](D0042-configuration-merge-rules.md): `kinds` merges field by
+  field and other nested values replace each other whole; root-model and bootstrap rules settle
+  which source and model apply.
+- [D0043: Datasets in Templates](D0043-datasets-in-templates.md): Configured data files, each with
+  an optional model, are visible to templates as `datasets.<name>`; a document rebuilds only when a
+  dataset it reaches changes.
+- [D0044: Templated Data Fields](D0044-templated-data-fields.md): A model marks the fields whose
+  strings are Jinja2 templates; chancellor renders them once, sandboxed, before the document
+  template.
+- [D0045: Template Helpers](D0045-template-helpers.md): Templates tolerate chained access to
+  undefined values and get the helpers `default`, `optional`, `defined` with a field argument and
+  `modeled`, usable on any field.
+- [D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md): Every `apply` is a
+  journalled, all-or-nothing transaction with atomic file writes and backups; `recover` rolls an
+  interrupted one back, and a blocked write exits 7.
+- [D0047: Operation Effect Classes](D0047-operation-effect-classes.md): Each operation declares an
+  effect class, `read`, `stage`, `write` or `destructive`, and whether it executes external
+  processes; options and MCP exposure follow from it.
+- [D0048: Stdout for Results Only](D0048-stdout-for-results-only.md): stdout carries only a
+  command's documented results; progress, state, warnings and errors go to stderr, and a structured
+  mode delivers both together.
+- [D0049: Build Output Streams](D0049-build-output-streams.md): Proposed: `build` prints each
+  document's status and the lock line to stdout and its degradations to stderr.

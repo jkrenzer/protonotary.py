@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:59ef667ad691e581c6f0d72ef3a5f8078f27945658440bf3ee3af9dd9756cd0f
+data_hash: c1:sha256:20b1281a8eb9c9054626d0861c81b62f7b3692575c15db103a7334a4ceb536c8
 ---
 
 ## Context
@@ -63,7 +63,9 @@ decisions:
   records: []
 ```
 
-- The top level holds `_api`, `config`, `meta` and kind sections, nothing else (S0008).
+- Chancellor reads its own keys `_api.chancellor`, `config.chancellor` and `meta.chancellor` (S0008)
+  and the kind sections; any other top-level section belongs to another module (R0010) and is
+  ignored.
 - `_api.chancellor` has `version: "2.0.0"` and `kind: project_records`.
 - A kind section holds `core`, the core document, and `records`, the list of records.
 - Keys under another module of `_api` or `config` are preserved and never read by chancellor.
@@ -74,14 +76,16 @@ decisions:
 
 - `providers`: list of local providers, each `{name, path}`; only in the main data file.
 - `include`: data-tree files or folders to merge, relative to the project root; a folder contributes
-  its `*.yaml` files in name order; only in the main data file.
+  its `*.yaml` files in name order; only in the main data file. The write pipeline's state tree is
+  never included (S0012).
 - `loaders`: the configuration loaders, default `["builtin.data_file"]`, by type address or import
-  path.
-  - Note: proposed in D0034.
+  path (D0034).
 - `wrap_width`: positive integer, default 100.
-- `formatter` and `linter`: a type address under `type` plus the type's arguments.
+- `formatter` and `linter`: a type address under `type` plus the type's arguments; `linter` is a
+  report-only key and stays out of the configuration digest (D0020).
 - `kinds.<kind>.folder` and `kinds.<kind>.templates`: per-kind output folder and template addresses,
-  defaulting to the provider's.
+  defaulting to the provider's. A kind has exactly one folder; a list of folders is a later
+  extension, never globs.
 - `kinds.<kind>.data`: the file holding the kind's section, relative to the project root; a missing
   file means no data yet, reported at INFO and never a degradation, and the kind's documents are
   kept (D0019).
@@ -89,14 +93,17 @@ decisions:
   model, as `path/to/file.py:Class` or `module:Class` (D0025).
 - `data_model`: a supplied root model as `module:Class`, built from chancellor's public bases;
   output folders stay configurable alongside it (D0030).
-- `snapshot`: optional path for a JSON export of the validated data.
-- `lock`: lock file path, default `chancellor.lock`.
+- `snapshot`: optional path for a JSON export of the validated data; a layout key (D0020, D0028).
+- `lock`: lock file path, default `chancellor.lock`; a layout key (D0020).
+- `state`: the write pipeline's state tree, default `.chancellor/` at the project root; a layout key
+  (D0020, S0012).
 - The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from the main
-  data file, and `--set` cannot reach them.
-  - Note: proposed in D0042.
+  data file, and `--set` cannot reach them (D0042).
 - An unknown key is an error naming the loaded providers and the nearest valid keys.
-- A setting can be overridden for one run with `--set KEY=VALUE`.
-  - Note: proposed in D0034.
+- Configuration loads in two phases: phase one reads `_api/chancellor` and the provider list against
+  a fixed bootstrap schema; phase two validates all of `config/chancellor` against the model merged
+  from the provider set, the only configuration schema (D0004).
+- A setting can be overridden for one run with `--set KEY=VALUE` (D0034).
 
 ### Merging files
 
@@ -106,10 +113,22 @@ decisions:
 - A record ID appearing twice is an error naming both records and files.
 - The file layout enters no digest; provenance per section and record is recorded in the lock.
 
+### Writing data
+
+Data write-back is planned for 0.1.0a2; it goes through the write pipeline (S0012).
+
+- Chancellor writes no key another module owns; it writes a kind section only through the kind
+  model's `model_save` (R0010).
+- A changed record is written back to the file it came from.
+- A new record goes to the kind's `kinds.<kind>.data` file when one is set, else to the main data
+  file.
+- Writing keeps comments, key order and quoting where the YAML round trip can.
+
 ### Paths
 
 - The project root is the nearest folder above the data file holding `pyproject.toml` or `.git`,
   else the data file's folder.
+- Chancellor's own location and its own `pyproject.toml` never take part in finding the root.
 - Every configured path is relative to the project root and must resolve inside it, symlinks
   included.
 - Paths are stored repo-relative in POSIX form.

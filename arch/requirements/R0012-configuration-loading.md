@@ -1,5 +1,5 @@
 ---
-title: Configuration Loads in Two Phases Through a Loader Interface
+title: Configuration Comes From Several Sources and Is Validated as a Whole
 id: R0012
 addressed_by:
   - D0004
@@ -9,8 +9,8 @@ addressed_by:
   - S0002
 short_title: Configuration Loading
 description: >-
-  Configuration arrives through a loader interface, is validated against one merged model built from
-  the provider set, and rejects unknown keys with suggestions.
+  Configuration can come from more than one source, is validated as a whole against what the loaded
+  providers accept, and an unknown key is reported with suggestions.
 tags:
   - area: config
 author: jkrenzer
@@ -21,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:b9b6c2f8bc56928d79d879b9303c10ddd39e32eb65dcf08813fa2cf8d127c9c4
+data_hash: c1:sha256:cb98c81cf10616c92d9ce5c717a2fa5ed0e38e6ec1e865075d48c2a596545ffb
 ---
 
 ## Context
@@ -31,13 +31,13 @@ the providers, but the provider list cannot depend on a provider.
 
 ## Requirement
 
-- Configuration arrives through a loader interface, never a hard-wired file read. The first release
-  ships one loader reading the data file. Sources are ordered once, in the order D0030 records.
-- Phase one reads `_api/chancellor` and the provider list against a fixed bootstrap schema; phase
-  two validates all of `config/chancellor` against the merged model.
-- The merged model is the only configuration schema; `chancellor schema config` prints it for the
-  resolved provider set, and an unknown key is an error naming the loaded providers and the nearest
-  valid keys.
+- New sources of configuration can be added without changing how configuration is loaded.
+- The order of configuration sources is defined once (D0030).
+- The settings that decide which providers load are read before, and independently of, the settings
+  those providers define.
+- All of chancellor's configuration is validated against one schema for the resolved provider set,
+  and a user can print that schema.
+- An unknown key is an error naming the loaded providers and the nearest valid keys.
 
 ## Goals
 

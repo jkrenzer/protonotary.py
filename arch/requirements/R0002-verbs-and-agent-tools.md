@@ -5,11 +5,14 @@ addressed_by:
   - D0026
   - D0039
   - D0040
+  - D0047
+  - D0048
   - S0011
+  - D0049
 short_title: Verbs and Agent Tools
 description: >-
-  The `render`, `schema`, `hash`, `build`, `lint` and `serve` verbs stay available from the
-  installed console script, and the nine agent tools keep their names and arguments.
+  Scripts, task runners and agent configurations keep calling chancellor's verbs and agent tools by
+  their names and arguments from the installed command.
 tags:
   - area: cli
 author: jkrenzer
@@ -20,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:aed1f03fa815cc1014226d0667f231341f0d08ea238b8b384980e44c139f9c7b
+data_hash: c1:sha256:a31d1e26af31138ce9750e9aef4dacf0adb08d16011529da03eca6a2191eaee4
 ---
 
 ## Context
@@ -30,14 +33,14 @@ name, so those names are a contract.
 
 ## Requirement
 
-- A console script `chancellor` offers `render`, `schema`, `hash`, `build`, `lint` and `serve`. New
-  verbs and exit codes are additions.
-- The MCP server starts from the installed command and offers the nine agent tools with their names
-  and arguments; authority flags decide which tools appear.
-- The `adr`, `arr` and `asr` kind names, with their `-core` forms, stay usable as aliases.
-- A generic `render_record` tool renders a record of any registered kind, provider kinds included.
-- The pydantic-ai toolset sits behind an optional extra; chancellor never imports pydantic-ai at
-  module level.
+- Every verb and agent tool that scripts, task runners and agent configurations call stays available
+  from the installed command, under its name and with its arguments; the set to keep is the verbs
+  and tools of S0011 and the kind names and aliases of S0007 as of 0.1.0; new verbs, tools and exit
+  codes are additions.
+- The kind names and aliases of S0007 as of 0.1.0 stay usable.
+- An agent can render a record of any registered kind, provider kinds included, through one tool.
+- The user decides which agent tools an agent gets.
+- A user who does not use an agent framework does not need it installed.
 
 ## Goals
 

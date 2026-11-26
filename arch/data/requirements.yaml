@@ -45,9 +45,9 @@ records:
     addressed_by: [D0001, D0013, D0016, S0007]
     short_title: Built-In Record Kinds
     description: >-
-      Chancellor ships decision, requirement and specification kinds with their core
-      documents, strict validation and lint-clean rendering, usable from an empty
-      configuration.
+      Chancellor ships ready-to-use kinds for decision, requirement and specification
+      records, so that a project keeps validated architecture records without writing models
+      or templates of its own.
     tags:
       - area: records
     author: jkrenzer
@@ -63,29 +63,28 @@ records:
       project writing models or templates of its own.
     requirement:
       - >-
-        Chancellor ships decision, requirement and specification kinds, each with a core
-        document that introduces the kind's folder, states its rules and indexes its records,
-        as the built-in provider `builtin.jkrenzer` loaded from package resources.
+        Chancellor ships kinds for decision, requirement and specification records, each with
+        a core document that introduces the kind, states its rules and indexes its records.
       - >-
-        An empty configuration renders the three kinds into `arch/decisions`,
-        `arch/requirements` and `arch/specification`.
+        A project with an empty configuration can validate and render records of all three
+        kinds.
       - >-
-        Validation is strict: missing required values, blank text, wrong types, unknown field
-        names and malformed nested entries fail, and every violation is reported in one run.
+        Invalid record data is refused: missing required values, blank text, wrong types,
+        unknown field names and malformed nested entries; every violation is reported in one
+        run.
       - >-
-        Optional values that are omitted, null or blank mean "not given", null lists mean
-        empty, and validation never mutates the input.
+        An optional value that is omitted, null or blank means "not given", and validation
+        never changes the input.
       - >-
-        Revisions are non-empty, oldest first and unique by version; the last revision gives
-        the record's version.
-      - Every model field carries a description written for human authors and AI agents.
+        A record's revision history is ordered and free of duplicates, and its last revision
+        gives the record's version.
+      - Authors and AI agents can learn what every field means from the schema alone.
       - >-
-        Rendered documents wrap at the configured width, keep their Markdown structure, keep
-        long indivisible content whole and pass a Markdown linter at the default width.
-      - A record rendered on its own carries its own data hash.
+        Rendered documents wrap at the configured line width, keep their Markdown structure
+        and indivisible content whole, and pass a Markdown linter at the default width.
+      - A record rendered on its own can be matched to the data it came from.
       - >-
-        Guidance the built-in kinds give authors ships with the provider and points into no
-        other repository.
+        Guidance the kinds give authors is self-contained and points into no other repository.
       - Revision versions follow the project's configured versioning scheme (R0024).
     goals:
       - >-
@@ -98,11 +97,11 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
   - title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
     id: R0002
-    addressed_by: [D0026, D0039, D0040, S0011]
+    addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049]
     short_title: Verbs and Agent Tools
     description: >-
-      The `render`, `schema`, `hash`, `build`, `lint` and `serve` verbs stay available from the
-      installed console script, and the nine agent tools keep their names and arguments.
+      Scripts, task runners and agent configurations keep calling chancellor's verbs and
+      agent tools by their names and arguments from the installed command.
     tags:
       - area: cli
     author: jkrenzer
@@ -116,20 +115,16 @@ records:
       tools by name, so those names are a contract.
     requirement:
       - >-
-        A console script `chancellor` offers `render`, `schema`, `hash`, `build`, `lint` and
-        `serve`. New verbs and exit codes are additions.
+        Every verb and agent tool that scripts, task runners and agent configurations call
+        stays available from the installed command, under its name and with its arguments; the
+        set to keep is the verbs and tools of S0011 and the kind names and aliases of S0007 as
+        of 0.1.0; new verbs, tools and exit codes are additions.
+      - The kind names and aliases of S0007 as of 0.1.0 stay usable.
       - >-
-        The MCP server starts from the installed command and offers the nine agent tools with
-        their names and arguments; authority flags decide which tools appear.
-      - >-
-        The `adr`, `arr` and `asr` kind names, with their `-core` forms, stay usable as
-        aliases.
-      - >-
-        A generic `render_record` tool renders a record of any registered kind, provider kinds
-        included.
-      - >-
-        The pydantic-ai toolset sits behind an optional extra; chancellor never imports
-        pydantic-ai at module level.
+        An agent can render a record of any registered kind, provider kinds included, through
+        one tool.
+      - The user decides which agent tools an agent gets.
+      - A user who does not use an agent framework does not need it installed.
     goals:
       - >-
         A project calls chancellor through its installed command, from scripts, task runners
@@ -147,8 +142,8 @@ records:
     addressed_by: [S0002]
     short_title: Project-Relative Paths
     description: >-
-      Chancellor finds the project root from the data file, keeps every configured path inside
-      it, and publishes nothing that points into another repository.
+      Chancellor resolves paths against the consuming project and keeps them inside it, and
+      nothing it publishes points into another repository.
     tags:
       - area: paths
     author: jkrenzer
@@ -162,15 +157,16 @@ records:
       guidance it publishes must not point into a repository the reader does not have.
     requirement:
       - >-
-        The project root is found by walking up from the data file. Chancellor's own location
-        and its own `pyproject.toml` never take part in path resolution.
+        Running chancellor from any folder of a project finds the same project root, wherever
+        chancellor itself is installed; chancellor's own installation never takes part in path
+        resolution.
       - >-
-        A project root marker nearer the data file wins over one further up; this has a test
-        of its own.
+        When several project root markers lie above the data file, the nearest one wins; this
+        has a test of its own.
       - >-
-        Configured paths resolve against the project root, are stored repo-relative in POSIX form
-        and must stay inside the root; a path or symlink escaping it is an error with a clear
-        message.
+        Configured paths resolve inside the project; a path or symlink escaping it is an error
+        with a clear message.
+      - Stored paths read the same on every platform.
       - >-
         The published JSON schemas and built-in templates contain no path into another
         repository.
@@ -183,14 +179,14 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
 
-  - title: Local Templates and Kinds Arrive as Named, Versioned Providers
+  - title: Projects Add Kinds and Templates Without Changing Chancellor
     id: R0004
     addressed_by: [D0002, D0005, D0013, D0025, D0032, S0001, S0004]
-    short_title: Providers
+    short_title: Project Contributions
     description: >-
-      Record kinds, templates and other contributions come from providers, addressed as
-      `<provider>/<name>`, loaded from the distribution, from entry points and from local
-      folders by one code path.
+      Projects add their own record kinds, templates and other contributions without
+      changing chancellor, from named, versioned sources that never shadow one another
+      silently.
     tags:
       - area: extension
     author: jkrenzer
@@ -205,28 +201,23 @@ records:
       extended to models.
     requirement:
       - >-
-        A provider declares itself in exactly one manifest, `chancellor-provider.yaml`, with its
-        own `_api` version, name, version and contributions; an entry-point plugin returns the
-        same manifest as a Python object.
+        A project adds record kinds, templates and other contributions without changing
+        chancellor's code, from its own folders or from installed packages.
       - >-
-        A kind's model is a Pydantic v2 class implementing the model interface, imported from a
-        module the manifest names; a schema-first project may point at a JSON Schema and have
-        the class built at load behind the `[schema]` extra. The manifest holds binding keys only.
+        Every contribution is addressed by the name of the source that contributes it, and
+        that source carries a version.
+      - A kind's model can be written by hand in Python or generated from a JSON Schema.
       - >-
-        Record refs are declared on the model with annotated types from `chancellor.api`, so they
-        survive into the JSON Schema the model emits.
+        References between records are declared on the model, so the schema the model emits
+        shows them.
       - >-
-        The extension points are a closed set kept in one place: kinds, templates, linters,
-        formatters, config loaders and version schemes. An unknown manifest key is an error
-        naming the loaded providers.
+        What a contribution can extend is a fixed set listed in one place; an unknown kind of
+        contribution is an error naming what is loaded.
       - >-
-        Load order is fixed and reported: built-in, entry points sorted by distribution name,
-        local providers in declared order. A later provider may add a kind or template but may
-        not redefine one; an intended override is written out in configuration, such as
-        `templates: project/decision.md.j2`.
-      - >-
-        The built-in set is itself one or more providers, such as `builtin.jkrenzer`, loaded by
-        the same code path as a local one.
+        Contributions load in a fixed, reported order; a later one may add a kind or template
+        but never silently redefine one, and an intended override is written out in
+        configuration.
+      - Chancellor's built-in contributions arrive the same way as a project's own.
     goals:
       - >-
         A local provider adds a record kind and renders it without a line of chancellor
@@ -237,13 +228,17 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
 
+    notes: >-
+      A rule that a provider manifest holds binding keys only is not part of this
+      requirement: it contradicts the declarative `fields` of S0001, and the maintainer
+      confirmed dropping it.
   - title: One Registry Resolves Every Kind and Reports What Was Loaded
     id: R0005
     addressed_by: [D0002, S0001]
     short_title: Single Registry
     description: >-
-      One registry is the only lookup from a kind to its provider, model, templates, defaults
-      and folders, and `chancellor providers` shows what it holds.
+      Every kind is resolved in exactly one place, and a user can see what was loaded and
+      from where.
     tags:
       - area: extension
     author: jkrenzer
@@ -256,11 +251,13 @@ records:
       When several places resolve kinds, folders and paths, they drift apart, and a wrong
       resolution is invisible unless it can be listed.
     requirement:
-      - Nothing outside the registry resolves a kind.
       - >-
-        `chancellor providers` lists every loaded provider with name, origin, fingerprint and
+        A kind resolves to its provider, model, templates, defaults and folders in exactly one
+        place.
+      - >-
+        A user can list every loaded provider with its name, origin, fingerprint and
         contributed kinds.
-      - '`doctor` reports a provider declared in configuration but absent on disk.'
+      - A provider declared in configuration but missing on disk is reported.
     goals:
       - A wrong provider resolution is visible from one command.
     stakeholders:
@@ -273,8 +270,8 @@ records:
     addressed_by: [D0005, D0018, D0021, D0031, S0001, S0006]
     short_title: Contribution Fingerprints
     description: >-
-      Every provider, model and supplied root model has a fingerprint that moves exactly when
-      what it contributes changes.
+      Everything a provider or project contributes has a fingerprint that moves exactly when
+      the contribution changes.
     tags:
       - area: hashing
     author: jkrenzer
@@ -288,18 +285,12 @@ records:
       reformatting generator upgrade should rebuild nothing.
     requirement:
       - >-
-        A model is fingerprinted by the JSON Schema it emits, canonicalized and digested like
-        any other data, plus the fingerprint of the code that defines it (D0031).
+        Every provider, model and supplied root model has a fingerprint that moves when what
+        it contributes changes, and only then.
       - >-
-        A declarative provider's fingerprint is a digest over its canonicalized manifest, kind
-        declarations and the loader's source string of each template it contributes.
-      - >-
-        A code provider's fingerprint is its distribution version string, compared as an exact
-        string and never semver-compared.
-      - >-
-        A supplied root model is fingerprinted by the same rule and appears in `chancellor
-        providers`; like any other code, it records a degradation only when its code cannot be
-        fingerprinted completely (D0031).
+        A contribution whose fingerprint cannot be trusted is reported (R0009), never silently
+        accepted.
+      - A supplied root model is listed with the loaded providers.
     goals:
       - >-
         A hand-written, a committed generated and a load-time generated model fingerprint
@@ -309,10 +300,10 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
-      In an editable install the version string does not change with the code, so the
-      fingerprint adds a digest of the package source (D0017); loose code is fingerprinted
-      by its static import closure (D0031).
-
+      Goals, not requirements: a hand-written, a committed generated and a load-time
+      generated model fingerprint alike, and an upgrade of a generator that only reformats
+      its output rebuilds nothing. A model's fingerprint includes the code that defines it
+      (S0001, D0031), so both can move it.
   - title: A Record's Data Hash Covers Its Own Data Only
     id: R0007
     addressed_by: [D0006, S0003, S0006]
@@ -348,8 +339,8 @@ records:
     addressed_by: [D0003, D0018, D0020, D0032, D0033, S0006]
     short_title: Rebuild Scope and Explain
     description: >-
-      The provider set and `config/chancellor` enter every document's digest, the lock records
-      the provider set, and `explain` names the digest part that moved.
+      A change in the environment rebuilds every document it may affect, and a user can find
+      out why a document was rebuilt.
     tags:
       - area: hashing
     author: jkrenzer
@@ -364,18 +355,17 @@ records:
       failure the scheme exists to prevent.
     requirement:
       - >-
-        One fingerprint covers the resolved provider set and one digest the whole of
-        `config/chancellor`; a change in either rebuilds every document chancellor owns.
+        A change of the provider set or of chancellor's configuration rebuilds every document
+        it may affect; a needless rebuild is preferred over a stale document.
       - >-
-        The lock records the resolved provider set with name, origin, type, fingerprint and
-        contributed kinds; a provider that disappeared, moved or changed origin is detected,
-        and every document is rebuilt.
+        A provider that disappeared, moved or changed origin is detected, and the documents it
+        may affect are rebuilt.
       - >-
-        `explain ID` names the digest part that moved: data, refs, files, templates, meta,
-        config, api or providers, and for providers which one.
+        For a rebuilt document, one command names the input that moved, and for providers
+        which one.
       - >-
-        A change under another module's `_api` or `config` moves no chancellor digest; a change
-        in a shared kind section rebuilds exactly the documents that read it.
+        A change in another tool's part of the data tree rebuilds nothing; a change in shared
+        record data rebuilds exactly the documents that read it.
     goals:
       - Every rebuild has a cause that one command can name.
     stakeholders:
@@ -388,8 +378,8 @@ records:
     addressed_by: [D0017, D0021, D0031, S0006]
     short_title: Degradations
     description: >-
-      An input chancellor cannot fingerprint reliably is recorded per build in the lock and
-      fails `--strict`; an outdated lock is rebuilt, never an error.
+      An input chancellor cannot fingerprint reliably is made visible and can fail a strict
+      build; an outdated lock is never an error.
     tags:
       - area: hashing
     author: jkrenzer
@@ -403,12 +393,14 @@ records:
       without a version, makes a build irreproducible unless chancellor hashes it completely.
     requirement:
       - >-
-        A provider with no reliable version that cannot be hashed completely is a degradation,
-        recorded per build in the lock, counted by one handler and failing the build under
-        `--strict`. One that is hashed completely raises an INFO message instead.
+        A build input chancellor cannot fingerprint reliably is recorded for that build and
+        reported.
       - >-
-        A lock written by a version that knew nothing of providers, or with another `_api`
-        version, is ignored and rebuilt.
+        A strict build fails on such inputs; an input that could be hashed completely only
+        informs.
+      - >-
+        A lock written by an older or incompatible chancellor leads to a full rebuild, never
+        to an error.
     goals:
       - CI from a built wheel can prove a build reproducible with `--strict`.
     stakeholders:
@@ -421,9 +413,8 @@ records:
     addressed_by: [D0012, D0027, D0028, S0002]
     short_title: Facet Namespacing
     description: >-
-      The top level of the data holds `_api/<module>`, `config/<module>`, `meta/<module>`
-      and one section per record kind; chancellor owns only its own module keys and
-      preserves the rest.
+      Chancellor and other tools can share one data tree: each tool's part is kept apart,
+      and what belongs to others survives chancellor.
     tags:
       - area: data-tree
     author: jkrenzer
@@ -437,15 +428,17 @@ records:
       `[tool.<name>]`. Record kinds are the shared part.
     requirement:
       - >-
-        The top level holds exactly four kinds of key: `_api/<module>`, `config/<module>`,
-        `meta/<module>` and one section per record kind; kinds are never nested under a
-        module.
+        One data tree can hold chancellor's data, other tools' data and record data shared by
+        several tools side by side, without one tool breaking another.
       - >-
-        Chancellor reads and writes `_api/chancellor`, `config/chancellor` and
-        `meta/chancellor` only, and what it does not own survives every write it makes.
+        Each tool's configuration, interface version and metadata are kept apart from every
+        other tool's, and shared record data is kept apart from any one tool's settings.
       - >-
-        The module key is a variable: one default plus per-facet overrides for config, API,
-        meta and providers. No comparison against the literal module name exists in the code.
+        Chancellor never changes data another tool owns; what it does not own survives every
+        write it makes.
+      - >-
+        The name under which chancellor keeps its own data can be changed, so that chancellor
+        can be embedded as a sub-module.
     goals:
       - One YAML file can serve chancellor and other tools without either breaking the other.
     stakeholders:
@@ -459,8 +452,8 @@ records:
     addressed_by: [D0019, D0020, S0002]
     short_title: Multi-File Data Tree
     description: >-
-      Several data files merge by one documented rule, and splitting or merging files changes no
-      digest while provenance stays explainable.
+      Data may be spread over several files without changing any digest, and the origin of
+      every part stays explainable.
     tags:
       - area: data-tree
     author: jkrenzer
@@ -473,13 +466,12 @@ records:
       A single file suits small projects; larger ones split by kind or topic. File layout is
       not content.
     requirement:
+      - Data can be split over several files by one documented rule.
+      - A conflicting definition across files is an error naming every site involved.
       - >-
-        Mappings merge key-wise, kind sections concatenate, a scalar defined in two files is an
-        error naming both sites, and a duplicate record ID names the files and the records.
-      - >-
-        Splitting a source file into several, or merging them back, changes no digest; a test
-        covers it.
-      - Provenance is tracked per section, reported by `explain` and recorded in the lock.
+        Splitting a file into several, or merging them back, changes no digest; a test covers
+        it.
+      - The origin of every section and record can be explained.
     goals:
       - Reorganizing the data files never causes a rebuild.
     stakeholders:
@@ -487,13 +479,13 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
 
-  - title: Configuration Loads in Two Phases Through a Loader Interface
+  - title: Configuration Comes From Several Sources and Is Validated as a Whole
     id: R0012
     addressed_by: [D0004, D0020, D0034, D0042, S0002]
     short_title: Configuration Loading
     description: >-
-      Configuration arrives through a loader interface, is validated against one merged model
-      built from the provider set, and rejects unknown keys with suggestions.
+      Configuration can come from more than one source, is validated as a whole against what
+      the loaded providers accept, and an unknown key is reported with suggestions.
     tags:
       - area: config
     author: jkrenzer
@@ -507,16 +499,17 @@ records:
       depends on the providers, but the provider list cannot depend on a provider.
     requirement:
       - >-
-        Configuration arrives through a loader interface, never a hard-wired file read. The
-        first release ships one loader reading the data file. Sources are ordered once, in the
-        order D0030 records.
+        New sources of configuration can be added without changing how configuration is
+        loaded.
+      - The order of configuration sources is defined once (D0030).
       - >-
-        Phase one reads `_api/chancellor` and the provider list against a fixed bootstrap schema;
-        phase two validates all of `config/chancellor` against the merged model.
+        The settings that decide which providers load are read before, and independently of,
+        the settings those providers define.
       - >-
-        The merged model is the only configuration schema; `chancellor schema config` prints it
-        for the resolved provider set, and an unknown key is an error naming the loaded
-        providers and the nearest valid keys.
+        All of chancellor's configuration is validated against one schema for the resolved
+        provider set, and a user can print that schema.
+      - >-
+        An unknown key is an error naming the loaded providers and the nearest valid keys.
     goals:
       - New configuration sources are added without changing the loading code.
     stakeholders:
@@ -524,13 +517,13 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
 
-  - title: The Unscoped Data Layout Is Refused Without a Compatibility Shim
+  - title: Data Has One Layout, and Older Layouts Are Refused
     id: R0013
     addressed_by: [D0012, S0002]
-    short_title: Scoped Layout Only
+    short_title: One Data Layout
     description: >-
-      Only the scoped layout with `_api/chancellor.kind: project_records` is accepted; the old
-      unscoped layout is refused with a message naming the new shape.
+      Chancellor accepts one data layout; data in an older layout is refused with a message
+      showing the current shape.
     tags:
       - area: data-tree
     author: jkrenzer
@@ -542,8 +535,9 @@ records:
     context: |-
       No released data uses the unscoped layout, so a shim would carry cost and no benefit.
     requirement:
-      - The data tree declares `_api.chancellor.kind` as `project_records`.
-      - The old unscoped layout fails to load with a message showing the new shape.
+      - The data tree declares what kind of data tree it is.
+      - Data in an older layout fails to load with a message showing the current shape.
+      - Older layouts get no compatibility path.
     goals:
       - One layout to document, validate and test.
     stakeholders:
@@ -556,8 +550,8 @@ records:
     addressed_by: [D0019, D0035, S0002]
     short_title: Configurable Kind Locations
     description: >-
-      Each kind maps to exactly one configurable folder, falling back to its provider's default,
-      and provider folders are never read as record data.
+      Where each kind's documents go is configurable with defaults from its provider, and
+      nothing but the project's record data is read as record data.
     tags:
       - area: paths
     author: jkrenzer
@@ -572,14 +566,11 @@ records:
       on one folder per kind.
     requirement:
       - >-
-        The location of every kind is configurable; an omitted key falls back to the provider
-        default.
+        The location of every kind is configurable, and an omitted setting falls back to the
+        default of the kind's provider.
       - >-
-        A kind maps to exactly one directory in this version; a list of folders is a later
-        extension, not improvised with globs.
-      - >-
-        Provider directories are never scanned as record data; the duplicate-ID pass and ref
-        resolution run over the configured data only.
+        Files a provider ships are never read as record data; duplicate IDs and references are
+        checked over the project's data only.
     goals:
       - An empty configuration reproduces the built-in layout.
     stakeholders:
@@ -595,8 +586,8 @@ records:
     addressed_by: [D0030, D0042, S0002, S0004]
     short_title: Supplied Root Model
     description: >-
-      A project may validate its data with its own Pydantic root model under a documented
-      protocol, inheriting chancellor's fields and defaults.
+      A project may validate its data tree with its own root model and still get
+      chancellor's behaviour, fields and defaults.
     tags:
       - area: extension
     author: jkrenzer
@@ -609,13 +600,14 @@ records:
       Some projects already have a data model for their records and should not have to
       duplicate it in provider declarations.
     requirement:
+      - A project can validate its data with a root model of its own.
+      - The contract such a model meets is public and documented.
       - >-
-        The root-model contract is a documented Protocol in `chancellor.api`: it exposes sections,
-        the records in each, and per record its ID, kind, data and refs; chancellor supplies
-        canonicalization, hashing, ref extraction and rendering.
+        Chancellor still canonicalizes, hashes, extracts references and renders for such a
+        model.
       - >-
-        A supplied root model inherits from chancellor's base classes, which bring every field
-        and its default, configuration included; output folders stay configurable alongside it.
+        A supplied root model gets every chancellor field and default, configuration included,
+        without restating them, and output folders stay configurable alongside it.
     goals:
       - A supplied root model renders a fixture to the same bytes as the generated model.
     stakeholders:
@@ -623,13 +615,12 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
 
-  - title: Golden Fixtures Guard Rendered Output Between Versions
+  - title: Rendered Output Changes Only Deliberately Between Versions
     id: R0016
     addressed_by: [D0022]
-    short_title: Golden Output Guard
+    short_title: Deliberate Output Changes
     description: >-
-      Chancellor's own synthetic records over every built-in kind and template are rendered and
-      compared byte for byte with committed golden files.
+      Unintended changes of rendered output are caught before they reach a release.
     tags:
       - area: testing
     author: jkrenzer
@@ -643,14 +634,13 @@ records:
       to templates or rendering that alters output without a version bump breaks that silently.
     requirement:
       - >-
-        Fixture records in `tests/` cover every built-in kind and template; their committed
-        renders are compared byte for byte.
-      - A documented task regenerates the golden files deliberately.
+        Sample records covering every built-in kind and template are rendered and compared
+        byte for byte with committed renders.
+      - The committed renders change only deliberately, by a documented step.
+      - A pull request that changes rendered output without a version increase fails.
       - >-
-        On pull requests, CI fails when a golden file differs from the base branch and the
-        package version was not bumped.
-      - The renderer version never appears in rendered documents.
-      - Rendered output does not depend on whether git is available.
+        Rendered documents do not depend on the renderer's version or on whether git is
+        available.
     goals:
       - No unintended output change reaches a release.
     stakeholders:
@@ -665,8 +655,8 @@ records:
     addressed_by: [D0007]
     short_title: Generator and Hooks
     description: >-
-      Schema-to-model generation runs through chancellor with documented settings, and the
-      check forms of its commands ship as pre-commit hooks.
+      Projects that generate models from schemas get the same documented generation for
+      every consumer, and ready-made hooks for it and for the check commands.
     tags:
       - area: tooling
     author: jkrenzer
@@ -680,15 +670,16 @@ records:
       project should keep its documents in step with the data before a commit lands.
     requirement:
       - >-
-        The `[schema]` extra ships a plugin module exposing `chancellor model generate`, which
-        owns the generator settings, `disable_timestamp` first.
+        Generating models from a schema runs through chancellor, with the same settings for
+        every consumer.
       - >-
-        Every setting the plugin applies is documented in one table with the equivalent upstream
-        CLI flag; a setting changed in the plugin and not in the table is a defect.
+        Every generation setting is documented next to the generator's own option; a setting
+        changed without its documentation is a defect.
+      - Generating twice from the same input gives the same output.
       - >-
-        `model generate` and the check forms of `build` and `lint` take staged files, exit
-        non-zero on a difference and write nothing unexpected; chancellor ships the
-        `.pre-commit-hooks.yaml` entries.
+        Generation and the check commands run as pre-commit hooks on staged files without hook
+        scripts of the consumer's own; they exit non-zero on a difference and write nothing
+        unexpected.
     goals:
       - A consumer adds a `repo:` line instead of writing hook scripts.
     stakeholders:
@@ -699,11 +690,11 @@ records:
 
   - title: Formatter and Linter Are Configured by Type
     id: R0018
-    addressed_by: [D0008, D0011, S0002, S0005]
+    addressed_by: [D0008, D0011, S0002, S0005, D0047]
     short_title: Formatter and Linter Types
     description: >-
-      The formatter and the linter are configuration resolved as types through the registry;
-      chancellor hard-wires neither and records what the linter reports.
+      Formatting and linting of rendered documents follow the project's own workflow:
+      chancellor hard-wires neither, and reports what the linter finds.
     tags:
       - area: formatting
     author: jkrenzer
@@ -717,27 +708,19 @@ records:
       consumer may emit HTML or use another checker.
     requirement:
       - >-
-        `config/chancellor/linter` names a type and its arguments: `builtin.shell`,
-        `builtin.python` and `builtin.none` ship, and plugins may contribute more.
+        A project chooses how rendered documents are formatted and linted, from built-in
+        choices or its own, without changing chancellor.
       - >-
-        `builtin.shell` runs an argv list without a shell and without record content in the
-        command; `builtin.python` takes an import path, a callable and parameters.
+        Asking to lint without a configured linter fails, distinctly from a lint finding.
+      - Record content can never become part of a command chancellor runs.
       - >-
-        `builtin.none` is the default, and under it `lint` fails with "No linter set" and a code
-        distinct from "the linter found problems".
+        A linter is run, not trusted: what it reports is shown and is never part of what
+        chancellor wrote.
+      - An agent runs external programs only with the user's permission.
       - >-
-        The linter is run, not trusted: its exit status and output are recorded and neither is
-        part of what chancellor wrote. Under MCP the shell type runs only in a tier that permits
-        execution.
-      - >-
-        The wrap width is a key in `config/chancellor`; `doctor` compares it with
-        `[tool.pymarkdown]` where that exists.
-      - >-
-        `config/chancellor/formatter` selects `builtin.mdformat` (the default), `builtin.none` or
-        a plugin type.
-      - >-
-        `render --lint` runs the configured linter on the rendered document; its findings exit
-        5.
+        The line width is a setting, and a mismatch with the project's Markdown linter
+        settings is reported.
+      - A document can be linted as it is rendered.
     goals:
       - pymarkdownlnt and application-properties leave chancellor's runtime dependencies.
     stakeholders:
@@ -745,15 +728,16 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
-      Only `builtin.none` exists among the linter types so far.
+      Only `builtin.none` exists among the linter types so far. `builtin.shell` and `render
+      --lint` are planned for 0.1.0a1, `builtin.python` for 0.1.0a2.
 
-  - title: Every Extension Point Is a Documented Abstract Class in chancellor.api
+  - title: Consumers Extend Every Step Through Public, Documented Interfaces
     id: R0019
     addressed_by: [D0001, D0009, D0024, D0025, D0032, S0004]
     short_title: Public Extension Interfaces
     description: >-
-      Formatter, linter, model, provider and config loader each have an abstract base class in
-      `chancellor.api`, implemented by the built-ins too and documented as the public surface.
+      Every extension point is a public, documented interface that the built-ins implement
+      too, so that consumers extend chancellor without forking it.
     tags:
       - area: extension
     author: jkrenzer
@@ -767,17 +751,19 @@ records:
       writes, which is cheaper to support than an option for every edge case.
     requirement:
       - >-
-        Every extension point has an abstract base class in `chancellor.api`, and the built-in
-        types implement those same classes on no privileged path.
+        Every extension point is a public interface, and the built-in types implement the same
+        interfaces on no privileged path.
       - >-
-        Every point accepts a consumer's subclass named by import path and class; interfaces carry
-        hook methods rather than switches.
+        A consumer can supply its own implementation of any extension point, named in
+        configuration.
       - >-
-        `chancellor.api` is documented as the public surface: every class with its contract,
-        hooks and a minimal working subclass.
+        A consumer changes one step of a built-in behaviour without reimplementing the rest.
       - >-
-        The model interface has six hooks: loading, validation, canonicalization, indexing,
-        serialization and saving.
+        The public interfaces are documented: every class with its contract, its hooks and a
+        minimal working example.
+      - >-
+        A record model can change each step of a record's handling: loading, validation,
+        canonicalization, indexing, serialization and saving.
     goals:
       - Consumers extend chancellor without forking it.
     stakeholders:
@@ -792,8 +778,8 @@ records:
     addressed_by: [D0010, D0029, S0005]
     short_title: Exit Codes
     description: >-
-      All commands use the same seven exit codes, documented in help and asserted in tests, so a
-      script can tell a misconfiguration from a finding.
+      A script can tell from chancellor's exit code what kind of result it got, the same way
+      for every command.
     tags:
       - area: cli
     author: jkrenzer
@@ -806,11 +792,13 @@ records:
       A tool that returns the same code for every failure leaves hooks and check modes unable to
       react correctly.
     requirement:
-      - Every command returns only codes of the exit-code table.
       - >-
-        The codes are documented in the CLI help and in the docstring of each command that can
-        return them.
-      - Each code is asserted in tests.
+        Every command returns only codes from one fixed table, each code with one meaning
+        across all commands.
+      - >-
+        The codes are documented in the command-line help, and each command names the codes it
+        can return.
+      - Each code is covered by tests.
     goals:
       - >-
         CI distinguishes configuration errors, invalid input, drift, degradations and lint
@@ -825,8 +813,8 @@ records:
     addressed_by: [D0006, D0011, D0020, S0003, S0004]
     short_title: Canonical Digests
     description: >-
-      Record data, the config subtree, model schemas and provider manifests are digested from
-      one canonical byte form, with exclusions declared on the model and a tagged digest format.
+      Equal content hashes equal on every platform and from every input form, and a digest
+      says how it was made.
     tags:
       - area: hashing
     author: jkrenzer
@@ -840,14 +828,14 @@ records:
       must not move a digest.
     requirement:
       - >-
-        Canonical bytes are produced by one function from the validated dump with defaults filled,
-        never the raw parsed input.
+        Data that means the same hashes the same, whatever its input form, its defaults
+        written or omitted, its file layout or the platform.
       - >-
-        Fields kept out of a digest are declared on the model with a marker from
-        `chancellor.api`.
+        Which fields stay out of a digest is declared where the data is defined, not decided
+        by each caller.
       - >-
-        A digest names the canonicalization spec that produced it, and one with an unknown tag
-        rebuilds instead of being compared.
+        A digest says which canonical form produced it, and a digest of an unknown form leads
+        to a rebuild, never to a comparison.
     goals:
       - Equal content hashes equal on every platform and from every input form.
     stakeholders:
@@ -857,7 +845,7 @@ records:
 
   - title: The First Release Leaves Room for Reports and Prose Documents
     id: R0022
-    addressed_by: [D0014]
+    addressed_by: [D0014, D0044, D0045]
     short_title: Room for Prose Documents
     description: >-
       Chancellor builds no reports or prose documents yet, but its rendering must allow
@@ -892,8 +880,8 @@ records:
     addressed_by: [D0017, S0006]
     short_title: Renderer Version in the Lock
     description: >-
-      The lock records which chancellor version produced the documents, including the commit
-      for unreleased builds, and the documents never contain it.
+      The lock tells exactly which chancellor produced the documents, also for unreleased
+      builds, and the documents never carry it.
     tags:
       - area: hashing
     author: jkrenzer
@@ -907,10 +895,12 @@ records:
       `0.1.1.dev3+g9f2c1ab` between releases. A lock should trace back to the renderer source.
     requirement:
       - >-
-        The lock records `chancellor.__version__` unchanged, PEP 440 dev and local parts
-        included.
-      - The version enters only the lock and other metadata, never a rendered document.
-      - An editable install, whose version may be stale, is handled by a documented rule.
+        The lock records the exact version of chancellor that wrote it, including what
+        identifies an unreleased build.
+      - >-
+        That version appears only in the lock and other metadata, never in a rendered
+        document.
+      - An installation whose version may be stale is handled by a documented rule.
     goals:
       - A lock can be traced to the exact renderer source that wrote it.
     stakeholders:
@@ -938,7 +928,9 @@ records:
       outside the records, in code, documentation, a commit message or another project, must
       still lead to the content it meant after the records have moved on.
     requirement:
-      - Every record carries a version that changes when the record changes.
+      - >-
+        Two releases in which a record's content differs give it different versions; policy
+        D0015, S0009.
       - The record set as a whole carries a version.
       - >-
         The versioning scheme and the policy for incrementing versions are decided and
@@ -959,5 +951,75 @@ records:
       - Authors of code, documentation and commit messages that refer to records.
       - Other projects that refer to this project's records.
       - Reviewers comparing record versions.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), chancellor maintainer.
+  - title: Writes Are Recoverable and Can Be Reviewed Before They Land
+    id: R0025
+    addressed_by: [D0023, D0046, D0047, S0012]
+    short_title: Recoverable Writes
+    description: >-
+      An interrupted or failed write never leaves the project in a state chancellor cannot
+      name and undo, and a change can be looked at before it takes effect.
+    tags:
+      - area: writing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Chancellor writes documents, its lock and later record data into a project that people and
+      agents edit as well. A crash, a full disk or a second writer must not leave a half-written
+      project behind, and an agent's change should be visible before it takes effect.
+    requirement:
+      - >-
+        After an interrupted or failed write, either every change of that write has landed, or
+        the project can be returned to its state before the write.
+      - Chancellor detects an interrupted write and tells the user how to settle it.
+      - >-
+        A file chancellor overwrites or deletes can still be restored for a while after the
+        write.
+      - >-
+        A change can be prepared without touching the project, inspected, and then applied or
+        discarded.
+      - Two writers never interleave their changes to one project.
+      - A write never overwrites a file that changed after the change was prepared.
+    goals:
+      - Nobody needs git or hand work to repair a project after a failed write.
+    stakeholders:
+      - Users running chancellor.
+      - Agents changing records through MCP.
+      - CI jobs that build documents.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), chancellor maintainer.
+  - title: Documents Can Draw on Project Data That Is Not a Record
+    id: R0026
+    addressed_by: [D0043]
+    short_title: Non-Record Project Data
+    description: >-
+      A document can show project data that is not a record, such as a list kept in a data
+      file, without that data becoming a record kind.
+    tags:
+      - area: rendering
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-26
+        description: Initial record.
+    context: |-
+      Some documents need data that is not a record, such as the list of a project's branches.
+      Declaring a record kind for every such list would turn plain data into records with IDs,
+      states and revisions.
+    requirement:
+      - A document can show data from the project that is not a record.
+      - Such data needs no record kind, ID or revision history.
+      - Such data can be validated before a document uses it.
+      - A change of such data rebuilds the documents that use it, and only those.
+    goals:
+      - A specification can list a project's branches from one data file.
+    stakeholders:
+      - Consuming projects whose documents show lists and tables of project data.
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.

@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:7068bea9b5a5fb808980d35e5b4a2fb5ac8139fe81b8bdc46b20c03ba863dac6
+data_hash: c1:sha256:00e3063b03e78b0bad4dc880aae7d62f9e847acc0b8505fd84ccb93379de1462
 ---
 
 ## Context
@@ -31,7 +31,10 @@ form, and an omitted default would digest differently from a written one.
 
 - `ConfigLoader.load()` returns the raw mapping and its origin, no digest.
 - Chancellor digests the validated configuration with defaults filled.
-- Layout keys, `include` and `kinds.<kind>.data`, are excluded from the digest.
+- Layout keys, `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and `state`, are
+  excluded from the digest.
+- The `linter` setting is a report-only key, excluded from the digest as well, because linting
+  writes nothing into documents or the lock.
 
 ## Alternatives Considered
 
@@ -40,7 +43,6 @@ form, and an omitted default would digest differently from a written one.
 ## Consequences
 
 - Moving configuration between loaders changes no digest.
-- A `loaders` key would be a layout key as well; it is proposed in D0034.
 
 ## References and Links
 

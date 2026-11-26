@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:f1ec120f1a6bd2bbc734721bb3e8c483ec4227dcf5dbf4b1f84c69bf58638a32
+data_hash: c1:sha256:c3459e10ab3353ad36c705f591a3e6022c7ed8f3408e0434100d189b1f9d5ed0
 ---
 
 ## Context
@@ -28,8 +28,10 @@ scripts, and drift between them changes fingerprints.
 
 - `chancellor model generate` lives in a plugin module inside the `[schema]` extra and owns the
   generator settings.
-- Every setting is documented with its upstream CLI flag.
-- Chancellor ships `.pre-commit-hooks.yaml` entries for generation and the check commands.
+- Every setting is documented in one table with its upstream CLI flag; `disable_timestamp` comes
+  first.
+- Chancellor ships `.pre-commit-hooks.yaml` entries for generation and for the check forms of
+  `build` and `lint`; they take staged files.
 
 ## Alternatives Considered
 

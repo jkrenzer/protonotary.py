@@ -1,13 +1,13 @@
 ---
-title: The Unscoped Data Layout Is Refused Without a Compatibility Shim
+title: Data Has One Layout, and Older Layouts Are Refused
 id: R0013
 addressed_by:
   - D0012
   - S0002
-short_title: Scoped Layout Only
+short_title: One Data Layout
 description: >-
-  Only the scoped layout with `_api/chancellor.kind: project_records` is accepted; the old unscoped
-  layout is refused with a message naming the new shape.
+  Chancellor accepts one data layout; data in an older layout is refused with a message showing the
+  current shape.
 tags:
   - area: data-tree
 author: jkrenzer
@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d3bdf525f19270a6d382d600167750360c97288978ee544e41b5292e2dbfecc0
+data_hash: c1:sha256:8542dd9eddbee7074be355cff039b5ea49c98b3d98d3fac997e5e16febc9036e
 ---
 
 ## Context
@@ -27,8 +27,9 @@ No released data uses the unscoped layout, so a shim would carry cost and no ben
 
 ## Requirement
 
-- The data tree declares `_api.chancellor.kind` as `project_records`.
-- The old unscoped layout fails to load with a message showing the new shape.
+- The data tree declares what kind of data tree it is.
+- Data in an older layout fails to load with a message showing the current shape.
+- Older layouts get no compatibility path.
 
 ## Goals
 

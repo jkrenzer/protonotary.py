@@ -1,0 +1,70 @@
+---
+title: Classify Every Operation by Its Effect on the Project
+id: D0047
+addresses:
+  - R0002
+  - R0025
+  - R0018
+short_title: Operation Effect Classes
+description: >-
+  Each operation declares an effect class, `read`, `stage`, `write` or `destructive`, and whether it
+  executes external processes; options and MCP exposure follow from it.
+tags: []
+author: jkrenzer
+date: '2026-11-25'
+state: accepted
+version: 1.0.0
+revisions:
+  - version: 1.0.0
+    date: '2026-11-25'
+    description: Initial record.
+data_hash: c1:sha256:4783068f51a0d58ac0e6a2bf5c3c28f2e6898c15a69eb0a1b4285cc6f30db63b
+---
+
+## Context
+
+Which option a command takes, which MCP authority tier may call it, and whether it runs external
+processes all follow from what it can do to the project. Stating this per command invites drift.
+
+## Decision
+
+- Each operation has an effect class: `read` writes nothing; `stage` writes into the state tree
+  only; `write` changes project files, each change backed up; `destructive` removes what chancellor
+  cannot restore.
+- The flag `executes` marks an operation that runs an external process: `lint` with `builtin.shell`
+  or `builtin.python`, and `render --lint`. `builtin.python` is gated like `builtin.shell`.
+- The class is the most an operation can do, not what one call does.
+- Every `write` or `destructive` operation takes `--check`; `propose` is `stage` and takes none.
+- One descriptor table in code declares each operation's class, `executes` and stability; the
+  command line is written by hand, and a test checks it against the table.
+- The command line offers `build`, `propose`, `apply`, `proposals` and `recover`.
+- MCP authority tiers gate writes and external processes.
+- Tiers do not gate project code: opening a project imports its Python code, such as local
+  providers, model overrides and loaders, in every tier, and the documentation says so.
+
+## Alternatives Considered
+
+- `propose` as a writing command with its own `--check`: not chosen.
+- Only `build` and `recover` on the command line, proposals through MCP only: not chosen.
+- A command line generated from the descriptor table: not chosen for 0.1.0.
+- Tiers that refuse project-local code outside an execution tier: not chosen.
+
+## Consequences
+
+- The `--check` rule of D0040 becomes a test over the descriptor table.
+- Serving a project to an agent trusts the project's code as much as running chancellor on it.
+
+## References and Links
+
+- **Specifications**:
+  - [S0011: Commands and Options](../specifications/S0011-commands-and-options.md)
+  - [S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)
+- **Related decisions**:
+  - [D0023: One Write Path](D0023-one-write-path.md)
+  - [D0040: One Check Option Name](D0040-one-check-option-name.md)
+  - [D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)
+
+## Notes
+
+`recover` is planned for 0.1.0a1; the descriptor table, `propose`, `apply`, `proposals` and the MCP
+tiers for 0.1.0a2. The tiers themselves are specified with the MCP tools.

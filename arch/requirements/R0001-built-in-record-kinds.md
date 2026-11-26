@@ -8,8 +8,8 @@ addressed_by:
   - S0007
 short_title: Built-In Record Kinds
 description: >-
-  Chancellor ships decision, requirement and specification kinds with their core documents, strict
-  validation and lint-clean rendering, usable from an empty configuration.
+  Chancellor ships ready-to-use kinds for decision, requirement and specification records, so that a
+  project keeps validated architecture records without writing models or templates of its own.
 tags:
   - area: records
 author: jkrenzer
@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:99a4bd4f36737f17f9468575c7222afef8b8997701c727c877d58e77fb956a95
+data_hash: c1:sha256:0a0b286bc1434a180df23a6ea4756433d9e9e05c667f661e35e0e7a410c022bb
 ---
 
 ## Context
@@ -32,23 +32,20 @@ templates of its own.
 
 ## Requirement
 
-- Chancellor ships decision, requirement and specification kinds, each with a core document that
-  introduces the kind's folder, states its rules and indexes its records, as the built-in provider
-  `builtin.jkrenzer` loaded from package resources.
-- An empty configuration renders the three kinds into `arch/decisions`, `arch/requirements` and
-  `arch/specification`.
-- Validation is strict: missing required values, blank text, wrong types, unknown field names and
-  malformed nested entries fail, and every violation is reported in one run.
-- Optional values that are omitted, null or blank mean "not given", null lists mean empty, and
-  validation never mutates the input.
-- Revisions are non-empty, oldest first and unique by version; the last revision gives the record's
-  version.
-- Every model field carries a description written for human authors and AI agents.
-- Rendered documents wrap at the configured width, keep their Markdown structure, keep long
-  indivisible content whole and pass a Markdown linter at the default width.
-- A record rendered on its own carries its own data hash.
-- Guidance the built-in kinds give authors ships with the provider and points into no other
-  repository.
+- Chancellor ships kinds for decision, requirement and specification records, each with a core
+  document that introduces the kind, states its rules and indexes its records.
+- A project with an empty configuration can validate and render records of all three kinds.
+- Invalid record data is refused: missing required values, blank text, wrong types, unknown field
+  names and malformed nested entries; every violation is reported in one run.
+- An optional value that is omitted, null or blank means "not given", and validation never changes
+  the input.
+- A record's revision history is ordered and free of duplicates, and its last revision gives the
+  record's version.
+- Authors and AI agents can learn what every field means from the schema alone.
+- Rendered documents wrap at the configured line width, keep their Markdown structure and
+  indivisible content whole, and pass a Markdown linter at the default width.
+- A record rendered on its own can be matched to the data it came from.
+- Guidance the kinds give authors is self-contained and points into no other repository.
 - Revision versions follow the project's configured versioning scheme (R0024).
 
 ## Goals

@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:0791f718b7190a695ea075ada0613ad4319089480c9aba09279d8796bfcbfd74
+data_hash: c1:sha256:abc16c5dec0600566ff29260f0a90d1fbdf3cbd0b724f317ba72df22fb9b4837
 ---
 
 ## Context
@@ -85,6 +85,8 @@ PATCH applies to corrections that do not change meaning.
 ### Coupling
 
 - A record's own revision version follows the same rules, applied to that record.
+- A new record's first revision is `1.0.0` when the record is accepted and `0.1.0` when it is
+  proposed.
 - The record-set version moves by the highest category among the record changes since the last
   record-set version.
 - Between two published states, the record set makes one increment, by the highest category among

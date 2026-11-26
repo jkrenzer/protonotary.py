@@ -8,8 +8,8 @@ addressed_by:
   - S0002
 short_title: Facet Namespacing
 description: >-
-  The top level of the data holds `_api/<module>`, `config/<module>`, `meta/<module>` and one
-  section per record kind; chancellor owns only its own module keys and preserves the rest.
+  Chancellor and other tools can share one data tree: each tool's part is kept apart, and what
+  belongs to others survives chancellor.
 tags:
   - area: data-tree
 author: jkrenzer
@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6bb69750a1e25641675b9460471821dfae318299fff427fcde34dd83fe8d08db
+data_hash: c1:sha256:bf6c82cac5c0ae85e483354bade0073222386c0d3530a197ea70285167d525f2
 ---
 
 ## Context
@@ -30,12 +30,14 @@ Several tools read the same project data, as `pyproject.toml` holds shared data 
 
 ## Requirement
 
-- The top level holds exactly four kinds of key: `_api/<module>`, `config/<module>`, `meta/<module>`
-  and one section per record kind; kinds are never nested under a module.
-- Chancellor reads and writes `_api/chancellor`, `config/chancellor` and `meta/chancellor` only, and
-  what it does not own survives every write it makes.
-- The module key is a variable: one default plus per-facet overrides for config, API, meta and
-  providers. No comparison against the literal module name exists in the code.
+- One data tree can hold chancellor's data, other tools' data and record data shared by several
+  tools side by side, without one tool breaking another.
+- Each tool's configuration, interface version and metadata are kept apart from every other tool's,
+  and shared record data is kept apart from any one tool's settings.
+- Chancellor never changes data another tool owns; what it does not own survives every write it
+  makes.
+- The name under which chancellor keeps its own data can be changed, so that chancellor can be
+  embedded as a sub-module.
 
 ## Goals
 

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e2308a461b7a89119883c6d6a17179d426bcfcb67c6dcd51e45340921454eb9c
+data_hash: c1:sha256:9912f210aaf69c809179a5148fe6ca7e9ca0c3b6b4f89a8cd51650a7764055b5
 ---
 
 ## Context
@@ -31,6 +31,9 @@ fed what, and that map is easy to get wrong. A needless rebuild is cheaper than 
 - The `providers` part is one digest per build over the provider set and every fingerprint:
   providers, `data_model`, `model:<kind>`, `code:<address>` and `schema:<kind>`.
 - The lock stores the whole fingerprint map, and `explain` names the entries that differ.
+- The fingerprint of a dataset's model is digested in the `datasets` part of the documents that
+  reach the dataset, not in the `providers` part, so a change of it rebuilds only those documents
+  (D0043).
 
 ## Alternatives Considered
 
@@ -39,13 +42,15 @@ fed what, and that map is easy to get wrong. A needless rebuild is cheaper than 
 
 ## Consequences
 
-- Any change of a provider or model rebuilds every document chancellor owns; the loaders proposed in
-  D0034 would join the providers part.
-- Lock entries carry no per-document list of feeding providers; the lock format version is 2.
+- Any change of a provider or model rebuilds every document chancellor owns; the loaders of D0034
+  join the providers part. A dataset's model is the exception (D0043).
+- Lock entries carry no per-document list of feeding providers; the lock format version is `2.0.0`
+  (D0041).
 
 ## References and Links
 
-None.
+- **Related decisions**:
+  - [D0043: Datasets in Templates](D0043-datasets-in-templates.md)
 
 ## Notes
 

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:288215dc09752915fb5a8211f8edd51174225be642aba2a47e732de56a2f2a9a
+data_hash: c1:sha256:6462e8019360028c2232bc5e8aaa5551e543392a971fbf71af4c22137b83db43
 ---
 
 ## Context
@@ -32,7 +32,7 @@ file of its own.
   kind's section (`core`, `records`).
 - A missing data file means the kind has no data yet; chancellor reports it at INFO level and never
   as a degradation. The kind's existing documents are never deleted on that basis: `build` keeps
-  them and reports them at INFO, and `doctor` lists them.
+  them and reports them at INFO, and `doctor` lists them as notes, not as problems.
 - A file used as a kind's data and as a whole data tree, or by two kinds, is a configuration error.
 - `kinds.<kind>.folder` is the kind's output folder.
 - Whole data-tree files can still be merged through `include`; `providers` and `include` are
