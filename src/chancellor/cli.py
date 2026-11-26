@@ -4,6 +4,9 @@ Every command returns a code from the exit-code table in `chancellor.errors` (0.
 table is printed in the help, and each command's help names the codes it can return.
 Command-line misuse is a configuration error (1), so it cannot be mistaken for invalid
 input (2).
+
+stdout carries only a command's result, as `docs/user/cli.md` documents it per command, so
+scripts can process it; progress, state, warnings and errors go to stderr.
 """
 
 import json
@@ -445,6 +448,8 @@ def explain(
 def doctor(ctx: typer.Context) -> None:
     """Check the project: declared providers, sections, wrap width, outputs, degradations.
 
+    The report goes to stdout: one line per finding, `note: ...` or `problem: ...`.
+
     Exit codes: 0 no problems (notes may be printed), 1 configuration problems, 2 record data
     problems (such as one-sided links) and no configuration problems, 6 internal error.
     """
@@ -452,7 +457,7 @@ def doctor(ctx: typer.Context) -> None:
     for note in report.notes:
         typer.echo(f"note: {note}")
     for problem in [*report.problems, *report.input_problems]:
-        typer.echo(f"problem: {problem}", err=True)
+        typer.echo(f"problem: {problem}")
     if report.problems:
         raise ResultCode(ExitCode.CONFIG)
     if report.input_problems:

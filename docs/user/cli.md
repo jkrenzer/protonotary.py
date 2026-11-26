@@ -1,7 +1,15 @@
 # Command-line reference
 
-This page documents the `chancellor` command, its global options, its subcommands and the exit codes
-they return.
+This page documents the `chancellor` command, its global options, its subcommands, what each prints
+to stdout, and the exit codes they return.
+
+## Output streams
+
+stdout carries only a command's result, in the format given under **stdout** for each command, so
+scripts can process it. Messages about progress, state, warnings and errors go to stderr; their
+wording may change. A structured mode, with `--json-output` and `--json-input` options that deliver
+results and messages in one documented data structure, is planned but not implemented. `--help`
+prints the help to stdout.
 
 ## Global options
 
@@ -16,7 +24,7 @@ Global options come before the subcommand: `chancellor [OPTIONS] COMMAND [ARGS]`
   same `--set`.
 - `-v`, `--verbose`: log the load steps to stderr, including every top-level section of the data
   tree and the configuration sources.
-- `--version`: print the installed version and exit.
+- `--version`: print the installed version and exit. **stdout:** the version, one line.
 
 ## Commands
 
@@ -51,11 +59,15 @@ Print a JSON Schema, field descriptions included. `NAME` is a kind or alias, or 
 configuration for the loaded providers), `data` (the root model), `provider` (a provider manifest)
 or `lock` (the lock file).
 
+**stdout:** the schema, as indented JSON.
+
 ### `chancellor hash [ID ...]`
 
 Print the data hash of records, as written into their documents; all records without IDs. An ID may
 be bare or absolute (`0.1.0:D0017`); for an older version, chancellor warns and shows the current
 record of that ID. The same holds for `explain`.
+
+**stdout:** one line per record, `ID<TAB>hash`.
 
 ### `chancellor build [--check] [--strict] [-q]`
 
@@ -70,10 +82,17 @@ record; a warning).
   same output.
 - `-q`, `--quiet`: list only documents that change.
 
+**stdout:** one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path`
+under `--check`) when the lock changes. Warnings about untracked files and degradations go to
+stderr.
+
 ### `chancellor providers`
 
 List the loaded providers in load order, with origin, type, fingerprint and the kinds they
 contribute, followed by model overrides and the root model.
+
+**stdout:** one line per provider, `name<TAB>origin<TAB>type<TAB>fingerprint<TAB>kinds`; model
+overrides as `model:<kind>`, the root model as `data_model`.
 
 ### `chancellor explain ID`
 
@@ -82,11 +101,17 @@ other records, files, templates, the record-set version and absolute-ID format (
 configuration (including `--set` overrides), the renderer, and the providers, naming the fingerprint
 that moved.
 
+**stdout:** per document, a line `path (kind, part)` followed by indented lines, one per source or
+moved part.
+
 ### `chancellor doctor`
 
 Check the project: declared providers missing on disk, links that only one side records, records
 nothing references, fields without description, a wrap width that differs from the Markdown lint,
 orphans and stale documents, kinds whose data file does not exist, and degradations.
+
+**stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
+problems, which set the exit code.
 
 ## Exit codes
 

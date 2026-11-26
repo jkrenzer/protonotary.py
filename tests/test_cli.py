@@ -216,8 +216,9 @@ def test_doctor(cli, project_dir: Path) -> None:
     (project_dir / "pyproject.toml").write_text(
         "[tool.pymarkdown]\nplugins.md013.line_length = 80\n", "utf-8"
     )
-    code, _, err = cli("doctor")
-    assert code == ExitCode.CONFIG and "plugins.md013.line_length is 80" in err
+    code, out, err = cli("doctor")
+    assert code == ExitCode.CONFIG and "plugins.md013.line_length is 80" in out
+    assert not err  # the report is the result: stdout
     (project_dir / "pyproject.toml").write_text(
         "[tool.pymarkdown]\nplugins.md013.line_length = 100\n", "utf-8"
     )
@@ -233,8 +234,8 @@ def test_doctor_reports_missing_provider(cli, project_dir: Path) -> None:
             providers=[{"name": "ghost", "path": "ghost"}]
         ),
     )
-    code, _, err = cli("doctor")
-    assert code == ExitCode.CONFIG and "provider ghost is declared in config" in err
+    code, out, _ = cli("doctor")
+    assert code == ExitCode.CONFIG and "provider ghost is declared in config" in out
 
 
 def test_doctor_reports_one_sided_links(cli, project_dir: Path) -> None:
@@ -243,12 +244,12 @@ def test_doctor_reports_one_sided_links(cli, project_dir: Path) -> None:
         project_dir / "chancellor.yaml",
         lambda d: record(d, "requirements", "R0001").update(addressed_by=["S0001"]),
     )
-    code, _, err = cli("doctor")
+    code, out, _ = cli("doctor")
     assert code == ExitCode.INPUT
     assert (
         "one-sided link: decisions.D0001.addresses lists R0001, but R0001.addressed_by does "
         "not list D0001"
-    ) in err
+    ) in out
 
 
 @pytest.mark.usefixtures("project_dir")

@@ -387,8 +387,8 @@ def test_untracked_documents_warn_and_never_count_as_drift(
         "warning: arch/decisions/D0099-left-behind.md is named like a document" in err
     )
     assert stray.is_file()
-    code, _, err = cli("doctor")
+    code, out, _ = cli("doctor")
     assert (
         code == ExitCode.CONFIG
-        and "untracked: arch/decisions/D0099-left-behind.md" in err
+        and "untracked: arch/decisions/D0099-left-behind.md" in out
     )
