@@ -55,8 +55,9 @@ DEFAULT_LOADERS = ("builtin.data_file",)
 BOOTSTRAP_KEYS = frozenset({"providers", "include", "loaders", "data_model"})
 """Keys read before any configuration source exists; `--set` cannot reach them."""
 
-LAYOUT_KEYS = frozenset({"include", "loaders"})
-"""Config keys about file layout; they never enter the config digest."""
+LAYOUT_KEYS = frozenset({"include", "loaders", "snapshot", "lock"})
+"""Config keys about file layout; they never enter the config digest (`snapshot`, `lock`:
+0.1.0:D0028)."""
 
 
 class _Strict(BaseModel):
@@ -337,7 +338,8 @@ def flatten(mapping: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
 
 def config_digest(settings: BaseModel) -> str:
     """Digest of the whole validated configuration, file-layout keys excluded: `include` and
-    each kind's `data` path only say where data is read from (0.1.0:D0019)."""
+    each kind's `data` path only say where data is read from (0.1.0:D0019); `snapshot` and
+    `lock` only say where output goes (0.1.0:D0028)."""
     data = settings.model_dump(mode="json", exclude=set(LAYOUT_KEYS))
     for kind in (data.get("kinds") or {}).values():
         if isinstance(kind, dict):

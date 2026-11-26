@@ -20,8 +20,10 @@ Settings below `config/chancellor` arrive from several sources; a higher one win
 Under `kinds`, each kind's settings merge field by field: a source that sets only
 `kinds.decisions.folder` keeps that kind's other settings from the levels below. Every other nested
 value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as a whole by the
-highest source that sets it. Every setting enters the configuration digest, `--set` values too: a
-build with `--set` records them in the lock, and a later `build --check` without them reports drift,
+highest source that sets it. Every setting enters the configuration digest, `--set` values too,
+except the file-layout keys `include`, `loaders`, `snapshot`, `lock` and each kind's `data`, which
+only say where data is read from or output goes: changing them rebuilds nothing. A build with
+`--set` records its values in the lock, and a later `build --check` without them reports drift,
 which `explain` names. The digest records `--set` overrides as such: a build made with
 `--set wrap_width=60` is reproduced only with the same `--set`; the same value from the environment
 or the data file counts as drift.

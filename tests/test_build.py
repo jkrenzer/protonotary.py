@@ -319,6 +319,25 @@ def test_snapshot_is_opt_in(project_dir: Path) -> None:
     assert [r["id"] for r in snapshot["decisions"]["records"]] == ["D0001", "D0002"]
 
 
+def test_snapshot_and_lock_are_layout_keys(project_dir: Path) -> None:
+    """Setting `snapshot` or `lock` moves no document's inputs (0.1.0:D0028)."""
+    build()
+    before = input_hashes()
+    edit(
+        project_dir / "chancellor.yaml",
+        lambda d: d["config"]["chancellor"].update(
+            snapshot="data.json", lock="state/records.lock"
+        ),
+    )
+    (project_dir / "state").mkdir()
+    (project_dir / "chancellor.lock").rename(project_dir / "state/records.lock")
+    assert rebuilt(build()) == {"data.json"}
+    lock = json.loads((project_dir / "state/records.lock").read_text("utf-8"))
+    after = {rel: entry["input_hash"] for rel, entry in lock["documents"].items()}
+    assert after.pop("data.json") and after == before
+    assert not build(check=True).drift
+
+
 def test_outdated_lock_still_names_orphans(project_dir: Path) -> None:
     """After an `_api` bump the old lock is not trusted, but its paths are read."""
     build()
