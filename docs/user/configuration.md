@@ -22,11 +22,11 @@ Under `kinds`, each kind's settings merge field by field: a source that sets onl
 value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as a whole by the
 highest source that sets it. Every setting enters the configuration digest, `--set` values too,
 except the file-layout keys `include`, `loaders`, `snapshot`, `lock` and each kind's `data`, which
-only say where data is read from or output goes: changing them rebuilds nothing. A build with
-`--set` records its values in the lock, and a later `build --check` without them reports drift,
-which `explain` names. The digest records `--set` overrides as such: a build made with
-`--set wrap_width=60` is reproduced only with the same `--set`; the same value from the environment
-or the data file counts as drift.
+only say where data is read from or output goes, and `linter`, which only reports: changing them
+rebuilds nothing. A build with `--set` records its values in the lock, and a later `build --check`
+without them reports drift, which `explain` names. The digest records `--set` overrides as such: a
+build made with `--set wrap_width=60` is reproduced only with the same `--set`; the same value from
+the environment or the data file counts as drift.
 
 Because every digest refuses floats (`0.1.0:S0003`), a float anywhere below `config/chancellor`,
 such as `timeout: 0.5`, is a configuration error (exit 1) that names the key; write a whole number,

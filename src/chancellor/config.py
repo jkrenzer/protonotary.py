@@ -34,7 +34,7 @@ from .api import (
     LoadedConfig,
     ProviderEntry,
 )
-from .canonical import digest_of
+from .canonical import digest_of, normalize
 from .errors import ConfigError, location_text
 from .keys import ModuleKeys
 from .registry import Registry
@@ -58,6 +58,10 @@ BOOTSTRAP_KEYS = frozenset({"providers", "include", "loaders", "data_model"})
 LAYOUT_KEYS = frozenset({"include", "loaders", "snapshot", "lock"})
 """Config keys about file layout; they never enter the config digest (`snapshot`, `lock`:
 0.1.0:D0028)."""
+
+REPORT_ONLY_KEYS = frozenset({"linter"})
+"""Config keys that shape no written document: a linter only reports (0.1.0:D0008). They never
+enter the config digest, but refuse floats like every other setting."""
 
 
 class _Strict(BaseModel):
@@ -292,6 +296,7 @@ def load_config(
     except ValidationError as exc:
         raise ConfigError(_config_errors(exc, model, keys, registry)) from exc
     try:
+        normalize(settings.model_dump(mode="json", include=set(REPORT_ONLY_KEYS)))
         digest = config_digest(settings)
     except TypeError as exc:
         # Canonical digests refuse floats (0.1.0:S0003), so a float anywhere in the
@@ -351,8 +356,9 @@ def flatten(mapping: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
 def config_digest(settings: BaseModel) -> str:
     """Digest of the whole validated configuration, file-layout keys excluded: `include` and
     each kind's `data` path only say where data is read from (0.1.0:D0019); `snapshot` and
-    `lock` only say where output goes (0.1.0:D0028)."""
-    data = settings.model_dump(mode="json", exclude=set(LAYOUT_KEYS))
+    `lock` only say where output goes (0.1.0:D0028). The report-only `linter` is excluded
+    too (0.1.0:D0008)."""
+    data = settings.model_dump(mode="json", exclude=set(LAYOUT_KEYS | REPORT_ONLY_KEYS))
     for kind in (data.get("kinds") or {}).values():
         if isinstance(kind, dict):
             kind.pop("data", None)
