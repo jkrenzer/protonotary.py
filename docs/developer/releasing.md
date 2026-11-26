@@ -15,10 +15,14 @@ Two tools share the work:
 
 ```{note}
 Dynamic versioning is configured but not active yet: `[tool.poetry-dynamic-versioning]` in
-`pyproject.toml` has `enable = false`. With the plugin on, a `poetry do` task that fails, or
-`poetry do` without a task, exits before the plugin restores `pyproject.toml`, which then keeps the
-build-time version and `enable = false`. Whether and how to enable it is an open proposal for the
-maintainer (`.agents/tmp/release-plan/proposal-pdv-poe.md`). Until then every build, wheel and
+`pyproject.toml` has `enable = false`. While a Poetry command runs, the plugin writes the build-time
+version into `pyproject.toml` and restores the file when the command ends. poethepoet's Poetry
+plugin ends a failing `poetry do` task, and `poetry do` without a task, with `SystemExit`, which
+skips that restore: the file keeps the build-time version and `enable = false`, which also turns the
+plugin off. Before enabling it, the plugin is limited to the commands that need the version,
+`POETRY_DYNAMIC_VERSIONING_COMMANDS=install,sync,build,publish,version` (set in the CI workflows
+and, for development, in the container image), and a pre-commit hook, `pyproject-version-restored`,
+fails when `pyproject.toml` is left in the rewritten state. Until enabled, every build, wheel and
 editable install reports the version in `[tool.poetry] version` (today `0.1.0`), whatever the
 commit. The rest of this section describes the behaviour once enabled.
 ```

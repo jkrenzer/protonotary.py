@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# poetry-dynamic-versioning rewrites pyproject.toml while a Poetry command runs and restores it
+# afterwards, but not after a failing `poetry do` (docs/developer/releasing.md). Only the commands
+# that need the version from git apply it.
+env:
+  POETRY_DYNAMIC_VERSIONING_COMMANDS: install,sync,build,publish,version
+
 jobs:
   test:
     if: github.event_name == 'push'

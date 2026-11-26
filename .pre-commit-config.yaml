@@ -54,6 +54,25 @@ repos:
     hooks:
       - id: pymarkdown
 
+  # poetry-dynamic-versioning writes the build-time version into pyproject.toml while a Poetry
+  # command runs; a `poetry do` that fails exits before the plugin restores the file. Fails when
+  # the file is left in that state: version not dynamic, [project] version set, [tool.poetry]
+  # version gone.
+  - repo: local
+    hooks:
+      - id: pyproject-version-restored
+        name: pyproject.toml not left rewritten by poetry-dynamic-versioning
+        language: python
+        files: ^pyproject\.toml$
+        pass_filenames: false
+        entry: >-
+          python -c "import sys, tomllib;
+          data = tomllib.load(open('pyproject.toml', 'rb'));
+          project, poetry = data['project'], data['tool']['poetry'];
+          ok = 'version' in project.get('dynamic', []) and 'version' not in project and 'version' in poetry;
+          sys.exit(0 if ok else 'pyproject.toml still holds a build-time version from'
+          ' poetry-dynamic-versioning: restore the version lines from git')"
+
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.4.0
     hooks:
