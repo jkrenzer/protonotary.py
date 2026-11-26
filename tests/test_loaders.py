@@ -110,6 +110,10 @@ def test_set_has_the_highest_priority(cli, monkeypatch: pytest.MonkeyPatch) -> N
         ("include=[x]", "are read before any source"),
         ("wrap_width=!!int 80", "YAML tags are not allowed"),
         ("formatter=&a {type: builtin.none}", "YAML anchors are not allowed"),
+        (
+            "formatter={type: builtin.none, ratio: 0.5}",
+            "formatter.ratio: floats are not allowed",
+        ),
     ],
 )
 @pytest.mark.usefixtures("project_dir")

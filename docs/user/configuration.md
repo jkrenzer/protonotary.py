@@ -28,6 +28,10 @@ which `explain` names. The digest records `--set` overrides as such: a build mad
 `--set wrap_width=60` is reproduced only with the same `--set`; the same value from the environment
 or the data file counts as drift.
 
+Because every digest refuses floats (`0.1.0:S0003`), a float anywhere below `config/chancellor`,
+such as `timeout: 0.5`, is a configuration error (exit 1) that names the key; write a whole number,
+or a quoted string where the setting takes one.
+
 ## Where record data lives
 
 Records live in the data file `chancellor.yaml`, in further files listed under

@@ -291,7 +291,19 @@ def load_config(
         settings = model(**dict(overrides or {}))
     except ValidationError as exc:
         raise ConfigError(_config_errors(exc, model, keys, registry)) from exc
-    return settings, config_digest(settings)
+    try:
+        digest = config_digest(settings)
+    except TypeError as exc:
+        # Canonical digests refuse floats (0.1.0:S0003), so a float anywhere in the
+        # configuration is a configuration error, not an internal one.
+        problem = (
+            str(exc).lstrip(".").replace(" in hashed data", " in the configuration")
+        )
+        raise ConfigError(
+            f"Invalid configuration in config.{keys.config}:\n"
+            f"- {problem}; write a whole number or a quoted string"
+        ) from exc
+    return settings, digest
 
 
 def parse_overrides(pairs: Sequence[str]) -> dict[str, Any]:

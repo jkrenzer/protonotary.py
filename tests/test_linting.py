@@ -132,6 +132,19 @@ def test_run_failures_are_configuration_errors(
     assert code == ExitCode.CONFIG and message in err and not out
 
 
+@pytest.mark.parametrize("timeout", [0.2, 2.0])
+def test_float_timeout_is_a_configuration_error(
+    cli, project_dir: Path, checker: list[str], timeout: float
+) -> None:
+    """Canonical digests refuse floats (0.1.0:S0003): exit 1 naming the key, not exit 6."""
+    use_linter(project_dir, command=checker, timeout=timeout)
+    code, _, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
+    assert code == ExitCode.CONFIG
+    assert (
+        "config.chancellor" in err and "linter.timeout: floats are not allowed" in err
+    )
+
+
 def test_refused_where_execution_is_not_allowed(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="not allowed"):
         ShellLinter(command=["true"]).lint(
