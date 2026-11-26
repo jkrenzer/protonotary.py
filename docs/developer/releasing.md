@@ -11,26 +11,22 @@ Two tools share the work:
   release version into `[tool.poetry] version` in `pyproject.toml` (and into any other file listed
   under `[[tool.bumpversion.files]]`), commits, and creates the annotated tag `v<version>`.
 - [poetry-dynamic-versioning](https://github.com/mtkennerly/poetry-dynamic-versioning) gives every
-  build its version from git, once enabled.
+  build its version from git.
 
 ```{note}
-Dynamic versioning is configured but not active yet: `[tool.poetry-dynamic-versioning]` in
-`pyproject.toml` has `enable = false`. While a Poetry command runs, the plugin writes the build-time
-version into `pyproject.toml` and restores the file when the command ends. poethepoet's Poetry
-plugin ends a failing `poetry do` task, and `poetry do` without a task, with `SystemExit`, which
-skips that restore: the file keeps the build-time version and `enable = false`, which also turns the
-plugin off. Before enabling it, the plugin is limited to the commands that need the version,
-`POETRY_DYNAMIC_VERSIONING_COMMANDS=install,sync,build,publish,version` (set in the CI workflows
-and, for development, in the container image), and a pre-commit hook, `pyproject-version-restored`,
-fails when `pyproject.toml` is left in the rewritten state. Until enabled, every build, wheel and
-editable install reports the version in `[tool.poetry] version` (today `0.1.0`), whatever the
-commit. The rest of this section describes the behaviour once enabled.
+While a Poetry command runs, poetry-dynamic-versioning writes the build-time version into
+`pyproject.toml` and restores the file when the command ends. poethepoet's Poetry plugin ends a
+failing `poetry do` task, and `poetry do` without a task, with `SystemExit`, which skips that
+restore. So the plugin is limited to the commands that need the version,
+`POETRY_DYNAMIC_VERSIONING_COMMANDS=install,sync,build,publish,version`, set in the CI workflows
+and in the container image; outside the container, set it in your shell. A pre-commit hook,
+`pyproject-version-restored`, fails when `pyproject.toml` is left in the rewritten state; restore
+the file with `git checkout pyproject.toml` if it was not changed otherwise.
 ```
 
 Tags exist only for real releases: final versions and pre-releases (`a`, `b`, `rc`). A commit
-without a release tag, also on `main`, releases nothing; once dynamic versioning is enabled, its
-builds are development releases whose version poetry-dynamic-versioning derives from the last
-release tag. Nobody tags them.
+without a release tag, also on `main`, releases nothing; its builds are development releases whose
+version poetry-dynamic-versioning derives from the last release tag. Nobody tags them.
 
 | Commit                     | Version of the build    |
 | -------------------------- | ----------------------- |
@@ -109,19 +105,17 @@ counterpart in this mapping: they are not releases.
 
 Running the `release` workflow manually (workflow dispatch) builds the package from the selected
 branch and publishes it to TestPyPI instead. This is a dry run of the build and of Trusted
-Publishing. Once dynamic versioning is enabled, package indexes reject the `+g<hash>` part, so the
-job publishes the version without it, e.g. `0.1.1.dev3`. While it is off, the job publishes the
-version in `pyproject.toml`. TestPyPI rejects a version that was already uploaded, so a second
-dispatch from the same commit fails.
+Publishing. Package indexes reject the `+g<hash>` part, so the job publishes the version without it,
+e.g. `0.1.1.dev3`. TestPyPI rejects a version that was already uploaded, so a second dispatch from
+the same commit fails.
 
 TestPyPI is a separate service with its own project names. A successful upload there says nothing
 about whether the name is available on PyPI.
 
 ## First release
 
-No release tag exists yet. While dynamic versioning is off, builds report `0.1.0` from
-`pyproject.toml`, which was never released; once enabled, they report `0.0.1.dev<n>+g<hash>`. The
-first release is the pre-release `0.1.0a1`, named explicitly:
+No release tag exists yet, so builds report `0.0.1.dev<n>+g<hash>`. The first release is the
+pre-release `0.1.0a1`, named explicitly:
 
 ```bash
 poetry do release-version 0.1.0a1

@@ -118,9 +118,10 @@ optional = true
 # (0.1.1.dev3+g9f2c1ab). No tag is ever written for a dev release. Archive downloads read
 # .git_archival.json.
 [tool.poetry-dynamic-versioning]
-# Still off: a `poetry do` that fails or only lists tasks exits before the plugin restores this
-# file, which then keeps the build-time version and `enable = false`.
-enable = false
+# Limited to install,sync,build,publish,version by POETRY_DYNAMIC_VERSIONING_COMMANDS (CI, container
+# image): a `poetry do` that fails exits before the plugin restores this file. The pre-commit hook
+# pyproject-version-restored catches a file left rewritten.
+enable = true
 vcs = "git"
 style = "pep440"
 # Tags are written by bump-my-version as v{new_version}; this preset requires the v prefix.
