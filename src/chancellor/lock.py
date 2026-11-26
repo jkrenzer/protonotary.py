@@ -6,7 +6,9 @@ the digest of the bytes written and the data files it came from. It is JSON with
 so it diffs well and serializes the same everywhere.
 
 A lock that cannot be read, or carries another `_api` version — such as one written before
-chancellor knew providers — is ignored and everything is rebuilt; it is never an error.
+chancellor knew providers — is ignored and everything is rebuilt; it is never an error. The
+pre-SemVer spelling "2" of the current version is read as "2.0.0" and rewritten as such by the
+next build (0.1.0:D0041).
 """
 
 import json
@@ -14,12 +16,16 @@ import logging
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 logger = logging.getLogger(__name__)
 
-LOCK_API_VERSION = "2"
-"""2: the whole fingerprint map in `environment`, no per-document `feeding` (0.1.0:D0018)."""
+LOCK_API_VERSION = "2.0.0"
+"""2.0.0: the whole fingerprint map in `environment`, no per-document `feeding` (0.1.0:D0018);
+SemVer like every file format version (0.1.0:D0041)."""
+
+_LEGACY_API_VERSIONS = {"2": "2.0.0"}
+"""Earlier spellings of a lock format chancellor still reads unchanged."""
 
 
 class _Lock(BaseModel):
@@ -27,8 +33,16 @@ class _Lock(BaseModel):
 
 
 class LockApi(_Lock):
-    version: Literal["2"]
+    version: Literal["2.0.0"]
     kind: Literal["chancellor_lock"]
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _migrate(cls, value: Any) -> Any:
+        """Read the pre-SemVer spelling; the next build writes the current one."""
+        return (
+            _LEGACY_API_VERSIONS.get(value, value) if isinstance(value, str) else value
+        )
 
 
 class LockProvider(_Lock):

@@ -8,6 +8,7 @@ import pytest
 from chancellor.build import explain, run
 from chancellor.errors import ExitCode
 from chancellor.hashing import data_hash
+from chancellor.lock import read_lock
 from chancellor.project import Project
 
 from .conftest import edit, record
@@ -336,6 +337,22 @@ def test_snapshot_and_lock_are_layout_keys(project_dir: Path) -> None:
     after = {rel: entry["input_hash"] for rel, entry in lock["documents"].items()}
     assert after.pop("data.json") and after == before
     assert not build(check=True).drift
+
+
+def test_pre_semver_lock_is_read_and_migrated(project_dir: Path) -> None:
+    """A lock with `_api.version` "2" is trusted; the next build writes "2.0.0" (0.1.0:D0041)."""
+    build()
+    lock_path = project_dir / "chancellor.lock"
+    data = json.loads(lock_path.read_text("utf-8"))
+    assert data["_api"]["version"] == "2.0.0"
+    data["_api"]["version"] = "2"
+    lock_path.write_text(json.dumps(data), "utf-8")
+    lock = read_lock(lock_path)
+    assert lock is not None and lock.api.version == "2.0.0"  # trusted, not ignored
+    assert build(check=True).lock_changed
+    build()
+    assert not build(check=True).drift
+    assert json.loads(lock_path.read_text("utf-8"))["_api"]["version"] == "2.0.0"
 
 
 def test_outdated_lock_still_names_orphans(project_dir: Path) -> None:
