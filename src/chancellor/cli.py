@@ -36,8 +36,8 @@ from .errors import (
     ResultCode,
 )
 from .hashing import data_hash
-from .lock import Lock
-from .paths import template_suffix
+from .lock import Lock, read_lock
+from .paths import confine, relative, template_suffix
 from .project import Project, config_class
 from .rendering import render_document
 from .write import scratch_file
@@ -278,21 +278,100 @@ def render_command(
 
 
 @app.command(epilog=EPILOG)
-def lint(ctx: typer.Context, kind: KindArgument, source: InputArgument) -> None:
-    """Lint one record's document, rendered like render, and print the findings to stdout.
+def lint(
+    ctx: typer.Context,
+    kind: Annotated[
+        str | None,
+        typer.Argument(
+            metavar="KIND",
+            show_default=False,
+            help="Kind or alias, as for render; not with --files.",
+        ),
+    ] = None,
+    source: Annotated[
+        Path | None,
+        typer.Argument(
+            metavar="INPUT",
+            show_default=False,
+            help="YAML mapping with the record; '-' reads stdin; not with --files.",
+        ),
+    ] = None,
+    files: Annotated[
+        list[Path] | None,
+        typer.Option(
+            "--files",
+            metavar="PATH",
+            show_default=False,
+            help="Lint these documents on disk instead; each must be a document of a kind, "
+            "by the project's records or its lock. Repeatable; further paths may follow.",
+        ),
+    ] = None,
+    more: Annotated[
+        list[Path] | None,
+        typer.Argument(metavar="PATH", hidden=True, show_default=False),
+    ] = None,
+) -> None:
+    """Lint one record's document, rendered like render, or documents on disk with --files,
+    and print the findings to stdout.
 
-    The record is validated and rendered as by render; nothing is written. The configured
-    linter (config/chancellor/linter) checks the document in a temporary file named like the
-    document. stdout carries the linter's output only when it reports problems; a clean
-    run's output goes to stderr.
+    Without --files, the record is validated and rendered as by render; the configured linter
+    (config/chancellor/linter) checks the document in a temporary file named like the
+    document. With --files PATH..., it checks those files where they are; each must be a
+    document of one of the project's kinds, by its records or its lock. Nothing is written.
+    stdout carries the linter's output only when it reports problems; a clean run's output
+    goes to stderr.
 
-    Exit codes: 0 no problems, 1 configuration error (including no linter set), 2 invalid
-    input, 5 the linter reported problems, 6 internal error.
+    Exit codes: 0 no problems, 1 configuration error (including no linter set, --files with
+    KIND INPUT, or a path that is no document of a kind), 2 invalid input, 5 the linter
+    reported problems, 6 internal error.
     """
-    result = _render(ctx, kind, source).lint()
+    if files:
+        project = _load(ctx)
+        if kind in project.registry.names():
+            raise ConfigError("lint takes KIND INPUT or --files PATH..., not both")
+        # Click options take one value each, so further paths arrive as the positionals.
+        rest = [Path(a) for a in (kind, source) if a is not None]
+        result = _lint_files(project, [*files, *rest, *(more or [])])
+    else:
+        if kind is None or source is None or more:
+            raise ConfigError("lint takes KIND INPUT, or --files PATH...")
+        result = _render(ctx, kind, source).lint()
     _echo_raw(result.output, err=not result.problems)
     if result.problems:
         raise ResultCode(ExitCode.LINT)
+
+
+def _document_kinds(project: Project) -> dict[Path, str]:
+    """The kind of every document path the project knows, by its records, else by its lock."""
+    found: dict[Path, str] = {}
+    lock = read_lock(confine(project.root, project.config.lock, setting="lock"))
+    if lock is not None:
+        root = project.root.resolve()
+        for rel, entry in lock.documents.items():
+            path = (root / rel).resolve()
+            if path.is_relative_to(root):  # a damaged lock names nothing outside
+                found[path] = entry.kind
+    for kind, section in project.sections.items():
+        for part, record in section.documents():
+            found[project.document_path(kind, record, part).resolve()] = kind
+    return found
+
+
+def _lint_files(project: Project, paths: list[Path]) -> LintResult:
+    """Run the configured linter on documents on disk (0.1.0:S0011); each path must be a
+    document of a kind and a file. Nothing is written, nothing enters the lock."""
+    kinds = _document_kinds(project)
+    unknown = [str(p) for p in paths if p.resolve() not in kinds]
+    if unknown:
+        raise ConfigError(
+            f"Not a document of any kind (by the records or the lock): {', '.join(unknown)}"
+        )
+    missing = [str(p) for p in paths if not p.is_file()]
+    if missing:
+        raise ConfigError(f"No such file: {', '.join(missing)}")
+    # Relative to the project root, where the linter runs, so its findings name them so.
+    unique = dict.fromkeys(Path(relative(project.root, p.resolve())) for p in paths)
+    return _linter(project).lint(list(unique), LintContext(root=project.root))
 
 
 @app.command(epilog=EPILOG)

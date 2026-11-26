@@ -42,13 +42,19 @@ generated from the project's records of that kind.
 
 **stdout:** the document, or nothing under `--lint` when the linter reports problems.
 
-### `chancellor lint KIND INPUT`
+### `chancellor lint KIND INPUT`, `chancellor lint --files PATH...`
 
 Validate one record and render its document as `render` does, then run the configured linter
 (`config/chancellor/linter`, see {ref}`formatter and linter <formatter-and-linter>`) on it; nothing
 is written. The linter checks a temporary file outside the project, named like the document, so its
 findings name that file. Findings exit 5. Without a linter, it fails with a configuration error.
 Nothing of a linter run enters the lock.
+
+- `--files PATH...`: lint documents on disk instead, as they are, in one run of the linter. Each
+  path must be a document of one of the project's kinds, by its records or by the lock; any other
+  path, or a missing file, fails with a configuration error before the linter runs. The linter runs
+  in the project root and gets the paths relative to it, so its findings name them that way.
+  `--files` cannot be combined with `KIND INPUT`.
 
 **stdout:** the linter's findings, its own output unchanged, only when it reports problems. Output
 of a clean run goes to stderr.

@@ -11,7 +11,7 @@ from chancellor.errors import ConfigError, ExitCode
 from chancellor.linting import ShellLinter
 from chancellor.yamlio import dump
 
-from .conftest import edit
+from .conftest import edit, record
 from .test_models import INPUTS
 
 # Reports "TODO" in the files named on its command line, or in stdin without arguments; prints
@@ -175,3 +175,67 @@ def test_render_lint_without_linter_exits_1(cli) -> None:
         "render", "adr", "-", "--lint", stdin=dump(INPUTS[models.Decision])
     )
     assert code == ExitCode.CONFIG and "No linter set" in err and not out
+
+
+def test_lint_files_on_disk(cli, project_dir: Path, checker: list[str]) -> None:
+    """`lint --files` checks documents where they are; findings on stdout, nothing written."""
+    use_linter(project_dir, command=checker)
+    assert cli("build")[0] == 0
+    folder = project_dir / "arch" / "decisions"
+    first, second = sorted(folder.glob("D000[12]-*.md"))
+    before = {p: p.read_bytes() for p in project_dir.rglob("*") if p.is_file()}
+    code, out, err = cli("lint", "--files", str(first), str(second))
+    assert code == 0 and out == ""
+    assert err == f"args: {first.name} {second.name}\n"
+    second.write_text(second.read_text("utf-8") + "TODO\n", "utf-8")
+    before[second] = second.read_bytes()
+    code, out, err = cli(
+        "lint", "--files", "arch/decisions/" + second.name, "--files", str(first)
+    )
+    assert code == ExitCode.LINT and not err
+    assert out == f"args: {second.name} {first.name}\n{second.name}: TODO found\n"
+    after = {p: p.read_bytes() for p in project_dir.rglob("*") if p.is_file()}
+    assert after == before  # neither the documents nor the lock changed
+
+
+def test_lint_files_by_lock_only(cli, project_dir: Path, checker: list[str]) -> None:
+    """A document the records no longer produce is still known to the lock."""
+    use_linter(project_dir, command=checker)
+    assert cli("build")[0] == 0
+    orphan = next((project_dir / "arch" / "decisions").glob("D0002-*.md"))
+    edit(
+        project_dir / "chancellor.yaml",
+        lambda d: d["decisions"]["records"].remove(record(d, "decisions", "D0002")),
+    )
+    code, out, err = cli("lint", "--files", str(orphan))
+    assert code == 0 and out == "" and err == f"args: {orphan.name}\n"
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [
+        (["--files", "chancellor.yaml"], "Not a document of any kind"),
+        (["--files", "arch/decisions/D0099-nothing.md"], "Not a document of any kind"),
+        (["adr", "-", "--files", "x.md"], "not both"),
+        (["--files", "x.md", "adr", "-"], "not both"),
+        (["adr"], "KIND INPUT, or --files"),
+        ([], "KIND INPUT, or --files"),
+    ],
+)
+def test_lint_files_misuse_exits_1(
+    cli, project_dir: Path, checker: list[str], args: list[str], message: str
+) -> None:
+    use_linter(project_dir, command=checker)
+    code, out, err = cli("lint", *args)
+    assert code == ExitCode.CONFIG and message in err and not out
+
+
+def test_lint_files_missing_file_exits_1(
+    cli, project_dir: Path, checker: list[str]
+) -> None:
+    use_linter(project_dir, command=checker)
+    assert cli("build")[0] == 0
+    document = next((project_dir / "arch" / "decisions").glob("D0001-*.md"))
+    document.unlink()
+    code, out, err = cli("lint", "--files", str(document))
+    assert code == ExitCode.CONFIG and "No such file" in err and not out

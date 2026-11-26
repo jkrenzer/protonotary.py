@@ -115,8 +115,9 @@ config:
 ```
 
 The command runs in the project root. `lint` and `render --lint` hand it the rendered document as a
-temporary file outside the project, named like the document. With `input: paths`, the file to check
-is appended to the command. With `input: stdin`, the command reads the file's content on stdin. Exit
+temporary file outside the project, named like the document; `lint --files` hands it the given
+documents on disk, relative to the project root. With `input: paths`, the files to check are
+appended to the command. With `input: stdin`, the command reads the file's content on stdin. Exit
 status 0 means no findings, any other status means findings (exit 5). The command's stdout and
 stderr together are the findings. A command that cannot be started or does not finish in time is a
 configuration error (exit 1).
