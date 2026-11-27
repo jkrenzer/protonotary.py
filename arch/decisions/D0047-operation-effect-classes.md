@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:4783068f51a0d58ac0e6a2bf5c3c28f2e6898c15a69eb0a1b4285cc6f30db63b
+data_hash: c1:sha256:2f96b8bd76b9a07d276039322fceb6f9d9d1ecf80cf5728fa083e388c5586e36
 ---
 
 ## Context
@@ -66,5 +66,5 @@ processes all follow from what it can do to the project. Stating this per comman
 
 ## Notes
 
-`recover` is planned for 0.1.0a1; the descriptor table, `propose`, `apply`, `proposals` and the MCP
-tiers for 0.1.0a2. The tiers themselves are specified with the MCP tools.
+`recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`, `proposals` and the
+MCP tiers for 0.1.0a2. The tiers themselves are specified with the MCP tools.

@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:31d9e46dd71424c8b8ac75d7f34435fb2d096d8de21d43f38179d8e8a7768b25
+data_hash: c1:sha256:36fb9530679b270213a66d8fef41179779369f5459e9af90775ae8488bece91c
 ---
 
 ## Context
@@ -50,6 +50,9 @@ transaction.
   `change-set.json` and the staged files, and `tx/<id>/` with `journal.ndjson` and `backup/`.
 - It is never scanned for data, never reported by `doctor` as untracked, never part of a digest, and
   refused as a kind folder, `lock` or `snapshot` path (exit 1).
+- Every path of a change set, a journal line or a backup is resolved and confined (D0051): targets
+  to the project root outside the state tree, journal and backup paths to the state tree; an escape
+  exits 1 before the lock is taken.
 
 ### Journal
 
@@ -61,19 +64,27 @@ transaction.
 - A transaction without a journal or ending in `end` is closed; `begin` without `commit` is open;
   `commit` without `end` is committed; `rollback` without `end` is rolling back. Every state but
   closed is an incomplete journal.
+- A journal whose last line is cut off is rewritten atomically without the fragment before anything
+  is appended, so a complete line that is not JSON is always damage.
 
 ### Apply
 
-- Apply creates `write.lock` exclusively, with pid, host, command, transaction ID and start time,
-  and holds it for the transaction only.
+- Apply creates `write.lock` exclusively, by writing a temporary file and hard-linking it to the
+  lock name, with pid, host, command, transaction ID and start time, and holds it for the
+  transaction only. It removes only a lock holding its own bytes.
 - It refuses with exit 7 while any journal is incomplete, and when any target's current digest
   differs from its base, before a byte is written.
+- Right after taking each backup it checks the backup against the planned base; a mismatch rolls the
+  transaction back and exits 7 naming the file. A new file's target must still be missing. A delete
+  whose file changed since planning is put back and journalled `restored`.
 - It journals `begin`, then applies documents and the snapshot, then deletes, then the lock file
   last.
 - Before each change it backs up the current file (hard link, else copy) and journals `backup`; a
   write goes to a temporary file in the target folder, is flushed and renamed onto the target, and
   the folder is flushed on POSIX; a delete renames the target into the backup; each is journalled
   `done`.
+- A second kept backup of a file is named `<name>.<tx>.chancellor-backup` when the plain name holds
+  other bytes.
 - On success it journals `commit`, removes the proposal, keeps the backups of the last three
   transactions, and journals `end`.
 - On failure it rolls back at once and exits 6; if the rollback fails too, the journal stays open
@@ -90,11 +101,17 @@ transaction.
 - An open or rolling-back transaction is rolled back: each `done` in reverse order is restored when
   the target still has its `after` digest; a target changed since is kept, the backup is copied
   beside it as `<name>.chancellor-backup`, and `recover` exits 1 at the end, naming the kept files.
+- A transaction whose journal has a damaged backup line restores what the readable lines name, keeps
+  the files it cannot name (the beside copy where a sound backup exists), names every one of them,
+  exits 1 (also with `--check`) and leaves the journal open; the message says to remove the
+  transaction folder. Damage that hides nothing settles normally.
 - A committed transaction only has its clean-up finished.
 - After a successful roll-back `recover` reports what it restored and exits 0; when a roll-back
   fails, the journal stays open and `recover` exits 1.
 - A write lock with no open journal, or whose process is gone on this host, is removed; a lock from
-  another host needs `recover --break-lock`.
+  another host needs `recover --break-lock`. `--break-lock` always removes the lock, also one of a
+  live process; without it `recover` exits 7 naming the pid and `--break-lock`. A lock younger than
+  5 seconds that cannot be read counts as live.
 - `recover` never rolls forward; `build` redoes the work.
 - `recover --check` reports what recovery would do and exits 3 if it would do anything.
 - While a journal is incomplete, reading commands warn, `doctor` reports a problem (exit 1), and
@@ -104,7 +121,8 @@ transaction.
 
 - The write lock covers one transaction; a long-running server never holds it while idle.
 - A held lock refuses at once with exit 7, or an error result naming the holder over MCP.
-- The lock is an exclusively created file checked by pid, not an operating-system advisory lock.
+- The lock is a file created exclusively by hard link and checked by pid, not an operating-system
+  advisory lock.
 - The server loads data, configuration and lock again for each tool call.
 - A proposal is applied only while its bases still hold, so a proposal older than a later build is
   refused, not merged.
@@ -114,10 +132,11 @@ transaction.
 ### Exit codes
 
 - 0: `recover` rolled back every interrupted transaction and reported what it restored.
-- 7: write blocked, nothing was written: the write lock is held, a journal is incomplete, or a base
-  changed (S0005).
+- 7: write blocked: the write lock is held, a journal is incomplete, or a base changed (S0005); a
+  backup that differs from its planned base ends the transaction mid-way, rolled back, with 7 too.
 - 6: an I/O failure during apply, rolled back or not; the message names `recover` when needed.
-- 1: the state tree path is misconfigured, or `recover` kept a changed file or failed to roll back.
+- 1: a path escapes its root (D0051) or the state tree path is misconfigured, or `recover` kept a
+  changed file, found damage it cannot name or failed to roll back.
 - 3: `recover --check` or `apply --check` would change something.
 
 ### Data write-back
@@ -146,6 +165,7 @@ transaction.
   - [D0023: One Write Path](../decisions/D0023-one-write-path.md)
   - [D0046: Journalled Write Transactions](../decisions/D0046-journalled-write-transactions.md)
   - [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+  - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
 - **Related specifications**:
   - [S0002: Project Data Tree](S0002-project-data-tree.md)
   - [S0005: Exit Codes](S0005-exit-codes.md)
@@ -154,7 +174,7 @@ transaction.
 
 ## Notes
 
-The state tree, journal, apply, recover and the write lock are planned for 0.1.0a1; proposals, the
-server rules and data write-back for 0.1.0a2. For 0.1.0a2: the pipeline writes every file with LF,
-but write-back of data files must keep comments, order, quoting (S0002); decide whether data files
-keep their newline style or write-back normalizes to LF.
+The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented
+(0.1.0a1); apply, proposals, the server rules and data write-back for 0.1.0a2. For 0.1.0a2: the
+pipeline writes every file with LF, but write-back of data files must keep comments, order, quoting
+(S0002); decide whether data files keep their newline style or write-back normalizes to LF.

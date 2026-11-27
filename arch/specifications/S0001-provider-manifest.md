@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8124b3e3274864e033c0dc5c0323533275a70eb0598ba004383a02ebd27c88a3
+data_hash: c1:sha256:4feff29f3a5587b02b2ce48114250f5758d92e4cd4271a58ee7f0ce3dfbf8725
 ---
 
 ## Context
@@ -100,6 +100,8 @@ kinds:
   one.
 - One registry is the only lookup from a kind to its provider, model, templates, defaults and
   folders; nothing outside it resolves a kind (D0002).
+- A local provider's folder and manifest lie inside the project root, and a template is read only
+  from inside the provider's template folder; a path or symlink that leaves it exits 1 (D0051).
 
 ### Fingerprints
 
@@ -130,6 +132,8 @@ kinds:
 - **Governing decision**:
   - [D0002: Providers With Prefix Addressing](../decisions/D0002-providers-with-prefix-addressing.md)
   - [D0005: Pydantic Models and Schema Fingerprints](../decisions/D0005-pydantic-models-and-schema-fingerprints.md)
+- **Governing decisions**:
+  - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
 
 ## Notes
 

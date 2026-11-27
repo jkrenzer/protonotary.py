@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:3683e953f16bc2b2badfd3af3a25c633ec47cb267ac05ab0ec112f744d1a1987
+data_hash: c1:sha256:ff3c4f2bb9e4f0dbb29cf5c3033d1c842815aeeaa78fa9704ad12e3d06e60b4e
 ---
 
 ## Context
@@ -84,15 +84,20 @@ D0039 puts them into one specification.
   stderr; findings exit 5, and nothing of the run enters the lock (D0048).
 - `lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or
   `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no
-  document exits 1 (D0048). Planned for 0.1.0a1.
+  document exits 1 (D0048).
 
 ### Commands that write
 
 - `build`: renders every document whose inputs changed since the lock, removes orphans that are
-  still what chancellor wrote, and updates the lock; it takes no input argument.
+  still what chancellor wrote, and updates the lock, all through the write pipeline as one
+  journalled transaction (S0012); it exits 7 while another writer holds the write lock or an
+  interrupted write awaits `recover`; it takes no input argument.
 - `build --check`: writes nothing; exits 3 if anything would change.
 - `build --strict`: exits 4 if the build has degradations; it combines with `--check`.
 - `build --quiet`, `-q`: lists only the documents that change.
+- `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back;
+  `--break-lock` removes a write lock from another host (S0012); `--check` reports what recovery
+  would do and exits 3 if it would do anything.
 
 ### Planned commands
 
@@ -102,8 +107,6 @@ Not implemented yet; their arguments and options are not specified until they ar
   existing names and arguments and a generic `render_record` tool for any registered kind; authority
   flags decide which tools appear; the pydantic-ai toolset sits behind an optional extra and is
   never imported at module level (R0002).
-- `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back;
-  `--break-lock` removes a write lock from another host (S0012). Planned for 0.1.0a1.
 - `propose`: stages a change set in the state tree and writes no project file; effect class `stage`,
   no `--check`. Planned for 0.1.0a2.
 - `apply [<id>] [--check]`: applies a staged proposal while its bases hold. Planned for 0.1.0a2.
@@ -129,6 +132,8 @@ Not implemented yet; their arguments and options are not specified until they ar
   - [D0026: CLI Changes While Coding](../decisions/D0026-cli-changes-while-coding.md)
   - [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
   - [D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)
+  - [D0049: Report Build Results on stdout and Degradations on stderr](../decisions/D0049-build-output-streams.md)
+  - [D0050: Select the Files of lint --files by Their Documents](../decisions/D0050-files-qualifying-for-lint-files.md)
 - **Exit codes**:
   - [S0005: Exit Codes](S0005-exit-codes.md)
 - **Write pipeline**:

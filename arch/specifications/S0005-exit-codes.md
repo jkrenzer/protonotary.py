@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:69aeb856e095995fa4a6c13f244142a534cc0194ac45d75a20ce6f2a4569ce72
+data_hash: c1:sha256:1ce31914c981bb22b211f6120b82bde93c7c9429e722d000dde5b9b2a82d6ebb
 ---
 
 ## Context
@@ -67,4 +67,4 @@ Scripts, hooks and CI react to chancellor by its exit code.
 
 ## Notes
 
-Code 7 arrives with the write pipeline, planned for 0.1.0a1.
+Code 7 is returned by the write pipeline (S0012) when a write is blocked.

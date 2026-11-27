@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:9f9a1173a7c6ebc01770719f1bc6ff0e565cd379266b74c9dfd029463cf91147
+data_hash: c1:sha256:c180e43c827f02a93711366d24c39e41330ba57b45817c654e1dd313fbe22eb3
 ---
 
 ## Context
@@ -67,4 +67,4 @@ could leave a mix of old and new files, and a hand-edited document was overwritt
 ## Notes
 
 The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and exit code 7 are
-planned for 0.1.0a1; proposals and data write-back for 0.1.0a2.
+implemented (0.1.0a1); proposals and data write-back are planned for 0.1.0a2.

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ef6fba9551d53fce02a4c25859369eaf69e782dfe37c86e3353d5e61d9dc179a
+data_hash: c1:sha256:f30334ab8238cd393815ed752430ce7da90bc8f2103178fce020f3da85ddd520
 ---
 
 ## Context
@@ -57,6 +57,9 @@ them lets code change output unnoticed.
   implementation and its major.minor version are in the `api` part (D0017).
 - Model overrides in both forms and their helper modules are fingerprinted (D0025).
 - The user documentation explains how chancellor fingerprints code.
+- For a non-editable development wheel, the `api` digest uses the full development version, while
+  the lock's `renderer` field records the release part only; `renderer` is informational and does
+  not enter the digest.
 
 ## References and Links
 

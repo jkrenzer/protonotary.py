@@ -183,3 +183,7 @@ Following rules are to be applied to the content of a record:
 - [D0050: Files Qualifying for lint --files](D0050-files-qualifying-for-lint-files.md):
   `lint --files` accepts a path if it is the document of a record or of a lock entry, ignores lock
   entries outside the project root, and exits 1 for any other or missing path.
+- [D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md): Every path chancellor takes from data,
+  configuration, the lock, a journal, command-line arguments or a provider manifest is resolved and
+  must lie inside its allowed root; a symlink that resolves outside is refused, and an escape exits
+  1\.

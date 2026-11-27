@@ -3,6 +3,7 @@ title: Paths Resolve Against the Consuming Project and Never Into Another Reposi
 id: R0003
 addressed_by:
   - S0002
+  - D0051
 short_title: Project-Relative Paths
 description: >-
   Chancellor resolves paths against the consuming project and keeps them inside it, and nothing it
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:01b9b9e7303880f34ebb7bd03768bfadd28b5594285517e5a8ada5d52f201f4f
+data_hash: c1:sha256:a53ac505520f4289adc95a326b150a1265a17f81ecdfe2fc8c2a32812102cae2
 ---
 
 ## Context

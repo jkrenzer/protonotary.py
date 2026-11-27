@@ -139,7 +139,7 @@ records:
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
-    addressed_by: [S0002]
+    addressed_by: [S0002, D0051]
     short_title: Project-Relative Paths
     description: >-
       Chancellor resolves paths against the consuming project and keeps them inside it, and
@@ -955,7 +955,7 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
   - title: Writes Are Recoverable and Can Be Reviewed Before They Land
     id: R0025
-    addressed_by: [D0023, D0046, D0047, S0012]
+    addressed_by: [D0023, D0046, D0047, S0012, D0051]
     short_title: Recoverable Writes
     description: >-
       An interrupted or failed write never leaves the project in a state chancellor cannot

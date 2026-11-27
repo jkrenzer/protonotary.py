@@ -146,6 +146,8 @@ records:
           - >-
             One registry is the only lookup from a kind to its provider, model, templates,
             defaults and folders; nothing outside it resolves a kind (D0002).
+          - >-
+            A local provider's folder and manifest lie inside the project root, and a template is read only from inside the provider's template folder; a path or symlink that leaves it exits 1 (D0051).
       - designation: Fingerprints
         statements:
           - >-
@@ -190,6 +192,9 @@ records:
             Fingerprints](../decisions/D0005-pydantic-models-and-schema-fingerprints.md)
 
 
+      - designation: Governing decisions
+        pointers:
+          - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
   - title: Project Data Tree Layout and Merge Rules
     id: S0002
     addresses: [R0003, R0010, R0011, R0012, R0013, R0014, R0015, R0018]
@@ -306,7 +311,7 @@ records:
             lock.
       - designation: Writing data
         description: >-
-          Data write-back is planned for 0.1.0a2; it goes through the write pipeline (S0012).
+          The write pipeline (S0012) is implemented; data write-back through it is planned for 0.1.0a2.
         statements:
           - >-
             Chancellor writes no key another module owns; it writes a kind section only through
@@ -328,6 +333,8 @@ records:
             Every configured path is relative to the project root and must resolve inside it,
             symlinks included.
           - Paths are stored repo-relative in POSIX form.
+          - >-
+            Every path from data, configuration, the lock or a code reference is resolved with symlinks and must lie inside the project root; an escape exits 1 (D0051).
     conformance:
       - >-
         Top level and configuration: `chancellor schema config` prints the merged
@@ -351,6 +358,9 @@ records:
 
           - >-
             [D0042: Configuration Merge Rules](../decisions/D0042-configuration-merge-rules.md)
+      - designation: Governing decisions
+        pointers:
+          - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
   - title: Canonical Form and Digest Format
     id: S0003
     addresses: [R0007, R0021]
@@ -606,7 +616,7 @@ records:
           - >-
             [D0046: Journalled Write
             Transactions](../decisions/D0046-journalled-write-transactions.md)
-    notes: Code 7 arrives with the write pipeline, planned for 0.1.0a1.
+    notes: Code 7 is returned by the write pipeline (S0012) when a write is blocked.
   - title: Lock File and Document Input Hash
     id: S0006
     addresses: [R0006, R0007, R0008, R0009, R0023]
@@ -690,10 +700,7 @@ records:
             keys `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and `state`, and
             without `linter` (D0020).
           - >-
-            `api`: the data-tree format version and the renderer fingerprint: chancellor's
-            version, plus its source digest in an editable install, the Python implementation and
-            major.minor version, and the installed versions of the libraries that shape output
-            (D0017).
+            `api`: the data-tree format version and the renderer fingerprint: chancellor's version reduced to its release part, next to a digest of the package source in an editable install (D0031), the Python implementation and major.minor version, and the installed versions of the libraries that shape output (D0017).
           - >-
             `providers`: one digest per build over the provider set and every fingerprint:
             providers, `data_model`, `model:<kind>`, `code:<address>` and `schema:<kind>` (D0018).
@@ -1193,17 +1200,17 @@ records:
             (D0048).
           - >-
             `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its document in memory, runs the configured linter on it and prints the findings to stdout, with the linter's own output unchanged and only when it reports problems; the output of a clean run goes to stderr; findings exit 5, and nothing of the run enters the lock (D0048).
-          - '`lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no document exits 1 (D0048). Planned for 0.1.0a1.'
+          - '`lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no document exits 1 (D0048).'
       - designation: Commands that write
         statements:
           - >-
-            `build`: renders every document whose inputs changed since the lock, removes orphans
-            that are still what chancellor wrote, and updates the lock; it takes no input
-            argument.
+            `build`: renders every document whose inputs changed since the lock, removes orphans that are still what chancellor wrote, and updates the lock, all through the write pipeline as one journalled transaction (S0012); it exits 7 while another writer holds the write lock or an interrupted write awaits `recover`; it takes no input argument.
           - '`build --check`: writes nothing; exits 3 if anything would change.'
           - >-
             `build --strict`: exits 4 if the build has degradations; it combines with `--check`.
           - '`build --quiet`, `-q`: lists only the documents that change.'
+          - >-
+            `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back; `--break-lock` removes a write lock from another host (S0012); `--check` reports what recovery would do and exits 3 if it would do anything.
       - designation: Planned commands
         description: >-
           Not implemented yet; their arguments and options are not specified until they are
@@ -1214,10 +1221,6 @@ records:
             under their existing names and arguments and a generic `render_record` tool for any
             registered kind; authority flags decide which tools appear; the pydantic-ai toolset
             sits behind an optional extra and is never imported at module level (R0002).
-          - >-
-            `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling
-            them back; `--break-lock` removes a write lock from another host (S0012). Planned for
-            0.1.0a1.
           - >-
             `propose`: stages a change set in the state tree and writes no project file; effect
             class `stage`, no `--check`. Planned for 0.1.0a2.
@@ -1251,6 +1254,8 @@ records:
           - >-
             [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
           - '[D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)'
+          - '[D0049: Report Build Results on stdout and Degradations on stderr](../decisions/D0049-build-output-streams.md)'
+          - '[D0050: Select the Files of lint --files by Their Documents](../decisions/D0050-files-qualifying-for-lint-files.md)'
       - designation: Exit codes
         pointers:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'
@@ -1304,6 +1309,8 @@ records:
           - >-
             It is never scanned for data, never reported by `doctor` as untracked, never part of a
             digest, and refused as a kind folder, `lock` or `snapshot` path (exit 1).
+          - >-
+            Every path of a change set, a journal line or a backup is resolved and confined (D0051): targets to the project root outside the state tree, journal and backup paths to the state tree; an escape exits 1 before the lock is taken.
       - designation: Journal
         statements:
           - >-
@@ -1318,14 +1325,17 @@ records:
             A transaction without a journal or ending in `end` is closed; `begin` without `commit`
             is open; `commit` without `end` is committed; `rollback` without `end` is rolling
             back. Every state but closed is an incomplete journal.
+          - >-
+            A journal whose last line is cut off is rewritten atomically without the fragment before anything is appended, so a complete line that is not JSON is always damage.
       - designation: Apply
         statements:
           - >-
-            Apply creates `write.lock` exclusively, with pid, host, command, transaction ID and
-            start time, and holds it for the transaction only.
+            Apply creates `write.lock` exclusively, by writing a temporary file and hard-linking it to the lock name, with pid, host, command, transaction ID and start time, and holds it for the transaction only. It removes only a lock holding its own bytes.
           - >-
             It refuses with exit 7 while any journal is incomplete, and when any target's current
             digest differs from its base, before a byte is written.
+          - >-
+            Right after taking each backup it checks the backup against the planned base; a mismatch rolls the transaction back and exits 7 naming the file. A new file's target must still be missing. A delete whose file changed since planning is put back and journalled `restored`.
           - >-
             It journals `begin`, then applies documents and the snapshot, then deletes, then the
             lock file last.
@@ -1334,6 +1344,8 @@ records:
             `backup`; a write goes to a temporary file in the target folder, is flushed and
             renamed onto the target, and the folder is flushed on POSIX; a delete renames the
             target into the backup; each is journalled `done`.
+          - >-
+            A second kept backup of a file is named `<name>.<tx>.chancellor-backup` when the plain name holds other bytes.
           - >-
             On success it journals `commit`, removes the proposal, keeps the backups of the last
             three transactions, and journals `end`.
@@ -1356,13 +1368,14 @@ records:
             restored when the target still has its `after` digest; a target changed since is kept,
             the backup is copied beside it as `<name>.chancellor-backup`, and `recover` exits 1 at
             the end, naming the kept files.
+          - >-
+            A transaction whose journal has a damaged backup line restores what the readable lines name, keeps the files it cannot name (the beside copy where a sound backup exists), names every one of them, exits 1 (also with `--check`) and leaves the journal open; the message says to remove the transaction folder. Damage that hides nothing settles normally.
           - A committed transaction only has its clean-up finished.
           - >-
             After a successful roll-back `recover` reports what it restored and exits 0; when a
             roll-back fails, the journal stays open and `recover` exits 1.
           - >-
-            A write lock with no open journal, or whose process is gone on this host, is removed;
-            a lock from another host needs `recover --break-lock`.
+            A write lock with no open journal, or whose process is gone on this host, is removed; a lock from another host needs `recover --break-lock`. `--break-lock` always removes the lock, also one of a live process; without it `recover` exits 7 naming the pid and `--break-lock`. A lock younger than 5 seconds that cannot be read counts as live.
           - '`recover` never rolls forward; `build` redoes the work.'
           - >-
             `recover --check` reports what recovery would do and exits 3 if it would do anything.
@@ -1378,8 +1391,7 @@ records:
             A held lock refuses at once with exit 7, or an error result naming the holder over
             MCP.
           - >-
-            The lock is an exclusively created file checked by pid, not an operating-system
-            advisory lock.
+            The lock is a file created exclusively by hard link and checked by pid, not an operating-system advisory lock.
           - The server loads data, configuration and lock again for each tool call.
           - >-
             A proposal is applied only while its bases still hold, so a proposal older than a
@@ -1392,14 +1404,12 @@ records:
           - >-
             0: `recover` rolled back every interrupted transaction and reported what it restored.
           - >-
-            7: write blocked, nothing was written: the write lock is held, a journal is
-            incomplete, or a base changed (S0005).
+            7: write blocked: the write lock is held, a journal is incomplete, or a base changed (S0005); a backup that differs from its planned base ends the transaction mid-way, rolled back, with 7 too.
           - >-
             6: an I/O failure during apply, rolled back or not; the message names `recover` when
             needed.
           - >-
-            1: the state tree path is misconfigured, or `recover` kept a changed file or failed to
-            roll back.
+            1: a path escapes its root (D0051) or the state tree path is misconfigured, or `recover` kept a changed file, found damage it cannot name or failed to roll back.
           - '3: `recover --check` or `apply --check` would change something.'
       - designation: Data write-back
         statements:
@@ -1432,6 +1442,7 @@ records:
             Transactions](../decisions/D0046-journalled-write-transactions.md)
           - >-
             [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+          - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
       - designation: Related specifications
         pointers:
           - '[S0002: Project Data Tree](S0002-project-data-tree.md)'
@@ -1439,8 +1450,4 @@ records:
           - '[S0006: Lock File](S0006-lock-file.md)'
           - '[S0011: Commands and Options](S0011-commands-and-options.md)'
     notes: >-
-      The state tree, journal, apply, recover and the write lock are planned for 0.1.0a1;
-      proposals, the server rules and data write-back for 0.1.0a2. For 0.1.0a2: the pipeline
-      writes every file with LF, but write-back of data files must keep comments, order,
-      quoting (S0002); decide whether data files keep their newline style or write-back
-      normalizes to LF.
+      The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented (0.1.0a1); apply, proposals, the server rules and data write-back for 0.1.0a2. For 0.1.0a2: the pipeline writes every file with LF, but write-back of data files must keep comments, order, quoting (S0002); decide whether data files keep their newline style or write-back normalizes to LF.

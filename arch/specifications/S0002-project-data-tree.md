@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:20b1281a8eb9c9054626d0861c81b62f7b3692575c15db103a7334a4ceb536c8
+data_hash: c1:sha256:0d055420814012165415de883439906c878a53a79cc175dafbe3281b50e2aff0
 ---
 
 ## Context
@@ -115,7 +115,7 @@ decisions:
 
 ### Writing data
 
-Data write-back is planned for 0.1.0a2; it goes through the write pipeline (S0012).
+The write pipeline (S0012) is implemented; data write-back through it is planned for 0.1.0a2.
 
 - Chancellor writes no key another module owns; it writes a kind section only through the kind
   model's `model_save` (R0010).
@@ -132,6 +132,8 @@ Data write-back is planned for 0.1.0a2; it goes through the write pipeline (S001
 - Every configured path is relative to the project root and must resolve inside it, symlinks
   included.
 - Paths are stored repo-relative in POSIX form.
+- Every path from data, configuration, the lock or a code reference is resolved with symlinks and
+  must lie inside the project root; an escape exits 1 (D0051).
 
 ## Conformance
 
@@ -150,6 +152,8 @@ Data write-back is planned for 0.1.0a2; it goes through the write pipeline (S001
   - [D0027: Log Top-Level Sections](../decisions/D0027-log-top-level-sections.md)
   - [D0030: Root Models by Inheritance](../decisions/D0030-root-models-by-inheritance.md)
   - [D0042: Configuration Merge Rules](../decisions/D0042-configuration-merge-rules.md)
+- **Governing decisions**:
+  - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
 
 ## Notes
 

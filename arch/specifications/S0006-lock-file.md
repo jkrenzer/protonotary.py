@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6a60b8fec09755ea05eb3ce58ad5ab2fe748f3c34144672d882927ac728108a6
+data_hash: c1:sha256:51364501076d8aa60e459955a346edd03e907956f35d8abb2553695835c4cb3d
 ---
 
 ## Context
@@ -88,9 +88,10 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 - `config`: the digest of the whole validated `config/chancellor`, without the layout keys
   `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and `state`, and without `linter`
   (D0020).
-- `api`: the data-tree format version and the renderer fingerprint: chancellor's version, plus its
-  source digest in an editable install, the Python implementation and major.minor version, and the
-  installed versions of the libraries that shape output (D0017).
+- `api`: the data-tree format version and the renderer fingerprint: chancellor's version reduced to
+  its release part, next to a digest of the package source in an editable install (D0031), the
+  Python implementation and major.minor version, and the installed versions of the libraries that
+  shape output (D0017).
 - `providers`: one digest per build over the provider set and every fingerprint: providers,
   `data_model`, `model:<kind>`, `code:<address>` and `schema:<kind>` (D0018).
 

@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:c7c7431a9955d0970569e1bb6ff1e7f0fb215ec294926150c2b29b57446e28af
+data_hash: c1:sha256:14e84faf2d763c08e834a10f969bde9bb50e972e4a28fb9438ea08d92c19e759
 ---
 
 ## Context
@@ -44,6 +44,7 @@ that degradations go to stderr.
 
 - **Related decision**:
   - [D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)
+  - [S0011: Commands and Options](../specifications/S0011-commands-and-options.md)
 
 ## Notes
 
