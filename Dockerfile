@@ -46,6 +46,9 @@ ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="$VIRTUAL_ENV/bin:$POETRY_HOME/bin:$PATH"
 ENV POETRY_NO_INTERACTION=1
 ENV POETRY_VIRTUALENVS_CREATE=false
+# poetry-dynamic-versioning rewrites pyproject.toml while a Poetry command runs; a failing
+# `poetry do` exits before the plugin restores it. Only these commands apply the version.
+ENV POETRY_DYNAMIC_VERSIONING_COMMANDS=install,sync,build,publish,version
 
 # libatomic1: the Node.js that pyright downloads for Serena (`poetry do serena`) needs it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -117,14 +120,15 @@ ENV CLAUDE_CONFIG_DIR=/home/$USERNAME/.claude
 ENV PATH="/home/$USERNAME/.local/bin:$PATH"
 # Login shells (SSH sessions among them) do not inherit the image's ENV, and Debian's
 # /etc/profile resets PATH; profile.d restores both.
-RUN printf 'export PATH="%s"\nexport CLAUDE_CONFIG_DIR="%s"\n' "$PATH" "$CLAUDE_CONFIG_DIR" \
+RUN printf 'export PATH="%s"\nexport CLAUDE_CONFIG_DIR="%s"\nexport POETRY_DYNAMIC_VERSIONING_COMMANDS="%s"\n' \
+    "$PATH" "$CLAUDE_CONFIG_DIR" "$POETRY_DYNAMIC_VERSIONING_COMMANDS" \
     > /etc/profile.d/00-image-env.sh
 # sshd starts sessions with an empty environment; it takes these variables from the user's
 # ~/.ssh/environment, which .devcontainer/setup.sh writes from 00-image-env.sh and the
 # workspace path, so `ssh host <command>` finds the tools too. The sshd feature installs later
 # and includes this directory.
 RUN mkdir -p /etc/ssh/sshd_config.d \
-    && echo 'PermitUserEnvironment DEVCONTAINER_WORKSPACE,PATH,CLAUDE_CONFIG_DIR' \
+    && echo 'PermitUserEnvironment DEVCONTAINER_WORKSPACE,PATH,CLAUDE_CONFIG_DIR,POETRY_DYNAMIC_VERSIONING_COMMANDS' \
     > /etc/ssh/sshd_config.d/devcontainer.conf
 # The dev user owns Poetry's venv too: Poetry installs the project's plugins (requires-plugins)
 # into .poetry/plugins only while it can write to its own bin/. Otherwise it falls back to a user
