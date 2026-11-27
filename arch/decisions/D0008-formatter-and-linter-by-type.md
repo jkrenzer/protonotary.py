@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6eeb362efcbb0fa5f7d8c172f0bb317fd6e1936b4e3fb0351356cec7efd49788
+data_hash: c1:sha256:ed30f53118070af1b892db1c0c7db4e3b1c116db4b635072ee2c82d10802a084
 ---
 
 ## Context
@@ -42,6 +42,16 @@ HTML, pipe the output through pandoc or check it with something else.
   changes files.
 - `render --lint` runs the configured linter on the rendered document and prints the document only
   if it lints clean; otherwise stdout stays empty, the findings go to stderr and it exits 5 (D0048).
+- `lint <kind> <input>` and `render --lint` hand the linter a copy of the rendered text. The
+  maintainer chose on 2026-11-27 that a linter reads the rendered text from a hidden temporary file
+  in the target document's own folder, so that location-based linter configuration beside the
+  document applies: `.<name>.chancellor-lint<suffix>`, created exclusively and confined like every
+  path (D0051), always removed afterwards, also on failure; a folder that did not exist is created
+  only if needed and removed again.
+- If `.<stem>.chancellor-lint<suffix>` already exists beside the document, chancellor leaves it
+  untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
+- Linter findings show the document's own name, not the name of the temporary copy (accepted by the
+  maintainer on 2026-11-27).
 
 ## Alternatives Considered
 

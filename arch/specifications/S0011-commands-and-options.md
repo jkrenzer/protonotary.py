@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:ff3c4f2bb9e4f0dbb29cf5c3033d1c842815aeeaa78fa9704ad12e3d06e60b4e
+data_hash: c1:sha256:f09e7cb2dea96533d7e797976c0c67f7a349d87c984ecf1dff01e209211949bb
 ---
 
 ## Context
@@ -69,7 +69,10 @@ D0039 puts them into one specification.
 - `render <kind> <INPUT> [--lint]`: validates one record, read from a YAML file or from stdin for
   `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a provider's kind. With
   `--lint` it prints the document only if the configured linter finds nothing; otherwise stdout
-  stays empty, the findings go to stderr and it exits 5 (D0048).
+  stays empty, the findings go to stderr and it exits 5 (D0048). With `--lint` the linter runs on a
+  hidden temporary copy `.<name>.chancellor-lint<suffix>` in the target document's folder, removed
+  afterwards (D0008). If the temporary file already exists, it is left untouched and the command
+  exits 6 naming it; findings show the document's own name, not the copy's (D0008).
 - `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`, `provider` or
   `lock` (D0026).
 - `hash [<id>...]`: prints the data hash of the named records, of all records without an ID (D0026).
@@ -81,7 +84,11 @@ D0039 puts them into one specification.
 - `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its
   document in memory, runs the configured linter on it and prints the findings to stdout, with the
   linter's own output unchanged and only when it reports problems; the output of a clean run goes to
-  stderr; findings exit 5, and nothing of the run enters the lock (D0048).
+  stderr; findings exit 5, and nothing of the run enters the lock (D0048). The linter runs on a
+  hidden temporary copy `.<name>.chancellor-lint<suffix>` in the target document's folder, created
+  exclusively, confined (D0051) and removed afterwards, also on failure; a folder chancellor had to
+  create is removed again. If the temporary file already exists, it is left untouched and the
+  command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
 - `lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or
   `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no
   document exits 1 (D0048).

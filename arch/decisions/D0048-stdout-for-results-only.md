@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:87885ab49502fac8da177971f8d157a300626a83d1840fc77bee30d170f208b5
+data_hash: c1:sha256:4e2b43c022d24fad8c2ccb3a71587eed5038560cbe5e620b910d2c4c68815316
 ---
 
 ## Context
@@ -40,6 +40,8 @@ document.
 - `render --lint` is a safeguard: it prints the document only if it lints clean; otherwise it prints
   nothing to stdout, reports the findings on stderr and exits 5.
 - The structured mode may return rendered documents together with their findings.
+- The temporary file `lint` and `render --lint` lint is hidden and sits beside the target document;
+  it is never a result and is removed after the run (D0008).
 
 ## Alternatives Considered
 

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:f30334ab8238cd393815ed752430ce7da90bc8f2103178fce020f3da85ddd520
+data_hash: c1:sha256:8fe4ad6979f9c34cdced566abfc91b87ef7a29b559369b37f5f4738539bf2484
 ---
 
 ## Context
@@ -59,7 +59,7 @@ them lets code change output unnoticed.
 - The user documentation explains how chancellor fingerprints code.
 - For a non-editable development wheel, the `api` digest uses the full development version, while
   the lock's `renderer` field records the release part only; `renderer` is informational and does
-  not enter the digest.
+  not enter the digest. The maintainer confirmed this on 2026-11-27.
 
 ## References and Links
 

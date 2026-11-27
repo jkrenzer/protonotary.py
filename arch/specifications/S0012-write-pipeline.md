@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:36fb9530679b270213a66d8fef41179779369f5459e9af90775ae8488bece91c
+data_hash: c1:sha256:0ac87ca727348511de5dd3b696ffa223671e798ce2d1d2ba38e8da2f2ff8e449
 ---
 
 ## Context
@@ -79,6 +79,9 @@ transaction.
   whose file changed since planning is put back and journalled `restored`.
 - It journals `begin`, then applies documents and the snapshot, then deletes, then the lock file
   last.
+- A change set with nothing to write opens no transaction and takes no lock: only an incomplete
+  journal blocks it (exit 7, naming the lock holder if there is one); a held lock alone does not,
+  and the command exits 0 having written nothing.
 - Before each change it backs up the current file (hard link, else copy) and journals `backup`; a
   write goes to a temporary file in the target folder, is flushed and renamed onto the target, and
   the folder is flushed on POSIX; a delete renames the target into the backup; each is journalled
@@ -89,8 +92,12 @@ transaction.
   transactions, and journals `end`.
 - On failure it rolls back at once and exits 6; if the rollback fails too, the journal stays open
   and the message names `chancellor recover`.
+- A failure after `commit` (pruning, `end`) is not rolled back: exit 6 naming `recover`, which
+  finishes the clean-up. A non-I/O error inside a transaction rolls back, then exits 6 with the
+  traceback; Ctrl-C does not roll back and leaves the journal for `recover`.
 - Each file changes atomically; the change set is all or nothing by rollback, and a reader may
   briefly see a mix of old and new files.
+- Every journal line, file, backup and folder is fsynced; there is no setting to turn it off.
 - Files are written as UTF-8 with LF; an existing file's newline style is not kept.
 - On Windows a rename onto a file held open is retried a few times, then the transaction fails and
   rolls back.
@@ -108,11 +115,20 @@ transaction.
 - A committed transaction only has its clean-up finished.
 - After a successful roll-back `recover` reports what it restored and exits 0; when a roll-back
   fails, the journal stays open and `recover` exits 1.
+- A roll-back that keeps a changed file (the target matches neither the planned base nor the planned
+  result) leaves it, leaves the backup beside it as `<name>.chancellor-backup`, names both on
+  stderr, journals `end` and makes `recover` exit 1; the journal is closed, so later writes are not
+  blocked. A missing or damaged backup counts as a failed roll-back and keeps the journal open.
 - A write lock with no open journal, or whose process is gone on this host, is removed; a lock from
   another host needs `recover --break-lock`. `--break-lock` always removes the lock, also one of a
   live process; without it `recover` exits 7 naming the pid and `--break-lock`. A lock younger than
   5 seconds that cannot be read counts as live.
 - `recover` never rolls forward; `build` redoes the work.
+- Roll-back covers every operation with a `backup` line, not only `done` ones, and decides by the
+  target's digest: `before` leaves it, `after` puts the backup back, any other keeps it; so an
+  operation cut off between its change and its `done` line is undone, and running it again is safe.
+  `recover` loads the project like `build` does, so a project that does not load cannot be recovered
+  until it does; `recover --check` exits 1, not 3, when a transaction cannot be planned.
 - `recover --check` reports what recovery would do and exits 3 if it would do anything.
 - While a journal is incomplete, reading commands warn, `doctor` reports a problem (exit 1), and
   writing commands and `build --check` refuse with exit 7.
@@ -120,7 +136,8 @@ transaction.
 ### Writers and the server
 
 - The write lock covers one transaction; a long-running server never holds it while idle.
-- A held lock refuses at once with exit 7, or an error result naming the holder over MCP.
+- A held lock refuses a transaction with something to write at once with exit 7, or an error result
+  naming the holder over MCP.
 - The lock is a file created exclusively by hard link and checked by pid, not an operating-system
   advisory lock.
 - The server loads data, configuration and lock again for each tool call.

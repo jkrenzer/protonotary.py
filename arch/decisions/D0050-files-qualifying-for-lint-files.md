@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:7e8b1d5c83b31e6260323995df254b9050bd9fb826e041fe5ac949ecde693fb9
+data_hash: c1:sha256:4d79de837dd4c9506e6fb5d1cacb1433200d62839b15690dfc8fec53aebd4329
 ---
 
 ## Context
@@ -30,6 +30,9 @@ paths given decide what is linted. The maintainer confirmed the rule below on 20
   lock knows count.
 - Lock entries that point outside the project root are ignored.
 - Any other path, and a path that does not exist, makes the command exit 1 with a message.
+- A document listed only in a lock that cannot be read in full (a damaged lock) is refused with exit
+  1, and the message names the reason (the lock is damaged), instead of being linted on the strength
+  of a best-effort reading. The maintainer chose to keep this on 2026-11-27.
 
 ## Alternatives Considered
 

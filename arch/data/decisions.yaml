@@ -348,6 +348,12 @@ records:
         `render --lint` runs the configured linter on the rendered document and prints the
         document only if it lints clean; otherwise stdout stays empty, the findings go to
         stderr and it exits 5 (D0048).
+      - >-
+        `lint <kind> <input>` and `render --lint` hand the linter a copy of the rendered text. The maintainer chose on 2026-11-27 that a linter reads the rendered text from a hidden temporary file in the target document's own folder, so that location-based linter configuration beside the document applies: `.<name>.chancellor-lint<suffix>`, created exclusively and confined like every path (D0051), always removed afterwards, also on failure; a folder that did not exist is created only if needed and removed again.
+      - >-
+        If `.<stem>.chancellor-lint<suffix>` already exists beside the document, chancellor leaves it untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
+      - >-
+        Linter findings show the document's own name, not the name of the temporary copy (accepted by the maintainer on 2026-11-27).
     alternatives:
       - >-
         A built-in pymarkdown linter: rejected, because chancellor would hard-wire one
@@ -1182,7 +1188,8 @@ records:
       - Model overrides in both forms and their helper modules are fingerprinted (D0025).
 
       - The user documentation explains how chancellor fingerprints code.
-      - For a non-editable development wheel, the `api` digest uses the full development version, while the lock's `renderer` field records the release part only; `renderer` is informational and does not enter the digest.
+      - >-
+        For a non-editable development wheel, the `api` digest uses the full development version, while the lock's `renderer` field records the release part only; `renderer` is informational and does not enter the digest. The maintainer confirmed this on 2026-11-27.
   - title: Declare on Each Reference What Flows Over It
     id: D0032
     addresses: [R0004, R0008, R0019]
@@ -2037,6 +2044,8 @@ records:
         `render --lint` is a safeguard: it prints the document only if it lints clean;
         otherwise it prints nothing to stdout, reports the findings on stderr and exits 5.
       - The structured mode may return rendered documents together with their findings.
+      - >-
+        The temporary file `lint` and `render --lint` lint is hidden and sits beside the target document; it is never a result and is removed after the run (D0008).
     alternatives:
       - >-
         `render --lint` printing the document and its findings on stderr: not chosen, because
@@ -2103,6 +2112,8 @@ records:
       - A path qualifies if it is the document of a record or of a lock entry; documents that only the lock knows count.
       - Lock entries that point outside the project root are ignored.
       - Any other path, and a path that does not exist, makes the command exit 1 with a message.
+      - >-
+        A document listed only in a lock that cannot be read in full (a damaged lock) is refused with exit 1, and the message names the reason (the lock is damaged), instead of being linted on the strength of a best-effort reading. The maintainer chose to keep this on 2026-11-27.
     alternatives:
       - 'Select the files by file extension or by the kind of a folder: not proposed, because the lock and the records already say which files are documents.'
     consequences:
