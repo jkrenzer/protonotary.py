@@ -37,7 +37,7 @@ from .errors import (
 )
 from .hashing import data_hash
 from .lock import Lock, read_lock
-from .paths import confine, relative, template_suffix
+from .paths import confine, template_suffix
 from .project import Project, config_class
 from .rendering import render_document
 from .write import scratch_file
@@ -369,8 +369,9 @@ def _lint_files(project: Project, paths: list[Path]) -> LintResult:
     missing = [str(p) for p in paths if not p.is_file()]
     if missing:
         raise ConfigError(f"No such file: {', '.join(missing)}")
-    # Relative to the project root, where the linter runs, so its findings name them so.
-    unique = dict.fromkeys(Path(relative(project.root, p.resolve())) for p in paths)
+    # Absolute, per the Linter contract: the paths came relative to the working directory,
+    # the linter runs in the project root.
+    unique = dict.fromkeys(p.resolve() for p in paths)
     return _linter(project).lint(list(unique), LintContext(root=project.root))
 
 

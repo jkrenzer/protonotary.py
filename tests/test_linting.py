@@ -1,5 +1,6 @@
 """The `builtin.shell` linter, `lint` and `render --lint` (0.1.0:D0008, 0.1.0:R0018)."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from chancellor.api import LintContext
 from chancellor.builtin.jkrenzer import models
 from chancellor.errors import ConfigError, ExitCode
 from chancellor.linting import ShellLinter
+from chancellor.lock import read_lock
 from chancellor.yamlio import dump
 
 from .conftest import edit, record
@@ -239,3 +241,58 @@ def test_lint_files_missing_file_exits_1(
     document.unlink()
     code, out, err = cli("lint", "--files", str(document))
     assert code == ExitCode.CONFIG and "No such file" in err and not out
+
+
+@pytest.mark.parametrize("mode", ["paths", "stdin"])
+def test_lint_files_from_another_working_directory(
+    cli,
+    project_dir: Path,
+    checker: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+) -> None:
+    """Paths are read against the working directory and handed to the linter absolute, so
+    `lint --files` works from a subfolder and with --data from outside the project."""
+    use_linter(project_dir, command=checker, input=mode)  # runs in the project root
+    assert cli("build")[0] == 0
+    folder = project_dir / "arch" / "decisions"
+    document = next(folder.glob("D0001-*.md"))
+    document.write_text(document.read_text("utf-8") + "TODO\n", "utf-8")
+    found = (
+        f"args: {document.name}\n{document.name}: TODO found\n"
+        if mode == "paths"
+        else "args: -\n-: TODO found\n"
+    )
+    monkeypatch.chdir(folder)
+    code, out, err = cli("lint", "--files", document.name)
+    assert code == ExitCode.LINT and out == found and not err
+    elsewhere = project_dir.parent / f"{project_dir.name}-elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    data = str(project_dir / "chancellor.yaml")
+    code, out, err = cli("--data", data, "lint", "--files", str(document))
+    assert code == ExitCode.LINT and out == found and not err
+    relative_path = Path("..") / project_dir.name / document.relative_to(project_dir)
+    code, out, err = cli("--data", data, "lint", "--files", str(relative_path))
+    assert code == ExitCode.LINT and out == found and not err
+
+
+def test_lint_files_ignores_lock_entries_outside_the_root(
+    cli, project_dir: Path, checker: list[str]
+) -> None:
+    """A lock entry that points outside the project root names no document (0.1.0:D0050)."""
+    use_linter(project_dir, command=checker)
+    assert cli("build")[0] == 0
+    outside = project_dir.parent / f"{project_dir.name}-outside.md"
+    outside.write_text("fine\n", "utf-8")
+    lock_path = project_dir / "chancellor.lock"
+    lock = json.loads(lock_path.read_text("utf-8"))
+    entry = next(iter(lock["documents"].values()))
+    lock["documents"][f"../{outside.name}"] = entry
+    lock_path.write_text(json.dumps(lock), "utf-8")
+    read = read_lock(lock_path)
+    assert (
+        read is not None and f"../{outside.name}" in read.documents
+    )  # the lock still reads
+    code, out, err = cli("lint", "--files", str(outside))
+    assert code == ExitCode.CONFIG and "Not a document of any kind" in err and not out

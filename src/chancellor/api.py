@@ -882,7 +882,11 @@ class Linter(BaseModel, ABC):
 
     @abstractmethod
     def lint(self, paths: Sequence[Path], context: LintContext) -> LintResult:
-        """Check `paths` (all documents when empty) and report the result."""
+        """Check the files `paths` and report the result.
+
+        Each path is absolute and names an existing file; chancellor passes at least one.
+        `context.root` is the project root, where a linter that runs a command runs it.
+        """
 
 
 class VersionScheme(BaseModel, ABC):

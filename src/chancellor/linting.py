@@ -40,9 +40,9 @@ class ShellLinter(Linter):
     )
     input: Literal["paths", "stdin"] = Field(
         default="paths",
-        description="`paths`: append the files to check to the command and run it once "
-        "(without files, the command decides what to check). `stdin`: run the command once "
-        "per file with the file's content on stdin.",
+        description="`paths`: append the files to check to the command and run it once; "
+        "files below the project root are given relative to it. `stdin`: run the command "
+        "once per file with the file's content on stdin.",
     )
     timeout: int | None = Field(
         default=None,
@@ -63,7 +63,14 @@ class ShellLinter(Linter):
         if not paths:
             raise ConfigError("builtin.shell with input: stdin needs files to check")
         results = [
-            (path, self._run(self.command, context.root, stdin=_read(path)))
+            (
+                path,
+                self._run(
+                    self.command,
+                    context.root,
+                    stdin=_read(_absolute(path, context.root)),
+                ),
+            )
             for path in paths
         ]
         failed = [result.returncode for _, result in results if result.returncode]
@@ -110,12 +117,18 @@ class ShellLinter(Linter):
 
 
 def _shown(path: Path, root: Path) -> Path:
-    """`path` relative to the project root where it lies below it, else absolute."""
-    absolute = path.absolute()
+    """`path` relative to the project root where it lies below it, else absolute; the
+    linter runs in the root, so either form names the same file."""
+    absolute = _absolute(path, root)
     try:
-        return absolute.relative_to(root.absolute())
+        return absolute.relative_to(root.resolve())
     except ValueError:
         return absolute
+
+
+def _absolute(path: Path, root: Path) -> Path:
+    """`path` resolved; a relative path, which the contract does not allow, against the root."""
+    return (root / path).resolve()
 
 
 def _read(path: Path) -> bytes:
