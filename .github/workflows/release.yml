@@ -39,7 +39,8 @@ jobs:
       - uses: abatilo/actions-poetry@v4
       # The versions bump-my-version wrote, read from the file: with the poetry-dynamic-versioning
       # plugin installed, `poetry version` would report the tag's own version instead. Both
-      # fields are checked: while dynamic versioning is off, the build uses [tool.poetry] version.
+      # fields are checked: the build takes its version from the tag, and the release commit
+      # must have written the same one into the file.
       - name: Check tag matches package version
         run: |
           for field in bumpversion.current_version poetry.version; do

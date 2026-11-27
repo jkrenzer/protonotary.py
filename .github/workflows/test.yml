@@ -63,10 +63,9 @@ jobs:
 
       - uses: abatilo/actions-poetry@v4
 
-      # `poetry install` also installs the poetry-dynamic-versioning plugin. It is configured but
-      # not enabled yet (`enable = false`, see docs/developer/releasing.md), so the wheel carries
-      # the version in pyproject.toml; once enabled, the version from git. --no-root: the package
-      # itself comes from the wheel.
+      # `poetry install` also installs the poetry-dynamic-versioning plugin, which is enabled
+      # (see docs/developer/releasing.md), so the wheel carries the version from git, not the one
+      # in pyproject.toml. --no-root: the package itself comes from the wheel.
       - name: Install dependencies
         run: poetry install --no-root --all-extras
 
