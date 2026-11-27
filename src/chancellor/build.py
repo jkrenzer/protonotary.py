@@ -39,7 +39,7 @@ from .lock import (
 from .paths import confine, relative, template_suffix
 from .project import Project
 from .rendering import render_document
-from .write import apply
+from .write import ChangeSet, Pipeline, Store
 
 logger = logging.getLogger(__name__)
 
@@ -199,13 +199,20 @@ def render(project: Project, document: PlannedDocument, built: Plan) -> str:
     )
 
 
-def run(project: Project, *, check: bool = False) -> BuildResult:
-    """Build every document; with `check`, write nothing and only report."""
+def run(
+    project: Project, *, check: bool = False, store: Store | None = None
+) -> BuildResult:
+    """Build every document; with `check`, write nothing and only report. The writes go
+    through the project's write pipeline as one transaction (0.1.0:S0012): documents and the
+    snapshot, then deletes, then the lock. `store` replaces the file system, for tests.
+    """
+    pipeline = Pipeline(project.root, project.state_dir, store)
+    pipeline.refuse_if_incomplete()
     built = plan(project)
     old = read_lock(built.lock_path)
     old_documents = old.documents if old else {}
     statuses: list[tuple[str, Status]] = []
-    writes: dict[Path, bytes] = {}
+    changes = ChangeSet()
     entries: dict[str, LockDocument] = {}
     for document in built.documents:
         entry = old_documents.get(document.rel)
@@ -229,21 +236,24 @@ def run(project: Project, *, check: bool = False) -> BuildResult:
                     if on_disk is None
                     else ("changed" if not current else "modified")
                 )
-                writes[document.path] = content
+                changes.write(document.path, content, _digest_or_none(on_disk))
         statuses.append((document.rel, status))
         entries[document.rel] = _lock_entry(document, output)
-    deletes = []
     kept_for_missing_data = _settle_leftovers(
-        project, built, old, entries, statuses, deletes
+        project, built, old, entries, statuses, changes
     )
     degradations = _unique(built.environment.degradations)
     lock = _lock(project, built, entries, degradations)
-    old_text = built.lock_path.read_text("utf-8") if built.lock_path.is_file() else None
-    lock_changed = lock.text() != old_text
+    old_bytes = built.lock_path.read_bytes() if built.lock_path.is_file() else None
+    # Compared as text with universal newlines, as before the pipeline: a lock checked out
+    # with CRLF is not rewritten for its line endings alone.
+    lock_changed = old_bytes is None or lock.text() != _universal_text(old_bytes)
+    if lock_changed:
+        changes.write(
+            built.lock_path, lock.text().encode("utf-8"), _digest_or_none(old_bytes)
+        )
     if not check:
-        if lock_changed:
-            writes[built.lock_path] = lock.text().encode("utf-8")
-        apply(writes, deletes)
+        pipeline.apply(changes, command="build")
     return BuildResult(
         statuses=statuses,
         lock_changed=lock_changed,
@@ -284,7 +294,7 @@ def _settle_leftovers(
     old: Lock | None,
     entries: dict[str, LockDocument],
     statuses: list[tuple[str, Status]],
-    deletes: list[Path],
+    changes: ChangeSet,
 ) -> frozenset[str]:
     """Documents the plan no longer produces: remove what chancellor provably wrote, keep the
     rest as orphans, and report files named like documents that nothing knows as untracked.
@@ -303,7 +313,7 @@ def _settle_leftovers(
             guarded.setdefault(entry.kind, []).append(rel)
         elif path.is_file() and digest(path.read_bytes()) == entry.output:
             statuses.append((rel, "removed"))
-            deletes.append(path)
+            changes.delete(path, entry.output)
         elif path.is_file():
             statuses.append((rel, "orphan"))
     stale = (
@@ -331,6 +341,15 @@ def _settle_leftovers(
             len(rels),
         )
     return frozenset(rel for rels in guarded.values() for rel in rels)
+
+
+def _digest_or_none(data: bytes | None) -> str | None:
+    return digest(data) if data is not None else None
+
+
+def _universal_text(data: bytes) -> str:
+    """UTF-8 text with every line ending read as LF, as `Path.read_text` reads it."""
+    return data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _unique(degradations: list[Degradation]) -> list[Degradation]:

@@ -44,7 +44,15 @@ def test_output_paths_are_built_in_one_place() -> None:
     }
 
 
-def test_only_write_module_writes_files() -> None:
-    """Invariant: one write path; build outputs are written through write.apply only."""
-    writers = matches(r"\.write_(bytes|text)\(|\.unlink\(")
-    assert all(hit.startswith("write.py:") for hit in writers), writers
+def test_only_write_package_writes_files() -> None:
+    """Invariant: one write path (0.1.0:D0023); every file operation that changes the tree is
+    in the write package, and project files only through its store (0.1.0:S0012)."""
+    writers = matches(
+        r"\.write_(bytes|text)\(|\.unlink\(|os\.(replace|rename|open)\(|"
+        r"shutil\.(rmtree|move|copy)|\.open\([\"'][wa]"
+    )
+    assert writers and all(hit.startswith("write/") for hit in writers), writers
+    outside_store = [
+        hit.split(":")[0] for hit in writers if not hit.startswith("write/store.py:")
+    ]
+    assert outside_store == ["write/__init__.py"], outside_store  # scratch_file only

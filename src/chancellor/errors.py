@@ -20,6 +20,7 @@ class ExitCode(IntEnum):
     DEGRADED = 4
     LINT = 5
     INTERNAL = 6
+    BLOCKED = 7
 
 
 EXIT_CODE_MEANINGS: dict[ExitCode, str] = {
@@ -31,7 +32,11 @@ EXIT_CODE_MEANINGS: dict[ExitCode, str] = {
     ExitCode.DRIFT: "`--check` found drift",
     ExitCode.DEGRADED: "`--strict` found degradations",
     ExitCode.LINT: "The linter reported problems",
-    ExitCode.INTERNAL: "Internal error",
+    ExitCode.INTERNAL: "Internal error, including an I/O failure while writing",
+    ExitCode.BLOCKED: (
+        "Write blocked, nothing written: the write lock is held, an interrupted write awaits "
+        "`recover`, or a file changed since it was planned"
+    ),
 }
 """Meaning of each exit code. Enum members carry no docstrings at runtime, so the table lives
 here, in the one place every help text reads it from."""
@@ -64,6 +69,21 @@ class ConfigError(ChancellorError):
     """The configuration, a provider or the command line is wrong."""
 
     code = ExitCode.CONFIG
+
+
+class WriteBlocked(ChancellorError):
+    """A write was refused before a byte was written (0.1.0:S0012): another writer holds the
+    write lock, an interrupted transaction awaits `recover`, or a target changed since it was
+    planned."""
+
+    code = ExitCode.BLOCKED
+
+
+class WriteFailed(ChancellorError):
+    """An I/O failure while applying a change set; the message says whether the project is
+    unchanged or names `chancellor recover` (0.1.0:S0012)."""
+
+    code = ExitCode.INTERNAL
 
 
 class InputError(ChancellorError):

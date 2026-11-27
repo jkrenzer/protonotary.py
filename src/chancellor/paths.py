@@ -49,16 +49,31 @@ def find_root(data_file: Path) -> Path:
     return start
 
 
-def confine(root: Path, path: str | PurePosixPath, *, setting: str = "path") -> Path:
-    """Resolve a configured path against `root`; refuse one that leaves it."""
+def confine(
+    root: Path,
+    path: str | PurePosixPath | Path,
+    *,
+    setting: str = "path",
+    absolute: bool = False,
+    avoid: Path | None = None,
+    scope: str = "the project root",
+) -> Path:
+    """The one check that a path stays in scope: resolve `path` against `root` (symlinks
+    followed, `..` collapsed), then require the result below `root`, else exit 1. A
+    configured path must be relative; with `absolute`, an absolute path below `root` is
+    taken too (CLI arguments, write targets). With `avoid`, a path that resolves into that
+    folder (the state tree) is refused as well. `scope` names `root` in the error."""
     candidate = Path(path)
-    if candidate.is_absolute():
-        raise ConfigError(f"{setting}: {path} must be relative to the project root")
-    resolved = (root / candidate).resolve()
-    if not resolved.is_relative_to(root.resolve()):
+    if candidate.is_absolute() and not absolute:
+        raise ConfigError(f"{setting}: {path} must be relative to {scope}")
+    base = root.resolve()
+    resolved = (base / candidate).resolve()
+    if not resolved.is_relative_to(base):
         raise ConfigError(
-            f"{setting}: {path} resolves to {resolved}, outside the project root {root}"
+            f"{setting}: {path} resolves to {resolved}, outside {scope} {root}"
         )
+    if avoid is not None and resolved.is_relative_to(avoid.resolve()):
+        raise ConfigError(f"{setting}: {path} lies in the state tree {avoid}")
     return resolved
 
 

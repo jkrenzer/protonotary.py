@@ -174,6 +174,7 @@ class Project:
         project.code_degradations.extend(loader_degradations)
         project.code_fingerprints.update(loader_codes)
         project.cli_overrides = flatten(overrides or {})
+        project._check_state_tree()
         project._check_root_sections()
         project._apply_model_overrides(raw_kinds)
         project.version_scheme = project.scheme()
@@ -697,6 +698,40 @@ class Project:
         return confine(
             self.root, self.registry.kinds[kind].folder, setting=f"kinds.{kind}.folder"
         )
+
+    @property
+    def state_dir(self) -> Path:
+        """The state tree (`config/chancellor/state`): journals, backups, the write lock."""
+        return confine(self.root, self.config.state, setting="state")
+
+    def _check_state_tree(self) -> None:
+        """Refuse a layout that puts a data file, a kind folder, the lock or the snapshot in
+        the state tree (0.1.0:S0012): it is never read as data or written as output."""
+        state = self.state_dir
+        if state == self.root.resolve():
+            raise ConfigError("state: the state tree cannot be the project root")
+        claims: list[tuple[str, Path]] = [
+            ("lock", confine(self.root, self.config.lock, setting="lock"))
+        ]
+        if self.config.snapshot:
+            claims.append(
+                (
+                    "snapshot",
+                    confine(self.root, self.config.snapshot, setting="snapshot"),
+                )
+            )
+        for kind in sorted(self.registry.kinds):
+            claims.append((f"kinds.{kind}.folder", self.kind_folder(kind)))
+        if self.tree is not None:
+            names = [*self.tree.files, *self.tree.kind_files]
+            claims += [("data file", self.root / name) for name in names]
+        for setting, path in claims:
+            if path.resolve().is_relative_to(state):
+                raise ConfigError(
+                    f"{setting}: {relative(self.root, path)} lies in the state tree "
+                    f"{self.config.state}; chancellor neither reads data from it nor "
+                    "writes output into it. Move one of them"
+                )
 
 
 def _configure(

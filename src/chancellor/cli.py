@@ -37,10 +37,13 @@ from .errors import (
 )
 from .hashing import data_hash
 from .lock import Lock, read_lock
-from .paths import confine, template_suffix
+from .paths import confine, relative, template_suffix
 from .project import Project, config_class
 from .rendering import render_document
-from .write import scratch_file
+from .write import Pipeline, scratch_file
+from .write.journal import STATE_TEXT
+from .write.recover import Recovery
+from .write.recover import recover as recover_writes
 from .yamlio import parse as parse_yaml
 
 EPILOG = "\b\nExit codes:\n" + EXIT_CODE_HELP
@@ -156,13 +159,33 @@ def _data(ctx: typer.Context) -> Path | None:
     return (ctx.obj or {}).get("data")
 
 
-def _load(ctx: typer.Context, *, require_data: bool = True) -> Project:
-    """The project for a command, with the run's `--set` overrides applied."""
-    return Project.load(
+def _load(
+    ctx: typer.Context, *, require_data: bool = True, reading: bool = True
+) -> Project:
+    """The project for a command, with the run's `--set` overrides applied. A `reading`
+    command warns while an interrupted write awaits `recover` (0.1.0:S0012); writing
+    commands refuse instead."""
+    project = Project.load(
         _data(ctx),
         require_data=require_data,
         overrides=(ctx.obj or {}).get("overrides"),
     )
+    if reading:
+        _warn_if_interrupted(project)
+    return project
+
+
+def _warn_if_interrupted(project: Project) -> None:
+    try:
+        incomplete = Pipeline(project.root, project.state_dir).incomplete()
+    except (OSError, ChancellorError):
+        return  # a warning only; `doctor` and the writing commands report the cause
+    for item in incomplete:
+        typer.echo(
+            f"warning: transaction {item.tx} is {STATE_TEXT[item.state]}; documents may "
+            "mix old and new content. Run `chancellor recover`",
+            err=True,
+        )
 
 
 def _read_input(source: Path) -> Any:
@@ -458,14 +481,18 @@ def build(
     untracked (kept: named like a document of its folder, known to no record or lock; a
     warning, not drift).
 
+    Writes go through one journalled transaction; another writer or an interrupted earlier
+    write blocks it before a byte is written.
+
     stdout carries one line per document, `status<TAB>path`, then `updated<TAB>path`
     (`stale<TAB>path` under --check) when the lock changes. Warnings about untracked files
     and degradations go to stderr.
 
     Exit codes: 0 success, 1 configuration error, 2 invalid input, 3 drift found by
-    --check, 4 degradations under --strict, 6 internal error.
+    --check, 4 degradations under --strict, 6 internal error or I/O failure while writing,
+    7 write blocked (also under --check while an interrupted write awaits `recover`).
     """
-    project = _load(ctx)
+    project = _load(ctx, reading=False)
     result = run_build(project, check=check)
     for rel, status in result.statuses:
         if not (quiet and status == "unchanged"):
@@ -487,6 +514,88 @@ def build(
         raise ResultCode(ExitCode.DRIFT)
     if strict and result.degradations:
         raise ResultCode(ExitCode.DEGRADED)
+
+
+@app.command(epilog=EPILOG)
+def recover(
+    ctx: typer.Context,
+    check: Annotated[
+        bool,
+        typer.Option(
+            "--check", help="Change nothing; exit 3 if recovery would do anything."
+        ),
+    ] = False,
+    break_lock: Annotated[
+        bool,
+        typer.Option(
+            "--break-lock",
+            help="Also remove a write lock that names a running process, or a process on "
+            "another host while a journal is open. Only when that process is known to be "
+            "gone or to be no chancellor writer.",
+        ),
+    ] = False,
+) -> None:
+    """Settle write transactions that an interruption left incomplete, by rolling them back.
+
+    Each file an interrupted transaction changed is put back from its backup, and a file it
+    created is removed. A file changed since the transaction wrote it is kept, and its
+    earlier content saved beside it as <name>.chancellor-backup (<name>.<transaction
+    id>.chancellor-backup when that exists with other content). A journal with damaged lines
+    is rolled back as far as its readable lines go; files it cannot account for are kept and
+    named, and its journal stays incomplete. A transaction interrupted after its commit only
+    has its clean-up finished. A write lock whose process is gone is removed. Nothing is
+    rolled forward: run build again afterwards.
+
+    stdout carries one line per file, `restored<TAB>path`, `removed<TAB>path` or
+    `kept<TAB>path`, after `unlocked<TAB>path` when the write lock goes; the same lines under
+    --check. A line per transaction goes to stderr.
+
+    Exit codes: 0 success, also with nothing to do, 1 configuration error, a file kept or a
+    roll-back failed (also under --check, when it would fail), 3 recovery to do under
+    --check, 6 internal error or I/O failure, 7 write lock held by a running process, or from
+    another host, without --break-lock.
+    """
+    project = _load(ctx, reading=False)
+    pipeline = Pipeline(project.root, project.state_dir)
+    result = recover_writes(pipeline, check=check, break_lock=break_lock)
+    _report_recovery(result, relative(project.root, pipeline.lock_path))
+    if result.failed or (result.kept and not check):
+        raise ResultCode(ExitCode.CONFIG)
+    if check and result.acted:
+        raise ResultCode(ExitCode.DRIFT)
+
+
+def _report_recovery(result: Recovery, lock: str) -> None:
+    done = not result.checked
+    if result.lock is not None:
+        typer.echo(f"unlocked\t{lock}")
+        verb = "removed" if done else "would remove"
+        typer.echo(f"{verb} the stale lock: {result.lock}", err=True)
+    for settlement in result.settlements:
+        for step in settlement.steps:
+            typer.echo(f"{step.action}\t{step.path}")
+        failed = settlement.failed or settlement.damaged
+        if failed is not None:
+            typer.echo(
+                f"error: transaction {settlement.tx} "
+                f"{'could not' if done else 'cannot'} be settled: "
+                f"{failed}; its journal stays incomplete",
+                err=True,
+            )
+            continue
+        typer.echo(settlement.summary(done=done), err=True)
+        for step in settlement.kept:
+            if step.beside is not None:
+                where = f"its earlier content {'is' if done else 'would go'} in {step.beside}"
+            else:
+                where = "the transaction had created it"
+            typer.echo(
+                f"kept: {step.path} changed since transaction {settlement.tx} wrote it; "
+                + where,
+                err=True,
+            )
+    if not result.acted:
+        typer.echo("nothing to recover", err=True)
 
 
 @app.command(epilog=EPILOG)

@@ -481,6 +481,10 @@ class ChancellorConfig(_Tree):
         default=None, description="Write the validated data as JSON to this path."
     )
     lock: str = Field(default="chancellor.lock", description="Lock file path.")
+    state: str = Field(
+        default=".chancellor",
+        description="State tree: write journals, backups and the write lock; ignores itself.",
+    )
     versioning: VersioningConfig = Field(
         default_factory=VersioningConfig,
         description="Version scheme and absolute-ID format.",

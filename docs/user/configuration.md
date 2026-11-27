@@ -21,12 +21,12 @@ Under `kinds`, each kind's settings merge field by field: a source that sets onl
 `kinds.decisions.folder` keeps that kind's other settings from the levels below. Every other nested
 value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as a whole by the
 highest source that sets it. Every setting enters the configuration digest, `--set` values too,
-except the file-layout keys `include`, `loaders`, `snapshot`, `lock` and each kind's `data`, which
-only say where data is read from or output goes, and `linter`, which only reports: changing them
-rebuilds nothing. A build with `--set` records its values in the lock, and a later `build --check`
-without them reports drift, which `explain` names. The digest records `--set` overrides as such: a
-build made with `--set wrap_width=60` is reproduced only with the same `--set`; the same value from
-the environment or the data file counts as drift.
+except the file-layout keys `include`, `loaders`, `snapshot`, `lock`, `state` and each kind's
+`data`, which only say where data is read from, output goes or chancellor keeps its write state, and
+`linter`, which only reports: changing them rebuilds nothing. A build with `--set` records its
+values in the lock, and a later `build --check` without them reports drift, which `explain` names.
+The digest records `--set` overrides as such: a build made with `--set wrap_width=60` is reproduced
+only with the same `--set`; the same value from the environment or the data file counts as drift.
 
 Because every digest refuses floats (`0.1.0:S0003`), a float anywhere below `config/chancellor`,
 such as `timeout: 0.5`, is a configuration error (exit 1) that names the key; write a whole number,
@@ -225,3 +225,41 @@ digest means the same bytes from the same input; `build --strict` fails only whe
 guaranteed. Files that code reads while it runs are outside every fingerprint. The lock's `renderer`
 field records chancellor's version by its release part too, so committing does not make a lock
 stale.
+
+(how-chancellor-writes)=
+
+## How chancellor writes
+
+Every file chancellor writes into the project, documents, the snapshot and the lock, goes through
+one write pipeline (`0.1.0:S0012`). A `build` that changes anything applies its changes as one
+transaction:
+
+1. It takes the write lock, `write.lock` in the state tree, holding the process ID, host, command,
+   transaction ID and start time. When another process holds it, the build stops at once with exit
+   7; it never waits.
+2. It refuses with exit 7, before a byte is written, while an earlier transaction was interrupted,
+   or when a file changed between planning and writing.
+3. It records each step in a journal, `tx/<transaction id>/journal.ndjson`. Before it changes a
+   file, it saves the current content in the transaction's `backup/` folder. It writes each file
+   atomically: to a temporary file beside the target, flushed to disk and renamed onto it. A delete
+   moves the file into the backup. Each backup is checked against the content the build planned on:
+   a file edited while the build runs stops it with exit 7, the files already written rolled back
+   and the edit kept. The documents and the snapshot come first, then deletes, then the lock file
+   last.
+4. It records the commit and releases the lock. The journals and backups of the last three
+   transactions are kept.
+
+When a step fails, the build rolls back at once: every file it changed gets its earlier content
+back, files it created are removed, and it exits 6. Each file changes atomically, and the build as a
+whole is all or nothing, but another program reading the files meanwhile may see a mix of old and
+new ones.
+
+The state tree is `.chancellor/` at the project root; `config/chancellor/state` moves it, inside the
+root. It holds a `.gitignore` that ignores the whole folder, so your own `.gitignore` needs no
+entry. Chancellor never reads data from it, and a data file, kind folder, lock or snapshot inside it
+is a configuration error (exit 1).
+
+A build that was killed, or whose roll-back failed, leaves an incomplete journal. While one exists,
+`build` and `build --check` exit 7 and name the transaction, `doctor` reports it as a problem, and
+the reading commands warn. `chancellor recover` settles it by rolling it back (see {doc}`cli`); run
+`build` again afterwards.

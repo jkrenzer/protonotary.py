@@ -20,6 +20,9 @@ from .lock import read_lock, read_lock_paths
 from .paths import confine, find_data_file, find_root, relative
 from .project import Project
 from .registry import Registry
+from .write import Pipeline
+from .write.journal import STATE_TEXT
+from .write.recover import lock_verdict
 from .yamlio import load as load_yaml
 
 PYMARKDOWN_WIDTH = ("tool", "pymarkdown", "plugins", "md013", "line_length")
@@ -56,6 +59,7 @@ def diagnose(data_file: Path | None, keys: ModuleKeys | None = None) -> Report:
     except ChancellorError as exc:
         report.problems.append(str(exc))
         return report
+    _check_writes(project, report)
     _check_sections(project, report)
     _check_links(project, report)
     for kind, record_id, ref in project.historic_refs:
@@ -86,6 +90,33 @@ def diagnose(data_file: Path | None, keys: ModuleKeys | None = None) -> Report:
             f"{degradation.message}"
         )
     return report
+
+
+def _check_writes(project: Project, report: Report) -> None:
+    """An incomplete journal is a problem; a held write lock is a note while its process
+    runs on this host, else a problem (0.1.0:S0012)."""
+    pipeline = Pipeline(project.root, project.state_dir)
+    try:
+        incomplete = pipeline.incomplete()
+        holder = pipeline.holder()
+    except OSError as exc:
+        report.problems.append(f"state tree {project.config.state}: {exc}")
+        return
+    for item in incomplete:
+        report.problems.append(
+            f"transaction {item.tx} is {STATE_TEXT[item.state]}; writing commands are "
+            "blocked until `chancellor recover` settles it"
+        )
+    if holder is None:
+        return
+    text = pipeline.held_text(holder)
+    age = pipeline.store.age(pipeline.lock_path) if not holder else None
+    if lock_verdict(holder, journal_open=bool(incomplete), age=age) == "live":
+        report.notes.append(f"{text}, which is still running")
+    else:
+        report.problems.append(
+            f"{text}, which is gone or runs elsewhere; `chancellor recover` removes it"
+        )
 
 
 def _check_declared_providers(

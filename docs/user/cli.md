@@ -88,9 +88,48 @@ record; a warning).
   same output.
 - `-q`, `--quiet`: list only documents that change.
 
+The changes are applied as one journalled transaction (see
+{ref}`how chancellor writes <how-chancellor-writes>`). Another writer holding the write lock, or an
+interrupted earlier write, blocks the build with exit 7 before anything is written; an interrupted
+write blocks `--check` too. An I/O failure while writing rolls the build back and exits 6; only when
+the roll-back fails as well does the message name `chancellor recover`.
+
 **stdout:** one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path`
 under `--check`) when the lock changes. Warnings about untracked files and degradations go to
 stderr.
+
+### `chancellor recover [--check] [--break-lock]`
+
+Settle write transactions that an interruption left incomplete, such as a build that was killed. An
+interrupted transaction is rolled back from its backups: each file it changed is put back, and each
+file it created is removed. A file changed since the transaction wrote it is kept; its earlier
+content is saved beside it as `<name>.chancellor-backup`, or as
+`<name>.<transaction id>.chancellor-backup` when that name holds other content already, and
+`recover` exits 1. A transaction interrupted after its commit only has its clean-up finished.
+Recovery never rolls forward: run `build` again afterwards.
+
+A journal with a damaged line cannot be settled on its own. `recover` puts back the files its
+readable lines name, keeps every file it cannot account for, saves its earlier content beside it
+where a sound backup exists, names each such file and exits 1; the journal stays incomplete. Check
+the named files, then remove the transaction's folder below `.chancellor/tx/` to unblock writes.
+
+A write lock left behind by a process that is gone on this host is removed. A lock that names a
+running process blocks `recover` with exit 7, naming the process ID. A lock from another host blocks
+it too while a journal is open, because chancellor cannot tell from here whether that process still
+runs.
+
+- `--check`: change nothing; exit 3 if recovery would do anything.
+- `--break-lock`: also remove a lock that names a running process, or one from another host. Use it
+  only when that process is known to be gone or to be no chancellor writer, for instance when its
+  process ID was reused after a restart.
+
+**stdout:** one line per file, `restored<TAB>path`, `removed<TAB>path` or `kept<TAB>path`, after
+`unlocked<TAB>path` when the write lock goes; the same lines under `--check`. A line per transaction
+goes to stderr.
+
+Exit codes: 0 when recovery succeeded or there was nothing to do, 1 when a file was kept or a
+roll-back failed or would fail, also under `--check` (the journal then stays incomplete), 3 under
+`--check` when there is something to do, 7 when the write lock blocks it.
 
 ### `chancellor providers`
 
@@ -112,9 +151,10 @@ moved part.
 
 ### `chancellor doctor`
 
-Check the project: declared providers missing on disk, links that only one side records, records
-nothing references, fields without description, a wrap width that differs from the Markdown lint,
-orphans and stale documents, kinds whose data file does not exist, and degradations.
+Check the project: an interrupted write or a write lock left behind, declared providers missing on
+disk, links that only one side records, records nothing references, fields without description, a
+wrap width that differs from the Markdown lint, orphans and stale documents, kinds whose data file
+does not exist, and degradations. A write lock whose process still runs on this host is a note.
 
 **stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
 problems, which set the exit code.
@@ -129,7 +169,8 @@ problems, which set the exit code.
 | 3    | `--check` found drift                                                             |
 | 4    | `--strict` found degradations                                                     |
 | 5    | The linter reported problems                                                      |
-| 6    | Internal error                                                                    |
+| 6    | Internal error, including an I/O failure while writing                            |
+| 7    | Write blocked, nothing written: lock held, write interrupted, or a file changed   |
 
 Each command's `--help` lists the codes it can return. `doctor` exits 1 for problems that need
 action and 2 for problems in the record data.
