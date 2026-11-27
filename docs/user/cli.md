@@ -45,10 +45,12 @@ generated from the project's records of that kind.
 ### `chancellor lint KIND INPUT`, `chancellor lint --files PATH...`
 
 Validate one record and render its document as `render` does, then run the configured linter
-(`config/chancellor/linter`, see {ref}`formatter and linter <formatter-and-linter>`) on it; nothing
-is written. The linter checks a temporary file outside the project, named like the document, so its
-findings name that file. Findings exit 5. Without a linter, it fails with a configuration error.
-Nothing of a linter run enters the lock.
+(`config/chancellor/linter`, see {ref}`formatter and linter <formatter-and-linter>`) on it; no
+document or lock is written. The linter checks a hidden temporary file beside the document's own
+path (`.<name>.chancellor-lint<suffix>`), removed afterwards, so location-based linter configuration
+applies; its findings name the document. A folder the file needs is created for the run and removed
+again; an existing file of that name is left alone and fails with exit 6. Findings exit 5. Without a
+linter, it fails with a configuration error. Nothing of a linter run enters the lock.
 
 - `--files PATH...`: lint documents on disk instead, as they are, in one run of the linter. Each
   path must be a document of one of the project's kinds, by its records or by the lock; any other

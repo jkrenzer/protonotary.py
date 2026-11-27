@@ -40,7 +40,7 @@ from .lock import Lock, read_lock
 from .paths import confine, inside, relative, template_suffix
 from .project import Project, config_class
 from .rendering import render_document
-from .write import Pipeline, scratch_file
+from .write import Pipeline, lint_copy
 from .write.journal import STATE_TEXT
 from .write.recover import Recovery
 from .write.recover import recover as recover_writes
@@ -224,12 +224,18 @@ class _Rendered:
     text: str
 
     def lint(self) -> LintResult:
-        """Run the configured linter on the document, in a temporary file named like the
-        document, outside the project (0.1.0:R0018)."""
+        """Run the configured linter on the document in a hidden temporary file beside the
+        document's own path, so location-based linter configuration applies (0.1.0:R0018);
+        the findings name the document, not the temporary file."""
         linter = _linter(self.project)
-        name = self.project.document_path(self.kind, self.record, self.part).name
-        with scratch_file(name, self.text.encode("utf-8")) as path:
-            return linter.lint([path], LintContext(root=self.project.root))
+        root = self.project.root
+        document = self.project.document_path(self.kind, self.record, self.part)
+        with lint_copy(
+            root, document, self.text.encode("utf-8"), avoid=self.project.state_dir
+        ) as path:
+            result = linter.lint([path], LintContext(root=root))
+        output = result.output.replace(path.name, document.name)
+        return LintResult(result.problems, output, result.returncode)
 
 
 def _render(ctx: typer.Context, kind: str, source: Path) -> _Rendered:
@@ -285,8 +291,8 @@ def render_command(
 
     Without a data file the built-in defaults apply. A core document's index is generated
     from the project's records of that kind, if a project is found. With --lint, the
-    configured linter checks the document in a temporary file named like the document, and
-    stdout carries the document or nothing.
+    configured linter checks the document in a hidden temporary file beside the document's
+    path, removed afterwards, and stdout carries the document or nothing.
 
     Exit codes: 0 success, 1 configuration error (including no linter set under --lint),
     2 invalid input, 5 the linter reported problems, 6 internal error.
@@ -338,9 +344,10 @@ def lint(
     and print the findings to stdout.
 
     Without --files, the record is validated and rendered as by render; the configured linter
-    (config/chancellor/linter) checks the document in a temporary file named like the
-    document. With --files PATH..., it checks those files where they are; each must be a
-    document of one of the project's kinds, by its records or its lock. Nothing is written.
+    (config/chancellor/linter) checks the document in a hidden temporary file beside the
+    document's path, removed afterwards; findings name the document. With --files PATH...,
+    it checks those files where they are; each must be a document of one of the project's
+    kinds, by its records or its lock. No document or lock is written.
     stdout carries the linter's output only when it reports problems; a clean run's output
     goes to stderr.
 

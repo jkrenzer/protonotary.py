@@ -55,4 +55,4 @@ def test_only_write_package_writes_files() -> None:
     outside_store = [
         hit.split(":")[0] for hit in writers if not hit.startswith("write/store.py:")
     ]
-    assert outside_store == ["write/__init__.py"], outside_store  # scratch_file only
+    assert set(outside_store) == {"write/__init__.py"}, outside_store  # lint_copy only

@@ -252,8 +252,8 @@ class Pipeline:
         incomplete or a target changed since planned; exit 6 on an I/O failure, after rolling
         the transaction back (naming `recover` when that fails too)."""
         if not changes:
-            # TODO(jörn): with nothing to write, a held lock alone does not block (S0012 is
-            # silent); an incomplete journal still does, as for every writing command.
+            # With nothing to write, a held lock alone does not block (0.1.0:S0012); an
+            # incomplete journal still does, as for every writing command.
             self.refuse_if_incomplete()
             return None
         changes = self._confined(changes)
@@ -613,8 +613,8 @@ class Pipeline:
                 self.store.delete(temporary_path(self.target(entry["path"]), tx))
         if damage is not None:
             raise WriteFailed(damage)
-        # TODO(jörn): S0012 does not say whether keeping a changed file closes the journal;
-        # it does here, so the next `recover` and `build` are not blocked by it.
+        # Keeping a changed file closes the journal (0.1.0:S0012), so the next
+        # `recover` and `build` are not blocked by it.
         journal.event("end")
         return steps
 

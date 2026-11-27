@@ -296,3 +296,86 @@ def test_lint_files_ignores_lock_entries_outside_the_root(
     )  # the lock still reads
     code, out, err = cli("lint", "--files", str(outside))
     assert code == ExitCode.CONFIG and "Not a document of any kind" in err and not out
+
+
+# Reports the words listed in a `banned.txt` beside each file it is given: a linter whose
+# configuration applies by location. Prints each file's folder relative to the working folder.
+LOCAL_CHECKER = """
+import pathlib, sys
+
+bad = []
+for name in sys.argv[1:]:
+    path = pathlib.Path(name)
+    print("in:", path.parent.as_posix(), "hidden:", path.name.startswith("."))
+    rules = path.parent / "banned.txt"
+    words = rules.read_text("utf-8").split() if rules.exists() else []
+    bad += [f"{path.name}: {w} found" for w in words if w in path.read_text("utf-8")]
+print("\\n".join(bad), file=sys.stderr)
+sys.exit(3 if bad else 0)
+"""
+
+
+@pytest.fixture(name="local_checker")
+def local_checker_fixture(project_dir: Path) -> list[str]:
+    (project_dir / "local_checker.py").write_text(LOCAL_CHECKER, "utf-8")
+    return [sys.executable, "local_checker.py"]
+
+
+@pytest.mark.parametrize("command", [["lint"], ["render", "--lint"]])
+def test_lint_copy_lies_beside_the_document(
+    cli, project_dir: Path, local_checker: list[str], command: list[str]
+) -> None:
+    """The rendered document is linted in a hidden file in its own folder, so a linter
+    configuration next to the document applies; the file is gone afterwards (C-1)."""
+    use_linter(project_dir, command=local_checker)
+    folder = project_dir / "arch" / "decisions"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "banned.txt").write_text("Forbidden\n", "utf-8")
+    before = sorted(project_dir.rglob("*"))
+    decision = dump(INPUTS[models.Decision])
+    args = [command[0], "adr", "-", *command[1:]]
+    code, out, err = cli(*args, stdin=decision)
+    assert code == 0, err
+    assert "in: arch/decisions hidden: True" in out + err
+    code, out, err = cli(*args, stdin=decision.replace("Full Title", "Forbidden"))
+    assert code == ExitCode.LINT
+    assert "D0001-forbidden.md: Forbidden found" in out + err  # named like the document
+    assert sorted(project_dir.rglob("*")) == before
+
+
+def test_lint_copy_folder_is_removed_again(
+    cli, project_dir: Path, local_checker: list[str]
+) -> None:
+    """A folder the copy needs is created for the run and removed again."""
+    use_linter(project_dir, command=local_checker)
+    assert not (project_dir / "arch").exists()
+    code, out, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
+    assert code == 0 and "in: arch/decisions hidden: True" in err, out + err
+    assert not (project_dir / "arch").exists()
+
+
+def test_lint_copy_is_removed_on_failure(cli, project_dir: Path) -> None:
+    use_linter(project_dir, command=["chancellor-no-such-program"])
+    folder = project_dir / "arch" / "decisions"
+    folder.mkdir(parents=True)
+    code, _, err = cli(
+        "render", "adr", "-", "--lint", stdin=dump(INPUTS[models.Decision])
+    )
+    assert code == ExitCode.CONFIG and "cannot run" in err
+    assert not list(folder.iterdir())
+
+
+def test_existing_lint_copy_is_left_alone(
+    cli, project_dir: Path, checker: list[str]
+) -> None:
+    """The copy is created exclusively: a file of its name is not overwritten or removed."""
+    use_linter(project_dir, command=checker)
+    folder = project_dir / "arch" / "decisions"
+    folder.mkdir(parents=True)
+    stale = folder / ".D0001-full-title.chancellor-lint.md"
+    stale.write_text("someone else's\n", "utf-8")
+    code, out, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
+    assert code == ExitCode.INTERNAL and not out
+    assert str(stale) in err and "exists" in err
+    assert stale.read_text("utf-8") == "someone else's\n"
+    assert sorted(folder.iterdir()) == [stale]
