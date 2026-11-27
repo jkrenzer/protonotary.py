@@ -67,9 +67,15 @@ def test_strict_fails_when_the_editable_source_is_incomplete(
     monkeypatch.setattr(providers, "tree_digest", lambda root: incomplete)
     # treat chancellor as editable even when the suite runs against a built wheel
     monkeypatch.setattr(providers, "distribution_info", lambda name: ("0.1.0", True))
-    code, _, err = cli("build", "--strict")
+    code, out, err = cli("build", "--strict")
     assert code == ExitCode.DEGRADED and "editable-install" in err
     assert "compiled extension fast.so" in err
+    # degradations go to stderr only; stdout keeps the change list (0.1.0:D0049)
+    assert "degradation: editable-install" in err
+    assert "degradation" not in out and "new\tarch/decisions/" in out
+    code, out, err = cli("build")
+    assert code == 0 and "degradation: editable-install" in err
+    assert "degradation" not in out
 
 
 @pytest.mark.usefixtures("project_dir")
