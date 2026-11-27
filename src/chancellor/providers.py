@@ -324,7 +324,9 @@ def local_providers(
     for entry in entries:
         name, path = entry["name"], entry["path"]
         folder = confine(root, path, setting=f"providers[{name}].path")
-        manifest_file = folder / MANIFEST_FILE
+        manifest_file = confine(
+            root, folder / MANIFEST_FILE, setting=f"providers[{name}]", absolute=True
+        )
         if not manifest_file.is_file():
             raise ConfigError(
                 f"Provider {name} is declared in config, but {relative(root, folder)}/"

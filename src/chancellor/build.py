@@ -36,7 +36,7 @@ from .lock import (
     read_lock,
     read_lock_paths,
 )
-from .paths import confine, relative, template_suffix
+from .paths import confine, inside, relative, template_suffix
 from .project import Project
 from .rendering import render_document
 from .write import ChangeSet, Pipeline, Store
@@ -281,6 +281,8 @@ def untracked_by_kind(project: Project, known: set[str]) -> list[tuple[str, str]
         for path in sorted(folder.iterdir()):
             if not path.is_file() or not path.name.endswith(suffix):
                 continue
+            if inside(project.root, path) is None:
+                continue  # a symlink leading out of the project is nothing chancellor's
             record_id = path.name.removesuffix(suffix).split("-", 1)[0]
             rel = relative(project.root, path)
             if pattern.fullmatch(record_id) and rel not in known:

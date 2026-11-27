@@ -11,6 +11,7 @@ globals and filters, and a template may emit Jinja2 for a later pass with `{% ra
 
 from collections.abc import Callable, Mapping
 from importlib.resources.abc import Traversable
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from jinja2 import (
@@ -22,6 +23,8 @@ from jinja2 import (
     Undefined,
     meta,
 )
+
+from .paths import confine
 
 
 class TraversableLoader(BaseLoader):
@@ -39,6 +42,14 @@ class TraversableLoader(BaseLoader):
             if not parts or any(part in (".", "..") for part in parts):
                 raise TemplateNotFound(template)
             node = self.root.joinpath(*parts)
+            if isinstance(self.root, Path):
+                # a local provider's folder: a symlink must not lead out of it
+                node = confine(
+                    self.root,
+                    PurePosixPath(*parts),
+                    setting=f"template {template}",
+                    scope="its provider's template folder",
+                )
             if not node.is_file():
                 raise TemplateNotFound(template)
             # Sources are read once per load; a build sees one consistent set.

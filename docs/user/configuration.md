@@ -23,10 +23,16 @@ value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as 
 highest source that sets it. Every setting enters the configuration digest, `--set` values too,
 except the file-layout keys `include`, `loaders`, `snapshot`, `lock`, `state` and each kind's
 `data`, which only say where data is read from, output goes or chancellor keeps its write state, and
-`linter`, which only reports: changing them rebuilds nothing. A build with `--set` records its
-values in the lock, and a later `build --check` without them reports drift, which `explain` names.
-The digest records `--set` overrides as such: a build made with `--set wrap_width=60` is reproduced
-only with the same `--set`; the same value from the environment or the data file counts as drift.
+`linter`, which only reports: changing them rebuilds nothing.
+
+Every path chancellor takes from the configuration, the data, the lock, its journal, a command-line
+argument or a local provider is resolved, symlinks followed and `..` collapsed, and must stay inside
+the project root; a local provider's templates stay inside its template folder. A path that leads
+out, also through a symlink, is a configuration error (exit 1). Files a scan finds in a kind's
+folder are skipped when a symlink leads out. A build with `--set` records its values in the lock,
+and a later `build --check` without them reports drift, which `explain` names. The digest records
+`--set` overrides as such: a build made with `--set wrap_width=60` is reproduced only with the same
+`--set`; the same value from the environment or the data file counts as drift.
 
 Because every digest refuses floats (`0.1.0:S0003`), a float anywhere below `config/chancellor`,
 such as `timeout: 0.5`, is a configuration error (exit 1) that names the key; write a whole number,

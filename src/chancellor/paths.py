@@ -77,6 +77,15 @@ def confine(
     return resolved
 
 
+def inside(root: Path, path: Path) -> Path | None:
+    """`path` resolved when it stays below `root`, else `None`: for files a scan finds,
+    which are skipped, not refused, when a symlink leads out."""
+    try:
+        return confine(root, path, absolute=True)
+    except ConfigError:
+        return None
+
+
 def relative(root: Path, path: Path) -> str:
     """`path` relative to `root`, in POSIX form."""
     return PurePosixPath(path.resolve().relative_to(root.resolve())).as_posix()
@@ -90,5 +99,8 @@ def template_suffix(template: str) -> str:
 
 def output_path_for(root: Path, folder: str, record: Model, template: str) -> Path:
     """The output path of a record's document; the only place one is built."""
-    directory = confine(root, folder, setting="folder")
-    return directory / record.output_name(template_suffix(template))
+    confine(root, folder, setting="folder")
+    name = record.output_name(template_suffix(template))
+    return confine(
+        root, PurePosixPath(folder) / name, setting=f"document of {record.id}"
+    )

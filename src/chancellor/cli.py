@@ -37,7 +37,7 @@ from .errors import (
 )
 from .hashing import data_hash
 from .lock import Lock, read_lock
-from .paths import confine, relative, template_suffix
+from .paths import confine, inside, relative, template_suffix
 from .project import Project, config_class
 from .rendering import render_document
 from .write import Pipeline, scratch_file
@@ -369,10 +369,9 @@ def _document_kinds(project: Project) -> dict[Path, str]:
     found: dict[Path, str] = {}
     lock = read_lock(confine(project.root, project.config.lock, setting="lock"))
     if lock is not None:
-        root = project.root.resolve()
         for rel, entry in lock.documents.items():
-            path = (root / rel).resolve()
-            if path.is_relative_to(root):  # a damaged lock names nothing outside
+            path = inside(project.root, Path(rel))
+            if path is not None:  # a damaged lock names nothing outside
                 found[path] = entry.kind
     for kind, section in project.sections.items():
         for part, record in section.documents():

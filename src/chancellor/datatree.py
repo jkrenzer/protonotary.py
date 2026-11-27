@@ -160,7 +160,7 @@ def resolve_includes(root: Path, main: Path, includes: list[str]) -> list[Path]:
         if path.is_dir():
             result.extend(
                 sorted(
-                    p
+                    confine(root, p, setting=f"include {entry}", absolute=True)
                     for p in path.iterdir()
                     if p.suffix in (".yaml", ".yml") and p.is_file()
                 )
