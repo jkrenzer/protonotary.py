@@ -388,6 +388,8 @@ def schema(
 ) -> None:
     """Print a JSON Schema, field descriptions included, for the resolved provider set.
 
+    stdout carries the schema, as indented JSON.
+
     Exit codes: 0 success, 1 configuration error or unknown name, 6 internal error.
     """
     project = _load(ctx, require_data=False)
@@ -420,6 +422,8 @@ def hash_command(
     ] = None,
 ) -> None:
     """Print the data hash of records, as written into their documents.
+
+    stdout carries one line per record, `ID<TAB>hash`.
 
     Exit codes: 0 success, 1 configuration error or unknown ID, 2 invalid input,
     6 internal error.
@@ -454,6 +458,10 @@ def build(
     untracked (kept: named like a document of its folder, known to no record or lock; a
     warning, not drift).
 
+    stdout carries one line per document, `status<TAB>path`, then `updated<TAB>path`
+    (`stale<TAB>path` under --check) when the lock changes. Warnings about untracked files
+    and degradations go to stderr.
+
     Exit codes: 0 success, 1 configuration error, 2 invalid input, 3 drift found by
     --check, 4 degradations under --strict, 6 internal error.
     """
@@ -485,6 +493,9 @@ def build(
 def providers(ctx: typer.Context) -> None:
     """List the loaded providers in load order: name, origin, type, fingerprint, kinds.
 
+    stdout carries one line per provider, `name<TAB>origin<TAB>type<TAB>fingerprint<TAB>kinds`;
+    model overrides as `model:<kind>`, the root model as `data_model`.
+
     Exit codes: 0 success, 1 configuration error, 2 invalid input, 6 internal error.
     """
     project = _load(ctx, require_data=False)
@@ -515,6 +526,9 @@ def explain(
     """Name the digest parts of a record's documents that moved since the lock.
 
     Parts: data, refs, files, templates, meta, config, api, providers.
+
+    stdout carries, per document, a line `path (kind, part)` followed by indented lines, one
+    per source or moved part.
 
     Exit codes: 0 success, 1 configuration error or unknown ID, 2 invalid input,
     6 internal error.
