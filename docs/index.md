@@ -1,12 +1,15 @@
 # chancellor documentation
 
-Chancellor keeps structured records (decisions, requirements, specifications) in one validated data
-model and renders them into per-record files plus the core documents that index them.
+Chancellor keeps a project's records, such as decisions, requirements and specifications, as
+validated data and renders them into Markdown documents: one per record, plus a core document per
+kind that introduces and indexes its records. Builds are incremental and deterministic: only
+documents whose inputs changed are rendered again, and the same input gives the same bytes.
 
 ```{note}
-This repository currently holds the package skeleton, toolchain and CI. The renderer, its
-templates and its tests arrive with the source migration; pages below mark what is documented
-then.
+This is an alpha release, `0.1.0a1`. The command line is complete for this stage; the data format,
+the configuration and the commands may still change before `0.1.0`. The MCP server is planned for
+`0.1.0a2`. The [changelog](https://github.com/jkrenzer/chancellor.py/blob/main/CHANGELOG.md) lists
+what each release brings.
 ```
 
 The documentation has two parts:

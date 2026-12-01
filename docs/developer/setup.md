@@ -7,7 +7,7 @@ environments, and [Poe the Poet](https://poethepoet.natn.io/) tasks for routine 
 
 The repository includes a `Dockerfile` and `.devcontainer/devcontainer.json`. Opening the repository
 in a dev container or a codespace gives Python 3.14, git, the GitHub CLI, Poetry, Claude Code and
-Codex, with all dependency groups and extras installed. You work as the non-root user `dev`.
+Codex, with all dependency groups installed. You work as the non-root user `dev`.
 {doc}`environments` describes agent access, accounts, unattended runs and how to extend the setup.
 
 Chancellor itself is installed in editable mode, so the `chancellor` command always runs the code in
@@ -25,12 +25,23 @@ the Docker socket amounts to root access on the host's Docker.
 ```bash
 git clone https://github.com/jkrenzer/chancellor.py.git
 cd chancellor.py
-poetry install --all-extras
+export POETRY_DYNAMIC_VERSIONING_COMMANDS=install,sync,build,publish,version
+poetry install
+poetry install
 poetry run pre-commit install
 ```
 
-`poetry install` installs the `dev` and `docs` dependency groups. `--all-extras` adds the `git`
-extra; leave it out to work in the no-git configuration.
+- **`POETRY_DYNAMIC_VERSIONING_COMMANDS`** limits poetry-dynamic-versioning to the Poetry commands
+  that need the version from git. Without it, a failing `poetry do` task can leave `pyproject.toml`
+  rewritten ({doc}`releasing`). The container image and CI set it; outside them, set it in your
+  shell profile.
+- **`poetry install` first.** In a fresh clone, `poetry do` and `poetry dynamic-versioning` do not
+  exist yet: they come from the project's Poetry plugins (poethepoet and poetry-dynamic-versioning),
+  which the first `poetry install` installs into `.poetry/`. That first install still records the
+  placeholder version `0.0.0`; the second one records the version from git.
+- **Dependency groups.** `poetry install` installs the `dev` and `docs` groups.
+- **Commit hooks.** `pre-commit install` installs the hooks of `.pre-commit-config.yaml`, also the
+  commit-msg hook that checks each commit message with `cz check` (Conventional Commits).
 
 ## Coding agents
 

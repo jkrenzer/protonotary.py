@@ -1,14 +1,89 @@
 # Configuration reference
 
 This page lists every configuration setting chancellor reads, where it is read from, and its
-default.
+default. Settings live in the data file under `config/chancellor`:
+
+```yaml
+config:
+  chancellor:
+    wrap_width: 100
+```
+
+`chancellor schema config` prints the full schema of the configuration, with every setting, its
+default and its description, for the providers the project loads.
+
+(project-root)=
+
+## The project root
+
+Chancellor first finds the data file: the path given with `--data`, else the one in the environment
+variable `CHANCELLOR_DATA`, else the nearest `chancellor.yaml` from the current folder upwards. The
+project root is then the nearest folder, from the data file's folder upwards, that holds a
+`pyproject.toml` or a `.git`; when there is none, it is the data file's own folder. The nearest one
+wins, so a `pyproject.toml` above the repository does not take the root out of it.
+
+Every path in the configuration is relative to the project root, and so are the documents, the lock,
+the snapshot and the state tree. A `chancellor.yaml` in a subfolder of a repository therefore reads
+and writes relative to the repository root: with `kinds.decisions.folder` left at its default, a
+`records/chancellor.yaml` writes its documents to `arch/decisions/` at the repository root, not
+below `records/`, and its lock to `chancellor.lock` there. To keep a project in a subfolder, give
+that folder a `pyproject.toml` of its own, or set the folders, `lock` and `state` to paths below it.
+
+(project-code-runs)=
+
+## Opening a project runs its code
+
+Opening a project imports the Python code it names: local providers and their models, `data_model`,
+the kinds' `model` and `core_model`, and formatter, linter, loader and version-scheme types given as
+`path/to/file.py:Class` or `module:Class`. Installed providers are imported too. This happens for
+every command, also for those that only read, such as `hash`, `schema`, `explain` and `doctor`. Run
+chancellor only on projects whose code you trust, as you would run their tests.
+
+## Settings
+
+- `providers`: local providers, a list of `name` and `path` ({ref}`providers`). Default: none.
+- `include`: further data files or folders to merge into the data tree. Default: none.
+- `loaders`: configuration loaders, highest priority first (see below). Default:
+  `[builtin.data_file]`.
+- `data_model`: the project's own root model, `path/to/file.py:Class` or `module:Class`
+  ({ref}`root-model`). Default: none.
+- `kinds.<kind>`: per kind, its output folder, data file, templates and models ({ref}`kinds`).
+  Default: the provider's.
+- `wrap_width`: the width that rendered prose wraps at. Default: `100`.
+- `formatter`: shapes every rendered document ({ref}`formatter-and-linter`). Default:
+  `{type: builtin.mdformat}`.
+- `linter`: checks documents for `lint` and `render --lint`. Default: `{type: builtin.none}`.
+- `versioning.scheme`: the version scheme of the record set ({ref}`versions-and-absolute-ids`).
+  Default: `free`.
+- `versioning.absolute_id`: the format of an absolute record ID. Default: `{version}:{id}`.
+- `lock`: the lock file. Default: `chancellor.lock`.
+- `snapshot`: a file that each build writes the validated data to, as JSON. Default: none.
+- `state`: the state tree, for the write lock, journals and backups ({ref}`how-chancellor-writes`).
+  Default: `.chancellor`.
+
+`formatter` and `linter` take a mapping with `type` and the type's own settings, also when there are
+none: `formatter: {type: builtin.none}`, not `formatter: builtin.none`. `loaders` takes either form.
+
+The lock and the snapshot are files of their own. A `lock` or `snapshot` path that is the same file
+as any file chancellor reads while it loads the project and plans the build is a configuration error
+(exit 1) that names the setting. That covers the data files (the main one, an included one or a
+kind's, also one that does not exist yet), the files a configuration loader reads, local provider
+manifests, modules and templates, Python files named as `path/to/file.py:Class` (`data_model`, model
+overrides, formatter, linter, loader and version-scheme types), and the files that find the project
+root (`pyproject.toml`, `chancellor.yaml`, and `.git` where it is a file). A document path (one the
+records plan or one the lock lists) and the other of the two outputs are refused the same way. Paths
+are compared resolved and without regard to case, so a layout that collides only on a
+case-insensitive file system is refused too. Chancellor checks this while it plans, before it writes
+anything, also under `--check` and with `--set` values applied, and `doctor` reports it as a
+problem. A mistyped path therefore cannot overwrite your data.
 
 ## Where settings come from
 
 Settings below `config/chancellor` arrive from several sources; a higher one wins:
 
-1. `--set KEY=VALUE` on the command line, e.g. `chancellor --set wrap_width=80 build`. `KEY` is
-   dotted (`kinds.decisions.folder`); `VALUE` is plain YAML, without tags or anchors.
+1. `--set KEY=VALUE` on the command line, for every command, `doctor` included, e.g.
+   `chancellor --set wrap_width=80 build`. `KEY` is dotted (`kinds.decisions.folder`); `VALUE` is
+   plain YAML, without tags or anchors.
 2. The environment: `CHANCELLOR_WRAP_WIDTH=80`, nested keys joined with `__`.
 3. The config loaders listed in `config/chancellor/loaders`, the first one highest. The default,
    `builtin.data_file`, reads the data file. A provider or an import path (`path/to/file.py:Class`)
@@ -38,10 +113,13 @@ Because every digest refuses floats (`0.1.0:S0003`), a float anywhere below `con
 such as `timeout: 0.5`, is a configuration error (exit 1) that names the key; write a whole number,
 or a quoted string where the setting takes one.
 
+(where-record-data-lives)=
+
 ## Where record data lives
 
 Records live in the data file `chancellor.yaml`, in further files listed under
-`config/chancellor/include`, or, per kind, in a data file of its own:
+`config/chancellor/include`, or, per kind, in a data file of its own (`kinds.<kind>.data`, see
+{ref}`kinds`):
 
 ```yaml
 config:
@@ -60,6 +138,84 @@ and `doctor` lists the kind and its documents as notes. A misspelt path therefor
 documents; fix the path, or delete the documents yourself if the kind has no data any more. Moving
 records between these files changes no digest. A file shared by several kinds, with a key path to
 each kind's section, is planned for a later version.
+
+(kinds)=
+
+## Kinds
+
+A top-level section of the data tree named after a kind, such as `decisions`, holds that kind's
+records; sections no kind owns are ignored. A provider declares a kind;
+`config/chancellor/kinds/<kind>` sets it up for the project. Each setting is optional and falls back
+to the provider's:
+
+- `folder`: the output folder of the kind's documents, relative to the project root. Its parts and
+  the documents' file names must be portable; see "File names" in {doc}`templates`.
+- `data`: a file that holds the kind's section, `core` and `records` (see
+  {ref}`where-record-data-lives`).
+- `templates.records`, `templates.core_document`: the templates of a record's document and of the
+  kind's core document, as `<provider>/<file>` ({doc}`templates`).
+- `model`, `core_model`: subclasses of the provider's record and core models,
+  `path/to/file.py:Class` or `module:Class`.
+
+The built-in provider `builtin.jkrenzer` declares three kinds. Each has an alias for commands such
+as `render` and `schema`, and one for its core document:
+
+| Kind             | Default folder       | Aliases           |
+| ---------------- | -------------------- | ----------------- |
+| `decisions`      | `arch/decisions`     | `adr`, `adr-core` |
+| `requirements`   | `arch/requirements`  | `arr`, `arr-core` |
+| `specifications` | `arch/specification` | `asr`, `asr-core` |
+
+The templates are `builtin.jkrenzer/decision.md.j2` for a decision and
+`builtin.jkrenzer/decision-core.md.j2` for the decisions' core document, and likewise for the other
+two kinds. Note the singular default folder of `specifications`; set `kinds.specifications.folder`
+to change it.
+
+A model override must subclass the provider's model, so the kind's templates keep working. It is
+fingerprinted like all project code ({ref}`fingerprints`).
+
+(providers)=
+
+## Providers
+
+Providers contribute kinds, templates, models, formatters, linters, configuration loaders and
+version schemes. Chancellor loads them in this order:
+
+1. its own, `builtin` and `builtin.jkrenzer`;
+
+2. installed ones: distributions that register an entry point in the group `chancellor.providers`;
+
+3. local ones, listed under `config/chancellor/providers`:
+
+   ```yaml
+   config:
+     chancellor:
+       providers:
+         - name: local          # must match the manifest's name
+           path: templates      # folder of the provider, relative to the project root
+   ```
+
+A local provider's folder holds its manifest, `chancellor-provider.yaml`:
+
+```yaml
+_api:
+  version: 1.0.0
+  kind: chancellor_provider
+name: local
+version: 1.0.0                  # optional; without it, a degradation
+templates:
+  directory: my                 # its templates, relative to the provider's folder
+```
+
+The manifest can also declare `kinds`, and `formatters`, `linters`, `config_loaders` and
+`version_schemes` as `name: module:Class`. A kind declared with `fields` instead of a `model` can
+set `id_pattern`, the shape of its record IDs; references of that shape that name no record are then
+dangling ({doc}`templates`); `chancellor schema provider` prints its schema. Contributions are
+addressed as `<provider>/<name>`, such as `local/decision.md.j2`. `chancellor providers` lists the
+loaded providers with their origin and fingerprint. Overriding a built-in template with a local
+provider is shown in {doc}`templates`.
+
+(versions-and-absolute-ids)=
 
 ## Versions and absolute IDs
 
@@ -98,6 +254,10 @@ show the current record of that ID.
 Templates see the record-set version as `meta.version` and each record's absolute ID as
 `absolute_id`. A change of the version or of the format rebuilds every document.
 
+The format must contain the fields `{version}` and `{id}` once each, as plain fields without a
+conversion (`!r`) or a format spec (`:>10`), with a separator of at least one character between
+them. Any other format is a configuration error (exit 1).
+
 (formatter-and-linter)=
 
 ## Formatter and linter
@@ -105,7 +265,9 @@ Templates see the record-set version as `meta.version` and each record's absolut
 `config/chancellor/formatter` shapes every rendered document: `builtin.mdformat` (the default, at
 `wrap_width`), `builtin.none`, or a provider's type. `config/chancellor/linter` checks documents for
 `lint` and `render --lint`. A linter only reports findings; it never changes a file. A tool that can
-also repair is configured as a formatter for that.
+also repair is configured as a formatter for that. The linter's settings are checked whenever a
+project loads, by every command and `doctor` too: an unknown type or a misspelt key is a
+configuration error (exit 1), even for commands that do not lint.
 
 The default linter `builtin.none` makes `lint` fail with "No linter set". `builtin.shell` runs a
 command of the project:
@@ -143,6 +305,8 @@ chancellor -v build --check
 The log names every section, the provider of its kind or that it was ignored, and the files it came
 from, followed by the configuration sources in the order they apply. `chancellor doctor` also lists
 ignored sections.
+
+(root-model)=
 
 ## Supplying a root model
 
@@ -199,6 +363,8 @@ file sets wins over the class defaults, and the environment (`CHANCELLOR_*`) win
 record section's models must be subclasses of the kind's built-in models, so the kind's templates
 keep working.
 
+(fingerprints)=
+
 ## How chancellor fingerprints code
 
 Every piece of code a build uses is fingerprinted, so that changing it rebuilds the documents:
@@ -239,7 +405,9 @@ stale.
 ## How chancellor writes
 
 Every file chancellor writes into the project, documents, the snapshot and the lock, goes through
-one write pipeline (`0.1.0:S0012`). A `build` that changes anything applies its changes as one
+one write pipeline (`0.1.0:S0012`). Chancellor writes LF line endings. A document that differs from
+what the lock recorded only in its line endings, such as one that a git checkout converted to CRLF,
+counts as unchanged and is not rewritten. A `build` that changes anything applies its changes as one
 transaction:
 
 1. It takes the write lock, `write.lock` in the state tree, holding the process ID, host, command,

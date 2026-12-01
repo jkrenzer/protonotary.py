@@ -1,21 +1,14 @@
 # MCP server
 
-Chancellor provides an MCP server named `chancellor-records`, so that an AI agent can read and
-maintain records alongside you. This page covers starting the server, registering it with an MCP
-client, and the authority flags that control what the agent may change.
-
 ```{note}
-Documented with the source migration. The server is not part of the current release.
+Planned for `0.1.0a2`. This release, `0.1.0a1`, has no MCP server; use the command line.
 ```
 
-## Registering the server
+Chancellor will provide an MCP server named `chancellor-records`, built on
+[FastMCP](https://gofastmcp.com/), so that an AI agent can read and maintain records alongside you.
+It will be started with `chancellor serve`. The agent's authority is tiered: by default it proposes
+changes, which you apply; writing records directly and running external processes, such as the
+linter, need higher tiers that you grant.
 
-```{note}
-Documented with the source migration.
-```
-
-## Authority flags
-
-```{note}
-Documented with the source migration.
-```
+This page will cover starting the server, registering it with an MCP client, and the authority
+tiers, once the server exists.

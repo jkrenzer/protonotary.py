@@ -4,19 +4,34 @@
 poetry do test
 ```
 
-The tests live in `tests/` and run with pytest.
+The tests live in `tests/` and run with pytest. CI runs them on every supported Python version, 3.11
+to 3.14, against the editable install, and once more against the built wheel, installed as a user
+would get it.
 
-## Both configurations
+## Golden files
 
-Chancellor must work with and without the `git` extra, so the tests run in both configurations. CI
-runs every supported Python version twice, once with `--all-extras` and once without extras. To
-reproduce the no-git configuration locally, install without extras:
+`tests/fixtures/sample/` is a sample project and `tests/golden/sample/` the documents chancellor
+renders from it, byte for byte. `test_rendering.py::test_golden` renders the fixtures and compares.
+A change that alters the output on purpose, such as a template change or an upgrade of a library
+that shapes the output, rewrites the golden files:
 
 ```bash
-poetry install
-poetry do test
+poetry do golden
 ```
 
-```{note}
-The test suite for the renderer, including its fixtures, is documented with the source migration.
+Review the diff of `tests/golden/` and commit it with the change. A changed output is a change for
+the users' documents too, so pair it with a version bump (`0.1.0:R0016`).
+
+## Documentation and records
+
+CI also builds this documentation without warnings and checks chancellor's own records in `arch/` on
+every pull request. Run the same locally:
+
+```bash
+poetry do docs
+poetry run chancellor build --check --strict
+poetry run chancellor doctor
 ```
+
+The records' lock includes the Python version, so the check uses Python 3.14, as the dev container
+does. Rebuild `arch/` after changing code in `src/` ({doc}`design-records`).

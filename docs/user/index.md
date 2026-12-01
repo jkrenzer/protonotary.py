@@ -1,7 +1,7 @@
 # User documentation
 
-These pages explain how to install chancellor, configure it for a repository, and use it from the
-command line or through its MCP server.
+These pages explain how to install chancellor, start a project, configure it, and use it from the
+command line. The MCP server is planned for `0.1.0a2`.
 
 ```{toctree}
 ---

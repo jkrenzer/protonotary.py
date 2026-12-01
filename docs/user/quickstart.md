@@ -1,8 +1,112 @@
 # Quickstart
 
-This page walks through setting up records in a repository and rendering them for the first time.
+This page sets up records in a repository and renders them for the first time. It assumes chancellor
+is installed ({doc}`installation`).
 
-```{note}
-Documented with the source migration. The command-line interface does not yet provide the
-subcommands this walkthrough needs.
+## Where the project lives
+
+Chancellor works on a project: a data file, `chancellor.yaml`, and the documents it renders. The
+project root is the nearest folder, from the data file upwards, that holds a `pyproject.toml` or a
+`.git`; usually that is the repository root. Put `chancellor.yaml` there. Every path chancellor
+reads or writes is relative to the root and stays inside it ({ref}`project-root`).
+
+Chancellor runs the Python code the project names, such as local providers and models, whenever it
+opens the project, also for commands that only read ({ref}`project-code-runs`).
+
+## The first records
+
+Create `chancellor.yaml` with the decisions' core document, which introduces the kind and indexes
+its records, and one decision record:
+
+```yaml
+_api:
+  chancellor:
+    version: "2.0.0"
+    kind: project_records
+decisions:
+  core:
+    id: D0000
+    title: Decision records
+    short_title: Decisions
+    description: How this project records its decisions.
+    author: Jane Doe
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-11-28
+        description: First version.
+    introduction: Each decision record states one decision, its context and its consequences.
+    rule_sets:
+      - scope: All decisions
+        rules:
+          - Record a decision before you implement it.
+  records:
+    - id: D0001
+      title: Keep the records as data
+      short_title: Records as data
+      description: The records live in chancellor.yaml and are rendered into Markdown.
+      author: Jane Doe
+      state: accepted
+      revisions:
+        - version: 1.0.0
+          date: 2026-11-28
+          description: First version.
+      context: Hand-written decision documents drift apart in form and in content.
+      decision:
+        - Keep every decision as data in chancellor.yaml and render it with chancellor.
+      consequences:
+        - The documents in arch/decisions are generated; edit the data, not the documents.
 ```
+
+`_api` names the format of the data file. Each further top-level section is a record kind:
+`decisions`, `requirements` and `specifications` come with chancellor. The fields above are the
+required ones; `chancellor schema decisions` prints the schema of a decision record with every field
+and its description, and `chancellor schema adr-core` the one of the core document.
+
+## Rendering
+
+```console
+$ chancellor build
+new  arch/decisions/D0000-decisions.md
+new  arch/decisions/D0001-records-as-data.md
+updated  chancellor.lock
+```
+
+The build writes one document per record into the kind's folder, `arch/decisions`, and records in
+`chancellor.lock` what each document was rendered from. It also creates `.chancellor/`, its state
+tree for write journals and backups, which ignores itself in git. Commit `chancellor.yaml`, the
+documents and the lock.
+
+`chancellor build --check` compares the documents with the data without writing; exit code 0 means
+they match. `chancellor doctor` checks the project as a whole; a record that no other record
+references is a note, not a problem.
+
+## Changing a record
+
+Edit the data, never the documents: the next build overwrites them. After changing D0001's
+`context`, the check reports what is out of date and exits with 3:
+
+```console
+$ chancellor build --check
+unchanged  arch/decisions/D0000-decisions.md
+changed  arch/decisions/D0001-records-as-data.md
+stale  chancellor.lock
+$ chancellor explain D0001
+arch/decisions/D0001-records-as-data.md (decisions, records)
+  sources: chancellor.yaml
+  data: the record's own data changed
+$ chancellor build
+```
+
+The build renders only the documents whose inputs changed. A new record under `records` gets its own
+document, and the core document lists it.
+
+## Next steps
+
+- Add requirements and specifications as `requirements` and `specifications` sections, each with a
+  `core` and `records`; `chancellor schema arr` and `chancellor schema asr` show their fields.
+- Keep a kind's data in a file of its own, change its output folder or its templates:
+  {doc}`configuration`.
+- Change how documents look: {doc}`templates`.
+- Check documents with a linter of your choice: {ref}`formatter-and-linter`.
+- Every command and exit code: {doc}`cli`.

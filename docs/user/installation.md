@@ -1,21 +1,41 @@
 # Installation
 
-This page covers installing chancellor and choosing between the configurations with and without git
-support.
+This page covers installing chancellor and the version numbers it reports.
 
 ## Requirements
 
-Chancellor requires Python 3.11 or later.
+Chancellor requires Python 3.11 or later. It needs no git: it never calls git and runs the same in
+any folder.
 
 ## Installing the package
 
+Installation from PyPI is planned. Until then, install chancellor from a release's files or from the
+repository.
+
+From the wheel attached to a [GitHub Release](https://github.com/jkrenzer/chancellor.py/releases),
+for `0.1.0a1`:
+
 ```bash
-pip install chancellor
+release=https://github.com/jkrenzer/chancellor.py/releases/download/v0.1.0a1
+pip install "$release/chancellor-0.1.0a1-py3-none-any.whl"
 ```
 
-```{note}
-The package is not yet published on PyPI. The first release follows the source migration.
+From the repository, at a release tag; pip builds the package and needs git for this:
+
+```bash
+pip install "git+https://github.com/jkrenzer/chancellor.py.git@v0.1.0a1"
 ```
+
+To keep the `chancellor` command apart from your projects' environments, use
+[pipx](https://pipx.pypa.io/) with the same argument: `pipx install <wheel URL or git+URL>`.
+
+Check the installation:
+
+```bash
+chancellor --version
+```
+
+To work on chancellor itself, see the developer page {doc}`../developer/setup`.
 
 ## Version numbers
 
@@ -25,20 +45,5 @@ such as a record set's version, use [SemVer](https://semver.org/), e.g. `0.1.0-a
 the same release; the developer notes on {ref}`version spelling <version-spelling>` give the full
 mapping.
 
-## The `git` extra
-
-Chancellor runs without git. Git support is optional and installed through the `git` extra, which
-adds [dulwich](https://www.dulwich.io/), a pure-Python git implementation:
-
-```bash
-pip install 'chancellor[git]'
-```
-
-Without the extra, chancellor runs in its no-git configuration. This is a supported, tested
-configuration, not a degraded mode: chancellor never uses git to resolve paths. Git is consulted
-only to answer two questions about a file, whether it is tracked and whether it is ignored.
-
-```{note}
-What chancellor reports in place of these answers when git is unavailable is documented with the
-source migration.
-```
+A build from a commit between two releases has a development version such as
+`0.1.0a2.dev3+g9f2c1ab`: three commits after `0.1.0a1`, at commit `9f2c1ab`.
