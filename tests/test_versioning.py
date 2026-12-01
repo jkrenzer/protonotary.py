@@ -87,6 +87,12 @@ def test_absolute_id_forms() -> None:
     [
         ({"absolute_id": "{version}"}, "must contain the field {id}"),
         ({"absolute_id": "{v}:{id}"}, "unknown field v"),
+        ({"absolute_id": "{version}:{id}:{id}"}, r"must contain the field \{id\} once"),
+        ({"absolute_id": "{id}"}, r"must contain the field \{version\}"),
+        ({"absolute_id": "{version!r}:{id}"}, "without a conversion or format spec"),
+        ({"absolute_id": "{version:>10}:{id}"}, "without a conversion or format spec"),
+        ({"absolute_id": "{version}{id}"}, "put a separator between"),
+        ({"absolute_id": "{version}:{id"}, "not a valid format"),
         (
             {"scheme": "calver"},
             "Unknown version scheme type calver; available: builtin.free",

@@ -4,9 +4,10 @@ Problems make `doctor` exit 1; notes are informational.
 """
 
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import get_args
+from typing import Any, get_args
 
 from pydantic import BaseModel
 
@@ -37,8 +38,13 @@ class Report:
     notes: list[str] = field(default_factory=list)
 
 
-def diagnose(data_file: Path | None, keys: ModuleKeys | None = None) -> Report:
-    """Run every check; load errors become problems instead of exceptions."""
+def diagnose(
+    data_file: Path | None,
+    keys: ModuleKeys | None = None,
+    overrides: Mapping[str, Any] | None = None,
+) -> Report:
+    """Run every check; load errors become problems instead of exceptions. `overrides` are
+    the run's `--set` values, applied as for every other command."""
     keys = keys or ModuleKeys()
     report = Report()
     found = find_data_file(data_file)
@@ -52,7 +58,7 @@ def diagnose(data_file: Path | None, keys: ModuleKeys | None = None) -> Report:
     if report.problems:
         return report
     try:
-        project = Project.load(found, keys=keys)
+        project = Project.load(found, keys=keys, overrides=overrides)
     except InputError as exc:
         report.input_problems.append(str(exc))
         return report
@@ -233,7 +239,7 @@ def _check_width(project: Project, report: Report) -> None:
         return
     try:
         node = tomllib.loads(pyproject.read_text("utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, ValueError) as exc:  # TOMLDecodeError, UnicodeDecodeError
         report.notes.append(f"pyproject.toml not readable: {exc}")
         return
     for key in PYMARKDOWN_WIDTH:
@@ -248,7 +254,11 @@ def _check_width(project: Project, report: Report) -> None:
 
 
 def _check_outputs(project: Project, report: Report) -> None:
-    built = plan(project)
+    try:
+        built = plan(project)
+    except ConfigError as exc:  # e.g. a lock path that is also a data file
+        report.problems.append(str(exc))
+        return
     planned = {d.rel for d in built.documents}
     lock = read_lock(built.lock_path)
     stale = read_lock_paths(built.lock_path) if lock is None else set()

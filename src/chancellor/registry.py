@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from importlib.resources.abc import Traversable
 from typing import Any, Literal
 
-from jinja2 import Environment, TemplateNotFound
+from jinja2 import Environment, TemplateError, TemplateNotFound
 from pydantic import BaseModel, Field, create_model
 
 from .api import (
@@ -212,7 +212,17 @@ class Registry:
 
     def template_closure(self, name: str) -> tuple[dict[str, str], bool]:
         if name not in self._closures:
-            self._closures[name] = template_closure(self.environment, name)
+            try:
+                self._closures[name] = template_closure(self.environment, name)
+            except TemplateNotFound as exc:
+                missing = (
+                    "not found"
+                    if exc.name == name
+                    else f"it uses {exc.name}, which does not exist"
+                )
+                raise ConfigError(f"template {name}: {missing}") from exc
+            except TemplateError as exc:
+                raise ConfigError(f"template {name}: {exc}") from exc
         return self._closures[name]
 
     def provider_templates(self, name: str) -> dict[str, str]:
@@ -379,7 +389,9 @@ def _kind_spec(provider: Provider, kind_name: str, decl: Any) -> KindSpec:
             raise ConfigError(
                 f"{where}: base {decl.base} is not a chancellor.api.Model subclass"
             )
-        model = declarative_model(kind_name, decl.fields, base, where)
+        model = declarative_model(
+            kind_name, decl.fields, base, where, id_pattern=decl.id_pattern
+        )
     _check_reserved(model, where)
     core_model = None
     if decl.core_model is not None:

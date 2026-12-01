@@ -166,3 +166,97 @@ def test_override_keeps_data_hash_of_shared_fields_meaningful(
     )
     second = Project.load().records["D0001"][1]
     assert data_hash(first) != data_hash(second)
+
+
+HOOKS = """
+from chancellor.api import RecordIndex
+from chancellor.builtin.jkrenzer.models import Decision
+
+
+class Hooked(Decision):
+    @classmethod
+    def model_load(cls, raw, *, origin=None):
+        raw = dict(raw)
+        if "summary" in raw:
+            raw["description"] = raw.pop("summary")
+        return raw
+
+    def model_canonicalize(self):
+        data = super().model_canonicalize()
+        data.pop("tags", None)
+        return data
+
+    def model_index(self):
+        index = super().model_index()
+        return RecordIndex(id=index.id, refs=tuple(r for r in index.refs if r != "R9999"))
+
+    def model_save(self):
+        data = super().model_save()
+        data["description"] = data["description"].upper()
+        return data
+"""
+
+
+def hooked(project_dir: Path) -> None:
+    """D0001 written in another input shape (`summary`), with a reference the index hides."""
+    path = project_dir / "arch" / "models" / "records.py"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(textwrap.dedent(HOOKS), "utf-8")
+
+    def change(data: dict) -> None:
+        data["config"]["chancellor"]["kinds"] = {
+            "decisions": {"model": "arch/models/records.py:Hooked"}
+        }
+        d0001 = record(data, "decisions", "D0001")
+        d0001["summary"] = d0001.pop("description")
+
+    edit(project_dir / "chancellor.yaml", change)
+
+
+def test_model_load_and_canonicalize_overrides_are_honoured(project_dir: Path) -> None:
+    """`model_load` reads another input shape; `model_canonicalize` decides what the data
+    hash covers (0.1.0:R0019): here the tags are left out of it."""
+    hooked(project_dir)
+    project = Project.load()
+    decision = project.records["D0001"][1]
+    assert decision.description.startswith("The sample data is kept in YAML")
+    before = data_hash(decision)
+    assert "description: The sample data is kept in YAML" in document(project, "D0001")
+    edit(
+        project_dir / "chancellor.yaml",
+        lambda d: record(d, "decisions", "D0001").update(tags=["other"]),
+    )
+    assert data_hash(Project.load().records["D0001"][1]) == before
+
+
+def test_model_index_override_decides_what_is_checked(project_dir: Path) -> None:
+    hooked(project_dir)
+    edit(
+        project_dir / "chancellor.yaml",
+        lambda d: record(d, "decisions", "D0001")["addresses"].append("R9999"),
+    )
+    project = Project.load()  # R9999 is hidden from the index, so it is not dangling
+    assert project.resolved_refs(project.records["D0001"][1]) == ["R0001"]
+
+    def plain(data: dict) -> None:
+        data["config"]["chancellor"].pop("kinds")
+        d0001 = record(data, "decisions", "D0001")
+        d0001["description"] = d0001.pop("summary")
+
+    edit(project_dir / "chancellor.yaml", plain)
+    with pytest.raises(InputError, match="reference R9999 names no record"):
+        Project.load()
+
+
+def test_model_save_override_shapes_the_saved_data(project_dir: Path) -> None:
+    """No a1 command writes data back yet; the hook's contract: the saved data loads again
+    into an equal record, and an override shapes what is saved."""
+    hooked(project_dir)
+    decision = Project.load().records["D0001"][1]
+    saved = decision.model_save()
+    assert saved["description"].startswith("THE SAMPLE DATA")
+    assert "data_hash" not in saved and "version" not in saved
+    reloaded = type(decision).model_validate(
+        type(decision).model_load({**saved, "description": decision.description})
+    )
+    assert reloaded == decision

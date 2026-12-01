@@ -382,6 +382,28 @@ def _config_errors(
     return "\n".join(lines)
 
 
+def type_argument_errors(
+    exc: ValidationError,
+    model: type[BaseModel],
+    what: str,
+    site: str,
+    providers: Sequence[str],
+) -> str:
+    """The message for arguments a formatter or linter type refuses, located at `site`
+    (`config.chancellor.linter`), with the nearest valid key for an unknown one."""
+    lines = [f"Invalid arguments for {what}:"]
+    for error in exc.errors():
+        line = f"- {location_text(error['loc'], site)}: {error['msg']}"
+        if error["type"] == "extra_forbidden":
+            valid = _keys_at(model, error["loc"][:-1])
+            near = difflib.get_close_matches(str(error["loc"][-1]), valid, n=3)
+            if near:
+                line += f"; did you mean {', '.join(near)}?"
+            line += f" (providers loaded: {', '.join(providers)})"
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def _keys_at(model: type[BaseModel], loc: tuple[int | str, ...]) -> list[str]:
     current: Any = model
     for part in loc:

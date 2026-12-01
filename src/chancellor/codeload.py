@@ -33,6 +33,7 @@ from .api import Degradation
 from .canonical import digest, digest_of
 from .errors import ConfigError
 from .paths import confine, relative
+from .reads import note_read
 
 
 def distribution_info(name: str) -> tuple[str | None, bool]:
@@ -76,6 +77,7 @@ def release_version(text: str) -> str:
 
 def load_file_module(path: Path, namespace: str) -> tuple[ModuleType, bytes]:
     """Load a Python file as a module named after `namespace` and its source digest."""
+    note_read(path)
     source = path.read_bytes()
     tag = hashlib.sha256(source).hexdigest()[:16]
     qualified = f"{namespace}.m{tag}"
@@ -136,6 +138,11 @@ def load_object(root: Path, reference: str, setting: str) -> CodeObject:
             module = importlib.import_module(module_part)
         except ImportError as exc:
             raise ConfigError(f"{setting}: cannot import {module_part}: {exc}") from exc
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            # The module's own code failed while importing, as `load_file_module` reports it.
+            raise ConfigError(
+                f"{setting}: {module_part} failed to load: {type(exc).__name__}: {exc}"
+            ) from exc
         dists = packages_distributions().get(module_part.partition(".")[0], [])
         origin, label = (dists[0] if dists else module_part), module_part
     try:
@@ -210,6 +217,7 @@ def tree_digest(root: Traversable) -> SourceDigest:
             elif not child.name.endswith(DERIVED_SUFFIXES):
                 if child.name.endswith(EXTENSION_SUFFIXES):
                     gaps.append(f"compiled extension {prefix}{child.name}")
+                note_read(child)
                 try:
                     entries[prefix + child.name] = digest(child.read_bytes())
                 except OSError as exc:
@@ -314,6 +322,7 @@ class _Closure:
             self._degrade(key, f"module {name} has no source file")
             return
         self._seen.add(name)
+        note_read(path)
         source = Path(path).read_bytes()
         self.modules[key] = digest(source)
         package = module.__package__ if not name.startswith("_chancellor_") else None
@@ -409,6 +418,7 @@ class _Closure:
         origin = spec.origin
         if not origin or not origin.endswith(".py") or not Path(origin).is_file():
             return  # namespace package or extension module: nothing to read
+        note_read(origin)
         source = Path(origin).read_bytes()
         self.modules[name] = digest(source)
         package = (

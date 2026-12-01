@@ -10,9 +10,9 @@ from chancellor import providers
 from chancellor.builtin.jkrenzer import models
 from chancellor.codeload import SourceDigest
 from chancellor.errors import EXIT_CODE_MEANINGS, ExitCode
-from chancellor.yamlio import dump
+from chancellor.yamlio import dump, load
 
-from .conftest import edit, record
+from .conftest import SAMPLE, edit, record
 from .test_models import INPUTS
 from .test_providers import add_provider
 
@@ -151,6 +151,19 @@ def test_render_from_stdin_without_project(
     assert code == 0
     assert out.startswith("---\ntitle: Full Title\nid: D0001\n")
     assert "## Alternatives Considered" in out and "No alternative evaluation" in out
+
+
+def test_core_without_records_renders_none(
+    cli, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Parity row "Core records": a core document whose kind has no records says "None."."""
+    monkeypatch.chdir(tmp_path)
+    sample = load(SAMPLE / "chancellor.yaml")
+    code, out, err = cli(
+        "render", "adr-core", "-", stdin=dump(sample["decisions"]["core"])
+    )
+    assert code == 0, err
+    assert out.rstrip("\n").endswith("## Decisions\n\nNone.")
 
 
 def test_render_invalid_input_exits_2(

@@ -7,7 +7,8 @@ from typing import Any
 from ruamel.yaml import YAML, YAMLError
 from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
-from .errors import ConfigError, InputError
+from .errors import ConfigError, InputError, not_utf8
+from .reads import note_read
 
 
 def _safe(typ: str = "safe") -> YAML:
@@ -51,10 +52,14 @@ def parse_plain_value(text: str, where: str) -> Any:
 
 def load(path: Path, *, error: type[ConfigError | InputError] = InputError) -> Any:
     """Parse a YAML file."""
+    note_read(path)
     try:
         text = path.read_text("utf-8")
     except OSError as exc:
         raise error(f"{path}: {exc.strerror or exc}") from exc
+    except UnicodeDecodeError as exc:
+        # A file that is not text is a configuration fault, not invalid record data (0.1.0:D0010).
+        raise ConfigError(not_utf8(path, exc)) from exc
     return parse(text, str(path), error=error)
 
 

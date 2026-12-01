@@ -90,6 +90,14 @@ record; a warning).
   same output.
 - `-q`, `--quiet`: list only documents that change.
 
+Before anything is written, also under `--check`, the build refuses with exit 1 a lock or snapshot
+path that is also a file the load reads (a data or config file, a local provider's manifest, module
+or template, a Python file named as `path/to/file.py:Class`), a document path (planned, or listed in
+the lock), or the other of the two. It refuses a document path that does not work on every platform
+the same way (see {doc}`templates`, "File names"). A document whose bytes differ from the lock only
+in CRLF line endings, as a checkout with `core.autocrlf` leaves them, counts as unchanged and keeps
+its line endings.
+
 The changes are applied as one journalled transaction (see
 {ref}`how chancellor writes <how-chancellor-writes>`). Another writer holding the write lock, or an
 interrupted earlier write, blocks the build with exit 7 before anything is written; an interrupted
@@ -156,7 +164,8 @@ moved part.
 Check the project: an interrupted write or a write lock left behind, declared providers missing on
 disk, links that only one side records, records nothing references, fields without description, a
 wrap width that differs from the Markdown lint, orphans and stale documents, kinds whose data file
-does not exist, and degradations. A write lock whose process still runs on this host is a note.
+does not exist, and degradations. A write lock whose process still runs on this host is a note. Like
+every command, `doctor` applies `--set`.
 
 **stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
 problems, which set the exit code.
@@ -176,3 +185,11 @@ problems, which set the exit code.
 
 Each command's `--help` lists the codes it can return. `doctor` exits 1 for problems that need
 action and 2 for problems in the record data.
+
+Faults on the user's side are configuration errors (1), never internal errors (6), and come with a
+short message naming the file or template, without a traceback: a data file, `render` or `lint`
+INPUT or template that is not UTF-8 text; Python code named by `module:Class` or
+`path/to/file.py:Class` that fails while it is imported; a template that fails while rendering (see
+{doc}`templates`); linter or formatter arguments its type refuses, checked by every command that
+loads the project. A lock that is not UTF-8 is not an error: it is ignored and rewritten, like any
+lock that cannot be read. Exit 6 is left for chancellor's own faults and I/O failures while writing.

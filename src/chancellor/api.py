@@ -15,6 +15,7 @@ Extension points, one base class each:
 A consumer may also supply its own root model; its contract is the `RootModel` protocol.
 """
 
+import re
 import string
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
@@ -214,6 +215,48 @@ def collect_ref_links(instance: BaseModel, prefix: str = "") -> list[RefLink]:
         else:
             links.extend(_annotation_links(value, info.annotation, prefix + name))
     return links
+
+
+def ref_field_paths(model: type[BaseModel], prefix: str = "") -> list[str]:
+    """Every field path of `model` that can hold references, as `collect_ref_links` names
+    them (`field`, `nested.field`), whether or not an instance holds any."""
+    return _model_ref_paths(model, prefix, frozenset())
+
+
+def _model_ref_paths(
+    model: type[BaseModel], prefix: str, seen: frozenset[type]
+) -> list[str]:
+    if model in seen:
+        return []  # a recursive model: its paths are already listed
+    paths: list[str] = []
+    for name, info in model.model_fields.items():
+        if any(isinstance(item, RecordRef) for item in info.metadata):
+            paths.append(prefix + name)
+        else:
+            paths += _annotation_ref_paths(
+                info.annotation, prefix + name, seen | {model}
+            )
+    return list(dict.fromkeys(paths))
+
+
+def _annotation_ref_paths(
+    annotation: Any, path: str, seen: frozenset[type]
+) -> list[str]:
+    origin = get_origin(annotation)
+    if origin is Annotated:
+        base, *metadata = get_args(annotation)
+        if any(isinstance(item, RecordRef) for item in metadata):
+            return [path]
+        return _annotation_ref_paths(base, path, seen)
+    if origin in (Union, UnionType, list, tuple, set, frozenset):
+        return [
+            found
+            for option in get_args(annotation)
+            for found in _annotation_ref_paths(option, path, seen)
+        ]
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return _model_ref_paths(annotation, f"{path}.", seen)
+    return []
 
 
 def collect_refs(instance: BaseModel) -> list[str]:
@@ -431,18 +474,31 @@ class VersioningConfig(_Tree):
     @field_validator("absolute_id")
     @classmethod
     def _format_fields(cls, value: str) -> str:
-        fields = {
-            name
-            for _, name, _, _ in string.Formatter().parse(value)
-            if name is not None
-        }
-        if "id" not in fields:
-            raise ValueError("must contain the field {id}")
-        unknown = sorted(fields - {"id", "version"})
+        """`{version}` and `{id}` once each, as plain fields (no conversion, no format
+        spec), with text between them, so an absolute ID can be split again."""
+        try:
+            parsed = list(string.Formatter().parse(value))
+        except ValueError as exc:
+            raise ValueError(f"not a valid format: {exc}") from exc
+        fields = [name for _, name, _, _ in parsed if name is not None]
+        unknown = sorted(set(fields) - {"id", "version"})
         if unknown:
-            raise ValueError(
-                f"unknown field {', '.join(unknown)}; use {{version}} and {{id}}"
-            )
+            shown = ", ".join(name or "{}" for name in unknown)
+            raise ValueError(f"unknown field {shown}; use {{version}} and {{id}}")
+        for name in ("id", "version"):
+            if name not in fields:
+                raise ValueError(f"must contain the field {{{name}}}")
+            if fields.count(name) > 1:
+                raise ValueError(f"must contain the field {{{name}}} once")
+        for literal, name, spec, conversion in parsed:
+            if name is not None and (spec or conversion):
+                raise ValueError(
+                    f"write the field {{{name}}} plainly, without a conversion or format spec"
+                )
+            if name == fields[1] and not literal:
+                raise ValueError(
+                    "put a separator between {version} and {id}, e.g. {version}:{id}"
+                )
         return value
 
 
@@ -738,10 +794,30 @@ class KindDecl(_Strict):
         default=None,
         description="Base model of declarative fields as `module:Class`; default `Model`.",
     )
+    id_pattern: str | None = Field(
+        default=None,
+        examples=["I[0-9]{4}"],
+        description=(
+            "Regular expression every record ID of a declarative kind must match as a whole. "
+            "With it, a reference value of that shape that names no record fails the build "
+            "as dangling; without it, only values naming an existing record of the kind are "
+            "taken as references to it. A `model` declares the pattern on its `id` field."
+        ),
+    )
     aliases: dict[str, Literal["records", "core_document"]] = Field(
         default_factory=dict,
         description="Extra names for the kind's documents, e.g. `adr: records`.",
     )
+
+    @field_validator("id_pattern")
+    @classmethod
+    def _compiles(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                re.compile(value)
+            except re.error as exc:
+                raise ValueError(f"not a regular expression: {exc}") from exc
+        return value
 
     @model_validator(mode="after")
     def _one_model_source(self) -> "KindDecl":
@@ -750,6 +826,11 @@ class KindDecl(_Strict):
             raise ValueError("give exactly one of model, fields or schema")
         if self.base and self.fields is None:
             raise ValueError("base applies to declarative fields only")
+        if self.id_pattern is not None and self.fields is None:
+            raise ValueError(
+                "id_pattern applies to declarative fields only; a model declares the "
+                "pattern on its id field"
+            )
         if (self.core_model is None) != (self.templates.core_document is None):
             raise ValueError("core_model and templates.core_document go together")
         return self
@@ -1005,5 +1086,6 @@ __all__ = [
     "TemplatesDecl",
     "collect_ref_links",
     "collect_refs",
+    "ref_field_paths",
     "marked_fields",
 ]

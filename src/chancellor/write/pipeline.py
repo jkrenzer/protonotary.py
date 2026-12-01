@@ -81,15 +81,26 @@ class Operation:
 
 @dataclass
 class ChangeSet:
-    """The ordered operations of one write; they are applied in the order added."""
+    """The ordered operations of one write; they are applied in the order added. One path
+    takes one operation: a second is a planning error, refused before anything is written,
+    since its backup and roll-back would see the first operation's result as the file's
+    original."""
 
     operations: list[Operation] = field(default_factory=list)
+    _targets: set[Path] = field(default_factory=set, repr=False)
 
     def write(self, path: Path, data: bytes, base: str | None) -> None:
-        self.operations.append(Operation("write", path, base, data))
+        self._add(Operation("write", path, base, data))
 
     def delete(self, path: Path, base: str | None) -> None:
-        self.operations.append(Operation("delete", path, base))
+        self._add(Operation("delete", path, base))
+
+    def _add(self, operation: Operation) -> None:
+        target = operation.path.resolve()
+        if target in self._targets:
+            raise ValueError(f"two operations on {operation.path} in one change set")
+        self._targets.add(target)
+        self.operations.append(operation)
 
     def __iter__(self) -> Iterator[Operation]:
         return iter(self.operations)

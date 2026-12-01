@@ -56,3 +56,33 @@ def test_only_write_package_writes_files() -> None:
         hit.split(":")[0] for hit in writers if not hit.startswith("write/store.py:")
     ]
     assert set(outside_store) == {"write/__init__.py"}, outside_store  # lint_copy only
+
+
+def test_no_path_into_another_repository() -> None:
+    """0.1.0:R0003.4: what chancellor ships (every schema it prints, its templates) names no
+    path outside the project: no parent hop, no absolute path, no other repository."""
+    # pylint: disable=import-outside-toplevel
+    from chancellor.api import ProviderManifest
+    from chancellor.config import config_model
+    from chancellor.lock import Lock
+    from chancellor.providers import builtin_providers
+    from chancellor.registry import Registry
+
+    registry = Registry.build(builtin_providers())
+    schemas = [
+        config_model(registry).model_json_schema(),
+        registry.root_model().model_json_schema(),
+        ProviderManifest.model_json_schema(by_alias=True),
+        Lock.model_json_schema(by_alias=True),
+    ]
+    for spec in registry.kinds.values():
+        schemas.append(spec.model.model_json_schema())
+        if spec.core_model is not None:
+            schemas.append(spec.core_model.model_json_schema())
+    texts = [repr(schema) for schema in schemas]
+    for provider in registry.template_providers:
+        texts += registry.provider_templates(provider).values()
+    outside = re.compile(
+        r"\.\./|(?<![\w.])/(home|workspaces|usr|tmp)/|[A-Za-z]:\\|reagan", re.IGNORECASE
+    )
+    assert not [m.group(0) for text in texts for m in outside.finditer(text)]

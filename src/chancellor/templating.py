@@ -24,7 +24,9 @@ from jinja2 import (
     meta,
 )
 
+from .errors import ConfigError, not_utf8
 from .paths import confine
+from .reads import note_read
 
 
 class TraversableLoader(BaseLoader):
@@ -52,8 +54,12 @@ class TraversableLoader(BaseLoader):
                 )
             if not node.is_file():
                 raise TemplateNotFound(template)
+            note_read(node)
             # Sources are read once per load; a build sees one consistent set.
-            self._sources[template] = node.read_text("utf-8")
+            try:
+                self._sources[template] = node.read_text("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ConfigError(not_utf8(f"template {template}", exc)) from exc
         return self._sources[template], None, lambda: True
 
     def list_templates(self) -> list[str]:

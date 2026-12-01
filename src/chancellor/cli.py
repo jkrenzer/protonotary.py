@@ -34,6 +34,7 @@ from .errors import (
     ExitCode,
     InputError,
     ResultCode,
+    not_utf8,
 )
 from .hashing import data_hash
 from .lock import Lock, read_lock
@@ -189,13 +190,14 @@ def _warn_if_interrupted(project: Project) -> None:
 
 
 def _read_input(source: Path) -> Any:
-    if str(source) == "-":
-        return parse_yaml(sys.stdin.read(), "stdin")
+    name = "stdin" if str(source) == "-" else str(source)
     try:
-        text = source.read_text("utf-8")
+        text = sys.stdin.read() if name == "stdin" else source.read_text("utf-8")
     except OSError as exc:
         raise ConfigError(f"{source}: {exc.strerror or exc}") from exc
-    return parse_yaml(text, str(source))
+    except UnicodeDecodeError as exc:
+        raise ConfigError(not_utf8(name, exc)) from exc
+    return parse_yaml(text, name)
 
 
 KindArgument = Annotated[
@@ -662,7 +664,7 @@ def doctor(ctx: typer.Context) -> None:
     Exit codes: 0 no problems (notes may be printed), 1 configuration problems, 2 record data
     problems (such as one-sided links) and no configuration problems, 6 internal error.
     """
-    report = diagnose(_data(ctx))
+    report = diagnose(_data(ctx), overrides=(ctx.obj or {}).get("overrides"))
     for note in report.notes:
         typer.echo(f"note: {note}")
     for problem in [*report.problems, *report.input_problems]:
@@ -675,12 +677,7 @@ def doctor(ctx: typer.Context) -> None:
 
 def _linter(project: Project) -> Linter:
     """The configured linter (config/chancellor/linter), built from its arguments."""
-    ref = project.config.linter
-    linter_type = project.type_class("linters", ref.type)
-    try:
-        return linter_type(**ref.arguments())
-    except ValidationError as exc:
-        raise ConfigError(f"Invalid arguments for linter {ref.type}: {exc}") from exc
+    return project.linter()
 
 
 USAGE_EXIT = 2

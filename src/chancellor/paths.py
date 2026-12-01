@@ -20,6 +20,10 @@ DATA_FILE = "chancellor.yaml"
 
 DATA_FILE_ENV = "CHANCELLOR_DATA"
 
+ROOT_MARKERS = ("pyproject.toml", DATA_FILE, ".git")
+"""Files that find the project: the root markers and the data file. `.git` is a file in a
+worktree or a submodule."""
+
 
 def find_data_file(
     explicit: Path | None = None, start: Path | None = None
@@ -97,10 +101,63 @@ def template_suffix(template: str) -> str:
     return PurePosixPath(name).suffix
 
 
+MAX_NAME_BYTES = 255
+"""Longest file or folder name, in UTF-8 bytes, that common file systems take."""
+
+MAX_PATH_CHARS = 240
+"""Longest document path relative to the project root: Windows' 260-character limit, less
+room for the folder the project is checked out to."""
+
+WINDOWS_RESERVED = frozenset(
+    ["CON", "PRN", "AUX", "NUL"]
+    + [f"{device}{n}" for device in ("COM", "LPT") for n in range(1, 10)]
+)
+"""Device names Windows reserves, with any extension (`CON.md` too)."""
+
+WINDOWS_INVALID = frozenset('<>:"|?*\\') | frozenset(chr(c) for c in range(32))
+"""Characters Windows refuses in a file name; `/` separates names everywhere."""
+
+
+def portable_path_problem(rel: str) -> str | None:
+    """Why the relative POSIX path `rel` cannot be a file on every platform, or `None`:
+    a name that Windows refuses (a reserved device name, an invalid character, a trailing
+    space or dot), a name longer than 255 bytes, or a path longer than 240 characters.
+    """
+    if len(rel) > MAX_PATH_CHARS:
+        return f"the path is {len(rel)} characters long, more than {MAX_PATH_CHARS}"
+    for name in rel.split("/"):
+        if len(name.encode("utf-8")) > MAX_NAME_BYTES:
+            return f"the name {name!r} is longer than {MAX_NAME_BYTES} bytes"
+        invalid = sorted(set(name) & WINDOWS_INVALID)
+        if invalid:
+            shown = ", ".join(repr(c) for c in invalid)
+            return f"the name {name!r} contains {shown}, which Windows does not allow"
+        if name.split(".", 1)[0].rstrip(" ").upper() in WINDOWS_RESERVED:
+            return f"the name {name!r} is a device name Windows reserves"
+        if name != name.rstrip(" ."):
+            return f"the name {name!r} ends in a space or a dot, which Windows drops"
+    return None
+
+
 def output_path_for(root: Path, folder: str, record: Model, template: str) -> Path:
-    """The output path of a record's document; the only place one is built."""
+    """The output path of a record's document; the only place one is built. The file name
+    must be one name, and the path must work on every platform (`portable_path_problem`).
+    """
     confine(root, folder, setting="folder")
+    setting = f"document of {record.id}"
     name = record.output_name(template_suffix(template))
-    return confine(
-        root, PurePosixPath(folder) / name, setting=f"document of {record.id}"
-    )
+    if not name or "/" in name or "\\" in name or name in (".", ".."):
+        raise ConfigError(
+            f"{setting}: file name {name!r} must be a single name, without / or \\; "
+            "check the record's ID"
+        )
+    path = confine(root, PurePosixPath(folder) / name, setting=setting)
+    rel = relative(root, path)
+    problem = portable_path_problem(rel)
+    if problem is not None:
+        raise ConfigError(
+            f"{setting}: {rel} cannot be written on every platform: {problem}. Shorten or "
+            "change the record's ID or title (or its short_title, if its kind has one), or "
+            "the kind's folder"
+        )
+    return path

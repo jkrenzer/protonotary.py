@@ -7,7 +7,9 @@ Every failure maps onto an exit code through its error class.
 """
 
 import logging
+import re
 from collections.abc import Mapping, Sequence
+from contextlib import AbstractContextManager
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -33,14 +35,22 @@ from .api import (
     RootModel,
 )
 from .api import Version as VersionMarker
-from .api import VersionScheme, collect_ref_links, section_types
+from .api import VersionScheme, collect_ref_links, ref_field_paths, section_types
 from .canonical import digest_of
 from .codeload import load_object, model_fingerprint, reset_source_digests
-from .config import Bootstrap, DataTreeLoader, bootstrap, flatten, load_config
+from .config import (
+    Bootstrap,
+    DataTreeLoader,
+    bootstrap,
+    flatten,
+    load_config,
+    type_argument_errors,
+)
 from .datatree import DataTree, check_scoped, location_for, merge_kind_data, read_tree
-from .errors import ChancellorError, ConfigError, InputError, location_text, violations
+from .errors import ChancellorError, ConfigError, InputError, location_text
 from .keys import ModuleKeys
 from .paths import (
+    ROOT_MARKERS,
     confine,
     find_data_file,
     find_root,
@@ -49,6 +59,7 @@ from .paths import (
     template_suffix,
 )
 from .providers import builtin_providers, local_providers, plugin_providers
+from .reads import note_read, recording_reads
 from .registry import Registry
 from .versions import SCHEME_ALIASES, absolute_id, split_absolute
 from .yamlio import load as load_yaml
@@ -121,7 +132,12 @@ class Project:
     """`meta/<key>/version`: the version of the record set as a whole (0.1.0:D0036)."""
     cli_overrides: dict[str, Any] = field(default_factory=dict)
     """`--set` values this load applied, by dotted key (0.1.0:D0034)."""
+    read_files: set[Path] = field(default_factory=set)
+    """Every file the load read, resolved (`chancellor.reads`)."""
     degradations: list[Degradation] = field(default_factory=list)
+    _patterns: tuple[Registry, list[re.Pattern[str] | None]] | None = field(
+        default=None, repr=False
+    )
 
     @classmethod
     def load(
@@ -133,7 +149,34 @@ class Project:
         require_data: bool = True,
         overrides: Mapping[str, Any] | None = None,
     ) -> "Project":
-        """Load the project; without a data file, built-in defaults apply unless required."""
+        """Load the project; without a data file, built-in defaults apply unless required.
+        Every file the load reads is recorded in `read_files`."""
+        reads: set[Path] = set()
+        with recording_reads(reads):
+            project = cls._load(
+                data_file,
+                start=start,
+                keys=keys,
+                require_data=require_data,
+                overrides=overrides,
+            )
+        project.read_files = reads
+        return project
+
+    def reading(self) -> AbstractContextManager[set[Path]]:
+        """Record further reads (templates while planning, say) into `read_files`."""
+        return recording_reads(self.read_files)
+
+    @classmethod
+    def _load(
+        cls,
+        data_file: Path | None,
+        *,
+        start: Path | None,
+        keys: ModuleKeys | None,
+        require_data: bool,
+        overrides: Mapping[str, Any] | None,
+    ) -> "Project":
         keys = keys or ModuleKeys()
         reset_source_digests()
         found = find_data_file(data_file, start)
@@ -145,6 +188,11 @@ class Project:
                 )
             return cls._defaults(start or Path.cwd(), keys, overrides)
         root = find_root(found)
+        for marker in ROOT_MARKERS:
+            # The files that make the root the root count as inputs: writing the lock over
+            # one would move the project (0.1.0:D0052). A `.git` folder is no file to write.
+            if (root / marker).is_file():
+                note_read(root / marker)
         where = relative(root, found)
         main = check_scoped(load_yaml(found, error=ConfigError), where, keys)
         boot = bootstrap(main, keys, where)
@@ -181,6 +229,9 @@ class Project:
         project._validate_sections()
         project._index()
         project.formatter()  # resolve and fingerprint it now; a bad type fails the load
+        project.linter(
+            record=False
+        )  # bad linter arguments fail every command, not only lint
         project.degradations = [
             *registry.all_degradations(),
             *project.code_degradations,
@@ -212,10 +263,19 @@ class Project:
 
     # Formatting
 
-    def type_class(self, point: str, address: str, setting: str | None = None) -> type:
+    def type_class(
+        self,
+        point: str,
+        address: str,
+        setting: str | None = None,
+        *,
+        record: bool = True,
+    ) -> type:
         """The class of a formatter, linter or version-scheme type: a registered address such
         as `builtin.mdformat`, or an import path `path/to/file.py:Class` / `module:Class`
-        (0.1.0:D0009), whose code fingerprint is recorded under `code:<address>`."""
+        (0.1.0:D0009), whose code fingerprint is recorded under `code:<address>` unless
+        `record` is false (a type that does not shape any document, such as the linter).
+        """
         if ":" not in address:
             return self.registry.type_for(point, address)
         setting = setting or f"config.{self.keys.config}.{point[:-1]}.type"
@@ -227,9 +287,29 @@ class Project:
         }[point]
         if not (isinstance(loaded.obj, type) and issubclass(loaded.obj, base)):
             raise ConfigError(f"{setting}: {address} is not a {base.__name__} subclass")
-        self.code_fingerprints[f"code:{address}"] = loaded.code
-        self.code_degradations.extend(loaded.degradations)
+        if record:
+            self.code_fingerprints[f"code:{address}"] = loaded.code
+            self.code_degradations.extend(loaded.degradations)
         return loaded.obj
+
+    def _typed(self, point: str, setting: str, *, record: bool = True) -> Any:
+        """The configured formatter or linter (`config/<key>/<setting>`), built from its
+        arguments; arguments its type refuses are a configuration error with the usual
+        hints (nearest valid keys, loaded providers)."""
+        ref = getattr(self.config, setting)
+        kind_type = self.type_class(point, ref.type, record=record)
+        try:
+            return kind_type(**ref.arguments())
+        except ValidationError as exc:
+            raise ConfigError(
+                type_argument_errors(
+                    exc,
+                    kind_type,
+                    f"{setting} {ref.type}",
+                    f"config.{self.keys.config}.{setting}",
+                    self.registry.provider_names(),
+                )
+            ) from exc
 
     def scheme(self) -> VersionScheme:
         """The configured version scheme: a built-in short name (`semver`, `pep440`, `free`),
@@ -244,16 +324,15 @@ class Project:
 
     def formatter(self) -> Formatter:
         """The configured formatter, its arguments validated by its own type."""
-        ref = self.config.formatter
-        formatter_type = self.type_class("formatters", ref.type)
-        try:
-            return formatter_type(**ref.arguments())
-        except ValidationError as exc:
-            raise ConfigError(
-                "\n".join(
-                    [f"Invalid arguments for formatter {ref.type}:", *violations(exc)]
-                )
-            ) from exc
+        formatter: Formatter = self._typed("formatters", "formatter")
+        return formatter
+
+    def linter(self, *, record: bool = True) -> Linter:
+        """The configured linter (`config/<key>/linter`), its arguments validated by its own
+        type. The linter shapes no document, so a load checks it with `record` false: its
+        code then enters no fingerprint."""
+        linter: Linter = self._typed("linters", "linter", record=record)
+        return linter
 
     def format_context(self) -> FormatContext:
         return FormatContext(wrap_width=self.config.wrap_width)
@@ -536,11 +615,20 @@ class Project:
         self._validate_versions()
 
     def id_shaped(self, value: str) -> bool:
-        """Whether `value` looks like an ID of a registered kind."""
-        return any(
-            spec.id_pattern is not None and spec.id_pattern.fullmatch(value)
-            for spec in self.registry.kinds.values()
+        """Whether `value` is meant as a record ID: it names a loaded record, or it matches
+        the ID pattern of a registered kind. A kind without a pattern (a declarative kind
+        without `id_pattern`) is only recognised by its existing records."""
+        return value in self.records or any(
+            pattern is not None and pattern.fullmatch(value)
+            for pattern in self._id_patterns()
         )
+
+    def _id_patterns(self) -> list[re.Pattern[str] | None]:
+        """The kinds' ID patterns, computed once per registry (a model override replaces it)."""
+        if self._patterns is None or self._patterns[0] is not self.registry:
+            patterns = [spec.id_pattern for spec in self.registry.kinds.values()]
+            self._patterns = (self.registry, patterns)
+        return self._patterns[1]
 
     def _validate_versions(self) -> None:
         """Under a scheme other than `free`: the record-set version and every `Version`
@@ -620,7 +708,11 @@ class Project:
         appear with their ID only. The `refs` digest part covers this mapping, so a template
         cannot read anything of another record that the digest does not see.
         """
-        context: dict[str, list[dict[str, Any]]] = {}
+        # Every reference field is there, empty when it holds nothing, so a template can
+        # loop over `refs.<field>` without guarding it.
+        context: dict[str, list[dict[str, Any]]] = {
+            path: [] for path in ref_field_paths(type(record))
+        }
         for link in collect_ref_links(record):
             kind_of = self.classify_ref(link.id)
             if kind_of is None:  # external
@@ -699,6 +791,25 @@ class Project:
             self.root, self.registry.kinds[kind].folder, setting=f"kinds.{kind}.folder"
         )
 
+    def input_files(self) -> list[tuple[str, Path]]:
+        """Every file the load reads, each with what it is, resolved (0.1.0:D0052): the files
+        recorded while loading and planning (`read_files`: data and kind data files, the files
+        config loaders report as their sources, provider manifests, Python files, templates,
+        digested folders), plus a kind's data file that does not exist yet. Data files come
+        first, so a message names them as such."""
+        found: list[tuple[str, Path]] = []
+        if self.tree is not None:
+            found += [("the data file", self.root / name) for name in self.tree.files]
+            found += [
+                (f"the data file of {kind}", self.root / name)
+                for name, kind in sorted(self.tree.kind_files.items())
+            ]
+        found += [
+            ("a file chancellor reads while loading", path)
+            for path in sorted(self.read_files)
+        ]
+        return [(label, path.resolve()) for label, path in found]
+
     @property
     def state_dir(self) -> Path:
         """The state tree (`config/chancellor/state`): journals, backups, the write lock."""
@@ -766,6 +877,11 @@ def _configure(
         location = location_for(kind_config)
         if location is not None:
             merge_kind_data(tree, root, kind, location)
+    for item in loaded:
+        for (
+            source
+        ) in item.sources:  # what a loader reports it read, also outside chancellor
+            note_read(root / source)
     return settings, digest, degradations, fingerprints
 
 

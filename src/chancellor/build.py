@@ -77,7 +77,6 @@ class BuildResult:
     statuses: list[tuple[str, Status]]
     lock_changed: bool
     degradations: list[Degradation]
-    written: bool
     # Kept because their kind's data file is missing; reported once per kind at INFO
     # (0.1.0:D0019), so the per-document untracked warning is not repeated for them.
     kept_for_missing_data: frozenset[str] = frozenset()
@@ -102,7 +101,15 @@ class Plan:
 
 
 def plan(project: Project) -> Plan:
-    """Every document of the project with its digest parts."""
+    """Every document of the project with its digest parts. Files read while planning
+    (templates, fingerprinted code) join the project's `read_files`."""
+    with project.reading():
+        result = _plan(project)
+    _check_outputs(project, result)
+    return result
+
+
+def _plan(project: Project) -> Plan:
     environment = Environment.of(project)
     documents: list[PlannedDocument] = []
     seen: dict[str, str] = {}
@@ -145,6 +152,61 @@ def plan(project: Project) -> Plan:
     if project.config.snapshot:
         result.snapshot = _plan_snapshot(project, environment, documents)
     return result
+
+
+def _check_outputs(project: Project, built: Plan) -> None:
+    """Refuse a lock or snapshot path that is also a file the load reads (data, config,
+    provider manifest, Python file, template: `Project.input_files`), a document the plan or
+    the lock names, or the other output: the build would overwrite it (0.1.0:D0052). Checked
+    after planning, so before any write and under `--check` too, with `--set` applied. Paths
+    compare as resolved and case-folded, so a layout that collides only on a
+    case-insensitive file system is refused as well."""
+    outputs = [("lock", built.lock_path)]
+    outputs += [
+        ("snapshot", document.path)
+        for document in built.documents
+        if document.kind == SNAPSHOT_KIND
+    ]
+    claims = project.input_files()
+    claims += [
+        (f"the document of {document.id}", document.path)
+        for document in built.documents
+        if document.kind != SNAPSHOT_KIND
+    ]
+    old = read_lock(built.lock_path)
+    tracked = (
+        {rel: entry.kind for rel, entry in old.documents.items()}
+        if old is not None
+        else dict.fromkeys(read_lock_paths(built.lock_path))
+    )
+    for setting, path in outputs:
+        others = [*claims, *[(f"the {o[0]}", o[1]) for o in outputs if o[0] != setting]]
+        others += [
+            ("a document the lock lists", (project.root / rel).resolve())
+            for rel, kind in tracked.items()
+            # the snapshot's own earlier entry is the file it rewrites
+            if not (
+                setting == "snapshot"
+                and kind in (SNAPSHOT_KIND, None)
+                and _same_file(project.root / rel, path)
+            )
+        ]
+        for label, other in others:
+            if _same_file(path, other):
+                raise ConfigError(
+                    f"{setting}: {relative(project.root, path)} is also {label}, which the "
+                    f"build would overwrite. Give {setting} a path of its own"
+                )
+
+
+def _same_file(left: Path, right: Path) -> bool:
+    left, right = left.resolve(), right.resolve()
+    if str(left).casefold() == str(right).casefold():
+        return True
+    try:
+        return left.exists() and right.exists() and left.samefile(right)
+    except OSError:
+        return False
 
 
 def _plan_snapshot(
@@ -222,13 +284,13 @@ def run(
             and entry.input_hash == document.inputs.input_hash
             and is_current(entry.output)
         )
-        if current and on_disk is not None and digest(on_disk) == entry.output:
+        if current and on_disk is not None and digest(_lf(on_disk)) == entry.output:
             output = entry.output
             status: Status = "unchanged"
         else:
             content = render(project, document, built).encode("utf-8")
             output = digest(content)
-            if on_disk == content:
+            if on_disk is not None and _lf(on_disk) == _lf(content):
                 status = "unchanged"
             else:
                 status = (
@@ -258,19 +320,14 @@ def run(
         statuses=statuses,
         lock_changed=lock_changed,
         degradations=degradations,
-        written=not check,
         kept_for_missing_data=kept_for_missing_data,
     )
 
 
-def untracked_documents(project: Project, known: set[str]) -> list[str]:
-    """Files in a kind's output folder named like that kind's documents (`<ID>…<suffix>`, the
-    ID matching the kind's pattern) that neither the plan nor any lock knows."""
-    return [rel for _, rel in untracked_by_kind(project, known)]
-
-
 def untracked_by_kind(project: Project, known: set[str]) -> list[tuple[str, str]]:
-    """`untracked_documents`, each with its kind."""
+    """Files in a kind's output folder named like that kind's documents (`<ID>…<suffix>`, the
+    ID matching the kind's pattern) that neither the plan nor any lock knows, each with its
+    kind."""
     found: list[tuple[str, str]] = []
     for kind, spec in sorted(project.registry.kinds.items()):
         pattern = spec.id_pattern
@@ -313,11 +370,13 @@ def _settle_leftovers(
             # The kind's data file is missing: never delete its documents on that basis.
             statuses.append((rel, "orphan"))
             guarded.setdefault(entry.kind, []).append(rel)
-        elif path.is_file() and digest(path.read_bytes()) == entry.output:
-            statuses.append((rel, "removed"))
-            changes.delete(path, entry.output)
         elif path.is_file():
-            statuses.append((rel, "orphan"))
+            on_disk = path.read_bytes()
+            if digest(_lf(on_disk)) == entry.output:
+                statuses.append((rel, "removed"))
+                changes.delete(path, digest(on_disk))
+            else:
+                statuses.append((rel, "orphan"))
     stale = (
         read_lock_paths(built.lock_path)
         if old is None and built.lock_path.is_file()
@@ -345,13 +404,25 @@ def _settle_leftovers(
     return frozenset(rel for rels in guarded.values() for rel in rels)
 
 
+def _lf(data: bytes) -> bytes:
+    """`data` with CRLF line endings read as LF. A document is compared this way, so a
+    checkout that converts line endings (`core.autocrlf`) neither counts as an edit nor gets
+    every document rewritten; it is left with its line endings."""
+    return data.replace(b"\r\n", b"\n")
+
+
 def _digest_or_none(data: bytes | None) -> str | None:
     return digest(data) if data is not None else None
 
 
-def _universal_text(data: bytes) -> str:
-    """UTF-8 text with every line ending read as LF, as `Path.read_text` reads it."""
-    return data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+def _universal_text(data: bytes) -> str | None:
+    """UTF-8 text with every line ending read as LF, as `Path.read_text` reads it; `None`
+    for bytes that are not UTF-8, which `read_lock` ignored as well: the lock is rewritten.
+    """
+    try:
+        return data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    except UnicodeDecodeError:
+        return None
 
 
 def _unique(degradations: list[Degradation]) -> list[Degradation]:

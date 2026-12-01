@@ -277,3 +277,14 @@ def test_merged_model_extends_the_consumer_class() -> None:
         issubclass(model, Mine)
         and "decisions" in model.model_fields["kinds"].annotation.model_fields
     )
+
+
+def test_providers_lists_the_root_model(project_dir: Path, cli) -> None:
+    """0.1.0:R0006.2: a supplied root model is listed with its origin and fingerprint."""
+    supply(project_dir, SECTIONS, "Catalogue")
+    code, out, _ = cli("providers")
+    assert code == 0
+    name, origin, kind, fingerprint, reference = out.splitlines()[-1].split("\t")
+    assert (name, origin, kind) == ("data_model", "arch/models/root.py", "code")
+    assert fingerprint.startswith("c1:sha256:")
+    assert reference == "arch/models/root.py:Catalogue"

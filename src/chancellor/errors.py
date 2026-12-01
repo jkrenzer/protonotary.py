@@ -5,6 +5,7 @@ chancellor raises on purpose derives from `ChancellorError` and carries its code
 calling chancellor can tell a misconfiguration from a finding.
 """
 
+import re
 from enum import IntEnum
 
 from pydantic import BaseModel, ValidationError
@@ -101,16 +102,39 @@ class InputError(ChancellorError):
 
 
 def violations(error: ValidationError, prefix: str = "") -> list[str]:
-    """One `- location: message` line per violation of a validation error."""
-    lines = []
+    """One `- location: message` line per violation of a validation error; lines that read
+    the same once union members are left out of the location are given once."""
+    lines: list[str] = []
     for detail in error.errors():
         location = location_text(detail["loc"], prefix)
         message = detail["msg"].removeprefix("Value error, ")
-        lines.append(f"- {location}: {message}" if location else f"- {message}")
+        line = f"- {location}: {message}" if location else f"- {message}"
+        if line not in lines:
+            lines.append(line)
     return lines
 
 
+_SCHEMA_TAG = re.compile(r".*[\[(].*|constrained-\w+")
+"""How Pydantic names a union member in an error location (`function-after[...]`,
+`dict[str,...]`, `constrained-str`). A data key shaped like that is left out too, a small
+price for readable locations."""
+
+
 def location_text(loc: tuple[int | str, ...], prefix: str = "") -> str:
-    """Dotted location with list indexes in brackets, e.g. `decisions.records[2].title`."""
-    text = "".join(f"[{part}]" if isinstance(part, int) else f".{part}" for part in loc)
+    """Dotted location with list indexes in brackets, e.g. `decisions.records[2].title`.
+    The union members Pydantic inserts are left out: they name its internals, not the data.
+    """
+    text = "".join(
+        f"[{part}]" if isinstance(part, int) else f".{part}"
+        for part in loc
+        if isinstance(part, int) or not _SCHEMA_TAG.fullmatch(part)
+    )
     return (prefix + text).lstrip(".")
+
+
+def not_utf8(source: object, exc: UnicodeDecodeError) -> str:
+    """The message for a file that is not UTF-8 text; `source` names it."""
+    return (
+        f"{source}: not UTF-8 text (byte {exc.object[exc.start]:#04x} at offset {exc.start}); "
+        "save it as UTF-8"
+    )

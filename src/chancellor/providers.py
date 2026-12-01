@@ -155,6 +155,11 @@ class ManifestProvider(Provider):
             raise ConfigError(
                 f"Provider {self.name}: cannot import {module_name}: {exc}"
             ) from exc
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            raise ConfigError(
+                f"Provider {self.name}: {module_name} failed to load: "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
 
     def _import_loose(self, module_name: str, path: Path) -> Any:
         try:
@@ -391,10 +396,23 @@ def _field_type(text: str, where: str, depends: str = "id") -> tuple[Any, bool]:
 
 
 def declarative_model(
-    name: str, fields: Mapping[str, FieldDecl], base: type[Model], where: str
+    name: str,
+    fields: Mapping[str, FieldDecl],
+    base: type[Model],
+    where: str,
+    id_pattern: str | None = None,
 ) -> type[Model]:
-    """Build a record model from declared fields on top of `base`."""
+    """Build a record model from declared fields on top of `base`; with `id_pattern`, every
+    record ID must match it as a whole."""
     definitions: dict[str, Any] = {}
+    if id_pattern is not None:
+        definitions["id"] = (
+            str,
+            Field(
+                pattern=f"^(?:{id_pattern})$",
+                description=base.model_fields["id"].description,
+            ),
+        )
     for field_name, decl in fields.items():
         annotation, is_list = _field_type(
             decl.type, f"{where}.fields.{field_name}", decl.depends

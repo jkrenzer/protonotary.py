@@ -65,12 +65,13 @@ def render_document(
     extras: Mapping[str, Any] | None = None,
 ) -> str:
     """The complete document text of a record."""
+    data = record.model_serialize()
     try:
         compiled = registry.environment.get_template(template)
         # The template sees the record's own data, its data hash and, under `refs`, exactly
         # what each reference's `depends` declares about its targets (0.1.0:D0032); nothing else.
         body = compiled.render(
-            **record.model_serialize(),
+            **data,
             **dict(extras or {}),
             data_hash=data_hash,
             refs=dict(refs or {}),
@@ -78,7 +79,17 @@ def render_document(
     except TemplateError as exc:
         hint = reference_hint(str(exc))
         raise ConfigError(
-            f"template {template}: {exc}" + (f". {hint}" if hint else "")
+            f"template {template} on {record.id}: {exc}" + (f". {hint}" if hint else "")
+        ) from exc
+    except (
+        ValueError
+    ) as exc:  # `required_text`, `required_list`, or a filter's own check
+        raise ConfigError(f"template {template} on {record.id}: {exc}") from exc
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        # Whatever else the template's expressions raise is the template's fault, not
+        # chancellor's (0.1.0:D0010): a configuration error, not an internal one.
+        raise ConfigError(
+            f"template {template} on {record.id}: {type(exc).__name__}: {exc}"
         ) from exc
     body = formatter.format(body, context)
     header = front_matter(record, data_hash)

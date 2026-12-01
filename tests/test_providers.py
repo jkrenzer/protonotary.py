@@ -1,5 +1,6 @@
 """Providers: local kinds, code contributions, fingerprints and degradations."""
 
+import sys
 import textwrap
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pytest
 
 from chancellor.build import plan, render
 from chancellor.config import config_model
-from chancellor.errors import ConfigError
+from chancellor.errors import ConfigError, InputError
 from chancellor.project import Project
 from chancellor.providers import builtin_providers
 from chancellor.registry import Registry
@@ -274,3 +275,159 @@ def test_doctor_notes_undescribed_declared_fields(project_dir: Path, cli) -> Non
     assert code == 0
     assert "field without description: interface.InterfaceRecord.title" in out
     assert "InterfaceRecord.protocol" not in out  # it has a description
+
+
+# References to records of a declarative kind (0.1.0:S0001)
+
+REF_MANIFEST = MANIFEST.replace(
+    'partners: {type: "list[record_ref]", required: false}',
+    'partners: {type: "list[record_ref]", required: false, depends: name}',
+)
+REF_TEMPLATE = (
+    "# {{ id }}\n{% for p in refs.partners %}\n- {{ p.id }} {{ p.path | default('-') }}\n"
+    "{% endfor %}\n"
+)
+
+
+def interface(record_id: str, *partners: str) -> dict:
+    return {
+        "id": record_id,
+        "title": "T",
+        "protocol": "CAN",
+        "partners": list(partners),
+    }
+
+
+def rendered(project: Project, record_id: str) -> str:
+    built = plan(project)
+    return render(project, next(d for d in built.documents if d.id == record_id), built)
+
+
+def test_references_to_declarative_records_resolve(project_dir: Path) -> None:
+    """A declarative kind has no ID pattern of its own; its existing records are still
+    references, with what `depends` declares, next to built-in ones."""
+    add_provider(
+        project_dir,
+        REF_MANIFEST,
+        REF_TEMPLATE,
+        [interface("I0001", "I0002", "D0001"), interface("I0002")],
+    )
+    project = Project.load()
+    assert project.resolved_refs(project.records["I0001"][1]) == ["I0002", "D0001"]
+    text = rendered(project, "I0001")
+    assert "- I0002 arch/interface/I0002.md\n" in text
+    assert "- D0001 arch/decisions/D0001-yaml-storage.md\n" in text
+
+
+def test_depends_data_on_a_declarative_record(project_dir: Path) -> None:
+    add_provider(
+        project_dir,
+        REF_MANIFEST.replace("depends: name", "depends: data"),
+        "# {{ id }}\n{% for p in refs.partners %}{{ p.data.protocol }}{% endfor %}\n",
+        [interface("I0001", "I0002"), {**interface("I0002"), "protocol": "SPI"}],
+    )
+    assert rendered(Project.load(), "I0001").endswith("\nSPI\n")
+
+
+def test_declared_id_pattern_makes_unknown_ids_dangling(project_dir: Path) -> None:
+    manifest = REF_MANIFEST.replace(
+        "    folder: arch/interface\n",
+        '    folder: arch/interface\n    id_pattern: "I[0-9]{4}"\n',
+    )
+    add_provider(project_dir, manifest, REF_TEMPLATE, [interface("I0001", "I9999")])
+    with pytest.raises(InputError, match="interface.I0001: reference I9999 names no"):
+        Project.load()
+    add_provider(project_dir, manifest, REF_TEMPLATE, [interface("I01")])
+    with pytest.raises(InputError, match=r"interface.records\[0\].id: String should"):
+        Project.load()
+
+
+def test_without_id_pattern_unknown_values_stay_external(project_dir: Path) -> None:
+    add_provider(project_dir, REF_MANIFEST, REF_TEMPLATE, [interface("I0001", "X1")])
+    assert rendered(Project.load(), "I0001") == "# I0001\n\n- X1 -\n"
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (
+            '    id_pattern: "I[0-9"\n',
+            "kinds.interface.id_pattern: not a regular expression",
+        ),
+        (
+            "    id_pattern: I.*\n    model: chancellor.api:Model\n",
+            "id_pattern applies to declarative fields only",
+        ),
+    ],
+)
+def test_bad_id_pattern_is_a_manifest_error(
+    project_dir: Path, change: str, message: str
+) -> None:
+    manifest = REF_MANIFEST.replace(
+        "    folder: arch/interface\n", "    folder: arch/interface\n" + change
+    )
+    if "model:" in change:  # a kind gives one of model or fields: drop the fields
+        head, _, rest = manifest.partition("    fields:")
+        manifest = head + "templates:" + rest.partition("\ntemplates:")[2]
+    add_provider(project_dir, manifest, REF_TEMPLATE, [])
+    with pytest.raises(ConfigError, match=message):
+        Project.load()
+
+
+def test_empty_reference_fields_are_in_refs(project_dir: Path) -> None:
+    """`refs.<field>` is there, empty, when the field holds nothing, so a template can loop
+    over it without a guard."""
+    add_provider(project_dir, REF_MANIFEST, REF_TEMPLATE, [interface("I0001")])
+    project = Project.load()
+    assert project.ref_context(project.records["I0001"][1]) == {"partners": []}
+    assert rendered(project, "I0001") == "# I0001\n"
+    decision = project.records["D0002"][1]
+    assert "addresses" in project.ref_context(decision)
+
+
+PLUGIN = """
+from chancellor.linting import ShellLinter
+
+
+class Echo(ShellLinter):
+    '''A linter of the plugin.'''
+
+
+MANIFEST = {
+    "_api": {"version": "1.0.0", "kind": "chancellor_provider"},
+    "name": "demo",
+    "version": "1.2.3",
+    "linters": {"echo": "a1_demo_plugin:Echo"},
+}
+"""
+
+
+def test_provider_from_an_installed_entry_point(
+    cli, project_dir: Path, code_dir: Path
+) -> None:
+    """0.1.0:R0004: the third provider source, a distribution's `chancellor.providers`
+    entry point; listed with its distribution and used like any other provider."""
+    (code_dir / "a1_demo_plugin").mkdir()
+    (code_dir / "a1_demo_plugin" / "__init__.py").write_text(PLUGIN, "utf-8")
+    info = code_dir / "a1_demo_plugin-1.2.3.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text(
+        "Metadata-Version: 2.1\nName: a1-demo-plugin\nVersion: 1.2.3\n", "utf-8"
+    )
+    (info / "entry_points.txt").write_text(
+        "[chancellor.providers]\ndemo = a1_demo_plugin:MANIFEST\n", "utf-8"
+    )
+    (info / "top_level.txt").write_text("a1_demo_plugin\n", "utf-8")
+    code, out, _ = cli("providers")
+    assert code == 0
+    demo = next(line for line in out.splitlines() if line.startswith("demo\t"))
+    assert demo.split("\t")[1:3] == ["a1-demo-plugin", "code"]
+    edit(
+        project_dir / "chancellor.yaml",
+        lambda d: d["config"]["chancellor"].update(
+            linter={"type": "demo.echo", "command": [sys.executable, "-c", "pass"]}
+        ),
+    )
+    assert cli("build")[0] == 0
+    code, _, err = cli("lint", "--files", "arch/decisions/D0001-yaml-storage.md")
+    assert code == 0, err

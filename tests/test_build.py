@@ -406,3 +406,44 @@ def test_untracked_documents_warn_and_never_count_as_drift(
         code == ExitCode.CONFIG
         and "untracked: arch/decisions/D0099-left-behind.md" in out
     )
+
+
+def to_crlf(path: Path) -> None:
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+
+
+@pytest.mark.usefixtures("project_dir")
+def test_crlf_documents_are_not_edits() -> None:
+    """A checkout that converts line endings (`core.autocrlf`) changes no document: compared
+    after newline normalisation, they stay unchanged and keep their line endings."""
+    build()
+    documents = sorted(Path("arch").rglob("*.md"))
+    for path in documents:
+        to_crlf(path)
+    crlf = {path: path.read_bytes() for path in documents}
+    assert not build(check=True).drift
+    assert not rebuilt(build())
+    assert {path: path.read_bytes() for path in documents} == crlf
+    # A real change still rewrites the document, as LF.
+    edit(
+        Path("chancellor.yaml"),
+        lambda d: record(d, "decisions", "D0001").update(title="Store Data as YAML"),
+    )
+    assert D0001_PATH in rebuilt(build())
+    assert b"\r\n" not in Path(D0001_PATH).read_bytes()
+
+
+D0001_PATH = "arch/decisions/D0001-yaml-storage.md"
+
+
+@pytest.mark.usefixtures("project_dir")
+def test_crlf_orphan_is_still_removed() -> None:
+    build()
+    to_crlf(Path(D0001_PATH))
+    edit(
+        Path("chancellor.yaml"),
+        lambda d: record(d, "decisions", "D0001").update(short_title="Moved"),
+    )
+    result = build()
+    assert (D0001_PATH, "removed") in result.statuses
+    assert not Path(D0001_PATH).exists()

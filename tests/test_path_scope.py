@@ -159,7 +159,7 @@ class Escaping:
 
 @pytest.mark.parametrize("name", ["../../../x.md", "/tmp/x.md"])
 def test_document_name_cannot_leave_the_root(tmp_path: Path, name: str) -> None:
-    with pytest.raises(ConfigError, match="outside the project root|must be relative"):
+    with pytest.raises(ConfigError, match="must be a single name"):
         output_path_for(
             tmp_path, "arch/decisions", Escaping(name), "d.md.j2"
         )  # type: ignore[arg-type]
