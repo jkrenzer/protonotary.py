@@ -15,10 +15,9 @@ keywords = [
   "specifications",
   "jinja2",
   "incremental-build",
-  "mcp",
 ]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
@@ -40,7 +39,6 @@ dependencies = [
   "markdown-it-py>=3,<4",
   "mdit-py-plugins>=0.6.1,<0.7",
   "typer>=0.27,<0.28",
-  "mcp>=2,<3",
   # mdformat shapes the bytes chancellor writes, so it is pinned narrowly; a golden test
   # catches an upgrade that changes output.
   "mdformat>=1.0.0,<1.1",
@@ -50,9 +48,6 @@ dependencies = [
   # Parses and orders PEP 440 versions for the builtin.pep440 version scheme.
   "packaging>=24,<27",
 ]
-
-[project.optional-dependencies]
-git = ["dulwich>=1.2.20,<2"]
 
 [project.scripts]
 chancellor = "chancellor.cli:run"
@@ -74,8 +69,8 @@ dev = [
   "mdformat-myst>=0.3.0,<0.4",
   "pytest>=9.1.1,<10",
   "pre-commit>=4.7.0,<5",
-  "conventional-pre-commit>=4.4.0,<5",
-  "bump-my-version>=1.6.7,<2",
+  # Checks commit messages, bumps the version, tags and writes CHANGELOG.md (releasing.md).
+  "commitizen>=4.20.1,<5",
 ]
 docs = [
   "sphinx>=8.2,<9",
@@ -100,10 +95,10 @@ packages = [{ include = "chancellor", from = "src" }]
 include = [
   { path = "src/chancellor/builtin/**/*", format = ["sdist", "wheel"] },
 ]
-# Last released version, kept by bump-my-version. Builds take their version from the git tag via
-# poetry-dynamic-versioning; the release workflow checks that both agree. Must stay the last key:
-# the plugin writes it back at the end of the table when it restores this file after a build.
-version = "0.1.0"
+# Placeholder that poetry-dynamic-versioning requires: builds take their version from the git tag,
+# and commitizen reads the current version from the tags too (version_provider = "scm"). Must stay
+# the last key: the plugin writes it back at the end of the table when it restores this file.
+version = "0.0.0"
 
 [tool.poetry.requires-plugins]
 poetry-dynamic-versioning = { version = ">=1.10,<2", extras = ["plugin"] }
@@ -124,7 +119,7 @@ optional = true
 enable = true
 vcs = "git"
 style = "pep440"
-# Tags are written by bump-my-version as v{new_version}; this preset requires the v prefix.
+# Tags are written by `cz bump` as v{version} (tag_format); this preset requires the v prefix.
 pattern = "default"
 format-jinja = """
 {%- if distance == 0 -%}
@@ -179,47 +174,39 @@ max-module-lines = 1200
 plugins.md013.line_length = 100
 plugins.md013.code_block_line_length = 100
 extensions.front-matter.enabled = true
+# CHANGELOG.md repeats the change headings (Features, Fixes) once per release.
+plugins.md024.siblings_only = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 # The package version uses PEP 440 (0.1.0a1, 0.1.0b2, 0.1.0rc1, 0.1.0); chancellor's own files use
-# SemVer (0.1.0-alpha.1). See docs/developer/releasing.md for the steps and the mapping.
-[tool.bumpversion]
-current_version = "0.1.0"
-parse = """(?x)
-    (?P<major>0|[1-9]\\d*)\\.
-    (?P<minor>0|[1-9]\\d*)\\.
-    (?P<patch>0|[1-9]\\d*)
-    (?:(?P<pre_l>a|b|rc)(?P<pre_n>[1-9]\\d*))?
-"""
-serialize = ["{major}.{minor}.{patch}{pre_l}{pre_n}", "{major}.{minor}.{patch}"]
-commit = true
-tag = true
-tag_name = "v{new_version}"
-# Annotated tags in PEP 440 spelling (v0.1.0rc1): poetry-dynamic-versioning's default pattern reads
-# them.
-tag_message = "chore(release): {new_version}"
-message = "chore(release): bump version {current_version} -> {new_version}"
-
-# Pre-release stage: a -> b -> rc -> final. A final version has no stage, so a major, minor or
-# patch bump gives a final version; a pre-release series starts with --new-version (0.2.0a1).
-[tool.bumpversion.parts.pre_l]
-values = ["a", "b", "rc", "final"]
-first_value = "final"
-optional_value = "final"
-
-# Pre-release number: 1, 2, ...; it restarts at 1 with each new stage.
-[tool.bumpversion.parts.pre_n]
-first_value = "1"
-
-# Anchored regex: a plain `version = "…"` search would also match `current_version = "…"`.
-# Matches the version in [tool.poetry]; [project] declares it dynamic.
-[[tool.bumpversion.files]]
-filename = "pyproject.toml"
-regex = true
-search = "^version = \"{current_version}\""
-replace = "version = \"{new_version}\""
+# SemVer (0.1.0-alpha.1). commitizen checks commit messages, and `cz bump` (through the release-*
+# poe tasks) works out the next version from the tags and the commits, writes its section of
+# CHANGELOG.md, commits it and makes the annotated tag. See docs/developer/releasing.md.
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "scm"
+version_scheme = "pep440"
+tag_format = "v$version"
+# The CLA's own tags (cla-v1.0) are no package versions.
+ignored_tag_formats = ["cla-v*"]
+# Before 1.0.0 a breaking change raises the minor version, not the major one.
+major_version_zero = true
+# Pre-releases count from 1: 0.1.0a1, not 0.1.0a0.
+prerelease_offset = 1
+annotated_tag = true
+bump_message = "chore(release): $new_version"
+update_changelog_on_bump = true
+changelog_file = "CHANGELOG.md"
+changelog_incremental = true
+# commitizen's default template plus the hand-written RELEASE_NOTES.md at the top of the new
+# section. The hooks run after the changelog is written and before the release commit, which
+# takes every changed tracked file (`git commit -a`); the release tasks refuse a dirty tree.
+template = "CHANGELOG.md.j2"
+pre_bump_hooks = ["mdformat CHANGELOG.md", "rm -f RELEASE_NOTES.md"]
+change_type_map = { feat = "Features", fix = "Fixes", refactor = "Refactoring", perf = "Performance" }
+change_type_order = ["BREAKING CHANGE", "Features", "Fixes", "Performance", "Refactoring"]
 
 [tool.poe]
 poetry_command = "do"
@@ -249,10 +236,35 @@ prek = "pre-commit run --all-files --show-diff-on-failure"
 sign-cla = { cmd = "python cla/sign.py", help = "Write your CLA signature record" }
 pyright-config = { cmd = "python .agents/scripts/pyright_config.py", help = "Point pyright at this venv (gitignored pyrightconfig.json)" }
 serena = { cmd = "uvx --from 'serena-agent>=2.1.0,<3' serena start-mcp-server --context ${context} --project ${POE_ROOT}", deps = ["pyright-config"], args = [{ name = "context", default = "claude-code", help = "Serena context: claude-code, codex, ..." }], help = "Start the Serena MCP server on stdio (needs --with agents)" }
-publish = "poetry publish --build"
-release-patch = { cmd = "bump-my-version bump patch", help = "Release the next patch version: 0.1.0 -> 0.1.1" }
-release-minor = { cmd = "bump-my-version bump minor", help = "Release the next minor version: 0.1.0 -> 0.2.0" }
-release-major = { cmd = "bump-my-version bump major", help = "Release the next major version: 0.1.0 -> 1.0.0" }
-release-pre = { shell = "bump-my-version show current_version | grep -Eq '(a|b|rc)[0-9]+$' || { echo 'release-pre: the current version is no pre-release; use release-version' >&2; exit 1; }; bump-my-version bump pre_n", help = "Release the next pre-release of the same stage: 0.1.0a1 -> 0.1.0a2" }
-release-stage = { cmd = "bump-my-version bump pre_l", help = "Release the next stage: 0.1.0a2 -> 0.1.0b1 -> 0.1.0rc1 -> 0.1.0" }
-release-version = { cmd = "bump-my-version bump --new-version ${version}", args = [{ name = "version", positional = true, required = true, help = "PEP 440 version, e.g. 0.2.0a1" }], help = "Release an explicit version, e.g. the first pre-release of a series" }
+# Emergency path only: CI publishes with Trusted Publishing from a tag on main (releasing.md).
+publish = { cmd = "poetry publish --build", help = "Build and upload from this machine (emergency only; CI publishes)" }
+# The release tasks run `cz bump`, which commits every changed tracked file: release-guard refuses
+# a dirty tree and any branch but main. Versions come from the v* tags (cz version --project).
+release-guard = { shell = """
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then echo 'release: commit or remove the changes to tracked files first' >&2; exit 1; fi
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" != main ]; then echo "release: releases are made on main, not on $branch" >&2; exit 1; fi
+""", help = "Refuse to release from a dirty tree or a branch other than main" }
+release = { shell = """
+current=$(cz version --project)
+case "$current" in *a[0-9]*|*b[0-9]*|*rc[0-9]*) echo "release: $current is a pre-release; use release-pre or release-stage" >&2; exit 1;; esac
+cz bump --yes
+""", deps = ["release-guard"], help = "Release the next final version the commits call for: 0.1.0 -> 0.1.1 or 0.2.0" }
+release-pre = { shell = """
+current=$(cz version --project)
+case "$current" in *a[0-9]*) stage=alpha;; *b[0-9]*) stage=beta;; *rc[0-9]*) stage=rc;; *) echo "release-pre: $current is no pre-release; use release-version" >&2; exit 1;; esac
+cz bump --prerelease "$stage" --yes
+""", deps = ["release-guard"], help = "Release the next pre-release of the same stage: 0.1.0a1 -> 0.1.0a2" }
+release-stage = { shell = """
+current=$(cz version --project)
+case "$current" in
+  *a[0-9]*) cz bump --prerelease beta --yes;;
+  *b[0-9]*) cz bump --prerelease rc --yes;;
+  *rc[0-9]*) cz bump --allow-no-commit --yes;;
+  *) echo "release-stage: $current is no pre-release; use release or release-version" >&2; exit 1;;
+esac
+""", deps = ["release-guard"], help = "Release the next stage: 0.1.0a2 -> 0.1.0b1 -> 0.1.0rc1 -> 0.1.0" }
+release-version = { shell = """
+python -c 'import sys; from packaging.version import Version; v = sys.argv[1]; sys.exit(None if str(Version(v)) == v else f"release-version: {v} is not in PEP 440 normal form ({Version(v)})")' "$version" || exit 1
+cz bump "$version" --yes
+""", deps = ["release-guard"], args = [{ name = "version", positional = true, required = true, help = "PEP 440 version, e.g. 0.2.0a1" }], help = "Release an explicit version, e.g. the first pre-release of a series" }

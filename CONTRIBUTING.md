@@ -2,7 +2,8 @@
 
 ## Commit messages
 
-This repository enforces Conventional Commits (`conventional-pre-commit --strict`). Use these types:
+This repository enforces Conventional Commits (checked with `cz check`, commitizen). Use these
+types:
 
 - `feat`
 - `fix`

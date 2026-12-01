@@ -2,7 +2,7 @@
 # whitespace fixers would append a newline to the link target.
 exclude: ^\.claude/(agents|skills)$
 
-# `pre-commit install` also installs the commit-msg hook that checks Conventional Commits.
+# `pre-commit install` also installs the commit-msg hook: `cz check`, Conventional Commits.
 default_install_hook_types: [pre-commit, commit-msg]
 
 repos:
@@ -73,9 +73,10 @@ repos:
           sys.exit(0 if ok else 'pyproject.toml still holds a build-time version from'
           ' poetry-dynamic-versioning: restore the version lines from git')"
 
-  - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+  # `cz check` on each commit message; its settings are [tool.commitizen] in pyproject.toml. The
+  # version matches poetry.lock.
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
     hooks:
-      - id: conventional-pre-commit
+      - id: commitizen
         stages: [commit-msg]
-        args: [--strict]
