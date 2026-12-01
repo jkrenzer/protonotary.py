@@ -1,0 +1,197 @@
+# Command-line reference
+
+This page documents the `protonotary` command, its global options, its subcommands, what each prints
+to stdout, and the exit codes they return.
+
+## Output streams
+
+stdout carries only a command's result, in the format given under **stdout** for each command, so
+scripts can process it. Messages about progress, state, warnings and errors go to stderr; their
+wording may change. A structured mode, with `--json-output` and `--json-input` options that deliver
+results and messages in one documented data structure, is planned but not implemented. `--help`
+prints the help to stdout.
+
+## Global options
+
+Global options come before the subcommand: `protonotary [OPTIONS] COMMAND [ARGS]`.
+
+- `--data PATH`: the data file. Without it, protonotary uses `$PROTONOTARY_DATA`, else the nearest
+  `protonotary.yaml` in the working directory or above.
+- `--set KEY=VALUE`: override a setting below `config/protonotary` for this run, for example
+  `--set wrap_width=80` or `--set kinds.decisions.folder=out`. Repeatable. The value is plain YAML,
+  without tags or anchors. `providers`, `include`, `loaders` and `data_model` cannot be set this
+  way. Overrides enter the configuration digest, so a build with `--set` is reproduced only with the
+  same `--set`.
+- `-v`, `--verbose`: log the load steps to stderr, including every top-level section of the data
+  tree and the configuration sources.
+- `--version`: print the installed version and exit. **stdout:** the version, one line.
+
+## Commands
+
+### `protonotary render KIND INPUT [--lint]`
+
+Validate one record and print its document to stdout; nothing is written. `KIND` is a kind name or
+alias: `decisions` (`adr`), `requirements` (`arr`), `specifications` (`asr`), `adr-core`,
+`arr-core`, `asr-core`, or a kind a provider contributes. `INPUT` is a YAML file with the record, or
+`-` for stdin. Without a data file, the built-in defaults apply. A core document's index is
+generated from the project's records of that kind.
+
+- `--lint`: print the document only if it lints clean, as a safeguard. The configured linter checks
+  the document as `lint` does. On findings, stdout stays empty, the findings go to stderr, and the
+  command exits 5. Without a linter, it fails with a configuration error.
+
+**stdout:** the document, or nothing under `--lint` when the linter reports problems.
+
+### `protonotary lint KIND INPUT`, `protonotary lint --files PATH...`
+
+Validate one record and render its document as `render` does, then run the configured linter
+(`config/protonotary/linter`, see {ref}`formatter and linter <formatter-and-linter>`) on it; no
+document or lock is written. The linter checks a hidden temporary file beside the document's own
+path (`.<name>.protonotary-lint<suffix>`), removed afterwards, so location-based linter
+configuration applies; its findings name the document. A folder the file needs is created for the
+run and removed again; an existing file of that name is left alone and fails with exit 6. Findings
+exit 5. Without a linter, it fails with a configuration error. Nothing of a linter run enters the
+lock.
+
+- `--files PATH...`: lint documents on disk instead, as they are, in one run of the linter. Each
+  path must be a document of one of the project's kinds, by its records or by the lock; any other
+  path, or a missing file, fails with a configuration error before the linter runs. The linter runs
+  in the project root and gets the paths relative to it, so its findings name them that way.
+  `--files` cannot be combined with `KIND INPUT`.
+
+**stdout:** the linter's findings, its own output unchanged, only when it reports problems. Output
+of a clean run goes to stderr.
+
+### `protonotary schema NAME`
+
+Print a JSON Schema, field descriptions included. `NAME` is a kind or alias, or `config` (the merged
+configuration for the loaded providers), `data` (the root model), `provider` (a provider manifest)
+or `lock` (the lock file).
+
+**stdout:** the schema, as indented JSON.
+
+### `protonotary hash [ID ...]`
+
+Print the data hash of records, as written into their documents; all records without IDs. An ID may
+be bare or absolute (`0.1.0:D0017`); for an older version, protonotary warns and shows the current
+record of that ID. The same holds for `explain`.
+
+**stdout:** one line per record, `ID<TAB>hash`.
+
+### `protonotary build [--check] [--strict] [-q]`
+
+Render every document whose inputs changed since the lock, and update the lock. Each document is
+listed with its status: `new`, `changed`, `modified` (edited on disk, rendered again), `unchanged`,
+`removed` (an orphan protonotary wrote, deleted), `orphan` (kept: edited, or not provably
+protonotary's own), or `untracked` (kept: named like a document of its kind but produced by no
+record; a warning).
+
+- `--check`: write nothing; exit 3 if anything would change.
+- `--strict`: exit 4 if the build has degradations, meaning the same digest could not guarantee the
+  same output.
+- `-q`, `--quiet`: list only documents that change.
+
+Before anything is written, also under `--check`, the build refuses with exit 1 a lock or snapshot
+path that is also a file the load reads (a data or config file, a local provider's manifest, module
+or template, a Python file named as `path/to/file.py:Class`), a document path (planned, or listed in
+the lock), or the other of the two. It refuses a document path that does not work on every platform
+the same way (see {doc}`templates`, "File names"). A document whose bytes differ from the lock only
+in CRLF line endings, as a checkout with `core.autocrlf` leaves them, counts as unchanged and keeps
+its line endings.
+
+The changes are applied as one journalled transaction (see
+{ref}`how protonotary writes <how-protonotary-writes>`). Another writer holding the write lock, or
+an interrupted earlier write, blocks the build with exit 7 before anything is written; an
+interrupted write blocks `--check` too. An I/O failure while writing rolls the build back and exits
+6; only when the roll-back fails as well does the message name `protonotary recover`.
+
+**stdout:** one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path`
+under `--check`) when the lock changes. Warnings about untracked files and degradations go to
+stderr.
+
+### `protonotary recover [--check] [--break-lock]`
+
+Settle write transactions that an interruption left incomplete, such as a build that was killed. An
+interrupted transaction is rolled back from its backups: each file it changed is put back, and each
+file it created is removed. A file changed since the transaction wrote it is kept; its earlier
+content is saved beside it as `<name>.protonotary-backup`, or as
+`<name>.<transaction id>.protonotary-backup` when that name holds other content already, and
+`recover` exits 1. A transaction interrupted after its commit only has its clean-up finished.
+Recovery never rolls forward: run `build` again afterwards.
+
+A journal with a damaged line cannot be settled on its own. `recover` puts back the files its
+readable lines name, keeps every file it cannot account for, saves its earlier content beside it
+where a sound backup exists, names each such file and exits 1; the journal stays incomplete. Check
+the named files, then remove the transaction's folder below `.protonotary/tx/` to unblock writes.
+
+A write lock left behind by a process that is gone on this host is removed. A lock that names a
+running process blocks `recover` with exit 7, naming the process ID. A lock from another host blocks
+it too while a journal is open, because protonotary cannot tell from here whether that process still
+runs.
+
+- `--check`: change nothing; exit 3 if recovery would do anything.
+- `--break-lock`: also remove a lock that names a running process, or one from another host. Use it
+  only when that process is known to be gone or to be no protonotary writer, for instance when its
+  process ID was reused after a restart.
+
+**stdout:** one line per file, `restored<TAB>path`, `removed<TAB>path` or `kept<TAB>path`, after
+`unlocked<TAB>path` when the write lock goes; the same lines under `--check`. A line per transaction
+goes to stderr.
+
+Exit codes: 0 when recovery succeeded or there was nothing to do, 1 when a file was kept or a
+roll-back failed or would fail, also under `--check` (the journal then stays incomplete), 3 under
+`--check` when there is something to do, 7 when the write lock blocks it.
+
+### `protonotary providers`
+
+List the loaded providers in load order, with origin, type, fingerprint and the kinds they
+contribute, followed by model overrides and the root model.
+
+**stdout:** one line per provider, `name<TAB>origin<TAB>type<TAB>fingerprint<TAB>kinds`; model
+overrides as `model:<kind>`, the root model as `data_model`.
+
+### `protonotary explain ID`
+
+Name the digest parts of a record's documents that moved since the lock: its data, what it reads of
+other records, files, templates, the record-set version and absolute-ID format (`meta`),
+configuration (including `--set` overrides), the renderer, and the providers, naming the fingerprint
+that moved.
+
+**stdout:** per document, a line `path (kind, part)` followed by indented lines, one per source or
+moved part.
+
+### `protonotary doctor`
+
+Check the project: an interrupted write or a write lock left behind, declared providers missing on
+disk, links that only one side records, records nothing references, fields without description, a
+wrap width that differs from the Markdown lint, orphans and stale documents, kinds whose data file
+does not exist, and degradations. A write lock whose process still runs on this host is a note. Like
+every command, `doctor` applies `--set`.
+
+**stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
+problems, which set the exit code.
+
+## Exit codes
+
+| Code | Meaning                                                                           |
+| ---- | --------------------------------------------------------------------------------- |
+| 0    | Success                                                                           |
+| 1    | Configuration error, including no linter set under `lint` and command-line misuse |
+| 2    | Input invalid: duplicate IDs, dangling references, a record failing its model     |
+| 3    | `--check` found drift                                                             |
+| 4    | `--strict` found degradations                                                     |
+| 5    | The linter reported problems                                                      |
+| 6    | Internal error, including an I/O failure while writing                            |
+| 7    | Write blocked, nothing written: lock held, write interrupted, or a file changed   |
+
+Each command's `--help` lists the codes it can return. `doctor` exits 1 for problems that need
+action and 2 for problems in the record data.
+
+Faults on the user's side are configuration errors (1), never internal errors (6), and come with a
+short message naming the file or template, without a traceback: a data file, `render` or `lint`
+INPUT or template that is not UTF-8 text; Python code named by `module:Class` or
+`path/to/file.py:Class` that fails while it is imported; a template that fails while rendering (see
+{doc}`templates`); linter or formatter arguments its type refuses, checked by every command that
+loads the project. A lock that is not UTF-8 is not an error: it is ignored and rewritten, like any
+lock that cannot be read. Exit 6 is left for protonotary's own faults and I/O failures while
+writing.

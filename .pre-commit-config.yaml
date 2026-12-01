@@ -1,0 +1,114 @@
+# Git symbolic links; with core.symlinks=false they check out as plain files, and the
+# whitespace fixers would append a newline to the link target.
+exclude: ^\.claude/(agents|skills)$
+
+# `pre-commit install` also installs the commit-msg hook: `cz check`, Conventional Commits.
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-json
+        # The dev container spec allows comments (JSONC), plain JSON parsers reject them. Also
+        # matches the template copy in the devcontainer-setup skill.
+        exclude: (^|/)\.devcontainer/devcontainer\.json$
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+
+  - repo: https://github.com/psf/black
+    rev: 26.10.1
+    hooks:
+      - id: black
+
+  - repo: https://github.com/PyCQA/isort
+    rev: 9.0.2
+    hooks:
+      - id: isort
+
+  - repo: https://github.com/hhatto/autopep8
+    rev: v2.3.2
+    hooks:
+      - id: autopep8
+
+  # Plugin versions match poetry.lock; .mdformat.toml holds the settings.
+  - repo: https://github.com/hukkin/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        additional_dependencies:
+          - mdformat-gfm==1.0.0
+          - mdformat-gfm-alerts==2.1.0
+          - mdformat-myst==0.3.0
+          - mdformat-front-matters==2.0.0
+          - mdformat-footnote==0.1.3
+
+  - repo: https://github.com/jackdewinter/pymarkdown
+    rev: v0.9.41
+    hooks:
+      - id: pymarkdown
+
+  # poetry-dynamic-versioning writes the build-time version into pyproject.toml while a Poetry
+  # command runs; a `poetry do` that fails exits before the plugin restores the file. Fails when
+  # the file is left in that state: version not dynamic, [project] version set, [tool.poetry]
+  # version gone.
+  - repo: local
+    hooks:
+      - id: pyproject-version-restored
+        name: pyproject.toml not left rewritten by poetry-dynamic-versioning
+        language: python
+        files: ^pyproject\.toml$
+        pass_filenames: false
+        entry: >-
+          python -c "import sys, tomllib;
+          data = tomllib.load(open('pyproject.toml', 'rb'));
+          project, poetry = data['project'], data['tool']['poetry'];
+          ok = 'version' in project.get('dynamic', []) and 'version' not in project and 'version' in poetry;
+          sys.exit(0 if ok else 'pyproject.toml still holds a build-time version from'
+          ' poetry-dynamic-versioning: restore the version lines from git')"
+
+  # The project was renamed to protonotary and keeps nothing of its old name: no file name, no
+  # content. The patterns spell the old name with a character class, so this file does not hold
+  # it. The one exception is the rename note of a single decision record: one mention in its
+  # document below arch/decisions/ and one in its entry in arch/data/decisions.yaml.
+  - repo: local
+    hooks:
+      - id: old-name-in-file-names
+        name: no file named after the old project name
+        language: fail
+        entry: the file name keeps the old project name; name it after protonotary
+        files: (?i)chancel[l]or
+      - id: old-name-in-content
+        name: no old project name in file contents
+        language: pygrep
+        entry: (?i)chancel[l]or
+        exclude: ^arch/(data/decisions\.yaml|decisions/D[0-9]{4}-[^/]+\.md)$
+      - id: old-name-in-records
+        name: old project name only in the rename note of one decision record
+        language: python
+        pass_filenames: false
+        always_run: true
+        entry: >-
+          python -c "import glob, re, sys;
+          name = re.compile('chancel[l]or', re.I);
+          count = lambda path: len(name.findall(open(path, encoding='utf-8').read()));
+          paths = sorted(glob.glob('arch/decisions/D[0-9][0-9][0-9][0-9]-*.md'));
+          docs = {path: n for path in paths if (n := count(path))};
+          data = count('arch/data/decisions.yaml');
+          ok = data <= 1 and len(docs) <= 1 and sum(docs.values()) <= 1;
+          sys.exit(0 if ok else 'old project name beyond the rename note of one decision record:'
+          f' arch/data/decisions.yaml {data}, documents {docs}')"
+
+  # `cz check` on each commit message; its settings are [tool.commitizen] in pyproject.toml. The
+  # version matches poetry.lock.
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.20.1
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]

@@ -1,0 +1,270 @@
+[project]
+name = "protonotary"
+dynamic = ["version"]
+description = "Keeps project records as data and renders them into documents, incrementally and deterministically."
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Jörn Krenzer", email = "jkrenzer@users.noreply.github.com" }]
+keywords = [
+  "documentation",
+  "records",
+  "decision-records",
+  "requirements",
+  "specifications",
+  "jinja2",
+  "incremental-build",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Documentation",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Typing :: Typed",
+]
+dependencies = [
+  "jinja2>=3.1,<4.0",
+  "pydantic>=2,<3",
+  "ruamel.yaml>=0.18,<0.19",
+  "markdown-it-py>=3,<4",
+  "mdit-py-plugins>=0.6.1,<0.7",
+  "typer>=0.27,<0.28",
+  # mdformat shapes the bytes protonotary writes, so it is pinned narrowly; a golden test
+  # catches an upgrade that changes output.
+  "mdformat>=1.0.0,<1.1",
+  "mdformat-gfm>=1.0.0,<1.1",
+  "pydantic-settings>=2.16,<3",
+  "rfc8785>=0.1.4,<0.2",
+  # Parses and orders PEP 440 versions for the builtin.pep440 version scheme.
+  "packaging>=24,<27",
+]
+
+[project.scripts]
+protonotary = "protonotary.cli:run"
+
+[project.urls]
+Homepage = "https://github.com/jkrenzer/protonotary.py"
+Repository = "https://github.com/jkrenzer/protonotary.py"
+Issues = "https://github.com/jkrenzer/protonotary.py/issues"
+Changelog = "https://github.com/jkrenzer/protonotary.py/releases"
+
+[dependency-groups]
+dev = [
+  "black>=26.10.1,<27",
+  "isort>=9.0.2,<10",
+  "autopep8>=2.3.2,<3",
+  "pylint>=4.1.3,<5",
+  "pymarkdownlnt>=0.9.41,<0.10",
+  "mdformat-gfm-alerts>=2.1.0,<3",
+  "mdformat-myst>=0.3.0,<0.4",
+  "pytest>=9.1.1,<10",
+  "pre-commit>=4.7.0,<5",
+  # Checks commit messages, bumps the version, tags and writes CHANGELOG.md (releasing.md).
+  "commitizen>=4.20.1,<5",
+]
+docs = [
+  "sphinx>=8.2,<9",
+  "myst-parser>=4.0,<5",
+  "sphinx-markdown-builder>=0.6.11,<0.7",
+]
+# Tooling for coding agents, installed with `--with agents`. uvx runs Serena in an environment of
+# its own: its exact pins (pyyaml among them) cannot share this one.
+agents = [
+  "uv>=0.9,<1",
+]
+
+[build-system]
+requires = ["poetry-core>=2.3,<3", "poetry-dynamic-versioning>=1.10,<2"]
+build-backend = "poetry_dynamic_versioning.backend"
+
+# Only what no packaging standard covers yet: the src layout, shipping the built-in providers, and
+# the version field poetry-dynamic-versioning requires.
+[tool.poetry]
+requires-poetry = ">=2.3,<3"
+packages = [{ include = "protonotary", from = "src" }]
+include = [
+  { path = "src/protonotary/builtin/**/*", format = ["sdist", "wheel"] },
+]
+# Placeholder that poetry-dynamic-versioning requires: builds take their version from the git tag,
+# and commitizen reads the current version from the tags too (version_provider = "scm"). Must stay
+# the last key: the plugin writes it back at the end of the table when it restores this file.
+version = "0.0.0"
+
+[tool.poetry.requires-plugins]
+poetry-dynamic-versioning = { version = ">=1.10,<2", extras = ["plugin"] }
+poethepoet = { version = ">=0.49.0,<0.50", extras = ["poetry_plugin"]}
+
+[tool.poetry.group.agents]
+optional = true
+
+# Version from git (docs/developer/releasing.md): the tag's version on a release commit (0.1.0a1,
+# 0.1.0); in between a dev release of the next version with the commit hash: the next pre-release
+# after a pre-release tag (0.1.0a2.dev3+g9f2c1ab), the next patch after a final one
+# (0.1.1.dev3+g9f2c1ab). No tag is ever written for a dev release. Archive downloads read
+# .git_archival.json.
+[tool.poetry-dynamic-versioning]
+# Limited to install,sync,build,publish,version by POETRY_DYNAMIC_VERSIONING_COMMANDS (CI, container
+# image): a `poetry do` that fails exits before the plugin restores this file. The pre-commit hook
+# pyproject-version-restored catches a file left rewritten.
+enable = true
+vcs = "git"
+style = "pep440"
+# Tags are written by `cz bump` as v{version} (tag_format); this preset requires the v prefix.
+pattern = "default"
+format-jinja = """
+{%- if distance == 0 -%}
+{{ serialize_pep440(base, stage, revision) }}
+{%- elif stage -%}
+{{ serialize_pep440(base, stage, (revision or 0) + 1, dev=distance, metadata=["g" ~ commit]) }}
+{%- else -%}
+{{ serialize_pep440(bump_version(base), dev=distance, metadata=["g" ~ commit]) }}
+{%- endif -%}
+"""
+
+# protonotary.__version__ reads the installed metadata, so no source file needs rewriting.
+[tool.poetry-dynamic-versioning.substitution]
+files = []
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+# Must stay equal to black's line-length, or the two pre-commit hooks undo each other's work.
+[tool.autopep8]
+max_line_length = 88
+
+[tool.isort]
+profile = "black"
+line_length = 88
+src_paths = ["src", "tests"]
+
+[tool.pylint.messages_control]
+disable = [
+  "missing-module-docstring",
+  "missing-class-docstring",
+  "missing-function-docstring",
+]
+
+# Pipelines such as the project load and the build read better as one sequence than split to
+# satisfy pylint's default size limits; these limits fit them.
+[tool.pylint.design]
+max-args = 8
+max-positional-arguments = 6
+max-locals = 25
+max-returns = 8
+max-branches = 15
+max-attributes = 20
+min-public-methods = 0
+
+# protonotary.api is the public surface and stays one module, documented as one.
+[tool.pylint.format]
+max-module-lines = 1200
+
+[tool.pymarkdown]
+plugins.md013.line_length = 100
+plugins.md013.code_block_line_length = 100
+extensions.front-matter.enabled = true
+# CHANGELOG.md repeats the change headings (Features, Fixes) once per release.
+plugins.md024.siblings_only = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# The package version uses PEP 440 (0.1.0a1, 0.1.0b2, 0.1.0rc1, 0.1.0); protonotary's own files use
+# SemVer (0.1.0-alpha.1). commitizen checks commit messages, and `cz bump` (through the release-*
+# poe tasks) works out the next version from the tags and the commits, writes its section of
+# CHANGELOG.md, commits it and makes the annotated tag. See docs/developer/releasing.md.
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "scm"
+version_scheme = "pep440"
+tag_format = "v$version"
+# The CLA's own tags (cla-v1.0) are no package versions.
+ignored_tag_formats = ["cla-v*"]
+# Before 1.0.0 a breaking change raises the minor version, not the major one.
+major_version_zero = true
+# Pre-releases count from 1: 0.1.0a1, not 0.1.0a0.
+prerelease_offset = 1
+annotated_tag = true
+bump_message = "chore(release): $new_version"
+update_changelog_on_bump = true
+changelog_file = "CHANGELOG.md"
+changelog_incremental = true
+# commitizen's default template plus the hand-written RELEASE_NOTES.md at the top of the new
+# section. The hooks run after the changelog is written and before the release commit, which
+# takes every changed tracked file (`git commit -a`); the release tasks refuse a dirty tree.
+template = "CHANGELOG.md.j2"
+pre_bump_hooks = ["mdformat CHANGELOG.md", "rm -f RELEASE_NOTES.md"]
+change_type_map = { feat = "Features", fix = "Fixes", refactor = "Refactoring", perf = "Performance" }
+change_type_order = ["BREAKING CHANGE", "Features", "Fixes", "Performance", "Refactoring"]
+
+[tool.poe]
+poetry_command = "do"
+
+[tool.poe.tasks]
+# mdformat cannot exclude gitignored paths on Python < 3.13, so it gets git's file list.
+# Settings live in .mdformat.toml.
+format = [
+  { cmd = "autopep8 --in-place --recursive src tests docs/conf.py" },
+  { cmd = "isort src tests docs/conf.py" },
+  { cmd = "black src tests docs/conf.py" },
+  { shell = "git ls-files -co --exclude-standard -- '*.md' | while read -r f; do [ -e \"$f\" ] && printf '%s\\0' \"$f\"; done | xargs -0 -r mdformat" },
+  { cmd = "pymarkdown fix -r --respect-gitignore ." },
+]
+lint = [
+  { cmd = "black --check src tests docs/conf.py" },
+  { cmd = "isort --check-only src tests docs/conf.py" },
+  { cmd = "pylint src/protonotary tests docs/conf.py" },
+  { shell = "git ls-files -co --exclude-standard -- '*.md' | while read -r f; do [ -e \"$f\" ] && printf '%s\\0' \"$f\"; done | xargs -0 -r mdformat --check" },
+  { cmd = "pymarkdown scan -r --respect-gitignore ." },
+]
+test = "pytest"
+golden = { cmd = "pytest tests/test_rendering.py::test_golden --update-golden", help = "Rewrite the golden files; pair with a version bump" }
+docs = "sphinx-build -W --keep-going -b html docs docs/_build/html"
+docs-md = "sphinx-build -W --keep-going -b markdown docs docs/_build/markdown"
+prek = "pre-commit run --all-files --show-diff-on-failure"
+sign-cla = { cmd = "python cla/sign.py", help = "Write your CLA signature record" }
+pyright-config = { cmd = "python .agents/scripts/pyright_config.py", help = "Point pyright at this venv (gitignored pyrightconfig.json)" }
+serena = { cmd = "uvx --from 'serena-agent>=2.1.0,<3' serena start-mcp-server --context ${context} --project ${POE_ROOT}", deps = ["pyright-config"], args = [{ name = "context", default = "claude-code", help = "Serena context: claude-code, codex, ..." }], help = "Start the Serena MCP server on stdio (needs --with agents)" }
+# Emergency path only: CI publishes with Trusted Publishing from a tag on main (releasing.md).
+publish = { cmd = "poetry publish --build", help = "Build and upload from this machine (emergency only; CI publishes)" }
+# The release tasks run `cz bump`, which commits every changed tracked file: release-guard refuses
+# a dirty tree and any branch but main. Versions come from the v* tags (cz version --project).
+release-guard = { shell = """
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then echo 'release: commit or remove the changes to tracked files first' >&2; exit 1; fi
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" != main ]; then echo "release: releases are made on main, not on $branch" >&2; exit 1; fi
+""", help = "Refuse to release from a dirty tree or a branch other than main" }
+release = { shell = """
+current=$(cz version --project)
+case "$current" in *a[0-9]*|*b[0-9]*|*rc[0-9]*) echo "release: $current is a pre-release; use release-pre or release-stage" >&2; exit 1;; esac
+cz bump --yes
+""", deps = ["release-guard"], help = "Release the next final version the commits call for: 0.1.0 -> 0.1.1 or 0.2.0" }
+release-pre = { shell = """
+current=$(cz version --project)
+case "$current" in *a[0-9]*) stage=alpha;; *b[0-9]*) stage=beta;; *rc[0-9]*) stage=rc;; *) echo "release-pre: $current is no pre-release; use release-version" >&2; exit 1;; esac
+cz bump --prerelease "$stage" --yes
+""", deps = ["release-guard"], help = "Release the next pre-release of the same stage: 0.1.0a1 -> 0.1.0a2" }
+release-stage = { shell = """
+current=$(cz version --project)
+case "$current" in
+  *a[0-9]*) cz bump --prerelease beta --yes;;
+  *b[0-9]*) cz bump --prerelease rc --yes;;
+  *rc[0-9]*) cz bump --allow-no-commit --yes;;
+  *) echo "release-stage: $current is no pre-release; use release or release-version" >&2; exit 1;;
+esac
+""", deps = ["release-guard"], help = "Release the next stage: 0.1.0a2 -> 0.1.0b1 -> 0.1.0rc1 -> 0.1.0" }
+release-version = { shell = """
+python -c 'import sys; from packaging.version import Version; v = sys.argv[1]; sys.exit(None if str(Version(v)) == v else f"release-version: {v} is not in PEP 440 normal form ({Version(v)})")' "$version" || exit 1
+cz bump "$version" --yes
+""", deps = ["release-guard"], args = [{ name = "version", positional = true, required = true, help = "PEP 440 version, e.g. 0.2.0a1" }], help = "Release an explicit version, e.g. the first pre-release of a series" }

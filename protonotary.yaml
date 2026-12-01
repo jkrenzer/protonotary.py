@@ -1,0 +1,26 @@
+# Protonotary's own project data tree (dogfooding): its architecture records in arch/.
+# Each kind's records live in their own data file under arch/data/; the documents are rendered by
+# protonotary.
+_api:
+  protonotary:
+    version: "2.0.0"
+    kind: project_records
+
+meta:
+  protonotary:
+    version: "0.1.0"
+
+config:
+  protonotary:
+    wrap_width: 100
+    versioning:
+      scheme: semver
+    lock: arch/protonotary.lock
+    kinds:
+      decisions:
+        data: arch/data/decisions.yaml
+      requirements:
+        data: arch/data/requirements.yaml
+      specifications:
+        folder: arch/specifications
+        data: arch/data/specifications.yaml

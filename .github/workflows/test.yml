@@ -1,0 +1,154 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_call:
+
+permissions:
+  contents: read
+
+# poetry-dynamic-versioning rewrites pyproject.toml while a Poetry command runs and restores it
+# afterwards, but not after a failing `poetry do` (docs/developer/releasing.md). Only the commands
+# that need the version from git apply it.
+env:
+  POETRY_DYNAMIC_VERSIONING_COMMANDS: install,sync,build,publish,version
+
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Editable install (`poetry install`) on every supported Python.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history with tags: poetry-dynamic-versioning derives the version from them.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
+
+      - name: Install dependencies
+        run: poetry install
+
+      - name: Run tests
+        run: |
+          # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
+          poetry do test
+
+  # The built wheel, installed as a user would get it, against the same suite.
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
+
+      # `poetry install` also installs the poetry-dynamic-versioning plugin, which is enabled
+      # (see docs/developer/releasing.md), so the wheel carries the version from git, not the one
+      # in pyproject.toml. --no-root: the package itself comes from the wheel.
+      - name: Install dependencies
+        run: poetry install --no-root
+
+      - name: Build and install the wheel
+        run: |
+          poetry build --format wheel
+          poetry run pip install dist/*.whl
+
+      # The version in the wheel's file name is the one the build produced; the installed CLI
+      # must report exactly that one.
+      - name: Check the version the CLI reports
+        run: |
+          built=$(basename dist/*.whl | cut -d- -f2)
+          reported=$(poetry run protonotary --version)
+          echo "built: $built, protonotary --version: $reported"
+          if [ "$reported" != "$built" ]; then
+            echo "::error::protonotary --version reports $reported, the wheel is $built."
+            exit 1
+          fi
+
+      - name: Run tests against the wheel
+        run: |
+          poetry run python -c "import protonotary, sys; sys.exit('protonotary imported from the checkout' if '/src/' in protonotary.__file__ else 0)"
+          # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
+          poetry do test
+
+  # The documentation builds without warnings, and protonotary's own records in arch/ are up to
+  # date and consistent. Pull requests only: the lock records the release a build leads to (the
+  # renderer field), which changes at a release tag until the lock is refreshed after it
+  # (docs/developer/releasing.md). The lock's digests include the Python version, so this job uses
+  # the one the records are built with.
+  records:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
+
+      # In a fresh checkout, the first `poetry install` is the one that installs the project
+      # plugin poetry-dynamic-versioning, so it still installs the project as the placeholder
+      # 0.0.0. The lock records the release the build leads to, so the check needs the dynamic
+      # version: install the project again once the plugin is in place.
+      - name: Install dependencies
+        run: |
+          poetry install
+          poetry install --only-root
+          poetry run protonotary --version
+
+      - name: Build the documentation
+        run: |
+          # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
+          poetry do docs
+
+      - name: Check the records in arch/
+        run: |
+          poetry run protonotary build --check --strict
+          poetry run protonotary doctor
+
+  # Names that must not appear in tracked files outside .agents/ (case-insensitive). The pattern is
+  # written as a bracket expression so that this file does not match itself.
+  name-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tracked files for forbidden names
+        # git grep exits 1 when nothing matches, 0 on a match and 128 on an error.
+        run: |
+          status=0
+          git grep -I -i -n -E 're[a]gan' -- ':(exclude).agents/' || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "::error::Forbidden name in tracked files outside .agents/ (see above), or git failed."
+            exit 1
+          fi

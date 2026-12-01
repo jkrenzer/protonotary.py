@@ -1,0 +1,441 @@
+# Configuration reference
+
+This page lists every configuration setting protonotary reads, where it is read from, and its
+default. Settings live in the data file under `config/protonotary`:
+
+```yaml
+config:
+  protonotary:
+    wrap_width: 100
+```
+
+`protonotary schema config` prints the full schema of the configuration, with every setting, its
+default and its description, for the providers the project loads.
+
+(project-root)=
+
+## The project root
+
+Protonotary first finds the data file: the path given with `--data`, else the one in the environment
+variable `PROTONOTARY_DATA`, else the nearest `protonotary.yaml` from the current folder upwards.
+The project root is then the nearest folder, from the data file's folder upwards, that holds a
+`pyproject.toml` or a `.git`; when there is none, it is the data file's own folder. The nearest one
+wins, so a `pyproject.toml` above the repository does not take the root out of it.
+
+Every path in the configuration is relative to the project root, and so are the documents, the lock,
+the snapshot and the state tree. A `protonotary.yaml` in a subfolder of a repository therefore reads
+and writes relative to the repository root: with `kinds.decisions.folder` left at its default, a
+`records/protonotary.yaml` writes its documents to `arch/decisions/` at the repository root, not
+below `records/`, and its lock to `protonotary.lock` there. To keep a project in a subfolder, give
+that folder a `pyproject.toml` of its own, or set the folders, `lock` and `state` to paths below it.
+
+(project-code-runs)=
+
+## Opening a project runs its code
+
+Opening a project imports the Python code it names: local providers and their models, `data_model`,
+the kinds' `model` and `core_model`, and formatter, linter, loader and version-scheme types given as
+`path/to/file.py:Class` or `module:Class`. Installed providers are imported too. This happens for
+every command, also for those that only read, such as `hash`, `schema`, `explain` and `doctor`. Run
+protonotary only on projects whose code you trust, as you would run their tests.
+
+## Settings
+
+- `providers`: local providers, a list of `name` and `path` ({ref}`providers`). Default: none.
+- `include`: further data files or folders to merge into the data tree. Default: none.
+- `loaders`: configuration loaders, highest priority first (see below). Default:
+  `[builtin.data_file]`.
+- `data_model`: the project's own root model, `path/to/file.py:Class` or `module:Class`
+  ({ref}`root-model`). Default: none.
+- `kinds.<kind>`: per kind, its output folder, data file, templates and models ({ref}`kinds`).
+  Default: the provider's.
+- `wrap_width`: the width that rendered prose wraps at. Default: `100`.
+- `formatter`: shapes every rendered document ({ref}`formatter-and-linter`). Default:
+  `{type: builtin.mdformat}`.
+- `linter`: checks documents for `lint` and `render --lint`. Default: `{type: builtin.none}`.
+- `versioning.scheme`: the version scheme of the record set ({ref}`versions-and-absolute-ids`).
+  Default: `free`.
+- `versioning.absolute_id`: the format of an absolute record ID. Default: `{version}:{id}`.
+- `lock`: the lock file. Default: `protonotary.lock`.
+- `snapshot`: a file that each build writes the validated data to, as JSON. Default: none.
+- `state`: the state tree, for the write lock, journals and backups ({ref}`how-protonotary-writes`).
+  Default: `.protonotary`.
+
+`formatter` and `linter` take a mapping with `type` and the type's own settings, also when there are
+none: `formatter: {type: builtin.none}`, not `formatter: builtin.none`. `loaders` takes either form.
+
+The lock and the snapshot are files of their own. A `lock` or `snapshot` path that is the same file
+as any file protonotary reads while it loads the project and plans the build is a configuration
+error (exit 1) that names the setting. That covers the data files (the main one, an included one or
+a kind's, also one that does not exist yet), the files a configuration loader reads, local provider
+manifests, modules and templates, Python files named as `path/to/file.py:Class` (`data_model`, model
+overrides, formatter, linter, loader and version-scheme types), and the files that find the project
+root (`pyproject.toml`, `protonotary.yaml`, and `.git` where it is a file). A document path (one the
+records plan or one the lock lists) and the other of the two outputs are refused the same way. Paths
+are compared resolved and without regard to case, so a layout that collides only on a
+case-insensitive file system is refused too. Protonotary checks this while it plans, before it
+writes anything, also under `--check` and with `--set` values applied, and `doctor` reports it as a
+problem. A mistyped path therefore cannot overwrite your data.
+
+## Where settings come from
+
+Settings below `config/protonotary` arrive from several sources; a higher one wins:
+
+1. `--set KEY=VALUE` on the command line, for every command, `doctor` included, e.g.
+   `protonotary --set wrap_width=80 build`. `KEY` is dotted (`kinds.decisions.folder`); `VALUE` is
+   plain YAML, without tags or anchors.
+2. The environment: `PROTONOTARY_WRAP_WIDTH=80`, nested keys joined with `__`.
+3. The config loaders listed in `config/protonotary/loaders`, the first one highest. The default,
+   `builtin.data_file`, reads the data file. A provider or an import path (`path/to/file.py:Class`)
+   can add loaders, written as a type or as a mapping with `type` and the loader's own arguments.
+4. A supplied root model's configuration defaults (see below), then the providers' and protonotary's
+   own defaults.
+
+`providers`, `include`, `loaders` and `data_model` are read first, from the main data file only.
+Under `kinds`, each kind's settings merge field by field: a source that sets only
+`kinds.decisions.folder` keeps that kind's other settings from the levels below. Every other nested
+value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as a whole by the
+highest source that sets it. Every setting enters the configuration digest, `--set` values too,
+except the file-layout keys `include`, `loaders`, `snapshot`, `lock`, `state` and each kind's
+`data`, which only say where data is read from, output goes or protonotary keeps its write state,
+and `linter`, which only reports: changing them rebuilds nothing.
+
+Every path protonotary takes from the configuration, the data, the lock, its journal, a command-line
+argument or a local provider is resolved, symlinks followed and `..` collapsed, and must stay inside
+the project root; a local provider's templates stay inside its template folder. A path that leads
+out, also through a symlink, is a configuration error (exit 1). Files a scan finds in a kind's
+folder are skipped when a symlink leads out. A build with `--set` records its values in the lock,
+and a later `build --check` without them reports drift, which `explain` names. The digest records
+`--set` overrides as such: a build made with `--set wrap_width=60` is reproduced only with the same
+`--set`; the same value from the environment or the data file counts as drift.
+
+Because every digest refuses floats (`0.1.0:S0003`), a float anywhere below `config/protonotary`,
+such as `timeout: 0.5`, is a configuration error (exit 1) that names the key; write a whole number,
+or a quoted string where the setting takes one.
+
+(where-record-data-lives)=
+
+## Where record data lives
+
+Records live in the data file `protonotary.yaml`, in further files listed under
+`config/protonotary/include`, or, per kind, in a data file of its own (`kinds.<kind>.data`, see
+{ref}`kinds`):
+
+```yaml
+config:
+  protonotary:
+    kinds:
+      decisions:
+        data: arch/data/decisions.yaml   # holds the kind's section: core and records
+        folder: arch/decisions           # where the documents are written
+```
+
+A kind's data file holds that kind's section only, so it cannot also be listed under `include`. A
+data file that does not exist yet means the kind has no records; this is no error and no
+degradation. Documents of the kind that already exist are kept, never deleted on that basis: `build`
+reports them as `orphan` or `untracked` and logs the missing path at INFO level (visible with `-v`),
+and `doctor` lists the kind and its documents as notes. A misspelt path therefore loses no
+documents; fix the path, or delete the documents yourself if the kind has no data any more. Moving
+records between these files changes no digest. A file shared by several kinds, with a key path to
+each kind's section, is planned for a later version.
+
+(kinds)=
+
+## Kinds
+
+A top-level section of the data tree named after a kind, such as `decisions`, holds that kind's
+records; sections no kind owns are ignored. A provider declares a kind;
+`config/protonotary/kinds/<kind>` sets it up for the project. Each setting is optional and falls
+back to the provider's:
+
+- `folder`: the output folder of the kind's documents, relative to the project root. Its parts and
+  the documents' file names must be portable; see "File names" in {doc}`templates`.
+- `data`: a file that holds the kind's section, `core` and `records` (see
+  {ref}`where-record-data-lives`).
+- `templates.records`, `templates.core_document`: the templates of a record's document and of the
+  kind's core document, as `<provider>/<file>` ({doc}`templates`).
+- `model`, `core_model`: subclasses of the provider's record and core models,
+  `path/to/file.py:Class` or `module:Class`.
+
+The built-in provider `builtin.jkrenzer` declares three kinds. Each has an alias for commands such
+as `render` and `schema`, and one for its core document:
+
+| Kind             | Default folder       | Aliases           |
+| ---------------- | -------------------- | ----------------- |
+| `decisions`      | `arch/decisions`     | `adr`, `adr-core` |
+| `requirements`   | `arch/requirements`  | `arr`, `arr-core` |
+| `specifications` | `arch/specification` | `asr`, `asr-core` |
+
+The templates are `builtin.jkrenzer/decision.md.j2` for a decision and
+`builtin.jkrenzer/decision-core.md.j2` for the decisions' core document, and likewise for the other
+two kinds. Note the singular default folder of `specifications`; set `kinds.specifications.folder`
+to change it.
+
+A model override must subclass the provider's model, so the kind's templates keep working. It is
+fingerprinted like all project code ({ref}`fingerprints`).
+
+(providers)=
+
+## Providers
+
+Providers contribute kinds, templates, models, formatters, linters, configuration loaders and
+version schemes. Protonotary loads them in this order:
+
+1. its own, `builtin` and `builtin.jkrenzer`;
+
+2. installed ones: distributions that register an entry point in the group `protonotary.providers`;
+
+3. local ones, listed under `config/protonotary/providers`:
+
+   ```yaml
+   config:
+     protonotary:
+       providers:
+         - name: local          # must match the manifest's name
+           path: templates      # folder of the provider, relative to the project root
+   ```
+
+A local provider's folder holds its manifest, `protonotary-provider.yaml`:
+
+```yaml
+_api:
+  version: 1.0.0
+  kind: protonotary_provider
+name: local
+version: 1.0.0                  # optional; without it, a degradation
+templates:
+  directory: my                 # its templates, relative to the provider's folder
+```
+
+The manifest can also declare `kinds`, and `formatters`, `linters`, `config_loaders` and
+`version_schemes` as `name: module:Class`. A kind declared with `fields` instead of a `model` can
+set `id_pattern`, the shape of its record IDs; references of that shape that name no record are then
+dangling ({doc}`templates`); `protonotary schema provider` prints its schema. Contributions are
+addressed as `<provider>/<name>`, such as `local/decision.md.j2`. `protonotary providers` lists the
+loaded providers with their origin and fingerprint. Overriding a built-in template with a local
+provider is shown in {doc}`templates`.
+
+(versions-and-absolute-ids)=
+
+## Versions and absolute IDs
+
+The record set as a whole can carry a version, kept as data in the `meta` facet next to `_api` and
+`config`:
+
+```yaml
+meta:
+  protonotary:
+    version: "0.1.0"
+config:
+  protonotary:
+    versioning:
+      scheme: semver              # semver, pep440, free (the default), or a provider's scheme
+      absolute_id: "{version}:{id}"
+```
+
+With a scheme that checks versions (`semver`, `pep440`), protonotary checks that the record-set
+version and every revision version parse under the scheme, and that a record's revision versions
+increase from oldest to newest. With `free`, only the record models' own rules apply. A provider can
+contribute further schemes, and a project can name one by import path (`path/to/file.py:Class`), as
+for formatters and linters.
+
+An absolute ID combines the record-set version and a record ID, `0.1.0:D0017` with the default
+format. Use absolute IDs when referring to records from outside the record set, such as in code,
+commit messages or other projects. Inside the record data, a bare ID (`D0017`) means the current
+version; an absolute ID of the current version means the same. An absolute ID of an older version is
+a historic reference: it is not checked against the current data, protonotary warns about it,
+`protonotary doctor` lists every one, and templates can mark it. When the record set's version
+increases, absolute IDs of the previous version become historic by themselves. An absolute ID of a
+newer version than the data is invalid.
+
+`protonotary explain` and `protonotary hash` accept absolute IDs too; for a historic one they warn
+and show the current record of that ID.
+
+Templates see the record-set version as `meta.version` and each record's absolute ID as
+`absolute_id`. A change of the version or of the format rebuilds every document.
+
+The format must contain the fields `{version}` and `{id}` once each, as plain fields without a
+conversion (`!r`) or a format spec (`:>10`), with a separator of at least one character between
+them. Any other format is a configuration error (exit 1).
+
+(formatter-and-linter)=
+
+## Formatter and linter
+
+`config/protonotary/formatter` shapes every rendered document: `builtin.mdformat` (the default, at
+`wrap_width`), `builtin.none`, or a provider's type. `config/protonotary/linter` checks documents
+for `lint` and `render --lint`. A linter only reports findings; it never changes a file. A tool that
+can also repair is configured as a formatter for that. The linter's settings are checked whenever a
+project loads, by every command and `doctor` too: an unknown type or a misspelt key is a
+configuration error (exit 1), even for commands that do not lint.
+
+The default linter `builtin.none` makes `lint` fail with "No linter set". `builtin.shell` runs a
+command of the project:
+
+```yaml
+config:
+  protonotary:
+    linter:
+      type: builtin.shell
+      command: [pymarkdown, scan]   # an argv list, run without a shell
+      input: paths                  # or stdin
+      timeout: 60                   # whole seconds; unset waits
+```
+
+The command runs in the project root. `lint` and `render --lint` hand it the rendered document as a
+hidden temporary file beside the document's own path (`.<name>.protonotary-lint<suffix>`), so a
+linter configuration that applies by location applies as to the document; the file is removed
+afterwards, also on failure, and the findings name the document instead. `lint --files` hands it the
+given documents on disk, relative to the project root. With `input: paths`, the files to check are
+appended to the command. With `input: stdin`, the command reads the file's content on stdin. Exit
+status 0 means no findings, any other status means findings (exit 5). The command's stdout and
+stderr together are the findings. A command that cannot be started or does not finish in time is a
+configuration error (exit 1).
+
+## Looking into problems with the data file
+
+Protonotary reads every top-level section of the data tree. Sections it does not own, such as
+another tool's kinds or a misspelled kind name, are ignored without an error. To see how each
+section was read, raise the log level with `-v` (`--verbose`) before the command:
+
+```bash
+protonotary -v build --check
+```
+
+The log names every section, the provider of its kind or that it was ignored, and the files it came
+from, followed by the configuration sources in the order they apply. `protonotary doctor` also lists
+ignored sections.
+
+(root-model)=
+
+## Supplying a root model
+
+A project can validate its data tree with its own Pydantic root model, named in
+`config/protonotary/data_model` as `path/to/file.py:Class` (relative to the project root) or
+`module:Class`. Build it from the bases in `protonotary.api`, and it inherits every field and its
+default: `_api`, `config`, and the configuration with all of protonotary's defaults. Declare one
+field per record kind, typed with that kind's section.
+
+For the built-in kinds the sections are ready-made:
+
+```python
+from protonotary.api import ProjectModel
+from protonotary.builtin.jkrenzer.models import DecisionSection, RequirementSection
+
+
+class Catalogue(ProjectModel):
+    decisions: DecisionSection | None = None
+    requirements: RequirementSection | None = None
+```
+
+Kinds the root model does not declare are validated by protonotary's generated models as before.
+Output folders, templates and every other setting stay configurable as usual.
+
+To change a configuration default or add a setting of your own, subclass `ProtonotaryConfig` and the
+`ConfigTree` that holds it, and use `default_factory`:
+
+```python
+from pydantic import Field
+
+from protonotary.api import ProtonotaryConfig, ConfigTree
+
+
+class MyConfig(ProtonotaryConfig):
+    wrap_width: int = 80
+    team: str = Field(default="docs", description="Owning team.")
+
+
+class MyConfigTree(ConfigTree):
+    protonotary: MyConfig = Field(default_factory=MyConfig)
+
+
+class Configured(Catalogue):
+    config: MyConfigTree = Field(default_factory=MyConfigTree)
+```
+
+Defaults for a kind work the same way: `kinds = {"decisions": KindConfig(folder="docs/adr")}` in
+`MyConfig` changes the decisions' folder and keeps every other setting of that kind, and a model
+override set there takes the same checks as one in the data file.
+
+Protonotary builds its configuration on top of `MyConfig`, so the added setting and any validator
+take effect, appear in `protonotary schema config`, and enter the configuration digest. What the
+data file sets wins over the class defaults, and the environment (`PROTONOTARY_*`) wins over both. A
+record section's models must be subclasses of the kind's built-in models, so the kind's templates
+keep working.
+
+(fingerprints)=
+
+## How protonotary fingerprints code
+
+Every piece of code a build uses is fingerprinted, so that changing it rebuilds the documents:
+providers and their models, model overrides, a root model, and formatter, linter and loader types
+named by import path. Any change in any fingerprint rebuilds every document, and
+`protonotary explain ID` names the fingerprint that moved. The fingerprint depends on where the code
+comes from:
+
+- **An installed distribution:** its exact version string. No degradation.
+- **An editable install** (`pip install -e`, `poetry install`): its version plus a digest of all its
+  package's files. No degradation while every file can be hashed; a compiled extension or an
+  unreadable file makes it an `editable-install` degradation. The version counts by its release part
+  only: a development build's `.devN` and local `+g<commit>` segments, which dynamic versioning
+  changes with every commit, are left out, because the digest already catches every code change.
+  `0.1.1.dev3+g9f2c1ab` counts as `0.1.1`.
+- **A file in the project, or a module no distribution owns:** a digest of its source and of every
+  module it imports. No degradation.
+- **Code whose imports cannot all be followed:** a digest of what could be followed, and an
+  `unfingerprinted-code` degradation.
+
+Imports are found by reading the source, never by running it: imports at module level and inside
+functions alike, with the package `__init__.py` files on the way. The walk stops at the standard
+library, at installed distributions (which count by their version) and at protonotary itself. An
+optional import guarded by `except ImportError` that is not installed is recorded as absent, so
+installing it later rebuilds. An import that cannot be resolved, or one whose name is computed at
+runtime, makes the fingerprint incomplete and is reported as a degradation; `build --strict` fails
+on degradations.
+
+The renderer's own fingerprint covers protonotary's version (and its source, in an editable
+install), the Python version, and the installed versions of the libraries that shape the output. So
+the same digest means the same bytes from the same input; `build --strict` fails only where that
+cannot be guaranteed. Files that code reads while it runs are outside every fingerprint. The lock's
+`renderer` field records protonotary's version by its release part too, so committing does not make
+a lock stale.
+
+(how-protonotary-writes)=
+
+## How protonotary writes
+
+Every file protonotary writes into the project, documents, the snapshot and the lock, goes through
+one write pipeline (`0.1.0:S0012`). Protonotary writes LF line endings. A document that differs from
+what the lock recorded only in its line endings, such as one that a git checkout converted to CRLF,
+counts as unchanged and is not rewritten. A `build` that changes anything applies its changes as one
+transaction:
+
+1. It takes the write lock, `write.lock` in the state tree, holding the process ID, host, command,
+   transaction ID and start time. When another process holds it, the build stops at once with exit
+   7; it never waits.
+2. It refuses with exit 7, before a byte is written, while an earlier transaction was interrupted,
+   or when a file changed between planning and writing.
+3. It records each step in a journal, `tx/<transaction id>/journal.ndjson`. Before it changes a
+   file, it saves the current content in the transaction's `backup/` folder. It writes each file
+   atomically: to a temporary file beside the target, flushed to disk and renamed onto it. A delete
+   moves the file into the backup. Each backup is checked against the content the build planned on:
+   a file edited while the build runs stops it with exit 7, the files already written rolled back
+   and the edit kept. The documents and the snapshot come first, then deletes, then the lock file
+   last.
+4. It records the commit and releases the lock. The journals and backups of the last three
+   transactions are kept.
+
+When a step fails, the build rolls back at once: every file it changed gets its earlier content
+back, files it created are removed, and it exits 6. Each file changes atomically, and the build as a
+whole is all or nothing, but another program reading the files meanwhile may see a mix of old and
+new ones.
+
+The state tree is `.protonotary/` at the project root; `config/protonotary/state` moves it, inside
+the root. It holds a `.gitignore` that ignores the whole folder, so your own `.gitignore` needs no
+entry. Protonotary never reads data from it, and a data file, kind folder, lock or snapshot inside
+it is a configuration error (exit 1).
+
+A build that was killed, or whose roll-back failed, leaves an incomplete journal. While one exists,
+`build` and `build --check` exit 7 and name the transaction, `doctor` reports it as a problem, and
+the reading commands warn. `protonotary recover` settles it by rolling it back (see {doc}`cli`); run
+`build` again afterwards.

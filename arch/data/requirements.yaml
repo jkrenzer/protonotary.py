@@ -1,0 +1,1026 @@
+# Requirements of protonotary: this kind's section (core, records). Edit here, then run
+# `poetry run protonotary build`.
+core:
+  title: Requirement Documentation Core Document
+  id: R0000
+  short_title: Requirement Core
+  description: Rules for protonotary's requirement records and the index of all requirements.
+  author: jkrenzer
+  state: accepted
+  revisions:
+    - version: "1.0.0"
+      date: 2026-10-29
+      description: Initial record.
+  introduction: |-
+    This document is the core and root of protonotary's requirement documentation. A
+    requirement record, identified as `R####`, states what protonotary must achieve and under
+    which conditions.
+
+    The records are data in `arch/data/requirements.yaml` and are rendered by protonotary
+    itself.
+
+    A requirement states a need and leaves the solution to decisions and specifications. In
+    the maintainer's words: "requirements should normally not require a specific solution lest
+    and leave this addressing to decisions and specifications."
+  rule_sets:
+    - scope: 'Following rules are to be applied to the files in this folder:'
+      rules:
+        - >-
+          Do not edit the rendered documents. Change the data in `arch/data/` and run
+          `protonotary build`.
+        - One record covers one requirement; related design items may share a record.
+        - File names are lower-kebab-case of the record ID and short title.
+        - Short and long title shall be descriptive and specific.
+        - >-
+          Use clear language and be concise but do not resort too much to short or partial
+          sentences.
+    - scope: 'Following rules are to be applied to the content of a record:'
+      rules:
+        - Make each obligation verifiable where possible.
+        - >-
+          List the decisions and specifications that address the requirement in `addressed_by`.
+records:
+  - title: Protonotary Ships Ready-to-Use Kinds for Decision, Requirement and Specification Records
+    id: R0001
+    addressed_by: [D0001, D0013, D0016, S0007]
+    short_title: Built-In Record Kinds
+    description: >-
+      Protonotary ships ready-to-use kinds for decision, requirement and specification
+      records, so that a project keeps validated architecture records without writing models
+      or templates of its own.
+    tags:
+      - area: records
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      Architecture records are useful when they look the same across a project and can be
+      checked by tools. Protonotary's first purpose is to keep decision, requirement and
+      specification records as validated data and render them into Markdown documents, without a
+      project writing models or templates of its own.
+    requirement:
+      - >-
+        Protonotary ships kinds for decision, requirement and specification records, each with
+        a core document that introduces the kind, states its rules and indexes its records.
+      - >-
+        A project with an empty configuration can validate and render records of all three
+        kinds.
+      - >-
+        Invalid record data is refused: missing required values, blank text, wrong types,
+        unknown field names and malformed nested entries; every violation is reported in one
+        run.
+      - >-
+        An optional value that is omitted, null or blank means "not given", and validation
+        never changes the input.
+      - >-
+        A record's revision history is ordered and free of duplicates, and its last revision
+        gives the record's version.
+      - Authors and AI agents can learn what every field means from the schema alone.
+      - >-
+        Rendered documents wrap at the configured line width, keep their Markdown structure
+        and indivisible content whole, and pass a Markdown linter at the default width.
+      - A record rendered on its own can be matched to the data it came from.
+      - >-
+        Guidance the kinds give authors is self-contained and points into no other repository.
+      - Revision versions follow the project's configured versioning scheme (R0024).
+    goals:
+      - >-
+        A project documents its architecture with protonotary from an empty configuration.
+      - Authors and AI agents learn the accepted inputs from the schema alone.
+    stakeholders:
+      - Projects that document their architecture as records.
+      - Authors and AI agents writing records, who rely on clear validation messages.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+  - title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
+    id: R0002
+    addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049, D0050]
+    short_title: Verbs and Agent Tools
+    description: >-
+      Scripts, task runners and agent configurations keep calling protonotary's verbs and
+      agent tools by their names and arguments from the installed command.
+    tags:
+      - area: cli
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Scripts, task runners and agent configurations call protonotary's verbs and its nine agent
+      tools by name, so those names are a contract.
+    requirement:
+      - >-
+        Every verb and agent tool that scripts, task runners and agent configurations call
+        stays available from the installed command, under its name and with its arguments; the
+        set to keep is the verbs and tools of S0011 and the kind names and aliases of S0007 as
+        of 0.1.0; new verbs, tools and exit codes are additions.
+      - The kind names and aliases of S0007 as of 0.1.0 stay usable.
+      - >-
+        An agent can render a record of any registered kind, provider kinds included, through
+        one tool.
+      - The user decides which agent tools an agent gets.
+      - A user who does not use an agent framework does not need it installed.
+    goals:
+      - >-
+        A project calls protonotary through its installed command, from scripts, task runners
+        and `.mcp.json`.
+    stakeholders:
+      - Authors and AI agents writing records through the CLI or MCP tools.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: >-
+      `serve` and the MCP tools are not built yet; they are planned for 0.1.0a2, on fastmcp
+      (D0011). Commands and options are specified in S0011 (D0039, D0040); `hash` and
+      `schema` take the arguments recorded in D0026.
+
+  - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
+    id: R0003
+    addressed_by: [S0002, D0051, D0053]
+    short_title: Project-Relative Paths
+    description: >-
+      Protonotary resolves paths against the consuming project and keeps them inside it, and
+      nothing it publishes points into another repository.
+    tags:
+      - area: paths
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A tool installed as a package must not resolve paths against its own location, and
+      guidance it publishes must not point into a repository the reader does not have.
+    requirement:
+      - >-
+        Running protonotary from any folder of a project finds the same project root, wherever
+        protonotary itself is installed; protonotary's own installation never takes part in path
+        resolution.
+      - >-
+        When several project root markers lie above the data file, the nearest one wins; this
+        has a test of its own.
+      - >-
+        Configured paths resolve inside the project; a path or symlink escaping it is an error
+        with a clear message.
+      - Stored paths read the same on every platform.
+      - >-
+        The published JSON schemas and built-in templates contain no path into another
+        repository.
+    goals:
+      - Running protonotary from any folder of a project gives the same result.
+    stakeholders:
+      - >-
+        Consuming projects, whose locks and documents must not depend on where protonotary is
+        installed.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Projects Add Kinds and Templates Without Changing Protonotary
+    id: R0004
+    addressed_by: [D0002, D0005, D0013, D0025, D0032, S0001, S0004]
+    short_title: Project Contributions
+    description: >-
+      Projects add their own record kinds, templates and other contributions without
+      changing protonotary, from named, versioned sources that never shadow one another
+      silently.
+    tags:
+      - area: extension
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Projects need their own record kinds and templates without forking protonotary, and
+      nothing may shadow anything silently. The `PrefixLoader` decision taken for templates is
+      extended to models.
+    requirement:
+      - >-
+        A project adds record kinds, templates and other contributions without changing
+        protonotary's code, from its own folders or from installed packages.
+      - >-
+        Every contribution is addressed by the name of the source that contributes it, and
+        that source carries a version.
+      - A kind's model can be written by hand in Python or generated from a JSON Schema.
+      - >-
+        References between records are declared on the model, so the schema the model emits
+        shows them.
+      - >-
+        What a contribution can extend is a fixed set listed in one place; an unknown kind of
+        contribution is an error naming what is loaded.
+      - >-
+        Contributions load in a fixed, reported order; a later one may add a kind or template
+        but never silently redefine one, and an intended override is written out in
+        configuration.
+      - Protonotary's built-in contributions arrive the same way as a project's own.
+    goals:
+      - >-
+        A local provider adds a record kind and renders it without a line of protonotary
+        changing.
+    stakeholders:
+      - Consuming projects with their own record kinds or templates.
+      - Plugin authors, such as a future ECSS flavour.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+    notes: >-
+      A rule that a provider manifest holds binding keys only is not part of this
+      requirement: it contradicts the declarative `fields` of S0001, and the maintainer
+      confirmed dropping it.
+  - title: One Registry Resolves Every Kind and Reports What Was Loaded
+    id: R0005
+    addressed_by: [D0002, S0001]
+    short_title: Single Registry
+    description: >-
+      Every kind is resolved in exactly one place, and a user can see what was loaded and
+      from where.
+    tags:
+      - area: extension
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      When several places resolve kinds, folders and paths, they drift apart, and a wrong
+      resolution is invisible unless it can be listed.
+    requirement:
+      - >-
+        A kind resolves to its provider, model, templates, defaults and folders in exactly one
+        place.
+      - >-
+        A user can list every loaded provider with its name, origin, fingerprint and
+        contributed kinds.
+      - A provider declared in configuration but missing on disk is reported.
+    goals:
+      - A wrong provider resolution is visible from one command.
+    stakeholders:
+      - Maintainers debugging a project's provider set.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Code and Declarative Contributions Carry Fingerprints
+    id: R0006
+    addressed_by: [D0005, D0018, D0021, D0031, S0001, S0006]
+    short_title: Contribution Fingerprints
+    description: >-
+      Everything a provider or project contributes has a fingerprint that moves exactly when
+      the contribution changes.
+    tags:
+      - area: hashing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Locally supplied definitions must move digests the moment they change, while a
+      reformatting generator upgrade should rebuild nothing.
+    requirement:
+      - >-
+        Every provider, model and supplied root model has a fingerprint that moves when what
+        it contributes changes, and only then.
+      - >-
+        A contribution whose fingerprint cannot be trusted is reported (R0009), never silently
+        accepted.
+      - A supplied root model is listed with the loaded providers.
+    goals:
+      - >-
+        A hand-written, a committed generated and a load-time generated model fingerprint
+        alike.
+    stakeholders:
+      - Consuming projects relying on incremental builds.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: >-
+      Goals, not requirements: a hand-written, a committed generated and a load-time
+      generated model fingerprint alike, and an upgrade of a generator that only reformats
+      its output rebuilds nothing. A model's fingerprint includes the code that defines it
+      (S0001, D0031), so both can move it.
+  - title: A Record's Data Hash Covers Its Own Data Only
+    id: R0007
+    addressed_by: [D0006, S0003, S0006]
+    short_title: Data Hash Scope
+    description: >-
+      `data_hash` is the digest of the record's own canonical data, the same standalone and in
+      the project, and never includes the schema that validated it.
+    tags:
+      - area: hashing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A hash over the whole data tree in every document would make any edit rewrite every
+      document. A per-record hash keeps edits local.
+    requirement:
+      - >-
+        `data_hash` is identical whether the record is hashed standalone or from the complete
+        data tree.
+      - A change to a kind definition does not change the `data_hash` of records of that kind.
+    goals:
+      - Editing one record changes only that record's hash.
+    stakeholders:
+      - Reviewers, who see one changed hash per changed record.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Environment Changes Rebuild Conservatively and Explain Why
+    id: R0008
+    addressed_by: [D0003, D0018, D0020, D0032, D0033, S0006]
+    short_title: Rebuild Scope and Explain
+    description: >-
+      A change in the environment rebuilds every document it may affect, and a user can find
+      out why a document was rebuilt.
+    tags:
+      - area: hashing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Which configuration key could affect which file is guesswork. A needless rebuild is
+      cheaper than a stale document, but a mass rebuild whose cause cannot be named is the
+      failure the scheme exists to prevent.
+    requirement:
+      - >-
+        A change of the provider set or of protonotary's configuration rebuilds every document
+        it may affect; a needless rebuild is preferred over a stale document.
+      - >-
+        A provider that disappeared, moved or changed origin is detected, and the documents it
+        may affect are rebuilt.
+      - >-
+        For a rebuilt document, one command names the input that moved, and for providers
+        which one.
+      - >-
+        A change in another tool's part of the data tree rebuilds nothing; a change in shared
+        record data rebuilds exactly the documents that read it.
+    goals:
+      - Every rebuild has a cause that one command can name.
+    stakeholders:
+      - Maintainers reviewing unexpected document changes.
+      - Other tools sharing the data tree, such as field-marshall.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+  - title: Unreliable Fingerprints Are Recorded as Degradations
+    id: R0009
+    addressed_by: [D0017, D0021, D0031, S0006]
+    short_title: Degradations
+    description: >-
+      An input protonotary cannot fingerprint reliably is made visible and can fail a strict
+      build; an outdated lock is never an error.
+    tags:
+      - area: hashing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Code that can change without its version changing, such as a loose module or a provider
+      without a version, makes a build irreproducible unless protonotary hashes it completely.
+    requirement:
+      - >-
+        A build input protonotary cannot fingerprint reliably is recorded for that build and
+        reported.
+      - >-
+        A strict build fails on such inputs; an input that could be hashed completely only
+        informs.
+      - >-
+        A lock written by an older or incompatible protonotary leads to a full rebuild, never
+        to an error.
+    goals:
+      - CI from a built wheel can prove a build reproducible with `--strict`.
+    stakeholders:
+      - CI pipelines of consuming projects.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: The Data Tree Is Split by Facet With One Owner per Module
+    id: R0010
+    addressed_by: [D0012, D0027, D0028, S0002]
+    short_title: Facet Namespacing
+    description: >-
+      Protonotary and other tools can share one data tree: each tool's part is kept apart,
+      and what belongs to others survives protonotary.
+    tags:
+      - area: data-tree
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Several tools read the same project data, as `pyproject.toml` holds shared data beside
+      `[tool.<name>]`. Record kinds are the shared part.
+    requirement:
+      - >-
+        One data tree can hold protonotary's data, other tools' data and record data shared by
+        several tools side by side, without one tool breaking another.
+      - >-
+        Each tool's configuration, interface version and metadata are kept apart from every
+        other tool's, and shared record data is kept apart from any one tool's settings.
+      - >-
+        Protonotary never changes data another tool owns; what it does not own survives every
+        write it makes.
+      - >-
+        The name under which protonotary keeps its own data can be changed, so that protonotary
+        can be embedded as a sub-module.
+    goals:
+      - One YAML file can serve protonotary and other tools without either breaking the other.
+    stakeholders:
+      - Other tools sharing the data tree.
+      - Consumers embedding protonotary as a sub-module.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: The Data Tree May Span Several Files Without Changing Any Digest
+    id: R0011
+    addressed_by: [D0019, D0020, S0002]
+    short_title: Multi-File Data Tree
+    description: >-
+      Data may be spread over several files without changing any digest, and the origin of
+      every part stays explainable.
+    tags:
+      - area: data-tree
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A single file suits small projects; larger ones split by kind or topic. File layout is
+      not content.
+    requirement:
+      - Data can be split over several files by one documented rule.
+      - A conflicting definition across files is an error naming every site involved.
+      - >-
+        Splitting a file into several, or merging them back, changes no digest; a test covers
+        it.
+      - The origin of every section and record can be explained.
+    goals:
+      - Reorganizing the data files never causes a rebuild.
+    stakeholders:
+      - Authors organizing large record sets.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Configuration Comes From Several Sources and Is Validated as a Whole
+    id: R0012
+    addressed_by: [D0004, D0020, D0034, D0042, S0002]
+    short_title: Configuration Loading
+    description: >-
+      Configuration can come from more than one source, is validated as a whole against what
+      the loaded providers accept, and an unknown key is reported with suggestions.
+    tags:
+      - area: config
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Configuration may later come from a standalone file or `[tool.protonotary]`. Its schema
+      depends on the providers, but the provider list cannot depend on a provider.
+    requirement:
+      - >-
+        New sources of configuration can be added without changing how configuration is
+        loaded.
+      - The order of configuration sources is defined once (D0030).
+      - >-
+        The settings that decide which providers load are read before, and independently of,
+        the settings those providers define.
+      - >-
+        All of protonotary's configuration is validated against one schema for the resolved
+        provider set, and a user can print that schema.
+      - >-
+        An unknown key is an error naming the loaded providers and the nearest valid keys.
+    goals:
+      - New configuration sources are added without changing the loading code.
+    stakeholders:
+      - Consuming projects choosing where their configuration lives.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Data Has One Layout, and Older Layouts Are Refused
+    id: R0013
+    addressed_by: [D0012, S0002]
+    short_title: One Data Layout
+    description: >-
+      Protonotary accepts one data layout; data in an older layout is refused with a message
+      showing the current shape.
+    tags:
+      - area: data-tree
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      No released data uses the unscoped layout, so a shim would carry cost and no benefit.
+    requirement:
+      - The data tree declares what kind of data tree it is.
+      - Data in an older layout fails to load with a message showing the current shape.
+      - Older layouts get no compatibility path.
+    goals:
+      - One layout to document, validate and test.
+    stakeholders:
+      - Projects with data in the unscoped layout, which rewrite it once.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Every Kind's Location Is Configurable With Provider Defaults
+    id: R0014
+    addressed_by: [D0019, D0035, S0002]
+    short_title: Configurable Kind Locations
+    description: >-
+      Where each kind's documents go is configurable with defaults from its provider, and
+      nothing but the project's record data is read as record data.
+    tags:
+      - area: paths
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Projects lay out their documents differently; this repository uses `arch/specifications`
+      where the built-in default is singular. Output-path injectivity and orphan detection rest
+      on one folder per kind.
+    requirement:
+      - >-
+        The location of every kind is configurable, and an omitted setting falls back to the
+        default of the kind's provider.
+      - >-
+        Files a provider ships are never read as record data; duplicate IDs and references are
+        checked over the project's data only.
+    goals:
+      - An empty configuration reproduces the built-in layout.
+    stakeholders:
+      - Consuming projects with their own folder conventions.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: >-
+      Record data is read from per-kind data files or the data tree; the folder is where
+      documents go (D0019).
+
+  - title: A Consumer May Supply Its Own Root Model
+    id: R0015
+    addressed_by: [D0030, D0042, S0002, S0004]
+    short_title: Supplied Root Model
+    description: >-
+      A project may validate its data tree with its own root model and still get
+      protonotary's behaviour, fields and defaults.
+    tags:
+      - area: extension
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Some projects already have a data model for their records and should not have to
+      duplicate it in provider declarations.
+    requirement:
+      - A project can validate its data with a root model of its own.
+      - The contract such a model meets is public and documented.
+      - >-
+        Protonotary still canonicalizes, hashes, extracts references and renders for such a
+        model.
+      - >-
+        A supplied root model gets every protonotary field and default, configuration included,
+        without restating them, and output folders stay configurable alongside it.
+    goals:
+      - A supplied root model renders a fixture to the same bytes as the generated model.
+    stakeholders:
+      - Projects with an existing data model.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Rendered Output Changes Only Deliberately Between Versions
+    id: R0016
+    addressed_by: [D0022]
+    short_title: Deliberate Output Changes
+    description: >-
+      Unintended changes of rendered output are caught before they reach a release.
+    tags:
+      - area: testing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Consuming projects rely on the version to know when their documents may change. A change
+      to templates or rendering that alters output without a version bump breaks that silently.
+    requirement:
+      - >-
+        Sample records covering every built-in kind and template are rendered and compared
+        byte for byte with committed renders.
+      - The committed renders change only deliberately, by a documented step.
+      - A pull request that changes rendered output without a version increase fails.
+      - >-
+        Rendered documents do not depend on the renderer's version or on whether git is
+        available.
+    goals:
+      - No unintended output change reaches a release.
+    stakeholders:
+      - Consuming projects upgrading protonotary.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: >-
+      The CI version-bump check is not built yet; it is slotted for 0.1.0a2 (D0022).
+
+  - title: Model Generation and Check Commands Run From Protonotary and in Hooks
+    id: R0017
+    addressed_by: [D0007]
+    short_title: Generator and Hooks
+    description: >-
+      Projects that generate models from schemas get the same documented generation for
+      every consumer, and ready-made hooks for it and for the check commands.
+    tags:
+      - area: tooling
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Settings that make generated models reproducible should live in one place, and a
+      project should keep its documents in step with the data before a commit lands.
+    requirement:
+      - >-
+        Generating models from a schema runs through protonotary, with the same settings for
+        every consumer.
+      - >-
+        Every generation setting is documented next to the generator's own option; a setting
+        changed without its documentation is a defect.
+      - Generating twice from the same input gives the same output.
+      - >-
+        Generation and the check commands run as pre-commit hooks on staged files without hook
+        scripts of the consumer's own; they exit non-zero on a difference and write nothing
+        unexpected.
+    goals:
+      - A consumer adds a `repo:` line instead of writing hook scripts.
+    stakeholders:
+      - Schema-first projects and their CI.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: Not built yet.
+
+  - title: Formatter and Linter Are Configured by Type
+    id: R0018
+    addressed_by: [D0008, D0011, S0002, S0005, D0047]
+    short_title: Formatter and Linter Types
+    description: >-
+      Formatting and linting of rendered documents follow the project's own workflow:
+      protonotary hard-wires neither, and reports what the linter finds.
+    tags:
+      - area: formatting
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Markdown that lints clean is one project's workflow, not protonotary's business: another
+      consumer may emit HTML or use another checker.
+    requirement:
+      - >-
+        A project chooses how rendered documents are formatted and linted, from built-in
+        choices or its own, without changing protonotary.
+      - >-
+        Asking to lint without a configured linter fails, distinctly from a lint finding.
+      - Record content can never become part of a command protonotary runs.
+      - >-
+        A linter is run, not trusted: what it reports is shown and is never part of what
+        protonotary wrote.
+      - An agent runs external programs only with the user's permission.
+      - >-
+        The line width is a setting, and a mismatch with the project's Markdown linter
+        settings is reported.
+      - A document can be linted as it is rendered.
+    goals:
+      - pymarkdownlnt and application-properties leave protonotary's runtime dependencies.
+    stakeholders:
+      - Consuming projects with their own lint workflow.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: >-
+      `builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` is planned
+      for 0.1.0a2.
+
+  - title: Consumers Extend Every Step Through Public, Documented Interfaces
+    id: R0019
+    addressed_by: [D0001, D0009, D0024, D0025, D0032, S0004]
+    short_title: Public Extension Interfaces
+    description: >-
+      Every extension point is a public, documented interface that the built-ins implement
+      too, so that consumers extend protonotary without forking it.
+    tags:
+      - area: extension
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Configuration covers the common cases. Everything past them is a class the consumer
+      writes, which is cheaper to support than an option for every edge case.
+    requirement:
+      - >-
+        Every extension point is a public interface, and the built-in types implement the same
+        interfaces on no privileged path.
+      - >-
+        A consumer can supply its own implementation of any extension point, named in
+        configuration.
+      - >-
+        A consumer changes one step of a built-in behaviour without reimplementing the rest.
+      - >-
+        The public interfaces are documented: every class with its contract, its hooks and a
+        minimal working example.
+      - >-
+        A record model can change each step of a record's handling: loading, validation,
+        canonicalization, indexing, serialization and saving.
+    goals:
+      - Consumers extend protonotary without forking it.
+    stakeholders:
+      - Plugin and provider authors.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: >-
+      The `protonotary.api` reference documentation is not complete yet.
+
+  - title: Every Command Returns Exit Codes From One Fixed Table
+    id: R0020
+    addressed_by: [D0010, D0029, S0005]
+    short_title: Exit Codes
+    description: >-
+      A script can tell from protonotary's exit code what kind of result it got, the same way
+      for every command.
+    tags:
+      - area: cli
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A tool that returns the same code for every failure leaves hooks and check modes unable to
+      react correctly.
+    requirement:
+      - >-
+        Every command returns only codes from one fixed table, each code with one meaning
+        across all commands.
+      - >-
+        The codes are documented in the command-line help, and each command names the codes it
+        can return.
+      - Each code is covered by tests.
+    goals:
+      - >-
+        CI distinguishes configuration errors, invalid input, drift, degradations and lint
+        findings.
+    stakeholders:
+      - Scripts, hooks and CI calling protonotary.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: Every Digest Is Made From One Specified Canonical Form
+    id: R0021
+    addressed_by: [D0006, D0011, D0020, S0003, S0004]
+    short_title: Canonical Digests
+    description: >-
+      Equal content hashes equal on every platform and from every input form, and a digest
+      says how it was made.
+    tags:
+      - area: hashing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Hand-rolled canonicalizers break at key sorting and number formatting, and a CRLF checkout
+      must not move a digest.
+    requirement:
+      - >-
+        Data that means the same hashes the same, whatever its input form, its defaults
+        written or omitted, its file layout or the platform.
+      - >-
+        Which fields stay out of a digest is declared where the data is defined, not decided
+        by each caller.
+      - >-
+        A digest says which canonical form produced it, and a digest of an unknown form leads
+        to a rebuild, never to a comparison.
+    goals:
+      - Equal content hashes equal on every platform and from every input form.
+    stakeholders:
+      - Every consumer relying on incremental builds and reviewable hashes.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: The First Release Leaves Room for Reports and Prose Documents
+    id: R0022
+    addressed_by: [D0014, D0044, D0045]
+    short_title: Room for Prose Documents
+    description: >-
+      Protonotary builds no reports or prose documents yet, but its rendering must allow
+      template-to-template rendering and functions that walk documents.
+    tags:
+      - area: rendering
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Records come first. Reports and ordinary documents follow later, mostly prose written as
+      Markdown with Jinja2.
+    requirement:
+      - >-
+        Rendering can emit a document that still contains Jinja2 in its header, to be rendered
+        again.
+      - >-
+        The template environment stays open to functions that resolve include files, walk
+        chapters and sections recursively and read their front matter.
+    goals:
+      - Adding prose documents later needs no redesign of rendering.
+    stakeholders:
+      - Future users of protonotary for reports and document templates.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+
+  - title: The Lock Records the Exact Renderer Version
+    id: R0023
+    addressed_by: [D0017, S0006]
+    short_title: Renderer Version in the Lock
+    description: >-
+      The lock tells exactly which protonotary produced the documents, also for unreleased
+      builds, and the documents never carry it.
+    tags:
+      - area: hashing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      poetry-dynamic-versioning gives every build a PEP 440 version, such as
+      `0.1.1.dev3+g9f2c1ab` between releases. A lock should trace back to the renderer source.
+    requirement:
+      - >-
+        The lock records the exact version of protonotary that wrote it, including what
+        identifies an unreleased build.
+      - >-
+        That version appears only in the lock and other metadata, never in a rendered
+        document.
+      - An installation whose version may be stale is handled by a documented rule.
+    goals:
+      - A lock can be traced to the exact renderer source that wrote it.
+    stakeholders:
+      - Maintainers auditing generated documents.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+  - title: Records and the Record Set Carry Versions That Keep References Unambiguous
+    id: R0024
+    addressed_by: [D0015, D0029, D0036, D0037, D0038, D0041, S0008, S0009, S0010]
+    short_title: Versioned Records
+    description: >-
+      Every record and the record set as a whole are versioned under a decided and specified
+      versioning scheme and increment policy, so a reference to a record stays unambiguous
+      over time.
+    tags:
+      - area: records
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      Records change, and the set of records grows and changes as a whole. A reference written
+      outside the records, in code, documentation, a commit message or another project, must
+      still lead to the content it meant after the records have moved on.
+    requirement:
+      - >-
+        Two releases in which a record's content differs give it different versions; policy
+        D0015, S0009.
+      - The record set as a whole carries a version.
+      - >-
+        The versioning scheme and the policy for incrementing versions are decided and
+        specified for the project.
+      - >-
+        A reference from outside the record set identifies a record, and the version it refers
+        to, unambiguously over time.
+      - >-
+        Protonotary supports projects whose versioning scheme and policy differ from this
+        project's.
+    goals:
+      - >-
+        An outside reference written today still identifies the same content after the record
+        set moves on.
+      - >-
+        A reader can tell from a version change how far a record's meaning may have moved.
+    stakeholders:
+      - Authors of code, documentation and commit messages that refer to records.
+      - Other projects that refer to this project's records.
+      - Reviewers comparing record versions.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+  - title: Writes Are Recoverable and Can Be Reviewed Before They Land
+    id: R0025
+    addressed_by: [D0023, D0046, D0047, S0012, D0051, D0052]
+    short_title: Recoverable Writes
+    description: >-
+      An interrupted or failed write never leaves the project in a state protonotary cannot
+      name and undo, and a change can be looked at before it takes effect.
+    tags:
+      - area: writing
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Protonotary writes documents, its lock and later record data into a project that people and
+      agents edit as well. A crash, a full disk or a second writer must not leave a half-written
+      project behind, and an agent's change should be visible before it takes effect.
+    requirement:
+      - >-
+        After an interrupted or failed write, either every change of that write has landed, or
+        the project can be returned to its state before the write.
+      - Protonotary detects an interrupted write and tells the user how to settle it.
+      - >-
+        A file protonotary overwrites or deletes can still be restored for a while after the
+        write.
+      - >-
+        A change can be prepared without touching the project, inspected, and then applied or
+        discarded.
+      - Two writers never interleave their changes to one project.
+      - A write never overwrites a file that changed after the change was prepared.
+    goals:
+      - Nobody needs git or hand work to repair a project after a failed write.
+    stakeholders:
+      - Users running protonotary.
+      - Agents changing records through MCP.
+      - CI jobs that build documents.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.
+  - title: Documents Can Draw on Project Data That Is Not a Record
+    id: R0026
+    addressed_by: [D0043]
+    short_title: Non-Record Project Data
+    description: >-
+      A document can show project data that is not a record, such as a list kept in a data
+      file, without that data becoming a record kind.
+    tags:
+      - area: rendering
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-26
+        description: Initial record.
+    context: |-
+      Some documents need data that is not a record, such as the list of a project's branches.
+      Declaring a record kind for every such list would turn plain data into records with IDs,
+      states and revisions.
+    requirement:
+      - A document can show data from the project that is not a record.
+      - Such data needs no record kind, ID or revision history.
+      - Such data can be validated before a document uses it.
+      - A change of such data rebuilds the documents that use it, and only those.
+    goals:
+      - A specification can list a project's branches from one data file.
+    stakeholders:
+      - Consuming projects whose documents show lists and tables of project data.
+    responsibility:
+      - Jörn Krenzer (jkrenzer), protonotary maintainer.

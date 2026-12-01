@@ -1,0 +1,2326 @@
+# Decisions of protonotary: this kind's section (core, records). Edit here, then run
+# `poetry run protonotary build`.
+core:
+  title: Decision Documentation Core Document
+  id: D0000
+  short_title: Decision Core
+  description: Rules for protonotary's decision records and the index of all decisions.
+  author: jkrenzer
+  state: accepted
+  revisions:
+    - version: "1.0.0"
+      date: 2026-10-29
+      description: Initial record.
+  introduction: |
+    This document is the core and root of protonotary's decision documentation. A decision record,
+    identified as `D####`, states one choice taken for protonotary, the alternatives that were
+    evaluated and the consequences. The need behind a decision belongs in a requirement record,
+    the resulting format or interface in a specification record.
+
+    The records are data in `arch/data/decisions.yaml` and are rendered by protonotary itself.
+  rule_sets:
+    - scope: 'Following rules are to be applied to the files in this folder:'
+      rules:
+        - >-
+          Do not edit the rendered documents. Change the data in `arch/data/` and run
+          `protonotary build`.
+        - One record covers one decision actually taken, not one question or one table row.
+        - File names are lower-kebab-case of the record ID and short title.
+        - Short and long title shall be descriptive and specific.
+        - >-
+          Use clear language and be concise but do not resort too much to short or partial
+          sentences.
+    - scope: 'Following rules are to be applied to the content of a record:'
+      rules:
+        - >-
+          List the requirements the decision addresses in `addresses`, and keep their
+          `addressed_by` consistent.
+        - Keep the rationale in the record, not in a commit message.
+        - >-
+          A decision taken during implementation and not yet confirmed by the maintainer has the
+          state `proposed`.
+records:
+  - title: Keep Validation, Derived Values and Front Matter in the Model
+    id: D0001
+    addresses: [R0001, R0019]
+    short_title: Model Owns Record Logic
+    description: >-
+      Record models validate, default and serialize; templates render the body only and
+      never repair or re-check data.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      When templates compute defaults, write front matter field by field, re-check what the
+      model already checked, and are split apart again after rendering, documents and data drift
+      apart. A template that forgets a field then produces a document that still looks valid.
+    decision:
+      - >-
+        Validation lives in the model: unknown inputs are refused (`extra="forbid"`) with a
+        readable error that lists every violation.
+      - >-
+        Derived values, such as the short title, the creation date and the version, are
+        computed on the model in one place.
+      - >-
+        Protonotary serializes the front matter from the model; templates render the body only,
+        and front matter and body are produced separately, never split back apart.
+      - >-
+        Templates run with a strict undefined that tolerates chained access (D0045); the
+        `required_text` and `required_list` filters stay available, but the built-in templates
+        do not rely on them for correctness.
+      - Each kind's model declares its ID pattern and its core document's ID.
+      - >-
+        Protonotary orders records by ID and generates each core document's index; the index is
+        excluded from the digest and refused as input.
+    alternatives:
+      - >-
+        Defaults and front matter written by templates: rejected, because a forgotten or
+        misquoted field goes unnoticed.
+    consequences:
+      - A template cannot drop or misquote a front-matter field.
+      - A provider's templates only lay content out, which keeps them short.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0007: Built-In Record Kinds](../specifications/S0007-built-in-record-kinds.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0045: Template Helpers](D0045-template-helpers.md)'
+  - title: Contribute Kinds and Templates Through Providers Addressed by Prefix
+    id: D0002
+    addresses: [R0004, R0005]
+    short_title: Providers With Prefix Addressing
+    description: >-
+      One mechanism, the provider, carries every contribution, and each contribution is
+      addressed as `<provider>/<name>` so nothing shadows anything silently.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Projects need local templates and model definitions. Templates were already loaded through
+      a Jinja2 `PrefixLoader`; models had no comparable mechanism.
+    decision:
+      - >-
+        A provider is a named, versioned bundle declared in one manifest file; built-in, plugin
+        and local providers load through the same code path.
+      - >-
+        Every contribution is addressed as `<provider>/<name>`, extending the template prefix
+        rule to models.
+      - >-
+        Load order is fixed: built-in, entry points by distribution name, local providers in
+        declared order. Redefinition is an error; an override is written out in configuration.
+      - One registry is the only lookup from a kind to everything it needs.
+    alternatives:
+      - >-
+        Search paths where a later folder shadows an earlier one were not adopted, because
+        shadowing is silent.
+    consequences:
+      - >-
+        The built-in kinds get no privileged path, so local providers stay covered by the same
+        tests.
+      - >-
+        A provider cannot redefine a kind; a project extends one by a model override in
+        configuration (D0025).
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
+
+  - title: Use One Coarse Digest for All of config/protonotary
+    id: D0003
+    addresses: [R0008]
+    short_title: Coarse Environment Digest
+    description: >-
+      One fingerprint covers the resolved provider set and one digest the whole of
+      `config/protonotary`; any change in either rebuilds every document protonotary owns.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A finer digest would rebuild only documents affected by a configuration key, but which key
+      affects which file depends on templates and providers and cannot be known reliably.
+    decision:
+      - >-
+        The configuration part of every document's `input_hash` is one digest over the whole
+        validated `config/protonotary`.
+      - >-
+        The provider part is one fingerprint over the whole resolved provider set; any change
+        in
+        it, too, rebuilds every document protonotary owns.
+    alternatives:
+      - >-
+        Per-document configuration slices: rejected, because a wrong slice yields a stale
+        document, and a needless rebuild is cheaper than a stale one.
+    consequences:
+      - Changing the wrap width or any kind setting rebuilds everything.
+      - '`explain` can always name `config` or the provider set as the moved part.'
+  - title: Load Configuration Through a Loader Interface Built on pydantic-settings
+    id: D0004
+    addresses: [R0012]
+    short_title: Config Loader Interface
+    description: >-
+      Configuration comes from a loader interface whose sources follow pydantic-settings; the
+      first release has one loader reading the data file.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Pydantic validates objects; it does not read files. pydantic-settings already provides an
+      ordered source stack for JSON, YAML, TOML and `pyproject.toml`.
+    decision:
+      - Build the loader interface on the pydantic-settings source protocol.
+      - Ship one loader in v1, reading `config/protonotary` from the data tree.
+      - >-
+        A standalone file and `[tool.protonotary]` are later loaders against the same
+        interface.
+      - >-
+        Use a source built on ruamel.yaml rather than the `pydantic-settings[yaml]` extra
+        (D0011).
+    alternatives:
+      - >-
+        A hard-wired read of the data file: rejected, because it would have to be torn up for
+        the second source.
+    consequences:
+      - Source order is defined once and dumped at DEBUG.
+
+  - title: Define Kinds by Imported Pydantic Models Fingerprinted by Their Schema
+    id: D0005
+    addresses: [R0004, R0006]
+    short_title: Pydantic Models and Schema Fingerprints
+    description: >-
+      A kind's model is an imported Pydantic v2 class by default, schema-first input sits behind
+      a `[schema]` extra, and a model is fingerprinted by the JSON Schema it emits.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Some projects write models by hand, others generate them from a schema in CI or at load.
+      All three must fingerprint alike, and generator formatting changes should rebuild nothing.
+    decision:
+      - Import Pydantic v2 modules by default.
+      - >-
+        Accept schema input through a `[schema]` extra; a consumer committing generated models
+        keeps the generator in its dev group.
+      - >-
+        Fingerprint a model by its emitted JSON Schema, canonicalized, plus the fingerprint of
+        the code that defines it (D0031), since validators never appear in a schema.
+    alternatives:
+      - >-
+        Fingerprinting the generator that wrote a model: rejected, because a generator upgrade
+        would rebuild everything.
+    consequences:
+      - Generated files must be written without a timestamp header.
+      - Record refs and digest exclusions must be visible in the emitted schema (S0004).
+
+  - title: Canonicalize With JCS and Tag Every Digest
+    id: D0006
+    addresses: [R0021, R0007]
+    short_title: JCS Canonical Form
+    description: >-
+      Canonical bytes are JCS (RFC 8785) over the validated dump with defaults filled, and
+      digests are written `c1:sha256:<hex>`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Hand-rolled canonicalizers, such as `json.dumps` with sorted keys, break at key sorting
+      and number formatting, and a digest prefix that names no rules cannot change them safely.
+    decision:
+      - >-
+        Produce canonical bytes with the `rfc8785` package from the validated dump with
+        defaults filled.
+      - >-
+        Normalize strings to NFC and multi-line values to LF; never strip trailing whitespace;
+        refuse floats.
+      - Declare digest exclusions on the model with a marker, never in a list beside it.
+      - Tag digests with the spec, `c1:sha256:`, and rebuild on an unknown tag.
+    alternatives:
+      - >-
+        A hand-rolled `json.dumps` with sorted keys: rejected for number formatting and
+        key-order edge cases.
+    consequences:
+      - '`rfc8785` becomes a runtime dependency (D0011).'
+      - >-
+        A future change of the canonical form bumps the tag to `c2` and rebuilds everything
+        once.
+      - >-
+        Repositories still set `* text=auto eol=lf` in `.gitattributes`, so rendered documents
+        keep LF line endings on every platform.
+    references:
+      - designation: Specification
+        pointers:
+          - >-
+            [S0003: Canonical Form and
+            Digests](../specifications/S0003-canonical-form-and-digests.md)
+      - designation: RFC 8785
+        description: JSON Canonicalization Scheme (JCS).
+
+  - title: Ship Model Generation as a Plugin of the schema Extra With Hooks
+    id: D0007
+    addresses: [R0017]
+    short_title: Generation Tooling in the schema Extra
+    description: >-
+      Model generation is protonotary's own plugin module inside the `[schema]` extra, with its
+      settings documented flag by flag and pre-commit hooks for it and the check commands.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Every consumer generating models would otherwise repeat the same generator settings in its
+      own CI scripts, and drift between them changes fingerprints.
+    decision:
+      - >-
+        `protonotary model generate` lives in a plugin module inside the `[schema]` extra and
+        owns the generator settings.
+      - >-
+        Every setting is documented in one table with its upstream CLI flag;
+        `disable_timestamp` comes first.
+      - >-
+        Protonotary ships `.pre-commit-hooks.yaml` entries for generation and for the check
+        forms of `build` and `lint`; they take staged files.
+    consequences:
+      - >-
+        The `[schema]` extra pulls in datamodel-code-generator, and with it PyYAML
+        transitively (D0011).
+    notes: Not built yet.
+
+  - title: Configure Formatter and Linter by Type With No Default Linter
+    id: D0008
+    addresses: [R0018]
+    short_title: Formatter and Linter by Type
+    description: >-
+      Formatter and linter are configured as types resolved through the registry; mdformat is
+      the
+      default formatter and the default linter is none, which makes `lint` fail.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Wrapping and linting Markdown is one project's workflow, not protonotary's: another
+      consumer may emit HTML, pipe the output through pandoc or check it with something else.
+    decision:
+      - >-
+        Types `builtin.mdformat`, `builtin.shell`, `builtin.python` and `builtin.none` ship;
+        plugins may add more.
+      - >-
+        `builtin.mdformat` is the default formatter, because the built-in kinds must render
+        correctly from an empty configuration.
+      - >-
+        `builtin.none` is the default linter, and `lint` under it exits 1 with "No linter
+        set".
+      - >-
+        The wrap width becomes `config/protonotary/wrap_width`; `doctor` compares it with
+        `[tool.pymarkdown]`.
+      - '`builtin.shell` runs its command as an argv list, without a shell.'
+      - '`builtin.python` takes an import path, a callable and parameters.'
+      - >-
+        A linter returns findings only: `lint <kind> <input>` prints them to stdout when there
+        are any, and the output of a clean run goes to stderr (D0048), exits 5 when there are
+        findings, and nothing of its run enters the lock.
+      - >-
+        A tool that can also repair is configured additionally as a formatter; as a linter it
+        never changes files.
+      - >-
+        `render --lint` runs the configured linter on the rendered document and prints the
+        document only if it lints clean; otherwise stdout stays empty, the findings go to
+        stderr and it exits 5 (D0048).
+      - >-
+        `lint <kind> <input>` and `render --lint` hand the linter a copy of the rendered text. The maintainer chose on 2026-11-27 that a linter reads the rendered text from a hidden temporary file in the target document's own folder, so that location-based linter configuration beside the document applies: `.<name>.protonotary-lint<suffix>`, created exclusively and confined like every path (D0051), always removed afterwards, also on failure; a folder that did not exist is created only if needed and removed again.
+      - >-
+        If `.<stem>.protonotary-lint<suffix>` already exists beside the document, protonotary leaves it untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
+      - >-
+        Linter findings show the document's own name, not the name of the temporary copy (accepted by the maintainer on 2026-11-27).
+    alternatives:
+      - >-
+        A built-in pymarkdown linter: rejected, because protonotary would hard-wire one
+        consumer's workflow.
+    consequences:
+      - A project points `builtin.shell` at its own lint task, such as `poe lint`.
+      - A script calling `lint` without a linter fails loudly instead of passing silently.
+
+    notes: >-
+      0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python`
+      is planned for 0.1.0a2 (R0018).
+    references:
+      - designation: Related decision
+        pointers:
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
+  - title: Give Every Extension Point an Abstract Class and the Model Six Hooks
+    id: D0009
+    addresses: [R0019]
+    short_title: Abstract Classes and Six Model Hooks
+    description: >-
+      Every extension point is an abstract base class in `protonotary.api`, implemented by the
+      built-ins too, and the model interface has six hooks for loading, validation,
+      canonicalization, indexing, serialization and saving.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Options for every edge case are expensive to support. A class the consumer writes is cheap,
+      provided the interface is stable; the model is where a later addition hurts most.
+    decision:
+      - >-
+        One abstract base class per extension point in `protonotary.api`: model, provider,
+        formatter, linter, config loader, version scheme.
+      - Built-ins implement the same classes on no privileged path.
+      - >-
+        Interfaces carry hooks rather than switches; a consumer's subclass is accepted
+        wherever a type is named.
+      - >-
+        The model interface has six hooks: loading, validation, canonicalization, indexing,
+        serialization and saving, fixed before the classes are written.
+    consequences:
+      - A change to one of these signatures is a breaking change of the distribution.
+      - The hook names are recorded in D0024.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0004: Extension Interfaces](../specifications/S0004-extension-interfaces.md)'
+          - '[D0024: Model Hook Names](D0024-model-hook-names.md)'
+
+  - title: Use a Fixed Exit-Code Table With One Meaning per Code
+    id: D0010
+    addresses: [R0020]
+    short_title: Fixed Exit Codes
+    description: >-
+      Protonotary returns one of eight exit codes with fixed meanings from every command.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A script has to tell a misconfiguration from a finding, so every kind of result gets its
+      own code instead of a habit of returning 1.
+    decision:
+      - >-
+        Codes 0 to 7 mean success, configuration error, invalid input, drift, degradations,
+        lint findings, internal error and write blocked.
+      - >-
+        Exit code 2 is for record data errors, including one-sided links that `doctor` finds and
+        record data defined twice across files.
+      - >-
+        Code 7, write blocked, means that nothing was written and the write can be retried or
+        settled with `recover` (D0046). `recover` itself exits 0 after a successful roll-back
+        and reports what it restored, and 1 when a roll-back fails or keeps a changed file; it
+        never exits 7 after writing.
+      - >-
+        A template that fails while rendering and an input file that is not valid UTF-8 are
+        user errors and exit 1, not 6 (maintainer, 2026-11-28); so does a `module:Class`
+        reference whose module fails to import. Code 6 stays for protonotary's own faults.
+    consequences:
+      - Hooks and CI can react to drift, degradation and lint findings separately.
+    notes: >-
+      Command-line misuse exits 1, as a configuration error (D0029).
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0005: Exit Codes](../specifications/S0005-exit-codes.md)'
+
+  - title: Keep the Runtime Dependencies Small and Free of PyYAML
+    id: D0011
+    addresses: [R0018, R0021]
+    short_title: Runtime Dependencies
+    description: >-
+      mdformat and `rfc8785` are required, pymarkdownlnt and application-properties are dropped,
+      and YAML is read and written with ruamel.yaml only.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Once the linter is the consumer's own command, protonotary no longer needs pymarkdown.
+      mdformat shapes the bytes protonotary writes and must stay.
+    decision:
+      - Runtime dependencies include mdformat, mdformat-gfm, `rfc8785` and pydantic-settings.
+      - >-
+        pymarkdownlnt and application-properties leave the runtime dependencies; pymarkdownlnt
+        stays a dev dependency.
+      - >-
+        YAML is read and written with ruamel.yaml only; protonotary's code never imports PyYAML,
+        even where an optional extra pulls it in, and a test checks that.
+      - >-
+        `packaging` is a runtime dependency, for the built-in `pep440` version scheme.
+      - >-
+        No optional `git` extra ships for now; the maintainer chose on 2026-11-28: "Drop the
+        git extra for now".
+      - >-
+        The MCP server is built on fastmcp (maintainer, 2026-11-28: "For our mcp we should use
+        fastmcp then"); its dependency arrives with the server, planned for 0.1.0a2, and until
+        then no MCP package is a runtime dependency.
+    alternatives:
+      - 'The `pydantic-settings[yaml]` extra: rejected, because it brings PyYAML.'
+    consequences:
+      - Protonotary needs its own pydantic-settings source on ruamel.yaml.
+      - If mdformat ever moves to an extra, the default formatter becomes `builtin.none`.
+
+  - title: Scope the Data Tree by Facet and Rename Its Kind to project_records
+    id: D0012
+    addresses: [R0010, R0013]
+    short_title: Facet-Scoped Data Tree
+    description: >-
+      The data tree is scoped by facet with protonotary's keys under `_api/protonotary`,
+      `config/protonotary` and `meta/protonotary`, its kind is `project_records`, and the old
+      layout gets no shim.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Other tools, such as field-marshall, read the same requirements protonotary renders. An
+      unscoped layout, or a data-tree kind named after architecture records only, would tie the
+      shared data to protonotary and to its first document type.
+    decision:
+      - >-
+        Top-level keys are `_api/<module>`, `config/<module>`, `meta/<module>` (D0036) and one
+        section per record kind.
+      - '`_api/protonotary.kind` is renamed to `project_records` now.'
+      - Data in an unscoped layout gets no compatibility path; it is refused.
+      - >-
+        The module key is a module-level default plus a mapping of per-facet overrides for
+        config, API, meta and providers; no code compares against the literal module name.
+    alternatives:
+      - >-
+        A compatibility shim for the unscoped layout: rejected, because no released data uses
+        it.
+    consequences:
+      - The unscoped layout is refused with a message naming the new shape.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+
+  - title: Ship Only the jkrenzer Flavour in the First Release
+    id: D0013
+    addresses: [R0001, R0004]
+    short_title: Built-In Flavours
+    description: >-
+      The first release ships the `builtin.jkrenzer` flavour only; Nygard joins the built-ins
+      later and ECSS comes as a plugin module.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Flavours are sub-namespaces of the built-in provider. The common shape of record kinds
+      across flavours is not settled yet.
+    decision:
+      - >-
+        The decision, requirement and specification kinds of the first release ship as
+        `builtin.jkrenzer`.
+      - A Nygard flavour joins the built-ins once the common shape is settled.
+      - A standard as particular as ECSS ships as a plugin module, not in the distribution.
+    consequences:
+      - Template addresses carry the flavour, e.g. `builtin.jkrenzer/decision.md.j2`.
+
+  - title: Defer Reports and Prose Documents but Keep Room for Them
+    id: D0014
+    addresses: [R0022]
+    short_title: Defer Prose Documents
+    description: >-
+      The first release builds records only and keeps rendering open for template-to-template
+      rendering and document-walking functions.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: Records come first; reports and prose documents follow in a later release.
+    decision:
+      - Reports and prose documents are deferred to a later release.
+      - >-
+        The rendering design must not assume a record-shaped model and a single rendering
+        pass.
+    consequences:
+      - The build pipeline keeps the template environment open to registered functions.
+
+  - title: Freeze Versions Only at Releases That Increment the Normal or Pre-release Version
+    id: D0015
+    addresses: [R0024]
+    short_title: Versions Freeze at Releases
+    description: >-
+      Protonotary's version and the document versions stay the same across commits and are frozen
+      only by a release that increments the SemVer normal version or pre-release version; a change
+      in build metadata alone never requires a new document version.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Work on a branch produces many commits, and versioning tools append the commit to the
+      version as build metadata. A document version that moved with every commit would mark
+      states that promise nothing. `protonotary.api` is documented as the public surface, so a
+      release that freezes a version says something about that surface.
+
+      The terms follow Semantic Versioning 2.0.0: the normal version is MAJOR.MINOR.PATCH; a
+      pre-release version follows a hyphen, as in `0.1.0-alpha.1`; build metadata follows a plus
+      sign, as in `0.1.0a2.dev3+g1a2b3c`, and is ignored when versions are compared for precedence.
+      Protonotary's distribution writes the same versions in PEP 440 spelling.
+    decision:
+      - >-
+        While work goes on, on a branch or in the shared history, and no new version of the software
+        is released, protonotary's released version stays the same however many commits are made,
+        and so do the document versions, meaning the record revision versions and the record-set
+        version.
+      - >-
+        A version is frozen only by a release with an incremented SemVer version: an increment
+        of the normal version or of the pre-release version, such as `rc.1` or `beta.2`,
+        raised with commitizen (`cz bump`) and marked by the release tag it writes. A frozen
+        version's content does not change; later changes belong to the next version.
+      - >-
+        commitizen is the normative way to raise protonotary's version, directly with `cz bump`
+        or through the poe release tasks (D0041); dynamic versioning derives the package
+        version from the tag it writes.
+      - >-
+        Commits and releases whose version differs only in build metadata, the commit hash, do
+        not require a new document version: they serve continuous development and give no
+        guarantee on the API.
+      - >-
+        Untagged development versions, PEP 440 `.devN` with or without the local label
+        `+g<hash>`, are continuous development and freeze nothing. A commit to `main` without
+        a release tag freezes nothing.
+      - >-
+        Development builds get no tags; dynamic versioning derives their `.devN` suffix and
+        commit hash from the distance to the last release tag.
+      - >-
+        PEP 440 spellings map to SemVer terms one to one (D0041): `0.1.0a1` is the pre-release
+        `0.1.0-alpha.1`, `0.1.0b2` is `0.1.0-beta.2`, `0.1.0rc1` is `0.1.0-rc.1`, and the local
+        version label in `0.1.0a2.dev3+g1a2b3c` is build metadata.
+      - '`protonotary.api` is documented as the public surface.'
+    consequences:
+      - >-
+        Example: commits on a branch while protonotary's version is 0.1.0 keep protonotary at
+        0.1.0 and leave every document version as it is.
+      - >-
+        Example: the release 0.1.0-alpha.1, PEP 440 `0.1.0a1`, freezes that version; the
+        documents are published with the versions they carry at that release, and later
+        changes go into the next release, such as 0.1.0-alpha.2 or 0.1.0.
+      - >-
+        Example: `0.1.1.dev2+g1a2b3c` and `0.1.1.dev2+g4d5e6f` differ only in build metadata;
+        neither requires a new document version.
+      - >-
+        Example: three commits after the release tag `v0.1.0a1`, a build is versioned
+        `0.1.0a2.dev3+g1a2b3c`; it is a development version, freezes nothing and gets no tag,
+        and every document version stays as released with `0.1.0a1` until `0.1.0a2` is
+        released with `cz bump`.
+      - >-
+        Precedence follows SemVer: 0.1.0-alpha.1 < 0.1.0-alpha.2 < 0.1.0-beta.1 < 0.1.0-rc.1 <
+        0.1.0, and a pre-release never outranks its normal version.
+      - >-
+        Record revisions and the record-set version are incremented at these releases only, by
+        the rules of S0009.
+      - Under 0.x, breaking changes to `protonotary.api` remain possible before 1.0.
+    references:
+      - designation: Increment policy
+        pointers:
+          - >-
+            [S0009: Version Increment Policy](../specifications/S0009-version-increment-policy.md)
+          - '[D0038: Version Increment Policy](D0038-version-increment-policy.md)'
+      - designation: Semantic Versioning 2.0.0
+        pointers:
+          - '[semver.org/spec/v2.0.0](https://semver.org/spec/v2.0.0.html)'
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
+  - title: Ship No Markdown Import
+    id: D0016
+    addresses: [R0001]
+    short_title: No Markdown Import
+    description: >-
+      Protonotary ships no command that parses records back from Markdown; a project that needs
+      one subclasses the model's load hook.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Records written before a project adopts protonotary often exist only as Markdown. Moving
+      them into data could be automated by parsing them back.
+    decision:
+      - No built-in Markdown import.
+      - >-
+        The API documentation shows a custom load hook as the worked example of a custom
+        loader.
+      - >-
+        A project moving to protonotary writes its data and reviews the re-rendered documents.
+    consequences:
+      - Paths and documents are never parsed back into records.
+
+  - title: Accept an Editable Install Whose Changes Protonotary Detects
+    id: D0017
+    addresses: [R0009, R0023]
+    short_title: Editable Install Detected
+    description: >-
+      An editable install of protonotary is no degradation when its code changes are caught
+      by the source digest; `--strict` means fully reproducible.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      An editable install reports the version of its last installation, so after more commits
+      the version names the wrong code. Protonotary now adds a digest of the package source to
+      the fingerprint of an editable install, so a code change is detected and rebuilds what it
+      feeds.
+    decision:
+      - >-
+        An editable install whose code changes are caught by the source digest is no
+        degradation; protonotary logs it at INFO level.
+      - '`--strict` means fully reproducible: equal digests yield equal output.'
+    alternatives:
+      - >-
+        Treat every editable install as a degradation, so `--strict` fails in every
+        development checkout.
+      - >-
+        Probe git at runtime when running from a checkout; it would have to degrade silently
+        where git is missing.
+      - >-
+        Refuse or warn when the checkout's HEAD differs from the installed version's commit.
+    consequences:
+      - >-
+        The `api` digest part covers the Python implementation and its major.minor version and
+        the installed versions of the libraries that shape output, so equal digests mean equal
+        output.
+      - >-
+        An editable install whose source digest is incomplete, for example because of compiled
+        extensions or unreadable files, records `editable-install` with the reason.
+      - A development checkout passes `--strict`.
+  - title: Rebuild Every Document After a Provider Change
+    id: D0018
+    addresses: [R0008, R0006]
+    short_title: Whole-Set Provider Part
+    description: >-
+      The providers part is one digest per build over the provider set and every
+      fingerprint, so any provider change rebuilds every document.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Rebuilding only the documents a changed provider feeds needs a per-document map of which
+      provider fed what, and that map is easy to get wrong. A needless rebuild is cheaper than a
+      stale document (D0003).
+    decision:
+      - >-
+        The `providers` part is one digest per build over the provider set and every
+        fingerprint: providers, `data_model`, `model:<kind>`, `code:<address>` and
+        `schema:<kind>`.
+      - >-
+        The lock stores the whole fingerprint map, and `explain` names the entries that
+        differ.
+      - >-
+        The fingerprint of a dataset's model is digested in the `datasets` part of the
+        documents that reach the dataset, not in the `providers` part, so a change of it
+        rebuilds only those documents (D0043).
+    alternatives:
+      - >-
+        A per-document provider part that rebuilds only the documents a changed provider
+        feeds: first implemented, then reversed for simplicity.
+    consequences:
+      - >-
+        Any change of a provider or model rebuilds every document protonotary owns; the loaders
+        of D0034 join the providers part. A dataset's model is the exception (D0043).
+      - >-
+        Lock entries carry no per-document list of feeding providers; the lock format version
+        is `2.0.0` (D0041).
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
+  - title: Read Each Kind's Records From Its Own Data File
+    id: D0019
+    addresses: [R0014, R0011]
+    short_title: Per-Kind Data Files
+    description: >-
+      `kinds.<kind>.data` names the file that holds a kind's records; `kinds.<kind>.folder`
+      is where the kind's documents go.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A setting called a kind's location could mean where its records are read or where its
+      documents are written. Both need to be configurable, and a project should be able to keep
+      each kind's records in a file of its own.
+    decision:
+      - >-
+        `kinds.<kind>.data` names a file, relative to the project root and confined to it,
+        holding the kind's section (`core`, `records`).
+      - >-
+        A missing data file means the kind has no data yet; protonotary reports it at INFO
+        level and never as a degradation. The kind's existing documents are never deleted on
+        that basis: `build` keeps them and reports them at INFO, and `doctor` lists them as
+        notes, not as problems.
+      - >-
+        A file used as a kind's data and as a whole data tree, or by two kinds, is a
+        configuration error.
+      - "`kinds.<kind>.folder` is the kind's output folder."
+      - >-
+        Whole data-tree files can still be merged through `include`; `providers` and `include`
+        are honoured only in the main data file.
+      - Provider folders are never read as data.
+    consequences:
+      - >-
+        Data file paths are layout, not content, and stay out of the configuration digest
+        (D0020).
+      - >-
+        A mistyped data path cannot wipe a kind's documents; the documents stay until a person
+        removes them.
+    alternatives:
+      - >-
+        One shared file for every kind, addressed by the path to its top-level key: planned
+        for later, and the code marks where it ties in.
+  - title: Digest the Validated Configuration in Protonotary, Not in the Loader
+    id: D0020
+    addresses: [R0008, R0011, R0012, R0021]
+    short_title: Config Digest by Protonotary
+    description: >-
+      Configuration loaders return data only; protonotary digests the validated configuration
+      with defaults filled and without layout keys.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      If every loader returned a digest of its own configuration, loaders could disagree on the
+      canonical form, and an omitted default would digest differently from a written one.
+    decision:
+      - '`ConfigLoader.load()` returns the raw mapping and its origin, no digest.'
+      - Protonotary digests the validated configuration with defaults filled.
+      - >-
+        Layout keys, `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and
+        `state`, are excluded from the digest.
+      - >-
+        The `linter` setting is a report-only key, excluded from the digest as well, because
+        linting writes nothing into documents or the lock.
+    consequences:
+      - Moving configuration between loaders changes no digest.
+
+  - title: Treat Completely Hashed Code as No Degradation
+    id: D0021
+    addresses: [R0009, R0006]
+    short_title: Fingerprinted Code Does Not Degrade
+    description: >-
+      Code and resources protonotary can hash completely are no degradation; an unversioned
+      provider hashed completely raises only an INFO message.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A loose module can be fingerprinted reliably by its source bytes, yet unversioned
+      providers and loose modules were treated as degradations, while supplied root models and
+      model overrides in configuration were not.
+    decision:
+      - A reliably fingerprintable module or other resource is no degradation.
+      - >-
+        A provider without a version whose manifest, templates and full code closure are
+        digested completely raises an INFO message instead of a degradation: "Drop the level to
+        an info message as long as we can safely hash it."
+      - >-
+        If anything in it cannot be hashed safely, `unversioned-provider` stays a degradation
+        next to `unfingerprinted-code`, and `--strict` fails.
+    alternatives:
+      - >-
+        Degrade every loose module even when its bytes are fingerprinted, as first
+        implemented.
+    consequences:
+      - >-
+        A project with a local Python model passes `--strict` when its code closure is
+        complete.
+      - An unversioned provider no longer fails `--strict` by itself.
+
+  - title: Guard Output With Protonotary's Own Golden Fixtures
+    id: D0022
+    addresses: [R0016]
+    short_title: Own Golden Fixtures
+    description: >-
+      Synthetic sample records and their committed renders guard protonotary's output between
+      versions.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Consuming projects rely on protonotary's version to know when their documents may change.
+      Output that changes without a version bump breaks that silently.
+    decision:
+      - >-
+        A synthetic sample project under `tests/fixtures/sample/` covers every built-in kind
+        and template.
+      - Its renders are committed under `tests/golden/` and compared byte for byte.
+      - '`poe golden` regenerates them deliberately.'
+      - >-
+        On pull requests, CI fails when a golden file differs from the base branch and the
+        package version was not bumped.
+    consequences:
+      - A CI check against unbumped versions is still to be built.
+
+    notes: >-
+      The CI guard of the fourth decision is not built in 0.1.0a1, which has no earlier
+      release to compare with; the maintainer slotted it for 0.1.0a2 on 2026-11-28.
+  - title: Write Every File Through One Propose-and-Apply Path
+    id: D0023
+    addresses: [R0025]
+    short_title: One Write Path
+    description: >-
+      Nothing is written outside the state tree except by `apply`, and `output_path_for` is
+      the only place output paths are built.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      When commands write files on their own and tools build paths on their own, partial writes
+      and divergent path rules follow.
+    decision:
+      - One write path; nothing is written outside the state tree except by `apply`.
+      - >-
+        `output_path_for` is the only place an output path is constructed; paths are never
+        parsed back into records.
+    consequences:
+      - The MCP server's authority tiers default to `propose`.
+      - >-
+        `build` proposes and applies in one process, with the staged bytes kept in memory
+        (S0012).
+    notes: >-
+      The write pipeline is specified in S0012 and decided in D0046 and D0047.
+
+    references:
+      - designation: Related records
+        pointers:
+          - '[D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)'
+          - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+  - title: Name the Model Hooks After Pydantic's Conventions
+    id: D0024
+    addresses: [R0019]
+    short_title: Model Hook Names
+    description: >-
+      The six model hooks are named `model_load`, `model_validate`, `model_canonicalize`,
+      `model_index`, `model_serialize` and `model_save`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      The hook names are public API in `protonotary.api`, so they are chosen once and reviewed
+      before consumers depend on them.
+    decision:
+      - >-
+        The hooks are named as Pydantic names things: `model_load`, `model_validate`,
+        `model_canonicalize`, `model_index`, `model_serialize`, `model_save`.
+      - '`front_matter` is a class variable on the model, not a seventh hook.'
+    alternatives:
+      - 'Shorter names: load, validate, canonical, index, dump and save.'
+      - '`model_canonical` for the canonicalization hook.'
+    consequences:
+      - Renaming a hook after the release is a breaking change of `protonotary.api` (D0009).
+
+  - title: Let a Project Subclass a Provider's Kind Model in Configuration
+    id: D0025
+    addresses: [R0004, R0019]
+    short_title: Model Override in Configuration
+    description: >-
+      A project replaces a kind's record or core model with a subclass of the provider's model,
+      named in `config/protonotary` as `kinds.<kind>.model` or `kinds.<kind>.core_model`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      A project may need a field the built-in record kinds lack. The built-in models refuse
+      unknown fields, and a later provider may not redefine a kind (R0004).
+    decision:
+      - >-
+        `config/protonotary` accepts `kinds.<kind>.model` and `kinds.<kind>.core_model`, each a
+        subclass of the provider's model for that kind; anything else is refused.
+      - >-
+        A model is named as `path/to/file.py:Class`, relative to the project root, or as
+        `module:Class`.
+      - '`protonotary providers` lists each override as `model:<kind>`.'
+      - >-
+        An override is fingerprinted by its code and the JSON Schema it emits and is no
+        degradation when its code can be hashed completely.
+    alternatives:
+      - A field added to `builtin.jkrenzer` for one project's needs.
+      - >-
+        Tags as a stand-in for a missing field: rejected, because they crowd every core index
+        entry.
+      - Letting a provider extend an existing kind, which R0004 rules out.
+    consequences:
+      - >-
+        Both reference forms, code from installed or editable distributions and helper modules
+        a file override imports are fingerprinted along the one code path (D0031).
+      - >-
+        Like a file override, a provider's loose module degrades only when it cannot be hashed
+        completely (D0021).
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0004: Extension Interfaces](../specifications/S0004-extension-interfaces.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+
+  - title: Command-Line Changes Taken While Coding
+    id: D0026
+    addresses: [R0002]
+    short_title: CLI Changes While Coding
+    description: >-
+      `hash [IDS]` and `schema data` replace the old forms `hash INPUT` and `schema
+      architecture`, without aliases.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      R0002 keeps the verbs available but does not fix their arguments. `hash` works on the
+      project's records, and the data-tree schema is named after the data tree.
+    decision:
+      - '`hash [IDS]` prints the data hash of records of the project, replacing `hash INPUT`.'
+      - '`schema data` prints the data-tree schema, replacing `schema architecture`.'
+      - No aliases for the old forms.
+    alternatives:
+      - Keeping the old forms as aliases, rejected by the maintainer.
+    consequences:
+      - Scripts that call the earlier forms must change.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0039: Commands and Options
+            Specified](../decisions/D0039-commands-and-options-specified.md)
+  - title: Log Every Top-Level Section at INFO Level
+    id: D0027
+    addresses: [R0010]
+    short_title: Log Top-Level Sections
+    description: >-
+      Protonotary logs every top-level section of the data tree it encounters at INFO level, and
+      the user documentation explains raising the log level to investigate the YAML.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Other modules may keep their own sections in the shared data tree (R0010), so protonotary
+      cannot reject a section it does not know, and a misspelt kind section would be ignored
+      silently.
+    decision:
+      - Every top-level section encountered is logged at INFO level, for debugging.
+      - >-
+        The user documentation tells users to raise the log level to look into problems with
+        the YAML.
+    alternatives:
+      - 'An `unknown-section` degradation that fails `--strict`: not chosen.'
+    consequences:
+      - An unknown section is neither an error nor a degradation.
+  - title: Export a Snapshot of the Validated Data on Request
+    id: D0028
+    addresses: [R0010]
+    short_title: Data Snapshot Export
+    description: >-
+      On request, protonotary writes the validated data tree as JSON to a configured path;
+      the snapshot is output, never input.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      Other tools may want the validated data with every default filled rather than the raw
+      YAML, for example to index records or to check them in CI.
+    decision:
+      - >-
+        `config/protonotary/snapshot` names a path; when it is set, `build` writes the
+        validated data tree there as JSON.
+      - The snapshot is opt-in and is excluded from every document's inputs.
+    consequences:
+      - Writing a snapshot never causes a rebuild.
+  - title: Usage Errors and Ref Resolution Taken While Coding
+    id: D0029
+    addresses: [R0020, R0024]
+    short_title: Usage Errors and Ref Resolution
+    description: >-
+      Command-line misuse exits 1, and a reference shaped like a registered kind's ID must
+      resolve; external references are written so they cannot be mistaken for one.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      The exit-code table does not say which code command-line misuse returns, nor how
+      protonotary tells a record ID from an external identifier.
+    decision:
+      - Command-line misuse exits 1, as a configuration error.
+      - >-
+        A ref shaped like an ID of a registered kind must resolve to a record, else the input
+        is invalid, except historic absolute references (S0008); any other value is an
+        external identifier.
+      - >-
+        A dangling reference shaped like an ID fails with a hint to write an external
+        reference as `<project>:<version>:<id>` or as a URL; a local absolute ID's first part
+        parses as a version (S0008).
+      - >-
+        A kind declared with `fields` may give an `id_pattern`: every record ID of the kind
+        must match it as a whole, and a reference value of that shape that names no record is
+        dangling (exit 2). Without it, a value naming an existing record of the kind is a
+        reference to it and any other value stays external (maintainer, 2026-11-28).
+    consequences:
+      - A typo in an ID of a known kind fails the build instead of passing as external.
+
+      - >-
+        A declarative kind without `id_pattern` cannot catch a typo in a reference to it.
+  - title: Supplied Root Models Inherit Every Field and Default From Base Classes
+    id: D0030
+    addresses: [R0015]
+    short_title: Root Models by Inheritance
+    description: >-
+      A supplied root model inherits from base classes protonotary provides, which bring every
+      field and its default, configuration included; it does not block output folders.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Making a supplied root model and configured kind folders mutually exclusive would block a
+      root-model project from choosing where its documents go.
+    decision:
+      - Blocking output folders for a project with a supplied root model is not intended.
+      - >-
+        Protonotary provides inheritable base classes for all its model classes, bringing every
+        field and its default, especially in the configuration; a supplied root model inherits
+        from them, so a valid data model can be filled in by inheritance.
+      - A user who supplies classes without the base classes can still break things.
+    consequences:
+      - A root model and configured output folders work together.
+      - >-
+        The public bases are `ProjectModel`, `ApiTree`, `ConfigTree`, `ProtonotaryConfig`,
+        `KindConfig` and `Section`; the merged configuration model is built on the consumer's
+        `ProtonotaryConfig` subclass.
+      - >-
+        Settings take priority in this order: command line, environment, data file and
+        loaders, the consumer's class defaults, provider defaults, built-in defaults; the
+        maintainer confirmed this order.
+  - title: Fingerprint Code by Where It Comes From, Along One Path
+    id: D0031
+    addresses: [R0006, R0009]
+    short_title: One Code Fingerprint Path
+    description: >-
+      Every piece of Python code protonotary loads is fingerprinted by one function, by its
+      distribution version, its source digest or its static import closure.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Models, providers, overrides, loaders and root models arrive as installed distributions,
+      editable installs, files in the project or helper modules those files import.
+      Fingerprinting only some of them lets code change output unnoticed.
+    decision:
+      - >-
+        A module of an installed distribution is fingerprinted by the distribution's version string; a development version (`.devN`, local `+g<hash>`) of a non-editable installed distribution, such as a development wheel, keeps its full version, because nothing else identifies its code.
+      - >-
+        In an editable install, the fingerprint is the version, reduced to the release it leads to, plus a source digest of the top-level package; the build records an `editable-install` degradation only when that source digest is incomplete (D0017).
+      - >-
+        Any other module is fingerprinted by the digest of its own source and every module it
+        imports, found statically without executing anything; the walk stops at the standard
+        library, at installed distributions and at protonotary itself.
+      - >-
+        An import that cannot be resolved, or whose name is computed, records an
+        `unfingerprinted-code` degradation; an optional import guarded by `except ImportError`
+        that does not resolve is recorded as absent.
+      - >-
+        Where a source digest sits next to a version, the recorded version is the version stripped of its `.devN` and local `+<label>` parts, which is the release the build leads to (`0.1.0a3.dev2+g1a2b3c` is recorded as `0.1.0a3`), not the last tagged release, because a wheel cannot see tags. This applies to the lock's `renderer`, to editable installs, to code providers including third-party plugins and to distributions in code closures. Changes between releases are covered by the source digest, so the lock stays stable across development commits (D0015).
+    consequences:
+      - >-
+        The Python patch version and files a module reads at runtime stay outside every
+        digest; the Python implementation and its major.minor version are in the `api` part
+        (D0017).
+      - Model overrides in both forms and their helper modules are fingerprinted (D0025).
+
+      - The user documentation explains how protonotary fingerprints code.
+      - >-
+        For a non-editable development wheel, the `api` digest uses the full development version, while the lock's `renderer` field records the release part only; `renderer` is informational and does not enter the digest. The maintainer confirmed this on 2026-11-27.
+  - title: Declare on Each Reference What Flows Over It
+    id: D0032
+    addresses: [R0004, R0008, R0019]
+    short_title: Reference Dependencies
+    description: >-
+      A reference declares with `depends` whether its document reads the target's ID, its file
+      name or its data, and only that can rebuild the document or reach its template.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Hashing every record reachable through references moved core documents whose text could
+      not differ when one requirement changed. The maintainer's principle: "If it is e.g. just a
+      reference to the file name which stays the same while the content changes, the document
+      does not need to rebuild. If the document reads data from a source that changes it has to
+      be rebuild, too to ensure the changes are reflected in any imported data. So it depends on
+      the type of reference connection and if the changes in the referenced document can flow
+      over this connection or not."
+    decision:
+      - >-
+        A reference is declared as `RecordRef(depends="id"|"name"|"data")`, default `id`; a
+        declarative field takes `depends:` likewise. A parameter only, no aliases.
+      - >-
+        `id`: the target's ID only; `name`: also its document's file name and path; `data`: also
+        its serialized data.
+      - >-
+        Templates see other records only under `refs.<field>`, exactly as declared, so a template
+        cannot read what the digest does not cover.
+      - >-
+        The `refs` digest part covers exactly that context plus the record's `Generated` fields,
+        such as a core document's index.
+      - >-
+        `refs.<field>` is present for every reference field of the record, an empty list when
+        the field holds no reference (approved with the 0.1.0a1 fix round on 2026-11-28).
+    alternatives:
+      - >-
+        Hashing every record reachable through references: rejected, because it rebuilds
+        documents that cannot change.
+    consequences:
+      - '`refs` and `data_hash` are reserved field names.'
+      - >-
+        In this repository, changing a requirement's `state` moves only that requirement; its
+        `short_title` moves it and its core document.
+
+      - >-
+        Making empty reference fields present changed the `refs` digest part once, and with it
+        input hashes, but no rendered output.
+  - title: Expose Only One Hop of References to a Template
+    id: D0033
+    addresses: [R0008]
+    short_title: One-Hop References
+    description: >-
+      A template sees a referenced record's declared context but not that record's own
+      references; reaching further is an error.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-29
+        description: Initial record.
+    context: |-
+      Under D0032 a reference with `depends="data"` exposes the target's data. Whether the
+      target's own references are exposed in turn decides how far a change can flow.
+    decision:
+      - >-
+        A data flow reaches one hop; a target's own references are neither exposed nor
+        digested.
+      - A template that reaches past one hop fails with a clear error.
+      - >-
+        Chains of references are deferred; the documentation says so and the code marks where
+        they tie in.
+    alternatives:
+      - >-
+        Following references transitively, which rebuilds documents that cannot change
+        (D0032).
+    consequences:
+      - >-
+        A template that needs a second hop must have its record reference that target
+        directly.
+  - title: Resolve Configuration Loaders Through the Registry and Accept Command-Line Overrides
+    id: D0034
+    addresses: [R0012]
+    short_title: Config Loaders and Overrides
+    description: >-
+      `config/protonotary/loaders` names the loaders by type, and `--set KEY=VALUE` overrides
+      a setting for one run, recorded in the lock.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      Configuration arrives through a loader interface (R0012), but a loader that is hard-wired
+      instead of resolved like every other type cannot be replaced, and the command-line source
+      of the documented source order did not exist.
+    decision:
+      - >-
+        `config/protonotary/loaders` lists loader types, default `["builtin.data_file"]`,
+        resolved through the registry or as an import path; it is a layout key and not
+        digested.
+      - >-
+        A loader is constructed with a `LoaderContext` and its arguments; a loader that fails
+        exits 1 naming its entry.
+      - >-
+        The global option `--set KEY=VALUE`, repeatable, overrides a setting below
+        `config/protonotary` with the highest priority; the value is parsed as YAML without
+        tags, anchors or aliases.
+      - >-
+        Overrides are logged at INFO level and recorded in the lock, and `explain` names them
+        under `config`.
+    consequences:
+      - A loader's code fingerprint joins the providers part (D0018).
+      - >-
+        A build with `--set` moves the configuration digest, so the next build without it
+        rebuilds again.
+  - title: Keep and Report Documents Protonotary Cannot Vouch For
+    id: D0035
+    addresses: [R0014]
+    short_title: Unvouched Documents Kept
+    description: >-
+      Documents an unusable lock still names are reported as orphans and kept, and unknown
+      files in a kind's output folder are warned about and kept; `doctor` flags them.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      An outdated lock is ignored and everything is rebuilt (R0009). A cold build knows nothing
+      of the documents the old lock tracked, so a renamed document stays behind and looks
+      current.
+    decision:
+      - >-
+        The document paths of an unusable lock are read best effort; those still on disk are
+        reported as orphans and never deleted, because their hashes cannot be trusted.
+      - >-
+        A file in a kind's output folder named `<ID>…<suffix>`, with an ID matching the kind's
+        pattern and unknown to the plan and every lock, is listed as untracked with a warning,
+        kept, and not counted as drift.
+      - '`doctor` reports untracked documents as problems and exits 1.'
+    alternatives:
+      - >-
+        Delete such files: rejected, because protonotary cannot tell whether someone edited
+        them.
+    consequences:
+      - >-
+        A stale document after a lock-format change is visible instead of silent; removing it
+        stays a person's decision.
+      - >-
+        Documents of a kind whose data file is missing are kept by the rule of D0019, not by
+        this record.
+    references:
+      - designation: Related decision
+        pointers:
+          - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
+  - title: Version the Record Set in a meta Facet With a Configurable Scheme
+    id: D0036
+    addresses: [R0024]
+    short_title: Versioning Mechanism
+    description: >-
+      Protonotary keeps the record-set version in a `meta` facet, validates versions through
+      a pluggable version scheme that defaults to no checks, and resolves bare and absolute
+      references.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      Records carry revision versions, but protonotary treats them as opaque strings, and the
+      record set as a whole has no version. `_api.protonotary.version` is the version of the
+      data-file format, not of the records.
+    decision:
+      - >-
+        The record-set version lives in a data facet, `meta.<key>.version`, scoped by module
+        key like `_api` and `config`; it describes content, so it is data, not configuration.
+      - >-
+        How versions are written is project policy, set in `config.<key>.versioning`: a
+        `scheme` and an `absolute_id` format (default `"{version}:{id}"`).
+      - >-
+        Version handling is an extension point: a scheme is a `VersionScheme` type resolved
+        through the registry; the built-ins are `semver`, `pep440` (through `packaging`) and
+        `free`, the default, which checks nothing.
+      - >-
+        A known scheme validates the record-set version and every revision version, and checks
+        that revision versions increase from oldest to newest.
+      - >-
+        Inside the record data, a bare reference means the current record-set version. An
+        absolute reference with the current version is checked like a bare one; one with an
+        older version is historic; one with a newer version is invalid.
+      - >-
+        A historic reference cannot be resolved: it is a warning, not an error; `doctor` lists
+        it and templates see it marked `historic`. A version increment turns current absolute
+        references historic by itself.
+      - >-
+        A historic ID given on the command line is a warning, and the command proceeds on the
+        current record of that ID if it exists.
+      - >-
+        A local absolute ID's first part parses as a version of the configured scheme; an
+        external reference names its project, as `<project>:<version>:<id>`, or is a URL.
+      - >-
+        `ProjectModel` gains a `meta` field with public bases, and templates see the
+        record-set version and each record's absolute ID.
+    alternatives:
+      - >-
+        Only bare references inside the record data: not chosen, because absolute references
+        let a version increment mark what they cite as historic.
+      - >-
+        Digesting the version only for documents that show it: rejected, because rebuilding
+        every document is more robust and easier to check.
+      - >-
+        One fixed scheme for every project: rejected, because projects keep their own
+        versioning policies.
+      - 'The record-set version in configuration: rejected, because it describes content.'
+    consequences:
+      - >-
+        The record-set version and the absolute-ID format enter every document's digest, so a
+        version increment rebuilds every document.
+      - >-
+        Editors can screen for historic references after an increment, and templates can mark
+        them.
+      - '`packaging` becomes a runtime dependency (D0011).'
+      - '`_api.protonotary.version` stays the version of the data-file format.'
+    references:
+      - designation: Specification
+        pointers:
+          - >-
+            [S0008: Versioning and Absolute
+            IDs](../specifications/S0008-versioning-and-absolute-ids.md)
+  - title: Use SemVer 2.0.0 for Record Revisions and the Record Set
+    id: D0037
+    addresses: [R0024]
+    short_title: SemVer for Records
+    description: >-
+      This project versions every record revision and the record set with SemVer 2.0.0,
+      writes absolute IDs as `<version>:<id>`, and starts the record set at `0.1.0`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      R0024 asks for a decided versioning scheme. The records already write their revision
+      versions as MAJOR.MINOR.PATCH, and protonotary's own releases follow PEP 440 numbers of the
+      same shape.
+    decision:
+      - Every record revision and the record set use Semantic Versioning 2.0.0.
+      - The absolute ID format is `<version>:<id>`, for example `0.1.0:D0017`.
+      - The record set starts at version `0.1.0`.
+      - The repository configures the scheme `semver` once protonotary supports it.
+    alternatives:
+      - >-
+        PEP 440 versions, as for protonotary's distribution: not chosen, because SemVer states
+        what each component means for a reader.
+    consequences:
+      - >-
+        Commit messages, code comments, tests and documentation refer to records as
+        `<version>:<id>`.
+    references:
+      - designation: Specification
+        pointers:
+          - >-
+            [S0010: SemVer Versions and Absolute
+            IDs](../specifications/S0010-semver-versions-and-absolute-ids.md)
+      - designation: Semantic Versioning 2.0.0
+        pointers:
+          - '[semver.org/spec/v2.0.0](https://semver.org/spec/v2.0.0.html)'
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
+  - title: Increment Versions by Their Impact on Absolute References
+    id: D0038
+    addresses: [R0024]
+    short_title: Version Increment Policy
+    description: >-
+      A version increments by the highest impact of the changes since the last version:
+      MAJOR when an absolute ID would mislead, MINOR when content is added or firmed up,
+      PATCH for corrections.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-10-30
+        description: Initial record.
+    context: |-
+      A version is only useful to a reader if its increments say how far the content may have
+      moved. An absolute ID such as `0.1.0:D0017` should keep meaning what it meant.
+    decision:
+      - >-
+        Increments mark published states, which are releases that increment protonotary's
+        normal or pre-release version (D0015); all changes between two published states fold
+        into one increment by their highest category (S0009).
+      - >-
+        MAJOR when an absolute ID would now lead a reader astray, MINOR when content is added
+        or firmed up without invalidating what an absolute ID said, PATCH for corrections that
+        do not change meaning.
+      - Rendering, layout, configuration, lock and provider changes do not increment.
+      - >-
+        Each record's revision version follows the same rules; the record set moves by the
+        highest category among the record changes since its last version, once per batch.
+      - >-
+        While the major version is 0, MAJOR-category changes increment MINOR and all others
+        PATCH; the record set goes to `1.0.0` with protonotary's first final release.
+    alternatives:
+      - >-
+        One increment per edit: rejected, because versions mark published states, and per-edit
+        increments show as jumps in git.
+    consequences:
+      - >-
+        A version never goes back, and a released `<version>:<id>` stays valid in history.
+    references:
+      - designation: Specification
+        pointers:
+          - >-
+            [S0009: Version Increment Policy](../specifications/S0009-version-increment-policy.md)
+      - designation: Related decision
+        pointers:
+          - >-
+            [D0015: Versions Freeze at
+            Releases](../decisions/D0015-versions-freeze-at-releases.md)
+  - title: Cover Commands and Options by a Specification
+    id: D0039
+    addresses: [R0002]
+    short_title: Commands and Options Specified
+    description: >-
+      Protonotary's commands and options are covered by a specification; `build` writes by
+      default, and every writing command has an option that shows what would happen without
+      writing.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-03
+        description: Initial record.
+    context: |-
+      R0002 keeps the verbs available but fixes neither their options nor which of them write.
+      While coding, `build` changed from the earlier renderer's form, which compared by default
+      and wrote only with `--write`, to writing by default, and no record carried the change.
+      D0026 records the new forms of `hash` and `schema` only.
+    decision:
+      - Commands and options are covered by a specification (S0011).
+      - >-
+        The specification may state each command on its own or one rule over a set of
+        commands, such as `plugin <plugin name> version`.
+      - '`build` writes by default.'
+      - >-
+        Every writing command has an option that checks what would happen without writing; the
+        option has one harmonized name across all commands (D0040).
+    consequences:
+      - A script that ran bare `build` to compare must add the check option.
+      - A new command or option is added to the specification with the code.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0040: One Check Option Name](../decisions/D0040-one-check-option-name.md)'
+          - >-
+            [D0026: CLI Changes While Coding](../decisions/D0026-cli-changes-while-coding.md)
+  - title: Name the Check Option of Every Writing Command --check
+    id: D0040
+    addresses: [R0002]
+    short_title: One Check Option Name
+    description: >-
+      `--check` is the general preferred name of the option that shows what a writing
+      command would do without writing, for current and future commands; there is no
+      `--dry-run` and no `--write`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-03
+        description: Initial record.
+    context: |-
+      D0039 asks for one harmonized name for the option that checks what a writing command would
+      do; the maintainer named `--check` or `--dry-run`. `build --check` exists already, and
+      exit code 3 reads "`--check` found drift" (S0005).
+    decision:
+      - >-
+        `--check` is the general preferred option name for showing what a writing command
+        would do, for current and future commands.
+      - >-
+        `--check` writes nothing, lists what would change, and exits 3 if anything would.
+      - >-
+        There is no `--dry-run` alias, and no `--write` option, since writing is the default.
+    alternatives:
+      - >-
+        `--dry-run`: not chosen, because `--check` is in use and exit code 3 is tied to it.
+      - >-
+        Both names, one as an alias: not chosen, because two spellings undo the harmonization.
+    consequences:
+      - Exit code 3 keeps its meaning for every writing command, current or planned.
+      - Which commands take `--check` follows from their effect class (D0047).
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+      - designation: Governing decision
+        pointers:
+          - >-
+            [D0039: Commands and Options
+            Specified](../decisions/D0039-commands-and-options-specified.md)
+  - title: Use SemVer in Protonotary's Files and PEP 440 for the Python Package
+    id: D0041
+    addresses: [R0024]
+    short_title: SemVer Files, PEP 440 Package
+    description: >-
+      Every version written in protonotary's files and records follows SemVer 2.0.0; the
+      Python package follows PEP 440, with a one-to-one mapping of pre-release spellings.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-04
+        description: Initial record.
+    context: |-
+      Records, the record set and the project's files are versioned with SemVer (D0037). Python
+      packaging tools, such as pip, Poetry and PyPI, accept and order versions only by PEP 440
+      and rewrite a SemVer pre-release such as `0.1.0-alpha.1` to `0.1.0a1`. A reader who meets
+      both spellings would wonder whether they are two versions.
+
+      On 2026-11-28 the maintainer asked to "use comittizen for conventional commits, releases
+      and changelog generation if possible" and chose that commitizen replaces both
+      bump-my-version and conventional-pre-commit.
+    decision:
+      - All of protonotary's files and records use SemVer 2.0.0 for their versions.
+      - >-
+        File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like
+        the data tree's.
+      - The Python package uses PEP 440, for compatibility with Python packaging tools.
+      - >-
+        The two map one to one: PEP 440 `aN`, `bN` and `rcN` are SemVer `-alpha.N`, `-beta.N`
+        and `-rc.N`, so `0.1.0rc1` is `0.1.0-rc.1`; a local label such as `+g1a2b3c` is build
+        metadata.
+      - >-
+        PEP 440 `.devN` versions have no SemVer counterpart; they are untagged development
+        versions and freeze nothing (D0015).
+      - >-
+        The documentation points out the two spellings and explains briefly why they differ.
+      - >-
+        commitizen checks commit messages, raises protonotary's version and writes the
+        changelog; it replaces bump-my-version and conventional-pre-commit (maintainer,
+        2026-11-28).
+      - >-
+        `cz bump` writes the release tag and updates `CHANGELOG.md`; the release workflow
+        creates a GitHub Release from the tag.
+      - >-
+        Right after a release tag, protonotary's own `arch/` is rebuilt with the version of the
+        next release, the one later commits lead to, and the refreshed lock is committed as
+        `chore(arch): refresh lock`, because the lock records the renderer release (R0023)
+        (maintainer, 2026-11-28).
+    alternatives:
+      - >-
+        SemVer for the package as well: rejected, because Python packaging tools normalise or
+        reject SemVer pre-release spellings.
+      - >-
+        PEP 440 for the files and records as well: rejected, because SemVer states what each
+        component means for a reader (D0037).
+    consequences:
+      - >-
+        A release appears as `0.1.0a1` on PyPI and as `0.1.0-alpha.1` in records; both name
+        the same release.
+      - >-
+        A release is described in `CHANGELOG.md` and in a GitHub Release generated from the
+        same commits.
+    notes: >-
+      The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it
+      in 0.1.0a2. The project was named chancellor until 2026-12-01 and renamed to
+      protonotary before its first release, because its old name was taken on PyPI; the
+      maintainer decided: "Then we take `protonotary` as new name."
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0015: Versions Freeze at Releases](D0015-versions-freeze-at-releases.md)'
+          - '[D0037: SemVer for Records](D0037-semver-for-records.md)'
+      - designation: Version specifications
+        pointers:
+          - '[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)'
+          - '[PEP 440](https://peps.python.org/pep-0440/)'
+      - designation: Release tool
+        pointers:
+          - '[Commitizen](https://commitizen-tools.github.io/commitizen/)'
+  - title: Merge Consumer, Provider and Built-In Configuration
+    id: D0042
+    addresses: [R0012, R0015]
+    short_title: Configuration Merge Rules
+    description: >-
+      `kinds` merges field by field and other nested values replace each other whole;
+      root-model and bootstrap rules settle which source and model apply.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-04
+        description: Initial record.
+    context: |-
+      D0030 fixes the priority of configuration sources, which the maintainer confirmed. How
+      values of different sources combine, and which keys a source may set at all, were settled
+      while coding and are in the user documentation, but in no record.
+    decision:
+      - >-
+        `kinds` merges field by field; other nested values replace each other whole.
+      - >-
+        A consumer default for a kind no provider registers exits 1, and an explicit `None`
+        wins over a lower source.
+      - >-
+        Kinds a supplied root model declares are validated by it; undeclared kinds go through
+        the generated path.
+      - 'Model overrides are refused only for kinds the root model declares.'
+      - >-
+        The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only
+        from the main data file, and `--set` cannot reach them.
+    consequences:
+      - A consumer can change one field of a kind without restating the others.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0030: Root Models by Inheritance](D0030-root-models-by-inheritance.md)'
+          - '[D0034: Config Loaders and Overrides](D0034-config-loaders-and-overrides.md)'
+      - designation: Specification
+        pointers:
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+  - title: Load Additional Data Files Into the Template Context as Datasets
+    id: D0043
+    addresses: [R0026]
+    short_title: Datasets in Templates
+    description: >-
+      Configured data files, each with an optional model, are visible to templates as
+      `datasets.<name>`; a document rebuilds only when a dataset it reaches changes.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Templates see a record's own data, its references and the record-set metadata. Some
+      documents need data that is not a record, such as the list of a project's branches; a
+      record kind per such list was rejected by the maintainer.
+    decision:
+      - >-
+        `config/protonotary/datasets.<name>` declares a dataset as `{file, model}`: `file` is a
+        path relative to the project root and confined to it, `model` an optional import path
+        written like `kinds.<kind>.model`.
+      - >-
+        Templates read a dataset as `datasets.<name>`, and `datasets` is a reserved name of
+        the template context. With a model the data is validated and templates see its JSON
+        form; without one they see the YAML as JSON-compatible values.
+      - >-
+        A missing dataset file is reported at INFO level, like a missing kind data file
+        (D0019); a template that reads the dataset then fails unless it uses `default` or
+        `optional` (D0045).
+      - >-
+        A digest part `datasets` holds, per document, the digests of the datasets the document
+        reaches, found statically in its templates and templated data fields; a use that
+        cannot be resolved statically reaches every dataset.
+      - >-
+        `datasets.<name>.file` is a layout key: moving or reformatting a dataset file rebuilds
+        nothing.
+      - >-
+        A change of the code or schema of a dataset's model rebuilds only the documents that
+        reach the dataset; adding, removing or re-pointing a dataset changes `config`, so it
+        rebuilds every document; this amends D0018.
+      - >-
+        The lock records the `datasets` part per document and every dataset's digest, so
+        `explain` names a changed dataset.
+    alternatives:
+      - >-
+        A top-level `datasets` facet in any data file: rejected, because the top level holds
+        only module keys and kind sections (D0012, S0002) and the merge rules would need an
+        exception.
+      - 'A record kind per dataset: rejected by the maintainer.'
+      - 'Context names `data` or `context`: not chosen.'
+    consequences:
+      - >-
+        Editing a dataset rebuilds only the documents that read it, and `explain` says so.
+      - The lock gains a digest part, so its format version rises to `3.0.0`.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0018: Whole-Set Provider Part](D0018-whole-set-provider-part.md)'
+          - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
+          - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
+          - '[D0045: Template Helpers](D0045-template-helpers.md)'
+    notes: >-
+      Implementation is planned for 0.1.0a2; S0002, S0004 and S0006 are amended with it.
+  - title: Render Model-Marked Data Fields as Jinja2 Templates
+    id: D0044
+    addresses: [R0022]
+    short_title: Templated Data Fields
+    description: >-
+      A model marks the fields whose strings are Jinja2 templates; protonotary renders them
+      once, sandboxed, before the document template.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Some record text is best generated, such as a table of branches drawn from a dataset
+      (D0043). The maintainer asked for Jinja2 template syntax in data fields, so that a
+      statement can hold a loop that generates a list or a table.
+    decision:
+      - >-
+        A model marks each field whose strings are Jinja2 templates with the `Templated`
+        marker, written into the JSON Schema as `x-protonotary-templated`; unmarked strings
+        stay literal.
+      - Front-matter fields may be marked as well.
+      - >-
+        Marked strings are rendered before the document template, and once: their output is
+        not rendered again, and they see the raw values of sibling fields.
+      - >-
+        They render in a sandboxed environment with the same helpers as document templates
+        (D0045), and see the record's raw data as `record`, `refs`, `meta`, `absolute_id` and
+        `datasets`.
+      - >-
+        A data template may include provider templates and import their macros; `extends` is
+        not allowed, because a data string is a fragment, not a document; the templates it
+        reaches join the document's `templates` digest part.
+      - >-
+        The raw template text is the record's data and enters its `data_hash`; what a data
+        template reads is digested in the parts that cover it already.
+      - >-
+        A failing data template is an input error naming the record, the field path and the
+        line.
+    alternatives:
+      - >-
+        A filter per field in the provider's template: not chosen, because a data author could
+        not see where Jinja2 works.
+      - >-
+        Jinja2 in every string: rejected, because a literal `{{`, such as `${{ }}`, would
+        silently change meaning.
+      - 'Data templates without include or import: not chosen by the maintainer.'
+      - '`extends` in data templates: rejected by the maintainer.'
+    consequences:
+      - >-
+        Marking a field changes the model's schema digest, so every document rebuilds once
+        (D0018).
+      - >-
+        The first use is the branch specification, whose branch list is generated from a
+        dataset.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
+          - '[D0045: Template Helpers](D0045-template-helpers.md)'
+    notes: >-
+      Implementation is planned for 0.1.0a2.
+  - title: Offer Template Helpers for Missing, Unset and Unmodelled Values
+    id: D0045
+    addresses: [R0022]
+    short_title: Template Helpers
+    description: >-
+      Templates tolerate chained access to undefined values and get the helpers `default`,
+      `optional`, `defined` with a field argument and `modeled`, usable on any field.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Datasets without a model and missing dataset files bring values that may be absent. Under
+      Jinja2's strict undefined, `a.b.c | default("d")` fails at `a.b` before the filter runs,
+      and the built-in `defined` test cannot tell a value the data gave from a default the model
+      filled in.
+    decision:
+      - >-
+        Templates run with a strict undefined that tolerates chained access: attribute and
+        item access on an undefined value yields it again, while printing, iterating,
+        comparing and truth tests still fail and name the first missing attribute.
+      - >-
+        `default` is Jinja2's built-in filter, unchanged: the value, or the fallback if it is
+        undefined; an explicit null stays null.
+      - >-
+        The new filter `optional` gives the value if it is defined and not null, else an empty
+        value that renders as an empty string, iterates as empty and is false.
+      - >-
+        The `defined` test takes an optional field argument: `obj is defined("field")` is true
+        when the data gave the field, even as null, and false when the model filled in a
+        default.
+      - >-
+        The new test `modeled`: `obj is modeled("field")` is true when the object's model
+        declares the field, present in the data or not, and false for unmodelled data.
+      - The helpers may be used on any field, modelled or not.
+      - >-
+        Data write-back serializes with `exclude_unset`, so a field the data gave stays given
+        after a write.
+      - >-
+        The helpers are built in; there is no extension point for template filters yet
+        (S0004).
+    alternatives:
+      - >-
+        Prefixed names such as `ch_default`, or a namespace: not chosen, because they drop the
+        names the maintainer chose.
+      - 'Defaulting for unmodelled data only: not chosen by the maintainer.'
+      - >-
+        Write-back with `exclude_defaults`: rejected, because an explicit value equal to the
+        default would be lost and `defined` would turn false.
+    consequences:
+      - A template can render optional data without a guard per level.
+      - A missing value still fails a template that neither guards nor defaults it.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0001: Model Owns Record Logic](D0001-model-owns-record-logic.md)'
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
+          - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
+    notes: Implementation is planned for 0.1.0a2.
+  - title: Apply Every Write as a Journalled Transaction With Backups
+    id: D0046
+    addresses: [R0025]
+    short_title: Journalled Write Transactions
+    description: >-
+      Every `apply` is a journalled, all-or-nothing transaction with atomic file writes and
+      backups; `recover` rolls an interrupted one back, and a blocked write exits 7.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      D0023 routes every write through `apply`, but `apply` wrote files in place: an interrupted
+      build could leave a mix of old and new files, and a hand-edited document was overwritten
+      without a copy.
+    decision:
+      - >-
+        A state tree, `.protonotary/` at the project root by default and configurable, holds
+        proposals, transactions and the write lock; it ignores itself in git and is never read
+        as data or digested.
+      - >-
+        Each `apply` is a transaction: it journals its change set and progress, backs up every
+        file it replaces or deletes, and writes each file atomically through a temporary file
+        and a rename.
+      - >-
+        A transaction is all or nothing by rollback: on failure the backups are restored.
+      - The lock file is written last in a transaction.
+      - The backups of the last three transactions are kept.
+      - >-
+        One transaction at a time holds a write lock; a held lock refuses at once, without
+        waiting.
+      - >-
+        `recover` settles an interrupted transaction by rolling it back only; a rebuild redoes
+        the work.
+      - A blocked write exits with the new code 7, write blocked; this amends D0010.
+      - >-
+        Files and journal lines are always flushed to disk in 0.1.0a1; the cost is measured.
+      - Data write-back goes through the same path (S0002).
+    alternatives:
+      - '`recover` rolling forward from staged bytes, or both directions: not chosen.'
+      - 'Deleting backups at commit, or keeping them until discarded: not chosen.'
+      - 'The state tree under `tmp/` or beside the lock file: not chosen.'
+      - >-
+        Blocked writes mapped onto codes 1 and 3: not chosen, because a script can retry 7 and
+        must fix 1, and 3 means drift.
+      - 'Waiting for the write lock with a timeout by default: not chosen.'
+      - 'Flushing only journal lines, or a setting: not chosen for 0.1.0a1.'
+    consequences:
+      - An interrupted build is settled by `recover` and redone by `build`.
+      - >-
+        A hand-edited document that `build` overwrote stays recoverable from the backups.
+      - Git is not the undo mechanism; protonotary makes no git calls.
+    references:
+      - designation: Specification
+        pointers:
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0023: One Write Path](D0023-one-write-path.md)'
+          - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
+          - '[D0010: Fixed Exit Codes](D0010-fixed-exit-codes.md)'
+    notes: >-
+      The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and exit code 7 are implemented (0.1.0a1); proposals and data write-back are planned for 0.1.0a2.
+  - title: Classify Every Operation by Its Effect on the Project
+    id: D0047
+    addresses: [R0002, R0025, R0018]
+    short_title: Operation Effect Classes
+    description: >-
+      Each operation declares an effect class, `read`, `stage`, `write` or `destructive`,
+      and whether it executes external processes; options and MCP exposure follow from it.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-25
+        description: Initial record.
+    context: |-
+      Which option a command takes, which MCP authority tier may call it, and whether it runs
+      external processes all follow from what it can do to the project. Stating this per command
+      invites drift.
+    decision:
+      - >-
+        Each operation has an effect class: `read` writes nothing; `stage` writes into the
+        state tree only; `write` changes project files, each change backed up; `destructive`
+        removes what protonotary cannot restore.
+      - >-
+        The flag `executes` marks an operation that runs an external process: `lint` with
+        `builtin.shell` or `builtin.python`, and `render --lint`. `builtin.python` is gated
+        like `builtin.shell`.
+      - The class is the most an operation can do, not what one call does.
+      - >-
+        Every `write` or `destructive` operation takes `--check`; `propose` is `stage` and
+        takes none.
+      - >-
+        One descriptor table in code declares each operation's class, `executes` and
+        stability; the command line is written by hand, and a test checks it against the
+        table.
+      - The command line offers `build`, `propose`, `apply`, `proposals` and `recover`.
+      - MCP authority tiers gate writes and external processes.
+      - >-
+        Tiers do not gate project code: opening a project imports its Python code, such as
+        local providers, model overrides and loaders, in every tier, and the documentation
+        says so.
+    alternatives:
+      - '`propose` as a writing command with its own `--check`: not chosen.'
+      - >-
+        Only `build` and `recover` on the command line, proposals through MCP only: not
+        chosen.
+      - 'A command line generated from the descriptor table: not chosen for 0.1.0.'
+      - 'Tiers that refuse project-local code outside an execution tier: not chosen.'
+    consequences:
+      - The `--check` rule of D0040 becomes a test over the descriptor table.
+      - >-
+        Serving a project to an agent trusts the project's code as much as running protonotary
+        on it.
+    references:
+      - designation: Specifications
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0023: One Write Path](D0023-one-write-path.md)'
+          - '[D0040: One Check Option Name](D0040-one-check-option-name.md)'
+          - '[D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)'
+    notes: >-
+      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`, `proposals` and the MCP tiers for 0.1.0a2. The tiers themselves are specified with the MCP tools.
+  - title: Keep stdout for a Command's Documented Results
+    id: D0048
+    addresses: [R0002]
+    short_title: Stdout for Results Only
+    description: >-
+      stdout carries only a command's documented results; progress, state, warnings and
+      errors go to stderr, and a structured mode delivers both together.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-26
+        description: Initial record.
+    context: |-
+      Scripts and agents pipe protonotary's output into other tools. In the maintainer's words:
+      "Imagine a command expecting e.g. a list of files returned on stdout but getting log
+      messages warning." Lint findings went to stdout from both `lint` and `render --lint`,
+      where stdout also carries the rendered document.
+    decision:
+      - >-
+        stdout carries only the results a command is meant to output, results that a caller
+        may process further; messages on progress, state, warnings and errors go to stderr.
+      - >-
+        Whether findings are a result depends on the command: where they are its intended
+        result they go to stdout, where they are a by-product they go to stderr.
+      - Every command documents what it writes to stdout, or to files, and holds to it.
+      - >-
+        A caller that wants results, messages and state together uses a structured mode with a
+        documented data structure; options such as `--json-output` and `--json-input` are
+        planned for it.
+      - >-
+        `lint` is a command of its own, a sibling of `render`, and its stdout is the findings,
+        printed only when there are any; a clean linter's output goes to stderr. `doctor`'s
+        report is its stdout.
+      - >-
+        `render --lint` is a safeguard: it prints the document only if it lints clean;
+        otherwise it prints nothing to stdout, reports the findings on stderr and exits 5.
+      - The structured mode may return rendered documents together with their findings.
+      - >-
+        The temporary file `lint` and `render --lint` lint is hidden and sits beside the target document; it is never a result and is removed after the run (D0008).
+    alternatives:
+      - >-
+        `render --lint` printing the document and its findings on stderr: not chosen, because
+        a document that fails linting would still reach stdout.
+    consequences:
+      - A script can pipe any command's stdout without filtering messages out of it.
+      - Each command's help states its stdout, as S0011 does for its commands.
+    references:
+      - designation: Related records
+        pointers:
+          - '[D0008: Formatter and Linter by Type](D0008-formatter-and-linter-by-type.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+          - '[D0049: Build Output Streams](D0049-build-output-streams.md)'
+    notes: The structured mode is a backlog item whose release is not planned yet.
+  - title: Report Build Results on stdout and Degradations on stderr
+    id: D0049
+    addresses:
+      - R0002
+    short_title: Build Output Streams
+    description: >-
+      `build` prints each document's status and the lock line to stdout and its degradations to stderr.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-11-26
+        description: Initial record.
+    context: >-
+      D0048 keeps stdout for a command's results. `build` lists one line per document with its status and a line for the lock; degradations are warnings about the build. The maintainer decided on 2026-11-26 that degradations go to stderr.
+    decision:
+      - >-
+        `build` prints one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path` under `--check`) when the lock changes, to stdout.
+      - >-
+        warnings about untracked files and degradations go to stderr.
+    alternatives:
+      - >-
+        Degradations as part of the stdout report: not proposed, because a caller processing
+        the document list would have to filter them out.
+    consequences:
+      - A script can process the status lines without filtering out warnings.
+      - >-
+        `--strict` still reports degradations through exit code 4 (S0005).
+    references:
+      - designation: Related decision
+        pointers:
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+  - title: Select the Files of lint --files by Their Documents
+    id: D0050
+    addresses:
+      - R0002
+    short_title: Files Qualifying for lint --files
+    description: >-
+      `lint --files` accepts a path if it is the document of a record or of a lock entry, ignores lock entries outside the project root, and exits 1 for any other or missing path.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-11-26
+        description: Initial record.
+    context: >-
+      `lint --files` (S0011) lints files on disk with the configured linter, which is project-wide; the paths given decide what is linted. The maintainer confirmed the rule below on 2026-11-26.
+    decision:
+      - A path qualifies if it is the document of a record or of a lock entry; documents that only the lock knows count.
+      - Lock entries that point outside the project root are ignored.
+      - Any other path, and a path that does not exist, makes the command exit 1 with a message.
+      - >-
+        A document listed only in a lock that cannot be read in full (a damaged lock) is refused with exit 1, and the message names the reason (the lock is damaged), instead of being linted on the strength of a best-effort reading. The maintainer chose to keep this on 2026-11-27.
+    alternatives:
+      - 'Select the files by file extension or by the kind of a folder: not proposed, because the lock and the records already say which files are documents.'
+    consequences:
+      - A file that is not a built document cannot be linted through protonotary.
+      - Orphaned documents that are still in the lock can be linted.
+    references:
+      - designation: Related records
+        pointers:
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
+  - title: Paths Stay in Scope
+    id: D0051
+    addresses:
+      - R0003
+      - R0025
+    short_title: Paths Stay in Scope
+    description: >-
+      Every path protonotary takes from data, configuration, the lock, a journal, command-line arguments or a provider manifest is resolved and must lie inside its allowed root; a symlink that resolves outside is refused, and an escape exits 1.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: '2026-11-27'
+        description: Initial record.
+    context: >-
+      Protonotary reads and writes files named by data, configuration, the lock, journals, command-line arguments and provider manifests. Any of them can contain `..`, an absolute path or a symlink that leads out of the place it belongs. On 2026-11-27 the maintainer asked: "If not already done so, check all the path's (e.g. using pathlib's capabilities) to make sure they do not escape scope". The audit found some call sites that confined only a folder, or only checked text.
+    decision:
+      - Every path from data, configuration, the lock, a journal, command-line arguments or a provider manifest is resolved (symlinks and `..` included) and must lie inside its allowed root.
+      - The allowed root is the project root for documents, data files, the lock, the snapshot and linter paths; the state tree for the journal, backups and temporary files; a local provider's template folder for its templates.
+      - A symlink that resolves outside its root is refused.
+      - A path that escapes exits 1 with a message naming the setting or file.
+      - One helper does the check for every call site, so that no site checks by text.
+    alternatives:
+      - 'Check only the folder part of a path, or the path as text: rejected, because a file symlink or a later path component can still lead out.'
+    consequences:
+      - A project that deliberately links a data file or document from outside its root has to move or copy it inside.
+      - Paths read from the user's own command line to name an input (`INPUT`, `--data`) are not scoped; they define what the user asked for.
+    references:
+      - designation: Related records
+        pointers:
+          - '[R0003: Project-Relative Paths](../requirements/R0003-project-relative-paths.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+          - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
+  - title: Refuse Lock and Snapshot Paths That Overlap Files Protonotary Reads or Writes
+    id: D0052
+    addresses: [R0025]
+    short_title: No Overlapping Lock or Snapshot
+    description: >-
+      A lock or snapshot path that equals a file protonotary reads while loading, a document
+      path or the other of the two is refused with exit 1 before anything is written.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-28
+        description: Initial record.
+    context: >-
+      The layout keys `lock` and `snapshot` can name any path inside the project. In the
+      0.1.0a1 readiness review, `--set snapshot=protonotary.yaml` overwrote the data file and
+      `--set lock=<document>` overwrote a document, both with exit 0, and a snapshot equal
+      to the lock broke every later write. On 2026-11-28 the maintainer treated this as a
+      blocker and chose to refuse such paths. On 2026-11-30 the maintainer widened the guard
+      to "every file the load reads".
+    decision:
+      - >-
+        A lock or snapshot path that equals any file protonotary reads while loading the
+        project, a document path, planned or recorded in the lock, or the other of the two is
+        refused with exit 1 (maintainer, 2026-11-30: "Every file the load reads").
+      - >-
+        The check runs before anything is written, for paths from the configuration and from
+        `--set` alike.
+      - >-
+        The files the load reads are the main data file and its includes, every kind's `data`
+        file, also one that does not exist yet, the files configuration loaders read, local
+        provider manifests, templates, Python sources named by settings such as
+        `path/to/file.py:Class`, and the root markers present in the project root
+        (`pyproject.toml`, `protonotary.yaml`, and `.git` when it is a file), which find the
+        project (maintainer, 2026-11-30); the documents are those the records plan and those
+        listed in the lock.
+      - >-
+        Paths are compared resolved and case-folded, so a layout that collides only on a
+        case-insensitive file system is refused as well (approved with the 0.1.0a1 fix round
+        on 2026-11-28).
+      - >-
+        `build --check` refuses such a layout too, and `doctor` reports it as a problem.
+    alternatives:
+      - >-
+        Let the later write win: rejected, because it loses data without a message.
+    consequences:
+      - >-
+        A project whose lock or snapshot names such a path has to move it before the next
+        write.
+    references:
+      - designation: Related records
+        pointers:
+          - '[R0025: Recoverable Writes](../requirements/R0025-recoverable-writes.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[D0028: Data Snapshot Export](D0028-data-snapshot-export.md)'
+          - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
+  - title: Keep Document Paths and Line Endings Portable Across Platforms
+    id: D0053
+    addresses: [R0003]
+    short_title: Portable Documents
+    description: >-
+      Document paths that some platform cannot hold are refused while planning, and a
+      document that differs only in CRLF or LF line endings counts as unchanged.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-28
+        description: Initial record.
+    context: >-
+      Document names come from record IDs and short titles, so data can produce a name that
+      one platform cannot create: too long, a Windows device name, a forbidden character or
+      a path separator inside an ID. A checkout with `core.autocrlf` turns the LF documents
+      protonotary writes into CRLF and would make every document look changed. The 0.1.0a1
+      readiness review found both; the fixes were approved with the fix round on 2026-11-28.
+    decision:
+      - >-
+        A document path is refused with exit 1 while planning, also under `--check`, when a
+        file name is not a single name (an ID holding `/` or `\`), is a name Windows refuses
+        (the device names `CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9` and `LPT1` to `LPT9`,
+        also with an extension; the characters `<>:"|?*\` and control characters; a trailing
+        space or dot), is longer than 255 UTF-8 bytes, or when the path relative to the
+        project root is longer than 240 characters.
+      - >-
+        The same rules apply on every platform and to the components of a kind's output
+        folder.
+      - >-
+        Documents compare after CRLF-to-LF normalisation: a document that differs from what
+        the lock records only in its line endings is unchanged, is not reported as drift and
+        is not rewritten; a real change rewrites it with LF.
+    alternatives:
+      - >-
+        Refuse CRLF documents: rejected as the larger change; comparing normalised text is
+        safe because the lock already digests normalised text.
+      - >-
+        Check names only on the platform that runs: rejected, because a repository built on
+        Linux must still check out on Windows.
+    consequences:
+      - >-
+        A record whose ID or short title yields such a name has to be renamed before it
+        builds.
+      - >-
+        A document kept in CRLF by a checkout keeps its line endings until its content
+        changes.
+    references:
+      - designation: Related records
+        pointers:
+          - '[R0003: Project-Relative Paths](../requirements/R0003-project-relative-paths.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
+          - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
