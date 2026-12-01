@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-27'
     description: Initial record.
-data_hash: c1:sha256:2cd2334363feaf9ab2b034e8930fb7a3ef9049fec76aec21395127cc36da427a
+data_hash: c1:sha256:d7ef073485564d283d668a93504ce709d6dc886569d354ba00eb46c426422a94
 ---
 
 ## Context
@@ -55,7 +55,7 @@ audit found some call sites that confined only a folder, or only checked text.
 ## References and Links
 
 - **Related records**:
-  - [R0003: Paths Resolve Against the Consuming Project and Never Into Another Repository](../requirements/R0003-project-relative-paths.md)
+  - [R0003: Project-Relative Paths](../requirements/R0003-project-relative-paths.md)
   - [S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)
   - [S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)
   - [S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)

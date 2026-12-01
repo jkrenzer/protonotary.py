@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:77b8d5b8172f1121b916a1b6df9d2129028953829a22a7c4a5d33b425287c019
+data_hash: c1:sha256:bdfc827608ba0ce56861759ee24f919000e7fd406afc02cff4100c9db1bf0973
 ---
 
 ## Context
@@ -33,6 +33,10 @@ record ID from an external identifier.
 - A dangling reference shaped like an ID fails with a hint to write an external reference as
   `<project>:<version>:<id>` or as a URL; a local absolute ID's first part parses as a version
   (S0008).
+- A kind declared with `fields` may give an `id_pattern`: every record ID of the kind must match it
+  as a whole, and a reference value of that shape that names no record is dangling (exit 2). Without
+  it, a value naming an existing record of the kind is a reference to it and any other value stays
+  external (maintainer, 2026-11-28).
 
 ## Alternatives Considered
 
@@ -41,6 +45,7 @@ record ID from an external identifier.
 ## Consequences
 
 - A typo in an ID of a known kind fails the build instead of passing as external.
+- A declarative kind without `id_pattern` cannot catch a typo in a reference to it.
 
 ## References and Links
 

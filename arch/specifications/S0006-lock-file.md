@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:51364501076d8aa60e459955a346edd03e907956f35d8abb2553695835c4cb3d
+data_hash: c1:sha256:22458f47323fca350854c046b95213b21787a1deb4ec1074387d2f2e50b3c911
 ---
 
 ## Context
@@ -77,8 +77,8 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 - `data`: the record's own `data_hash`.
 - `refs`: per reference field, what its `depends` exposes of each target (`id`; `id`, file name and
-  path; or those plus the target's data), plus the record's `Generated` fields, such as a core
-  document's index context (D0032).
+  path; or those plus the target's data), every reference field present, empty when it holds none,
+  plus the record's `Generated` fields, such as a core document's index context (D0032).
 - A target's own references are neither exposed nor digested (D0033).
 - `files`: bytes of hashed file refs.
 - `templates`: source strings of every template reachable from the document's template. A computed
@@ -104,6 +104,8 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   `build` rewrites it, and `build --check` reports it as drift. Until the write pipeline keeps
   backups (S0012), `build` overwrites the edit without a copy; from then on it stays recoverable
   from the backups of the last transactions.
+- A document whose bytes differ from what chancellor wrote only in CRLF or LF line endings is
+  unchanged: not drift, not rewritten, its line endings kept (D0053).
 - Deleting the lock and building yields the same documents as an incremental build.
 - A document in the lock that no record produces any more is an orphan: removed when the file is
   still what chancellor wrote, reported and kept otherwise.
@@ -129,6 +131,7 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   - [D0020: Config Digest by Chancellor](../decisions/D0020-config-digest-by-chancellor.md)
   - [D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)
   - [D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)
+  - [D0053: Portable Documents](../decisions/D0053-portable-documents.md)
 
 ## Notes
 

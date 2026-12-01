@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4feff29f3a5587b02b2ce48114250f5758d92e4cd4271a58ee7f0ce3dfbf8725
+data_hash: c1:sha256:c780f09ba0164b98ca7d36d55ba1eb80c842aab2fdf06b6319a62b07e2e1432b
 ---
 
 ## Context
@@ -85,6 +85,10 @@ kinds:
   `schema` (JSON Schema, needs the `schema` extra).
 - `core_model` and `templates.core_document` are given together or not at all.
 - `base` names the base model of declarative fields and is valid with `fields` only.
+- `id_pattern` is an optional regular expression, valid with `fields` only (a `model` declares the
+  pattern on its `id` field): every record ID of the kind must match it as a whole, and a reference
+  value of that shape that names no record is dangling (exit 2); without it, only values naming an
+  existing record of the kind are references to it (D0029).
 - A declarative field has `type` (`str`, `text`, `int`, `bool`, `date`, `record_ref`, or `list[...]`
   of these), `required` (default true), `depends` for `record_ref` fields (`id`, `name` or `data`,
   default `id`; D0032) and an optional `description`.

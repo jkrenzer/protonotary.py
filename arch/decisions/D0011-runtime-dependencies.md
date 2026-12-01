@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:45f19e9e299505a006189b18ce100f73bd7b3a4bb52cb860200180c9f38085be
+data_hash: c1:sha256:1bc9b0732bc37a2055f750849b02aac8398b0d6c42c183cadc2d6f591e84023b
 ---
 
 ## Context
@@ -33,6 +33,11 @@ shapes the bytes chancellor writes and must stay.
 - YAML is read and written with ruamel.yaml only; chancellor's code never imports PyYAML, even where
   an optional extra pulls it in, and a test checks that.
 - `packaging` is a runtime dependency, for the built-in `pep440` version scheme.
+- No optional `git` extra ships for now; the maintainer chose on 2026-11-28: "Drop the git extra for
+  now".
+- The MCP server is built on fastmcp (maintainer, 2026-11-28: "For our mcp we should use fastmcp
+  then"); its dependency arrives with the server, planned for 0.1.0a2, and until then no MCP package
+  is a runtime dependency.
 
 ## Alternatives Considered
 

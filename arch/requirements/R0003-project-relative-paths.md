@@ -4,6 +4,7 @@ id: R0003
 addressed_by:
   - S0002
   - D0051
+  - D0053
 short_title: Project-Relative Paths
 description: >-
   Chancellor resolves paths against the consuming project and keeps them inside it, and nothing it
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a53ac505520f4289adc95a326b150a1265a17f81ecdfe2fc8c2a32812102cae2
+data_hash: c1:sha256:2db8c63320c557cd8245511792a6d4e4e81d4713dd4c39ed3f2c461c7c1b0002
 ---
 
 ## Context

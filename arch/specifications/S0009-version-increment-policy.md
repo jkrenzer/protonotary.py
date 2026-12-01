@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:abc16c5dec0600566ff29260f0a90d1fbdf3cbd0b724f317ba72df22fb9b4837
+data_hash: c1:sha256:14c6e98108b7dfcbf7daf5fa0ec25babcb56f49f3dfe8e0728776cdf655feeb9
 ---
 
 ## Context
@@ -44,8 +44,8 @@ The rules apply to this project's records and record set under SemVer (S0010).
   commit made while working.
 - Commits, also to the shared history, and releases whose version differs from the last only in
   build metadata publish nothing; the versions stay as they are.
-- A release is made with bump-my-version, directly or through the poe release tasks; untagged
-  development versions, PEP 440 `.devN`, publish nothing (D0015).
+- A release is made with commitizen (`cz bump`), directly or through the poe release tasks (D0041);
+  untagged development versions, PEP 440 `.devN`, publish nothing (D0015).
 - All changes between two published states are folded into a single increment, chosen by the highest
   category among them.
 - Published versions therefore follow each other without gaps.

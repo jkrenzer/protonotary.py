@@ -21,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:789b1cb50bcba4acc1b858fbde9fcb17c929b270167ba5c622ec3aa7ca29d318
+data_hash: c1:sha256:c55ab909e44ef5e99664f9632858a557c6255f4e24de99c999e444d5e616c985
 ---
 
 ## Context
@@ -59,5 +59,4 @@ None.
 
 ## Notes
 
-Only `builtin.none` exists among the linter types so far. `builtin.shell` and `render --lint` are
-planned for 0.1.0a1, `builtin.python` for 0.1.0a2.
+`builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` is planned for 0.1.0a2.

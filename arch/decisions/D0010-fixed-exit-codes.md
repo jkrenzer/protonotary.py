@@ -14,7 +14,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e2205162d5000dd1cbe0f7561ac68a9151cfe2d954800e695de2b9d3aa444641
+data_hash: c1:sha256:d908eaf42746e2ed1e59d8275fed76c92f96ef022141d24d1d652eff351f3153
 ---
 
 ## Context
@@ -31,6 +31,9 @@ instead of a habit of returning 1.
 - Code 7, write blocked, means that nothing was written and the write can be retried or settled with
   `recover` (D0046). `recover` itself exits 0 after a successful roll-back and reports what it
   restored, and 1 when a roll-back fails or keeps a changed file; it never exits 7 after writing.
+- A template that fails while rendering and an input file that is not valid UTF-8 are user errors
+  and exit 1, not 6 (maintainer, 2026-11-28); so does a `module:Class` reference whose module fails
+  to import. Code 6 stays for chancellor's own faults.
 
 ## Alternatives Considered
 

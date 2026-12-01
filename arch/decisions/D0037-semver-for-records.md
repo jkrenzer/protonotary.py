@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:79801aa9d5e89e5629580c221b5be1fdfe095550ad12b214545107f464a3feb6
+data_hash: c1:sha256:21749c4031fe8d1b7697708c73a78530fbc1437bc476c97cb76ae42e326f7bfd
 ---
 
 ## Context
@@ -47,7 +47,7 @@ MAJOR.MINOR.PATCH, and chancellor's own releases follow PEP 440 numbers of the s
 - **Semantic Versioning 2.0.0**:
   - [semver.org/spec/v2.0.0](https://semver.org/spec/v2.0.0.html)
 - **Related decision**:
-  - [D0041: SemVer for Files, PEP 440 for the Package](D0041-semver-files-pep-440-package.md)
+  - [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
 
 ## Notes
 

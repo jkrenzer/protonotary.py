@@ -362,6 +362,9 @@ records:
       - A project points `builtin.shell` at its own lint task, such as `poe lint`.
       - A script calling `lint` without a linter fails loudly instead of passing silently.
 
+    notes: >-
+      0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python`
+      is planned for 0.1.0a2 (R0018).
     references:
       - designation: Related decision
         pointers:
@@ -430,6 +433,10 @@ records:
         settled with `recover` (D0046). `recover` itself exits 0 after a successful roll-back
         and reports what it restored, and 1 when a roll-back fails or keeps a changed file; it
         never exits 7 after writing.
+      - >-
+        A template that fails while rendering and an input file that is not valid UTF-8 are
+        user errors and exit 1, not 6 (maintainer, 2026-11-28); so does a `module:Class`
+        reference whose module fails to import. Code 6 stays for chancellor's own faults.
     consequences:
       - Hooks and CI can react to drift, degradation and lint findings separately.
     notes: >-
@@ -465,6 +472,13 @@ records:
         even where an optional extra pulls it in, and a test checks that.
       - >-
         `packaging` is a runtime dependency, for the built-in `pep440` version scheme.
+      - >-
+        No optional `git` extra ships for now; the maintainer chose on 2026-11-28: "Drop the
+        git extra for now".
+      - >-
+        The MCP server is built on fastmcp (maintainer, 2026-11-28: "For our mcp we should use
+        fastmcp then"); its dependency arrives with the server, planned for 0.1.0a2, and until
+        then no MCP package is a runtime dependency.
     alternatives:
       - 'The `pydantic-settings[yaml]` extra: rejected, because it brings PyYAML.'
     consequences:
@@ -589,12 +603,12 @@ records:
       - >-
         A version is frozen only by a release with an incremented SemVer version: an increment
         of the normal version or of the pre-release version, such as `rc.1` or `beta.2`,
-        raised with bump-my-version and marked by the release tag it writes. A frozen
+        raised with commitizen (`cz bump`) and marked by the release tag it writes. A frozen
         version's content does not change; later changes belong to the next version.
       - >-
-        bump-my-version is the normative way to raise chancellor's version, directly or
-        through the poe release tasks; dynamic versioning derives the package version from the
-        tag it writes.
+        commitizen is the normative way to raise chancellor's version, directly with `cz bump`
+        or through the poe release tasks (D0041); dynamic versioning derives the package
+        version from the tag it writes.
       - >-
         Commits and releases whose version differs only in build metadata, the commit hash, do
         not require a new document version: they serve continuous development and give no
@@ -626,7 +640,7 @@ records:
         Example: three commits after the release tag `v0.1.0a1`, a build is versioned
         `0.1.0a2.dev3+g1a2b3c`; it is a development version, freezes nothing and gets no tag,
         and every document version stays as released with `0.1.0a1` until `0.1.0a2` is
-        released with bump-my-version.
+        released with `cz bump`.
       - >-
         Precedence follows SemVer: 0.1.0-alpha.1 < 0.1.0-alpha.2 < 0.1.0-beta.1 < 0.1.0-rc.1 <
         0.1.0, and a pre-release never outranks its normal version.
@@ -646,8 +660,7 @@ records:
       - designation: Related decision
         pointers:
           - >-
-            [D0041: SemVer for Files, PEP 440 for the
-            Package](D0041-semver-files-pep-440-package.md)
+            [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
   - title: Ship No Markdown Import
     id: D0016
     addresses: [R0001]
@@ -896,6 +909,9 @@ records:
     consequences:
       - A CI check against unbumped versions is still to be built.
 
+    notes: >-
+      The CI guard of the fourth decision is not built in 0.1.0a1, which has no earlier
+      release to compare with; the maintainer slotted it for 0.1.0a2 on 2026-11-28.
   - title: Write Every File Through One Propose-and-Apply Path
     id: D0023
     addresses: [R0025]
@@ -1112,9 +1128,16 @@ records:
         A dangling reference shaped like an ID fails with a hint to write an external
         reference as `<project>:<version>:<id>` or as a URL; a local absolute ID's first part
         parses as a version (S0008).
+      - >-
+        A kind declared with `fields` may give an `id_pattern`: every record ID of the kind
+        must match it as a whole, and a reference value of that shape that names no record is
+        dangling (exit 2). Without it, a value naming an existing record of the kind is a
+        reference to it and any other value stays external (maintainer, 2026-11-28).
     consequences:
       - A typo in an ID of a known kind fails the build instead of passing as external.
 
+      - >-
+        A declarative kind without `id_pattern` cannot catch a typo in a reference to it.
   - title: Supplied Root Models Inherit Every Field and Default From Base Classes
     id: D0030
     addresses: [R0015]
@@ -1224,6 +1247,9 @@ records:
       - >-
         The `refs` digest part covers exactly that context plus the record's `Generated` fields,
         such as a core document's index.
+      - >-
+        `refs.<field>` is present for every reference field of the record, an empty list when
+        the field holds no reference (approved with the 0.1.0a1 fix round on 2026-11-28).
     alternatives:
       - >-
         Hashing every record reachable through references: rejected, because it rebuilds
@@ -1234,6 +1260,9 @@ records:
         In this repository, changing a requirement's `state` moves only that requirement; its
         `short_title` moves it and its core document.
 
+      - >-
+        Making empty reference fields present changed the `refs` digest part once, and with it
+        input hashes, but no rendered output.
   - title: Expose Only One Hop of References to a Template
     id: D0033
     addresses: [R0008]
@@ -1461,8 +1490,7 @@ records:
       - designation: Related decision
         pointers:
           - >-
-            [D0041: SemVer for Files, PEP 440 for the
-            Package](D0041-semver-files-pep-440-package.md)
+            [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
   - title: Increment Versions by Their Impact on Absolute References
     id: D0038
     addresses: [R0024]
@@ -1614,6 +1642,10 @@ records:
       packaging tools, such as pip, Poetry and PyPI, accept and order versions only by PEP 440
       and rewrite a SemVer pre-release such as `0.1.0-alpha.1` to `0.1.0a1`. A reader who meets
       both spellings would wonder whether they are two versions.
+
+      On 2026-11-28 the maintainer asked to "use comittizen for conventional commits, releases
+      and changelog generation if possible" and chose that commitizen replaces both
+      bump-my-version and conventional-pre-commit.
     decision:
       - All of chancellor's files and records use SemVer 2.0.0 for their versions.
       - >-
@@ -1629,6 +1661,18 @@ records:
         versions and freeze nothing (D0015).
       - >-
         The documentation points out the two spellings and explains briefly why they differ.
+      - >-
+        commitizen checks commit messages, raises chancellor's version and writes the
+        changelog; it replaces bump-my-version and conventional-pre-commit (maintainer,
+        2026-11-28).
+      - >-
+        `cz bump` writes the release tag and updates `CHANGELOG.md`; the release workflow
+        creates a GitHub Release from the tag.
+      - >-
+        Right after a release tag, chancellor's own `arch/` is rebuilt with the version of the
+        next release, the one later commits lead to, and the refreshed lock is committed as
+        `chore(arch): refresh lock`, because the lock records the renderer release (R0023)
+        (maintainer, 2026-11-28).
     alternatives:
       - >-
         SemVer for the package as well: rejected, because Python packaging tools normalise or
@@ -1640,6 +1684,12 @@ records:
       - >-
         A release appears as `0.1.0a1` on PyPI and as `0.1.0-alpha.1` in records; both name
         the same release.
+      - >-
+        A release is described in `CHANGELOG.md` and in a GitHub Release generated from the
+        same commits.
+    notes: >-
+      The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it
+      in 0.1.0a2.
     references:
       - designation: Related decisions
         pointers:
@@ -1649,6 +1699,9 @@ records:
         pointers:
           - '[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)'
           - '[PEP 440](https://peps.python.org/pep-0440/)'
+      - designation: Release tool
+        pointers:
+          - '[Commitizen](https://commitizen-tools.github.io/commitizen/)'
   - title: Merge Consumer, Provider and Built-In Configuration
     id: D0042
     addresses: [R0012, R0015]
@@ -2154,7 +2207,118 @@ records:
     references:
       - designation: Related records
         pointers:
-          - '[R0003: Paths Resolve Against the Consuming Project and Never Into Another Repository](../requirements/R0003-project-relative-paths.md)'
+          - '[R0003: Project-Relative Paths](../requirements/R0003-project-relative-paths.md)'
           - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
           - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
           - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
+  - title: Refuse Lock and Snapshot Paths That Overlap Files Chancellor Reads or Writes
+    id: D0052
+    addresses: [R0025]
+    short_title: No Overlapping Lock or Snapshot
+    description: >-
+      A lock or snapshot path that equals a file chancellor reads while loading, a document
+      path or the other of the two is refused with exit 1 before anything is written.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-28
+        description: Initial record.
+    context: >-
+      The layout keys `lock` and `snapshot` can name any path inside the project. In the
+      0.1.0a1 readiness review, `--set snapshot=chancellor.yaml` overwrote the data file and
+      `--set lock=<document>` overwrote a document, both with exit 0, and a snapshot equal
+      to the lock broke every later write. On 2026-11-28 the maintainer treated this as a
+      blocker and chose to refuse such paths. On 2026-11-30 the maintainer widened the guard
+      to "every file the load reads".
+    decision:
+      - >-
+        A lock or snapshot path that equals any file chancellor reads while loading the
+        project, a document path, planned or recorded in the lock, or the other of the two is
+        refused with exit 1 (maintainer, 2026-11-30: "Every file the load reads").
+      - >-
+        The check runs before anything is written, for paths from the configuration and from
+        `--set` alike.
+      - >-
+        The files the load reads are the main data file and its includes, every kind's `data`
+        file, also one that does not exist yet, the files configuration loaders read, local
+        provider manifests, templates, Python sources named by settings such as
+        `path/to/file.py:Class`, and the root markers present in the project root
+        (`pyproject.toml`, `chancellor.yaml`, and `.git` when it is a file), which find the
+        project (maintainer, 2026-11-30); the documents are those the records plan and those
+        listed in the lock.
+      - >-
+        Paths are compared resolved and case-folded, so a layout that collides only on a
+        case-insensitive file system is refused as well (approved with the 0.1.0a1 fix round
+        on 2026-11-28).
+      - >-
+        `build --check` refuses such a layout too, and `doctor` reports it as a problem.
+    alternatives:
+      - >-
+        Let the later write win: rejected, because it loses data without a message.
+    consequences:
+      - >-
+        A project whose lock or snapshot names such a path has to move it before the next
+        write.
+    references:
+      - designation: Related records
+        pointers:
+          - '[R0025: Recoverable Writes](../requirements/R0025-recoverable-writes.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[D0028: Data Snapshot Export](D0028-data-snapshot-export.md)'
+          - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
+  - title: Keep Document Paths and Line Endings Portable Across Platforms
+    id: D0053
+    addresses: [R0003]
+    short_title: Portable Documents
+    description: >-
+      Document paths that some platform cannot hold are refused while planning, and a
+      document that differs only in CRLF or LF line endings counts as unchanged.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: "1.0.0"
+        date: 2026-11-28
+        description: Initial record.
+    context: >-
+      Document names come from record IDs and short titles, so data can produce a name that
+      one platform cannot create: too long, a Windows device name, a forbidden character or
+      a path separator inside an ID. A checkout with `core.autocrlf` turns the LF documents
+      chancellor writes into CRLF and would make every document look changed. The 0.1.0a1
+      readiness review found both; the fixes were approved with the fix round on 2026-11-28.
+    decision:
+      - >-
+        A document path is refused with exit 1 while planning, also under `--check`, when a
+        file name is not a single name (an ID holding `/` or `\`), is a name Windows refuses
+        (the device names `CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9` and `LPT1` to `LPT9`,
+        also with an extension; the characters `<>:"|?*\` and control characters; a trailing
+        space or dot), is longer than 255 UTF-8 bytes, or when the path relative to the
+        project root is longer than 240 characters.
+      - >-
+        The same rules apply on every platform and to the components of a kind's output
+        folder.
+      - >-
+        Documents compare after CRLF-to-LF normalisation: a document that differs from what
+        the lock records only in its line endings is unchanged, is not reported as drift and
+        is not rewritten; a real change rewrites it with LF.
+    alternatives:
+      - >-
+        Refuse CRLF documents: rejected as the larger change; comparing normalised text is
+        safe because the lock already digests normalised text.
+      - >-
+        Check names only on the platform that runs: rejected, because a repository built on
+        Linux must still check out on Windows.
+    consequences:
+      - >-
+        A record whose ID or short title yields such a name has to be renamed before it
+        builds.
+      - >-
+        A document kept in CRLF by a checkout keeps its line endings until its content
+        changes.
+    references:
+      - designation: Related records
+        pointers:
+          - '[R0003: Project-Relative Paths](../requirements/R0003-project-relative-paths.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
+          - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'

@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ed30f53118070af1b892db1c0c7db4e3b1c116db4b635072ee2c82d10802a084
+data_hash: c1:sha256:3c28a19483b53d81ea63659717e308af87b80b903067f2fd6a42e0d6f3ab3355
 ---
 
 ## Context
@@ -70,4 +70,5 @@ HTML, pipe the output through pandoc or check it with something else.
 
 ## Notes
 
-None.
+0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python` is planned
+for 0.1.0a2 (R0018).

@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e233f34f794bdcdd25c82a936e850176ea4d72b1111a5e6c1041d008553a766b
+data_hash: c1:sha256:42b586ca4b66d41835eef1283a09253a9821cba9d3de597e3315164decb8f366
 ---
 
 ## Context
@@ -49,4 +49,4 @@ None.
 
 ## Notes
 
-The CI version-bump check is not built yet.
+The CI version-bump check is not built yet; it is slotted for 0.1.0a2 (D0022).

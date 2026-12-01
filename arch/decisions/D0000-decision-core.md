@@ -187,3 +187,9 @@ Following rules are to be applied to the content of a record:
   configuration, the lock, a journal, command-line arguments or a provider manifest is resolved and
   must lie inside its allowed root; a symlink that resolves outside is refused, and an escape exits
   1\.
+- [D0052: No Overlapping Lock or Snapshot](D0052-no-overlapping-lock-or-snapshot.md): A lock or
+  snapshot path that equals a file chancellor reads while loading, a document path or the other of
+  the two is refused with exit 1 before anything is written.
+- [D0053: Portable Documents](D0053-portable-documents.md): Document paths that some platform cannot
+  hold are refused while planning, and a document that differs only in CRLF or LF line endings
+  counts as unchanged.

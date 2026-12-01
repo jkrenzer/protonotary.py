@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:fcb572737e30040e9b61e2b5ad14adb470d663c34c28d7ae81b6ec11a914aa51
+data_hash: c1:sha256:b9648b4e488a0862511545fe8f091f806e3fa778b7efe587da99cc5da1a7ab08
 ---
 
 ## Context
@@ -38,11 +38,12 @@ distribution writes the same versions in PEP 440 spelling.
   released, chancellor's released version stays the same however many commits are made, and so do
   the document versions, meaning the record revision versions and the record-set version.
 - A version is frozen only by a release with an incremented SemVer version: an increment of the
-  normal version or of the pre-release version, such as `rc.1` or `beta.2`, raised with
-  bump-my-version and marked by the release tag it writes. A frozen version's content does not
-  change; later changes belong to the next version.
-- bump-my-version is the normative way to raise chancellor's version, directly or through the poe
-  release tasks; dynamic versioning derives the package version from the tag it writes.
+  normal version or of the pre-release version, such as `rc.1` or `beta.2`, raised with commitizen
+  (`cz bump`) and marked by the release tag it writes. A frozen version's content does not change;
+  later changes belong to the next version.
+- commitizen is the normative way to raise chancellor's version, directly with `cz bump` or through
+  the poe release tasks (D0041); dynamic versioning derives the package version from the tag it
+  writes.
 - Commits and releases whose version differs only in build metadata, the commit hash, do not require
   a new document version: they serve continuous development and give no guarantee on the API.
 - Untagged development versions, PEP 440 `.devN` with or without the local label `+g<hash>`, are
@@ -70,8 +71,7 @@ distribution writes the same versions in PEP 440 spelling.
   requires a new document version.
 - Example: three commits after the release tag `v0.1.0a1`, a build is versioned
   `0.1.0a2.dev3+g1a2b3c`; it is a development version, freezes nothing and gets no tag, and every
-  document version stays as released with `0.1.0a1` until `0.1.0a2` is released with
-  bump-my-version.
+  document version stays as released with `0.1.0a1` until `0.1.0a2` is released with `cz bump`.
 - Precedence follows SemVer: 0.1.0-alpha.1 < 0.1.0-alpha.2 < 0.1.0-beta.1 < 0.1.0-rc.1 < 0.1.0, and
   a pre-release never outranks its normal version.
 - Record revisions and the record-set version are incremented at these releases only, by the rules
@@ -86,7 +86,7 @@ distribution writes the same versions in PEP 440 spelling.
 - **Semantic Versioning 2.0.0**:
   - [semver.org/spec/v2.0.0](https://semver.org/spec/v2.0.0.html)
 - **Related decision**:
-  - [D0041: SemVer for Files, PEP 440 for the Package](D0041-semver-files-pep-440-package.md)
+  - [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
 
 ## Notes
 

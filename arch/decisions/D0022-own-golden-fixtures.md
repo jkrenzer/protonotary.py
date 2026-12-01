@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:c3c6a95ca3fd0e8592fc34cef0c3457b3d534955f07446200900ab4d5c61a4ef
+data_hash: c1:sha256:ac37a813b1d52795efac3617042f29c146a949e371b8a040ebed9705a9c65fcf
 ---
 
 ## Context
@@ -45,4 +45,5 @@ None.
 
 ## Notes
 
-None.
+The CI guard of the fourth decision is not built in 0.1.0a1, which has no earlier release to compare
+with; the maintainer slotted it for 0.1.0a2 on 2026-11-28.

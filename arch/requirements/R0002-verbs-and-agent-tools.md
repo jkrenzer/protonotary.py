@@ -24,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4ee7ddd191c7cf4bdc9b992c71f18bf849deafcba81de344d09c2be6096f5948
+data_hash: c1:sha256:71fc29c9a515ccdd12722a4152d9af0bca5dd686031528276f80132a29b53289
 ---
 
 ## Context
@@ -62,5 +62,6 @@ None.
 
 ## Notes
 
-`serve` and the MCP tools are not built yet. Commands and options are specified in S0011 (D0039,
-D0040); `hash` and `schema` take the arguments recorded in D0026.
+`serve` and the MCP tools are not built yet; they are planned for 0.1.0a2, on fastmcp (D0011).
+Commands and options are specified in S0011 (D0039, D0040); `hash` and `schema` take the arguments
+recorded in D0026.

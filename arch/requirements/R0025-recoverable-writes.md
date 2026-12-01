@@ -7,6 +7,7 @@ addressed_by:
   - D0047
   - S0012
   - D0051
+  - D0052
 short_title: Recoverable Writes
 description: >-
   An interrupted or failed write never leaves the project in a state chancellor cannot name and
@@ -21,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:b27e45ec9a2e3e2bd38d84acabd003ac831487abeb7015409891d1716a2f6ba8
+data_hash: c1:sha256:ad682af6625b6b55b149e4d71107ebb889d38d37d84b38859f711443054b501a
 ---
 
 ## Context

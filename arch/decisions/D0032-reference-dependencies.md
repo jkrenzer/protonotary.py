@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:44939ad0050c425be11b97ed4e60ddc69fed5f6dc4959d69b929359a7901d2eb
+data_hash: c1:sha256:1f2a3e890f3f15279e87dc041f3a2c4ec26d885e6d5cb1462cb7a3986ebf54c2
 ---
 
 ## Context
@@ -40,6 +40,8 @@ changes in the referenced document can flow over this connection or not."
   read what the digest does not cover.
 - The `refs` digest part covers exactly that context plus the record's `Generated` fields, such as a
   core document's index.
+- `refs.<field>` is present for every reference field of the record, an empty list when the field
+  holds no reference (approved with the 0.1.0a1 fix round on 2026-11-28).
 
 ## Alternatives Considered
 
@@ -51,6 +53,8 @@ changes in the referenced document can flow over this connection or not."
 - `refs` and `data_hash` are reserved field names.
 - In this repository, changing a requirement's `state` moves only that requirement; its
   `short_title` moves it and its core document.
+- Making empty reference fields present changed the `refs` digest part once, and with it input
+  hashes, but no rendered output.
 
 ## References and Links
 

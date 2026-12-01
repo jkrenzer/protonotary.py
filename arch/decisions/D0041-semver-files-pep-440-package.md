@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:8a1f0d0e4ffed7d21a141174593e4249026a8fcda86029b14d2dfdf05314375f
+data_hash: c1:sha256:c2106828d2b34966e76fd92c8057a0e4e9e9c14c2c2eb190e475f5c311fb1ef4
 ---
 
 ## Context
@@ -25,6 +25,10 @@ Records, the record set and the project's files are versioned with SemVer (D0037
 tools, such as pip, Poetry and PyPI, accept and order versions only by PEP 440 and rewrite a SemVer
 pre-release such as `0.1.0-alpha.1` to `0.1.0a1`. A reader who meets both spellings would wonder
 whether they are two versions.
+
+On 2026-11-28 the maintainer asked to "use comittizen for conventional commits, releases and
+changelog generation if possible" and chose that commitizen replaces both bump-my-version and
+conventional-pre-commit.
 
 ## Decision
 
@@ -37,6 +41,14 @@ whether they are two versions.
 - PEP 440 `.devN` versions have no SemVer counterpart; they are untagged development versions and
   freeze nothing (D0015).
 - The documentation points out the two spellings and explains briefly why they differ.
+- commitizen checks commit messages, raises chancellor's version and writes the changelog; it
+  replaces bump-my-version and conventional-pre-commit (maintainer, 2026-11-28).
+- `cz bump` writes the release tag and updates `CHANGELOG.md`; the release workflow creates a GitHub
+  Release from the tag.
+- Right after a release tag, chancellor's own `arch/` is rebuilt with the version of the next
+  release, the one later commits lead to, and the refreshed lock is committed as
+  `chore(arch): refresh lock`, because the lock records the renderer release (R0023) (maintainer,
+  2026-11-28).
 
 ## Alternatives Considered
 
@@ -49,6 +61,7 @@ whether they are two versions.
 
 - A release appears as `0.1.0a1` on PyPI and as `0.1.0-alpha.1` in records; both name the same
   release.
+- A release is described in `CHANGELOG.md` and in a GitHub Release generated from the same commits.
 
 ## References and Links
 
@@ -58,7 +71,9 @@ whether they are two versions.
 - **Version specifications**:
   - [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
   - [PEP 440](https://peps.python.org/pep-0440/)
+- **Release tool**:
+  - [Commitizen](https://commitizen-tools.github.io/commitizen/)
 
 ## Notes
 
-None.
+The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it in 0.1.0a2.

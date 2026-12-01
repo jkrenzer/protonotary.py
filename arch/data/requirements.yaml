@@ -134,12 +134,13 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
-      `serve` and the MCP tools are not built yet. Commands and options are specified in
-      S0011 (D0039, D0040); `hash` and `schema` take the arguments recorded in D0026.
+      `serve` and the MCP tools are not built yet; they are planned for 0.1.0a2, on fastmcp
+      (D0011). Commands and options are specified in S0011 (D0039, D0040); `hash` and
+      `schema` take the arguments recorded in D0026.
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
-    addressed_by: [S0002, D0051]
+    addressed_by: [S0002, D0051, D0053]
     short_title: Project-Relative Paths
     description: >-
       Chancellor resolves paths against the consuming project and keeps them inside it, and
@@ -648,7 +649,7 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
-      The CI version-bump check is not built yet.
+      The CI version-bump check is not built yet; it is slotted for 0.1.0a2 (D0022).
 
   - title: Model Generation and Check Commands Run From Chancellor and in Hooks
     id: R0017
@@ -728,8 +729,8 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
     notes: >-
-      Only `builtin.none` exists among the linter types so far. `builtin.shell` and `render
-      --lint` are planned for 0.1.0a1, `builtin.python` for 0.1.0a2.
+      `builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` is planned
+      for 0.1.0a2.
 
   - title: Consumers Extend Every Step Through Public, Documented Interfaces
     id: R0019
@@ -955,7 +956,7 @@ records:
       - Jörn Krenzer (jkrenzer), chancellor maintainer.
   - title: Writes Are Recoverable and Can Be Reviewed Before They Land
     id: R0025
-    addressed_by: [D0023, D0046, D0047, S0012, D0051]
+    addressed_by: [D0023, D0046, D0047, S0012, D0051, D0052]
     short_title: Recoverable Writes
     description: >-
       An interrupted or failed write never leaves the project in a state chancellor cannot

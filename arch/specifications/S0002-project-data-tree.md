@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0d055420814012165415de883439906c878a53a79cc175dafbe3281b50e2aff0
+data_hash: c1:sha256:5ddf943a0cd2d118f53d058d6bc816702765c499398a756d31844eddb62d55c1
 ---
 
 ## Context
@@ -95,6 +95,13 @@ decisions:
   output folders stay configurable alongside it (D0030).
 - `snapshot`: optional path for a JSON export of the validated data; a layout key (D0020, D0028).
 - `lock`: lock file path, default `chancellor.lock`; a layout key (D0020).
+- `lock` and `snapshot` must not equal any file chancellor reads while loading (the main data file
+  and its includes, every kind's `data` file, also a missing one, the files configuration loaders
+  read, local provider manifests, templates, Python sources named by settings such as
+  `path/to/file.py:Class`, and the root markers `pyproject.toml`, `chancellor.yaml` and a `.git`
+  file present in the project root), a document path, planned or recorded in the lock, or each
+  other, compared resolved and case-folded; such a path exits 1 while planning, before anything is
+  written, also under `--check` and when it comes from `--set` (D0052).
 - `state`: the write pipeline's state tree, default `.chancellor/` at the project root; a layout key
   (D0020, S0012).
 - The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from the main
@@ -129,11 +136,18 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
 - The project root is the nearest folder above the data file holding `pyproject.toml` or `.git`,
   else the data file's folder.
 - Chancellor's own location and its own `pyproject.toml` never take part in finding the root.
+- A `chancellor.yaml` in a subfolder of a repository takes the repository's root as the project root
+  unless the subfolder itself holds a `pyproject.toml` or `.git`; its configured paths are then
+  relative to the repository root, not to the subfolder.
 - Every configured path is relative to the project root and must resolve inside it, symlinks
   included.
 - Paths are stored repo-relative in POSIX form.
 - Every path from data, configuration, the lock or a code reference is resolved with symlinks and
   must lie inside the project root; an escape exits 1 (D0051).
+- A document path is refused with exit 1 while planning when a file name is not a single name, is
+  one Windows refuses (reserved device names, `<>:"|?*\`, control characters, a trailing space or
+  dot) or is longer than 255 UTF-8 bytes, or when the path is longer than 240 characters relative to
+  the root; on every platform (D0053).
 
 ## Conformance
 
@@ -152,8 +166,9 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
   - [D0027: Log Top-Level Sections](../decisions/D0027-log-top-level-sections.md)
   - [D0030: Root Models by Inheritance](../decisions/D0030-root-models-by-inheritance.md)
   - [D0042: Configuration Merge Rules](../decisions/D0042-configuration-merge-rules.md)
-- **Governing decisions**:
   - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
+  - [D0052: No Overlapping Lock or Snapshot](../decisions/D0052-no-overlapping-lock-or-snapshot.md)
+  - [D0053: Portable Documents](../decisions/D0053-portable-documents.md)
 
 ## Notes
 

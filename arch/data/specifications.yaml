@@ -124,6 +124,12 @@ records:
           - '`core_model` and `templates.core_document` are given together or not at all.'
           - '`base` names the base model of declarative fields and is valid with `fields` only.'
           - >-
+            `id_pattern` is an optional regular expression, valid with `fields` only (a `model`
+            declares the pattern on its `id` field): every record ID of the kind must match it as
+            a whole, and a reference value of that shape that names no record is dangling (exit
+            2); without it, only values naming an existing record of the kind are references to it
+            (D0029).
+          - >-
             A declarative field has `type` (`str`, `text`, `int`, `bool`, `date`, `record_ref`, or
             `list[...]` of these), `required` (default true), `depends` for `record_ref` fields
             (`id`, `name` or `data`, default `id`; D0032) and an optional `description`.
@@ -288,6 +294,15 @@ records:
             (D0020, D0028).
           - '`lock`: lock file path, default `chancellor.lock`; a layout key (D0020).'
           - >-
+            `lock` and `snapshot` must not equal any file chancellor reads while loading (the main
+            data file and its includes, every kind's `data` file, also a missing one, the files
+            configuration loaders read, local provider manifests, templates, Python sources named
+            by settings such as `path/to/file.py:Class`, and the root markers `pyproject.toml`,
+            `chancellor.yaml` and a `.git` file present in the project root), a document path,
+            planned or recorded in the lock, or each other, compared resolved and case-folded;
+            such a path exits 1 while planning, before anything is written, also under `--check`
+            and when it comes from `--set` (D0052).
+          - >-
             `state`: the write pipeline's state tree, default `.chancellor/` at the project root;
             a layout key (D0020, S0012).
           - >-
@@ -330,11 +345,20 @@ records:
             Chancellor's own location and its own `pyproject.toml` never take part in finding the
             root.
           - >-
+            A `chancellor.yaml` in a subfolder of a repository takes the repository's root as the
+            project root unless the subfolder itself holds a `pyproject.toml` or `.git`; its
+            configured paths are then relative to the repository root, not to the subfolder.
+          - >-
             Every configured path is relative to the project root and must resolve inside it,
             symlinks included.
           - Paths are stored repo-relative in POSIX form.
           - >-
             Every path from data, configuration, the lock or a code reference is resolved with symlinks and must lie inside the project root; an escape exits 1 (D0051).
+          - >-
+            A document path is refused with exit 1 while planning when a file name is not a single
+            name, is one Windows refuses (reserved device names, `<>:"|?*\`, control characters, a
+            trailing space or dot) or is longer than 255 UTF-8 bytes, or when the path is longer
+            than 240 characters relative to the root; on every platform (D0053).
     conformance:
       - >-
         Top level and configuration: `chancellor schema config` prints the merged
@@ -358,9 +382,9 @@ records:
 
           - >-
             [D0042: Configuration Merge Rules](../decisions/D0042-configuration-merge-rules.md)
-      - designation: Governing decisions
-        pointers:
           - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
+          - '[D0052: No Overlapping Lock or Snapshot](../decisions/D0052-no-overlapping-lock-or-snapshot.md)'
+          - '[D0053: Portable Documents](../decisions/D0053-portable-documents.md)'
   - title: Canonical Form and Digest Format
     id: S0003
     addresses: [R0007, R0021]
@@ -498,6 +522,9 @@ records:
             A value shaped like an ID of a registered kind must resolve, except a historic
             absolute reference (S0008); any other value is external, written as
             `<project>:<version>:<id>` or as a URL (D0029, S0008).
+          - >-
+            A value is shaped like an ID when it names a loaded record or matches a kind's ID
+            pattern; a declarative kind has a pattern only with `id_pattern` (S0001).
           - '`DigestExclude` keeps a field out of `model_canonicalize`.'
           - >-
             `Generated` marks a field chancellor fills in; it is excluded from the digest and
@@ -517,6 +544,9 @@ records:
           - >-
             A template sees another record only under `refs.<field>`, with exactly what that
             field's `depends` exposes (D0032).
+          - >-
+            `refs.<field>` is present for every reference field, an empty list when the field
+            holds none (D0032).
           - '`refs` and `data_hash` are reserved; a model field with either name is refused.'
           - >-
             A referenced record's own references are not exposed; a template that reaches past one
@@ -582,7 +612,9 @@ records:
           - '0: success, including `recover` after a successful roll-back (S0012).'
           - >-
             1: configuration error, including `builtin.none` under `lint`, command-line misuse
-            (D0029) and problems `doctor` finds outside the record data, such as untracked
+            (D0029), a template that fails while rendering, an input file that is not valid UTF-8
+            (data file, `render` or `lint` INPUT), a `module:Class` reference whose module fails
+            to import (D0010), problems `doctor` finds outside the record data, such as untracked
             documents (D0035), and `recover` when a roll-back fails or keeps a changed file
             (S0012).
           - >-
@@ -602,7 +634,10 @@ records:
             The table appears in the CLI help, and each command's help names the codes it can
             return.
     conformance:
-      - '`tests/test_cli.py` asserts each code.'
+      - >-
+        `tests/test_cli.py` asserts codes 0 to 6; code 7 is asserted in
+        `tests/test_write_pipeline.py` (`test_held_lock_blocks_build` and the other
+        blocked-write tests).
       - '`chancellor --help` shows the table.'
     references:
       - designation: Governing decision
@@ -685,8 +720,9 @@ records:
           - "`data`: the record's own `data_hash`."
           - >-
             `refs`: per reference field, what its `depends` exposes of each target (`id`; `id`,
-            file name and path; or those plus the target's data), plus the record's `Generated`
-            fields, such as a core document's index context (D0032).
+            file name and path; or those plus the target's data), every reference field present,
+            empty when it holds none, plus the record's `Generated` fields, such as a core
+            document's index context (D0032).
           - |-
             A target's own references are neither exposed nor digested (D0033).
           - '`files`: bytes of hashed file refs.'
@@ -717,6 +753,9 @@ records:
             `modified`: `build` rewrites it, and `build --check` reports it as drift. Until the
             write pipeline keeps backups (S0012), `build` overwrites the edit without a copy; from
             then on it stays recoverable from the backups of the last transactions.
+          - >-
+            A document whose bytes differ from what chancellor wrote only in CRLF or LF line
+            endings is unchanged: not drift, not rewritten, its line endings kept (D0053).
           - Deleting the lock and building yields the same documents as an incremental build.
           - >-
             A document in the lock that no record produces any more is an orphan: removed when the
@@ -748,6 +787,7 @@ records:
             Chancellor](../decisions/D0020-config-digest-by-chancellor.md)
           - '[D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)'
           - '[D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)'
+          - '[D0053: Portable Documents](../decisions/D0053-portable-documents.md)'
     notes: >-
       The `files` part digests an empty list until a marker for hashed file refs exists.
   - title: Built-In Record Kinds of builtin.jkrenzer
@@ -1001,8 +1041,9 @@ records:
             Commits, also to the shared history, and releases whose version differs from the last
             only in build metadata publish nothing; the versions stay as they are.
           - >-
-            A release is made with bump-my-version, directly or through the poe release tasks;
-            untagged development versions, PEP 440 `.devN`, publish nothing (D0015).
+            A release is made with commitizen (`cz bump`), directly or through the poe release
+            tasks (D0041); untagged development versions, PEP 440 `.devN`, publish nothing
+            (D0015).
           - >-
             All changes between two published states are folded into a single increment, chosen by
             the highest category among them.
@@ -1206,17 +1247,21 @@ records:
             `build --strict`: exits 4 if the build has degradations; it combines with `--check`.
           - '`build --quiet`, `-q`: lists only the documents that change.'
           - >-
-            `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back; `--break-lock` removes a write lock from another host (S0012); `--check` reports what recovery would do and exits 3 if it would do anything.
+            `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling
+            them back; `--break-lock` removes the write lock, also one held by a live process or
+            by another host (S0012); `--check` reports what recovery would do and exits 3 if it
+            would do anything.
       - designation: Planned commands
         description: >-
           Not implemented yet; their arguments and options are not specified until they are
           designed.
         statements:
           - >-
-            `serve`: starts the MCP server from the installed command with the nine agent tools
-            under their existing names and arguments and a generic `render_record` tool for any
-            registered kind; authority flags decide which tools appear; the pydantic-ai toolset
-            sits behind an optional extra and is never imported at module level (R0002).
+            `serve`: starts the MCP server, built on fastmcp (D0011) and planned for 0.1.0a2, from
+            the installed command with the nine agent tools under their existing names and
+            arguments and a generic `render_record` tool for any registered kind; authority flags
+            decide which tools appear; the pydantic-ai toolset sits behind an optional extra and
+            is never imported at module level (R0002).
           - >-
             `propose`: stages a change set in the state tree and writes no project file; effect
             class `stage`, no `--check`. Planned for 0.1.0a2.
@@ -1250,8 +1295,8 @@ records:
           - >-
             [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
           - '[D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)'
-          - '[D0049: Report Build Results on stdout and Degradations on stderr](../decisions/D0049-build-output-streams.md)'
-          - '[D0050: Select the Files of lint --files by Their Documents](../decisions/D0050-files-qualifying-for-lint-files.md)'
+          - '[D0049: Build Output Streams](../decisions/D0049-build-output-streams.md)'
+          - '[D0050: Files Qualifying for lint --files](../decisions/D0050-files-qualifying-for-lint-files.md)'
       - designation: Exit codes
         pointers:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'

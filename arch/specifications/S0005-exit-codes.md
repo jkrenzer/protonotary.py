@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:1ce31914c981bb22b211f6120b82bde93c7c9429e722d000dde5b9b2a82d6ebb
+data_hash: c1:sha256:6b28a76a9d3470d655f35c03673aca1a17130b17ce961f53c5a14ca18711f146
 ---
 
 ## Context
@@ -37,9 +37,11 @@ Scripts, hooks and CI react to chancellor by its exit code.
 ### Codes
 
 - 0: success, including `recover` after a successful roll-back (S0012).
-- 1: configuration error, including `builtin.none` under `lint`, command-line misuse (D0029) and
-  problems `doctor` finds outside the record data, such as untracked documents (D0035), and
-  `recover` when a roll-back fails or keeps a changed file (S0012).
+- 1: configuration error, including `builtin.none` under `lint`, command-line misuse (D0029), a
+  template that fails while rendering, an input file that is not valid UTF-8 (data file, `render` or
+  `lint` INPUT), a `module:Class` reference whose module fails to import (D0010), problems `doctor`
+  finds outside the record data, such as untracked documents (D0035), and `recover` when a roll-back
+  fails or keeps a changed file (S0012).
 - 2: record data invalid: duplicate IDs, also across files, dangling refs, one-sided links found by
   `doctor`, a record failing its model.
 - 3: `--check` found drift.
@@ -55,7 +57,8 @@ Scripts, hooks and CI react to chancellor by its exit code.
 
 ## Conformance
 
-- `tests/test_cli.py` asserts each code.
+- `tests/test_cli.py` asserts codes 0 to 6; code 7 is asserted in `tests/test_write_pipeline.py`
+  (`test_held_lock_blocks_build` and the other blocked-write tests).
 - `chancellor --help` shows the table.
 
 ## References and Links

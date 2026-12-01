@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:84d440d653b2408532acb229683d9fed4c580f1bb4b4da25a44fb4460003b696
+data_hash: c1:sha256:6bce49fcbae6f87cede6ba328a547e4a387a51fcfbbc97e7c8989ae0f90299c4
 ---
 
 ## Context
@@ -78,6 +78,8 @@ The hook names are recorded in D0024.
 - A value shaped like an ID of a registered kind must resolve, except a historic absolute reference
   (S0008); any other value is external, written as `<project>:<version>:<id>` or as a URL (D0029,
   S0008).
+- A value is shaped like an ID when it names a loaded record or matches a kind's ID pattern; a
+  declarative kind has a pattern only with `id_pattern` (S0001).
 - `DigestExclude` keeps a field out of `model_canonicalize`.
 - `Generated` marks a field chancellor fills in; it is excluded from the digest and rejected as
   input.
@@ -94,6 +96,8 @@ The hook names are recorded in D0024.
 
 - A template sees another record only under `refs.<field>`, with exactly what that field's `depends`
   exposes (D0032).
+- `refs.<field>` is present for every reference field, an empty list when the field holds none
+  (D0032).
 - `refs` and `data_hash` are reserved; a model field with either name is refused.
 - A referenced record's own references are not exposed; a template that reaches past one hop fails
   (D0033).
