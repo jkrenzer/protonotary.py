@@ -8,8 +8,8 @@ addressed_by:
   - S0002
 short_title: Facet Namespacing
 description: >-
-  Chancellor and other tools can share one data tree: each tool's part is kept apart, and what
-  belongs to others survives chancellor.
+  Protonotary and other tools can share one data tree: each tool's part is kept apart, and what
+  belongs to others survives protonotary.
 tags:
   - area: data-tree
 author: jkrenzer
@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bf6c82cac5c0ae85e483354bade0073222386c0d3530a197ea70285167d525f2
+data_hash: c1:sha256:4989c1311b9002157bf9b18cbbf3d052c227df77f2686151c99822e1836638c3
 ---
 
 ## Context
@@ -30,27 +30,27 @@ Several tools read the same project data, as `pyproject.toml` holds shared data 
 
 ## Requirement
 
-- One data tree can hold chancellor's data, other tools' data and record data shared by several
+- One data tree can hold protonotary's data, other tools' data and record data shared by several
   tools side by side, without one tool breaking another.
 - Each tool's configuration, interface version and metadata are kept apart from every other tool's,
   and shared record data is kept apart from any one tool's settings.
-- Chancellor never changes data another tool owns; what it does not own survives every write it
+- Protonotary never changes data another tool owns; what it does not own survives every write it
   makes.
-- The name under which chancellor keeps its own data can be changed, so that chancellor can be
+- The name under which protonotary keeps its own data can be changed, so that protonotary can be
   embedded as a sub-module.
 
 ## Goals
 
-- One YAML file can serve chancellor and other tools without either breaking the other.
+- One YAML file can serve protonotary and other tools without either breaking the other.
 
 ## Stakeholders
 
 - Other tools sharing the data tree.
-- Consumers embedding chancellor as a sub-module.
+- Consumers embedding protonotary as a sub-module.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

@@ -5,7 +5,7 @@ addresses:
   - R0024
 short_title: Versioning Mechanism
 description: >-
-  Chancellor keeps the record-set version in a `meta` facet, validates versions through a pluggable
+  Protonotary keeps the record-set version in a `meta` facet, validates versions through a pluggable
   version scheme that defaults to no checks, and resolves bare and absolute references.
 tags: []
 author: jkrenzer
@@ -16,14 +16,14 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:0e4a63b64558d9167277c093dffeead769fc7fa764e2e3d8b7a336626b08c8c0
+data_hash: c1:sha256:3c159329c09564e16700109b7e2fb14a476db7a42e9edbc475c6f974f7403140
 ---
 
 ## Context
 
-Records carry revision versions, but chancellor treats them as opaque strings, and the record set as
-a whole has no version. `_api.chancellor.version` is the version of the data-file format, not of the
-records.
+Records carry revision versions, but protonotary treats them as opaque strings, and the record set
+as a whole has no version. `_api.protonotary.version` is the version of the data-file format, not of
+the records.
 
 ## Decision
 
@@ -64,7 +64,7 @@ records.
   increment rebuilds every document.
 - Editors can screen for historic references after an increment, and templates can mark them.
 - `packaging` becomes a runtime dependency (D0011).
-- `_api.chancellor.version` stays the version of the data-file format.
+- `_api.protonotary.version` stays the version of the data-file format.
 
 ## References and Links
 

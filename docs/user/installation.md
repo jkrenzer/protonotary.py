@@ -1,46 +1,46 @@
 # Installation
 
-This page covers installing chancellor and the version numbers it reports.
+This page covers installing protonotary and the version numbers it reports.
 
 ## Requirements
 
-Chancellor requires Python 3.11 or later. It needs no git: it never calls git and runs the same in
+Protonotary requires Python 3.11 or later. It needs no git: it never calls git and runs the same in
 any folder.
 
 ## Installing the package
 
-Installation from PyPI is planned. Until then, install chancellor from a release's files or from the
-repository.
+Installation from PyPI is planned. Until then, install protonotary from a release's files or from
+the repository.
 
-From the wheel attached to a [GitHub Release](https://github.com/jkrenzer/chancellor.py/releases),
+From the wheel attached to a [GitHub Release](https://github.com/jkrenzer/protonotary.py/releases),
 for `0.1.0a1`:
 
 ```bash
-release=https://github.com/jkrenzer/chancellor.py/releases/download/v0.1.0a1
-pip install "$release/chancellor-0.1.0a1-py3-none-any.whl"
+release=https://github.com/jkrenzer/protonotary.py/releases/download/v0.1.0a1
+pip install "$release/protonotary-0.1.0a1-py3-none-any.whl"
 ```
 
 From the repository, at a release tag; pip builds the package and needs git for this:
 
 ```bash
-pip install "git+https://github.com/jkrenzer/chancellor.py.git@v0.1.0a1"
+pip install "git+https://github.com/jkrenzer/protonotary.py.git@v0.1.0a1"
 ```
 
-To keep the `chancellor` command apart from your projects' environments, use
+To keep the `protonotary` command apart from your projects' environments, use
 [pipx](https://pipx.pypa.io/) with the same argument: `pipx install <wheel URL or git+URL>`.
 
 Check the installation:
 
 ```bash
-chancellor --version
+protonotary --version
 ```
 
-To work on chancellor itself, see the developer page {doc}`../developer/setup`.
+To work on protonotary itself, see the developer page {doc}`../developer/setup`.
 
 ## Version numbers
 
-The package version, which pip and `chancellor --version` show, is spelt the Python way
-([PEP 440](https://peps.python.org/pep-0440/)), e.g. `0.1.0a1`. Versions inside chancellor's files,
+The package version, which pip and `protonotary --version` show, is spelt the Python way
+([PEP 440](https://peps.python.org/pep-0440/)), e.g. `0.1.0a1`. Versions inside protonotary's files,
 such as a record set's version, use [SemVer](https://semver.org/), e.g. `0.1.0-alpha.1`. Both name
 the same release; the developer notes on {ref}`version spelling <version-spelling>` give the full
 mapping.

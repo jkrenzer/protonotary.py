@@ -47,10 +47,10 @@ after a final release, towards the next patch. `dev3` is the number of commits s
 `g9f2c1ab` the abbreviated commit hash. Before the first release tag, builds report
 `0.0.1.dev<n>+g<hash>`.
 
-This applies to every way chancellor is built: wheels and sdists, `poetry install` in a checkout,
+This applies to every way protonotary is built: wheels and sdists, `poetry install` in a checkout,
 and installs straight from the repository URL (`pip install git+https://…`). Archive downloads,
 which carry no git history, take the version from `.git_archival.json`, which `git archive` fills
-in. `chancellor.__version__` and `chancellor --version` read the installed package metadata.
+in. `protonotary.__version__` and `protonotary --version` read the installed package metadata.
 
 An editable install (`poetry install`) records the version at install time; it does not change with
 later commits until the next `poetry install`. Poetry installs the plugin into `.poetry/` in the
@@ -62,7 +62,7 @@ it a second time to get the version from git.
 ## Version spelling: PEP 440 and SemVer
 
 The Python package uses [PEP 440](https://peps.python.org/pep-0440/) versions, because pip, PyPI and
-every other Python packaging tool parse, order and compare versions by PEP 440 only. Chancellor's
+every other Python packaging tool parse, order and compare versions by PEP 440 only. Protonotary's
 own files, such as the record set in `arch/`, use [SemVer](https://semver.org/). The two spellings
 map one to one:
 
@@ -98,8 +98,8 @@ only.
 1. **Main.** Check out `main`, pull, and make sure it is green. The release tasks refuse a branch
    other than `main` and changes to tracked files: `cz bump` commits every changed tracked file.
 
-2. **Records.** If the release changes chancellor's record set in `arch/`, raise its version
-   (`meta/chancellor/version` in `chancellor.yaml`) and the changed records' revision versions as
+2. **Records.** If the release changes protonotary's record set in `arch/`, raise its version
+   (`meta/protonotary/version` in `protonotary.yaml`) and the changed records' revision versions as
    `0.1.0:S0009` says, rebuild `arch/` and commit. Record versions change at releases only
    (`0.1.0:D0015`).
 
@@ -137,20 +137,20 @@ only.
    tests fail, releases nothing.
 
 7. **Check.** Install the release in a fresh virtual environment, from PyPI once it is published
-   there (`pip install chancellor==<version>`), else from the GitHub Release's wheel, and run
-   `chancellor --version`. pip installs a pre-release by name without `--pre`.
+   there (`pip install protonotary==<version>`), else from the GitHub Release's wheel, and run
+   `protonotary --version`. pip installs a pre-release by name without `--pre`.
 
-8. **Refresh the records' lock.** The lock in `arch/` records chancellor's version by its release
+8. **Refresh the records' lock.** The lock in `arch/` records protonotary's version by its release
    part, the release the build leads to: `0.1.0a2` for every commit after `v0.1.0a1`. Right after
    the tag, rebuild `arch/` with that version and commit the lock, so that the records' check passes
    again on the next pull request:
 
    ```bash
    POETRY_DYNAMIC_VERSIONING_BYPASS=0.1.0a2.dev1 poetry install --only-root
-   poetry run chancellor build
-   git commit -m "chore(arch): refresh lock" arch/chancellor.lock
+   poetry run protonotary build
+   git commit -m "chore(arch): refresh lock" arch/protonotary.lock
    poetry install --only-root
-   poetry run chancellor build --check --strict
+   poetry run protonotary build --check --strict
    ```
 
    Use the next pre-release after a pre-release tag, the next patch after a final one (`0.1.1.dev1`
@@ -188,13 +188,12 @@ Its notes are in `RELEASE_NOTES.md`. From then on, use the other `poetry do rele
    does not exist there yet, add a *pending publisher* in the account's publishing settings, with:
 
    - the PyPI project name of the distribution;
-   - owner `jkrenzer`, repository `chancellor.py`;
+   - owner `jkrenzer`, repository `protonotary.py`;
    - workflow `release.yml`;
    - environment `pypi` on PyPI, `testpypi` on TestPyPI.
 
    A pending publisher can only be added for a name that is free, so this also shows whether the
-   name is available. The name `chancellor` is taken on PyPI; the package will be published under
-   another name, still to be chosen.
+   name is available. The package is published as `protonotary`.
 
 3. **Enable publishing.** Set the repository variable `PYPI_PUBLISH` to `true`. Until then, release
    tags create the GitHub Release only, and the `pypi` job is skipped.

@@ -6,7 +6,7 @@ addresses:
   - R0025
 short_title: Paths Stay in Scope
 description: >-
-  Every path chancellor takes from data, configuration, the lock, a journal, command-line arguments
+  Every path protonotary takes from data, configuration, the lock, a journal, command-line arguments
   or a provider manifest is resolved and must lie inside its allowed root; a symlink that resolves
   outside is refused, and an escape exits 1.
 tags: []
@@ -18,12 +18,12 @@ revisions:
   - version: 1.0.0
     date: '2026-11-27'
     description: Initial record.
-data_hash: c1:sha256:d7ef073485564d283d668a93504ce709d6dc886569d354ba00eb46c426422a94
+data_hash: c1:sha256:0b1e44af7f9609260d71afa122c6ee929f994642f11e0866f94b59f44c399040
 ---
 
 ## Context
 
-Chancellor reads and writes files named by data, configuration, the lock, journals, command-line
+Protonotary reads and writes files named by data, configuration, the lock, journals, command-line
 arguments and provider manifests. Any of them can contain `..`, an absolute path or a symlink that
 leads out of the place it belongs. On 2026-11-27 the maintainer asked: "If not already done so,
 check all the path's (e.g. using pathlib's capabilities) to make sure they do not escape scope". The

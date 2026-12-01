@@ -16,14 +16,14 @@ revisions:
   - version: 1.0.0
     date: '2026-11-28'
     description: Initial record.
-data_hash: c1:sha256:232e02f47c3ba60fb6b3eeee6610f26cce2b7fde4d6067bf66c0425705304918
+data_hash: c1:sha256:0c76689c39a34fa3127d1e925eb078b63a22a73deb4054d0b498c8f93d5b4ffd
 ---
 
 ## Context
 
 Document names come from record IDs and short titles, so data can produce a name that one platform
 cannot create: too long, a Windows device name, a forbidden character or a path separator inside an
-ID. A checkout with `core.autocrlf` turns the LF documents chancellor writes into CRLF and would
+ID. A checkout with `core.autocrlf` turns the LF documents protonotary writes into CRLF and would
 make every document look changed. The 0.1.0a1 readiness review found both; the fixes were approved
 with the fix round on 2026-11-28.
 

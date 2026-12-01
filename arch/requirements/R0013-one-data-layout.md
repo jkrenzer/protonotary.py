@@ -6,7 +6,7 @@ addressed_by:
   - S0002
 short_title: One Data Layout
 description: >-
-  Chancellor accepts one data layout; data in an older layout is refused with a message showing the
+  Protonotary accepts one data layout; data in an older layout is refused with a message showing the
   current shape.
 tags:
   - area: data-tree
@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8542dd9eddbee7074be355cff039b5ea49c98b3d98d3fac997e5e16febc9036e
+data_hash: c1:sha256:d288d3e90c781d85a7b31fb2925d90b88ee074a6656ff7d2c92b015758cc7019
 ---
 
 ## Context
@@ -41,7 +41,7 @@ No released data uses the unscoped layout, so a shim would carry cost and no ben
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

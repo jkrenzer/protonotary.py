@@ -4,7 +4,7 @@ id: D0010
 addresses:
   - R0020
 short_title: Fixed Exit Codes
-description: Chancellor returns one of eight exit codes with fixed meanings from every command.
+description: Protonotary returns one of eight exit codes with fixed meanings from every command.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -14,7 +14,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d908eaf42746e2ed1e59d8275fed76c92f96ef022141d24d1d652eff351f3153
+data_hash: c1:sha256:842001f603006b3827bbba84fdc183cfd3f97257fddb7798e14a0f46bf545c6c
 ---
 
 ## Context
@@ -33,7 +33,7 @@ instead of a habit of returning 1.
   restored, and 1 when a roll-back fails or keeps a changed file; it never exits 7 after writing.
 - A template that fails while rendering and an input file that is not valid UTF-8 are user errors
   and exit 1, not 6 (maintainer, 2026-11-28); so does a `module:Class` reference whose module fails
-  to import. Code 6 stays for chancellor's own faults.
+  to import. Code 6 stays for protonotary's own faults.
 
 ## Alternatives Considered
 

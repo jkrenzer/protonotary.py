@@ -21,12 +21,12 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:cb98c81cf10616c92d9ce5c717a2fa5ed0e38e6ec1e865075d48c2a596545ffb
+data_hash: c1:sha256:ccfa799dae39c3625024257be98a63b91222e2728ff21e917e4f5c94478052ba
 ---
 
 ## Context
 
-Configuration may later come from a standalone file or `[tool.chancellor]`. Its schema depends on
+Configuration may later come from a standalone file or `[tool.protonotary]`. Its schema depends on
 the providers, but the provider list cannot depend on a provider.
 
 ## Requirement
@@ -35,7 +35,7 @@ the providers, but the provider list cannot depend on a provider.
 - The order of configuration sources is defined once (D0030).
 - The settings that decide which providers load are read before, and independently of, the settings
   those providers define.
-- All of chancellor's configuration is validated against one schema for the resolved provider set,
+- All of protonotary's configuration is validated against one schema for the resolved provider set,
   and a user can print that schema.
 - An unknown key is an error naming the loaded providers and the nearest valid keys.
 
@@ -49,7 +49,7 @@ the providers, but the provider list cannot depend on a provider.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

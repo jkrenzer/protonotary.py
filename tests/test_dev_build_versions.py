@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 import ruamel.yaml
 
-from chancellor import codeload, hashing, providers
-from chancellor.build import run
-from chancellor.codeload import release_version
-from chancellor.project import Project
-from chancellor.providers import builtin_providers
+from protonotary import codeload, hashing, providers
+from protonotary.build import run
+from protonotary.codeload import release_version
+from protonotary.project import Project
+from protonotary.providers import builtin_providers
 
 
 @pytest.mark.parametrize(
@@ -84,7 +84,7 @@ def test_released_renderer_is_fingerprinted_by_its_full_version(
 
 
 def _commit(monkeypatch: pytest.MonkeyPatch, installed: str) -> None:
-    """Pretend an editable install of chancellor at a development commit."""
+    """Pretend an editable install of protonotary at a development commit."""
     monkeypatch.setattr(providers, "distribution_info", lambda name: (installed, True))
     monkeypatch.setattr(hashing, "version", lambda name: installed)
 
@@ -95,7 +95,7 @@ def test_two_commits_apart_give_the_same_lock(
 ) -> None:
     _commit(monkeypatch, "0.0.1.dev52+g1cee7aa")
     run(Project.load())
-    lock = project_dir / "chancellor.lock"
+    lock = project_dir / "protonotary.lock"
     before = lock.read_bytes()
     assert b".dev52" not in before
     assert b"+g1cee7aa" not in before

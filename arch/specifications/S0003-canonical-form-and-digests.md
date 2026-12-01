@@ -5,7 +5,7 @@ addresses:
   - R0007
   - R0021
 short_title: Canonical Form and Digests
-description: The canonical bytes behind every chancellor digest and the written form of a digest.
+description: The canonical bytes behind every protonotary digest and the written form of a digest.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:54f771162dc3243dfb6176c31b86e9e0f9ba5f4a37817d9c027204c6b5f0491f
+data_hash: c1:sha256:12ad2baf27333a96b1d91f0fbb1400e675b3d116374bc4fa2b952594e1408c6c
 ---
 
 ## Context
@@ -38,7 +38,7 @@ JSON Schema and a provider manifest.
 ### Input
 
 - The input is the validated dump with defaults filled, never raw parsed YAML.
-- Fields marked `DigestExclude` or `Generated` in `chancellor.api` are left out of a record's data.
+- Fields marked `DigestExclude` or `Generated` in `protonotary.api` are left out of a record's data.
 - A key absent with a null default and an explicit null are both serialized as null.
 
 ### Normalization

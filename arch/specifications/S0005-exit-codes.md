@@ -1,11 +1,11 @@
 ---
-title: Exit Codes of Every Chancellor Command
+title: Exit Codes of Every Protonotary Command
 id: S0005
 addresses:
   - R0018
   - R0020
 short_title: Exit Codes
-description: The exit codes every chancellor command returns and what each means.
+description: The exit codes every protonotary command returns and what each means.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -15,22 +15,22 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6b28a76a9d3470d655f35c03673aca1a17130b17ce961f53c5a14ca18711f146
+data_hash: c1:sha256:7fb925c3adf15347a2234f31b1d99454bf512a28405f7f16b14a034f9b4b4f7e
 ---
 
 ## Context
 
-Scripts, hooks and CI react to chancellor by its exit code.
+Scripts, hooks and CI react to protonotary by its exit code.
 
 ## Subject
 
-- The process exit code of the `chancellor` console script.
+- The process exit code of the `protonotary` console script.
 - Excluded: messages on stderr, which may change.
 
 ## Terms
 
 - Drift: a document whose bytes or inputs differ from what the data and the lock say it should be.
-- Degradation: a build input chancellor cannot fingerprint reliably.
+- Degradation: a build input protonotary cannot fingerprint reliably.
 
 ## Specification
 
@@ -59,7 +59,7 @@ Scripts, hooks and CI react to chancellor by its exit code.
 
 - `tests/test_cli.py` asserts codes 0 to 6; code 7 is asserted in `tests/test_write_pipeline.py`
   (`test_held_lock_blocks_build` and the other blocked-write tests).
-- `chancellor --help` shows the table.
+- `protonotary --help` shows the table.
 
 ## References and Links
 

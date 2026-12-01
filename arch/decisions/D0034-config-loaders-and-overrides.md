@@ -5,7 +5,7 @@ addresses:
   - R0012
 short_title: Config Loaders and Overrides
 description: >-
-  `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE` overrides a setting
+  `config/protonotary/loaders` names the loaders by type, and `--set KEY=VALUE` overrides a setting
   for one run, recorded in the lock.
 tags: []
 author: jkrenzer
@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:4d7a97b85ef1c0f22a608237f9989c7dd2fec4cd4bdc9d6df1fda3782f90e547
+data_hash: c1:sha256:41d020e93ffb9de2007e55e57e15ed5381fc6045770b502bf2740b28524d82b9
 ---
 
 ## Context
@@ -27,11 +27,11 @@ source order did not exist.
 
 ## Decision
 
-- `config/chancellor/loaders` lists loader types, default `["builtin.data_file"]`, resolved through
+- `config/protonotary/loaders` lists loader types, default `["builtin.data_file"]`, resolved through
   the registry or as an import path; it is a layout key and not digested.
 - A loader is constructed with a `LoaderContext` and its arguments; a loader that fails exits 1
   naming its entry.
-- The global option `--set KEY=VALUE`, repeatable, overrides a setting below `config/chancellor`
+- The global option `--set KEY=VALUE`, repeatable, overrides a setting below `config/protonotary`
   with the highest priority; the value is parsed as YAML without tags, anchors or aliases.
 - Overrides are logged at INFO level and recorded in the lock, and `explain` names them under
   `config`.

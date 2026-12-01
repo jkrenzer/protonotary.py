@@ -16,13 +16,13 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3c28a19483b53d81ea63659717e308af87b80b903067f2fd6a42e0d6f3ab3355
+data_hash: c1:sha256:afbc5a7f8a92f0752dffafe326468838f7f3e68df3e0763c783d65cfe1a7aa35
 ---
 
 ## Context
 
-Wrapping and linting Markdown is one project's workflow, not chancellor's: another consumer may emit
-HTML, pipe the output through pandoc or check it with something else.
+Wrapping and linting Markdown is one project's workflow, not protonotary's: another consumer may
+emit HTML, pipe the output through pandoc or check it with something else.
 
 ## Decision
 
@@ -31,7 +31,7 @@ HTML, pipe the output through pandoc or check it with something else.
 - `builtin.mdformat` is the default formatter, because the built-in kinds must render correctly from
   an empty configuration.
 - `builtin.none` is the default linter, and `lint` under it exits 1 with "No linter set".
-- The wrap width becomes `config/chancellor/wrap_width`; `doctor` compares it with
+- The wrap width becomes `config/protonotary/wrap_width`; `doctor` compares it with
   `[tool.pymarkdown]`.
 - `builtin.shell` runs its command as an argv list, without a shell.
 - `builtin.python` takes an import path, a callable and parameters.
@@ -45,17 +45,17 @@ HTML, pipe the output through pandoc or check it with something else.
 - `lint <kind> <input>` and `render --lint` hand the linter a copy of the rendered text. The
   maintainer chose on 2026-11-27 that a linter reads the rendered text from a hidden temporary file
   in the target document's own folder, so that location-based linter configuration beside the
-  document applies: `.<name>.chancellor-lint<suffix>`, created exclusively and confined like every
+  document applies: `.<name>.protonotary-lint<suffix>`, created exclusively and confined like every
   path (D0051), always removed afterwards, also on failure; a folder that did not exist is created
   only if needed and removed again.
-- If `.<stem>.chancellor-lint<suffix>` already exists beside the document, chancellor leaves it
+- If `.<stem>.protonotary-lint<suffix>` already exists beside the document, protonotary leaves it
   untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
 - Linter findings show the document's own name, not the name of the temporary copy (accepted by the
   maintainer on 2026-11-27).
 
 ## Alternatives Considered
 
-- A built-in pymarkdown linter: rejected, because chancellor would hard-wire one consumer's
+- A built-in pymarkdown linter: rejected, because protonotary would hard-wire one consumer's
   workflow.
 
 ## Consequences

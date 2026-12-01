@@ -1,5 +1,5 @@
 [project]
-name = "chancellor"
+name = "protonotary"
 dynamic = ["version"]
 description = "Keeps project records as data and renders them into documents, incrementally and deterministically."
 readme = "README.md"
@@ -39,7 +39,7 @@ dependencies = [
   "markdown-it-py>=3,<4",
   "mdit-py-plugins>=0.6.1,<0.7",
   "typer>=0.27,<0.28",
-  # mdformat shapes the bytes chancellor writes, so it is pinned narrowly; a golden test
+  # mdformat shapes the bytes protonotary writes, so it is pinned narrowly; a golden test
   # catches an upgrade that changes output.
   "mdformat>=1.0.0,<1.1",
   "mdformat-gfm>=1.0.0,<1.1",
@@ -50,13 +50,13 @@ dependencies = [
 ]
 
 [project.scripts]
-chancellor = "chancellor.cli:run"
+protonotary = "protonotary.cli:run"
 
 [project.urls]
-Homepage = "https://github.com/jkrenzer/chancellor.py"
-Repository = "https://github.com/jkrenzer/chancellor.py"
-Issues = "https://github.com/jkrenzer/chancellor.py/issues"
-Changelog = "https://github.com/jkrenzer/chancellor.py/releases"
+Homepage = "https://github.com/jkrenzer/protonotary.py"
+Repository = "https://github.com/jkrenzer/protonotary.py"
+Issues = "https://github.com/jkrenzer/protonotary.py/issues"
+Changelog = "https://github.com/jkrenzer/protonotary.py/releases"
 
 [dependency-groups]
 dev = [
@@ -91,9 +91,9 @@ build-backend = "poetry_dynamic_versioning.backend"
 # the version field poetry-dynamic-versioning requires.
 [tool.poetry]
 requires-poetry = ">=2.3,<3"
-packages = [{ include = "chancellor", from = "src" }]
+packages = [{ include = "protonotary", from = "src" }]
 include = [
-  { path = "src/chancellor/builtin/**/*", format = ["sdist", "wheel"] },
+  { path = "src/protonotary/builtin/**/*", format = ["sdist", "wheel"] },
 ]
 # Placeholder that poetry-dynamic-versioning requires: builds take their version from the git tag,
 # and commitizen reads the current version from the tags too (version_provider = "scm"). Must stay
@@ -131,7 +131,7 @@ format-jinja = """
 {%- endif -%}
 """
 
-# chancellor.__version__ reads the installed metadata, so no source file needs rewriting.
+# protonotary.__version__ reads the installed metadata, so no source file needs rewriting.
 [tool.poetry-dynamic-versioning.substitution]
 files = []
 
@@ -166,7 +166,7 @@ max-branches = 15
 max-attributes = 20
 min-public-methods = 0
 
-# chancellor.api is the public surface and stays one module, documented as one.
+# protonotary.api is the public surface and stays one module, documented as one.
 [tool.pylint.format]
 max-module-lines = 1200
 
@@ -180,7 +180,7 @@ plugins.md024.siblings_only = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-# The package version uses PEP 440 (0.1.0a1, 0.1.0b2, 0.1.0rc1, 0.1.0); chancellor's own files use
+# The package version uses PEP 440 (0.1.0a1, 0.1.0b2, 0.1.0rc1, 0.1.0); protonotary's own files use
 # SemVer (0.1.0-alpha.1). commitizen checks commit messages, and `cz bump` (through the release-*
 # poe tasks) works out the next version from the tags and the commits, writes its section of
 # CHANGELOG.md, commits it and makes the annotated tag. See docs/developer/releasing.md.
@@ -224,7 +224,7 @@ format = [
 lint = [
   { cmd = "black --check src tests docs/conf.py" },
   { cmd = "isort --check-only src tests docs/conf.py" },
-  { cmd = "pylint src/chancellor tests docs/conf.py" },
+  { cmd = "pylint src/protonotary tests docs/conf.py" },
   { shell = "git ls-files -co --exclude-standard -- '*.md' | while read -r f; do [ -e \"$f\" ] && printf '%s\\0' \"$f\"; done | xargs -0 -r mdformat --check" },
   { cmd = "pymarkdown scan -r --respect-gitignore ." },
 ]

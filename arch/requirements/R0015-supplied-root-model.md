@@ -8,8 +8,8 @@ addressed_by:
   - S0004
 short_title: Supplied Root Model
 description: >-
-  A project may validate its data tree with its own root model and still get chancellor's behaviour,
-  fields and defaults.
+  A project may validate its data tree with its own root model and still get protonotary's
+  behaviour, fields and defaults.
 tags:
   - area: extension
 author: jkrenzer
@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ba770a8a176131d2b9ac7bafc861b07d34f147cfde2e3ce528439d6a6391fc87
+data_hash: c1:sha256:3967f6fcf58d5019c6e8be900914613094ac50691bbaf9e1ce6df7fb3fe3aade
 ---
 
 ## Context
@@ -32,8 +32,8 @@ provider declarations.
 
 - A project can validate its data with a root model of its own.
 - The contract such a model meets is public and documented.
-- Chancellor still canonicalizes, hashes, extracts references and renders for such a model.
-- A supplied root model gets every chancellor field and default, configuration included, without
+- Protonotary still canonicalizes, hashes, extracts references and renders for such a model.
+- A supplied root model gets every protonotary field and default, configuration included, without
   restating them, and output folders stay configurable alongside it.
 
 ## Goals
@@ -46,7 +46,7 @@ provider declarations.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

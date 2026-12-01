@@ -5,8 +5,8 @@ addresses:
   - R0024
 short_title: Versioning and Absolute IDs
 description: >-
-  Where chancellor keeps the record-set version, how a configured scheme validates versions, and how
-  absolute IDs refer to records from outside the record set.
+  Where protonotary keeps the record-set version, how a configured scheme validates versions, and
+  how absolute IDs refer to records from outside the record set.
 tags: []
 author: jkrenzer
 date: '2026-10-30'
@@ -16,13 +16,13 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:9b9da6dd45c758f2dae198608a430d7c890717eab738e4d5774acacf72363266
+data_hash: c1:sha256:e645fb5ed47576e51dd7317e7475385efc9104d9783cc5ff137ffdc6666b7acc
 ---
 
 ## Context
 
-Chancellor's versioning support is scheme-neutral: a project chooses its scheme and policy, and
-chancellor validates and exposes what the project configured.
+Protonotary's versioning support is scheme-neutral: a project chooses its scheme and policy, and
+protonotary validates and exposes what the project configured.
 
 ## Subject
 
@@ -44,7 +44,7 @@ chancellor validates and exposes what the project configured.
 
 ### Meta facet
 
-- `meta.<key>.version` holds the record-set version; `<key>` is chancellor's module key, as for
+- `meta.<key>.version` holds the record-set version; `<key>` is protonotary's module key, as for
   `_api` and `config`.
 - `ProjectModel` has a `meta` field with public bases, so a supplied root model inherits it.
 

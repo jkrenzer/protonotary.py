@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:2f96b8bd76b9a07d276039322fceb6f9d9d1ecf80cf5728fa083e388c5586e36
+data_hash: c1:sha256:7181ce4a06c632b5c3d397b952b87e4e3ea456a00698046b266e05fa36bf0525
 ---
 
 ## Context
@@ -29,7 +29,7 @@ processes all follow from what it can do to the project. Stating this per comman
 ## Decision
 
 - Each operation has an effect class: `read` writes nothing; `stage` writes into the state tree
-  only; `write` changes project files, each change backed up; `destructive` removes what chancellor
+  only; `write` changes project files, each change backed up; `destructive` removes what protonotary
   cannot restore.
 - The flag `executes` marks an operation that runs an external process: `lint` with `builtin.shell`
   or `builtin.python`, and `render --lint`. `builtin.python` is gated like `builtin.shell`.
@@ -52,7 +52,7 @@ processes all follow from what it can do to the project. Stating this per comman
 ## Consequences
 
 - The `--check` rule of D0040 becomes a test over the descriptor table.
-- Serving a project to an agent trusts the project's code as much as running chancellor on it.
+- Serving a project to an agent trusts the project's code as much as running protonotary on it.
 
 ## References and Links
 

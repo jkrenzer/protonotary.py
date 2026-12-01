@@ -7,7 +7,7 @@ addressed_by:
   - S0005
 short_title: Exit Codes
 description: >-
-  A script can tell from chancellor's exit code what kind of result it got, the same way for every
+  A script can tell from protonotary's exit code what kind of result it got, the same way for every
   command.
 tags:
   - area: cli
@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8efc794a0213822a1ffe6b0c5e1ca99d314cf3ac70f97dfc0f8469732533b219
+data_hash: c1:sha256:47b8fcbce72dd38fd405a8fecf4bb9c65ff5a0177593c94f05fcba887469f7af
 ---
 
 ## Context
@@ -40,11 +40,11 @@ correctly.
 
 ## Stakeholders
 
-- Scripts, hooks and CI calling chancellor.
+- Scripts, hooks and CI calling protonotary.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

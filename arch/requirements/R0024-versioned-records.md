@@ -25,7 +25,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:f1373c1b1784e77209ce2fcff2e2aa9bb6a5ce2cfaf4940a0b434a04ff73e870
+data_hash: c1:sha256:15a290de33ef3f45674ae3a1a28b4ead12e9637b033ff847302d92131651a185
 ---
 
 ## Context
@@ -42,7 +42,7 @@ it meant after the records have moved on.
   project.
 - A reference from outside the record set identifies a record, and the version it refers to,
   unambiguously over time.
-- Chancellor supports projects whose versioning scheme and policy differ from this project's.
+- Protonotary supports projects whose versioning scheme and policy differ from this project's.
 
 ## Goals
 
@@ -58,7 +58,7 @@ it meant after the records have moved on.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

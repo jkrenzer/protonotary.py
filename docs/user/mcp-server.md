@@ -4,9 +4,9 @@
 Planned for `0.1.0a2`. This release, `0.1.0a1`, has no MCP server; use the command line.
 ```
 
-Chancellor will provide an MCP server named `chancellor-records`, built on
+Protonotary will provide an MCP server named `protonotary-records`, built on
 [FastMCP](https://gofastmcp.com/), so that an AI agent can read and maintain records alongside you.
-It will be started with `chancellor serve`. The agent's authority is tiered: by default it proposes
+It will be started with `protonotary serve`. The agent's authority is tiered: by default it proposes
 changes, which you apply; writing records directly and running external processes, such as the
 linter, need higher tiers that you grant.
 

@@ -10,7 +10,7 @@ addressed_by:
   - D0052
 short_title: Recoverable Writes
 description: >-
-  An interrupted or failed write never leaves the project in a state chancellor cannot name and
+  An interrupted or failed write never leaves the project in a state protonotary cannot name and
   undo, and a change can be looked at before it takes effect.
 tags:
   - area: writing
@@ -22,12 +22,12 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:ad682af6625b6b55b149e4d71107ebb889d38d37d84b38859f711443054b501a
+data_hash: c1:sha256:044686b36b75bde54a77741e07dd7503288f36d99847b55336455ea8a1cedbd8
 ---
 
 ## Context
 
-Chancellor writes documents, its lock and later record data into a project that people and agents
+Protonotary writes documents, its lock and later record data into a project that people and agents
 edit as well. A crash, a full disk or a second writer must not leave a half-written project behind,
 and an agent's change should be visible before it takes effect.
 
@@ -35,8 +35,8 @@ and an agent's change should be visible before it takes effect.
 
 - After an interrupted or failed write, either every change of that write has landed, or the project
   can be returned to its state before the write.
-- Chancellor detects an interrupted write and tells the user how to settle it.
-- A file chancellor overwrites or deletes can still be restored for a while after the write.
+- Protonotary detects an interrupted write and tells the user how to settle it.
+- A file protonotary overwrites or deletes can still be restored for a while after the write.
 - A change can be prepared without touching the project, inspected, and then applied or discarded.
 - Two writers never interleave their changes to one project.
 - A write never overwrites a file that changed after the change was prepared.
@@ -47,13 +47,13 @@ and an agent's change should be visible before it takes effect.
 
 ## Stakeholders
 
-- Users running chancellor.
+- Users running protonotary.
 - Agents changing records through MCP.
 - CI jobs that build documents.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

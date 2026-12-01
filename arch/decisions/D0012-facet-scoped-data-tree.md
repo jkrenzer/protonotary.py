@@ -6,9 +6,9 @@ addresses:
   - R0013
 short_title: Facet-Scoped Data Tree
 description: >-
-  The data tree is scoped by facet with chancellor's keys under `_api/chancellor`,
-  `config/chancellor` and `meta/chancellor`, its kind is `project_records`, and the old layout gets
-  no shim.
+  The data tree is scoped by facet with protonotary's keys under `_api/protonotary`,
+  `config/protonotary` and `meta/protonotary`, its kind is `project_records`, and the old layout
+  gets no shim.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -18,20 +18,20 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:99ec27e264e280caa5ccd79cd36892194dadfb73aaf06b306d5f01c99e06a8b0
+data_hash: c1:sha256:d5a6959c6817f0b2abfb55e22b9701708da20649df2cb204895d9430b63a3025
 ---
 
 ## Context
 
-Other tools, such as field-marshall, read the same requirements chancellor renders. An unscoped
+Other tools, such as field-marshall, read the same requirements protonotary renders. An unscoped
 layout, or a data-tree kind named after architecture records only, would tie the shared data to
-chancellor and to its first document type.
+protonotary and to its first document type.
 
 ## Decision
 
 - Top-level keys are `_api/<module>`, `config/<module>`, `meta/<module>` (D0036) and one section per
   record kind.
-- `_api/chancellor.kind` is renamed to `project_records` now.
+- `_api/protonotary.kind` is renamed to `project_records` now.
 - Data in an unscoped layout gets no compatibility path; it is refused.
 - The module key is a module-level default plus a mapping of per-facet overrides for config, API,
   meta and providers; no code compares against the literal module name.

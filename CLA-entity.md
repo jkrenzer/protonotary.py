@@ -1,10 +1,10 @@
-# Chancellor Entity Contributor Licence Agreement
+# Protonotary Entity Contributor Licence Agreement
 
 Version 1.0. Referenced by the git tag `cla-v1.0`.
 
 This agreement is between the legal entity named in the signature block ("the Entity") and Jörn
 Krenzer. It covers contributions made by people working for the Entity. Except where this agreement
-says otherwise, it takes over the terms of the Chancellor Individual Contributor Licence Agreement
+says otherwise, it takes over the terms of the Protonotary Individual Contributor Licence Agreement
 (`CLA.md`) in the same version.
 
 ## 1. Incorporation of the individual agreement

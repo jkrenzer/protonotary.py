@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:42b586ca4b66d41835eef1283a09253a9821cba9d3de597e3315164decb8f366
+data_hash: c1:sha256:5323ec458b69983ea4130a52eddfd1d314429ddd051f509f0e557e142b0c9eaa
 ---
 
 ## Context
@@ -37,11 +37,11 @@ templates or rendering that alters output without a version bump breaks that sil
 
 ## Stakeholders
 
-- Consuming projects upgrading chancellor.
+- Consuming projects upgrading protonotary.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

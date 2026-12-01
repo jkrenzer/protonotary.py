@@ -1,11 +1,11 @@
 ---
-title: Use SemVer in Chancellor's Files and PEP 440 for the Python Package
+title: Use SemVer in Protonotary's Files and PEP 440 for the Python Package
 id: D0041
 addresses:
   - R0024
 short_title: SemVer Files, PEP 440 Package
 description: >-
-  Every version written in chancellor's files and records follows SemVer 2.0.0; the Python package
+  Every version written in protonotary's files and records follows SemVer 2.0.0; the Python package
   follows PEP 440, with a one-to-one mapping of pre-release spellings.
 tags: []
 author: jkrenzer
@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:c2106828d2b34966e76fd92c8057a0e4e9e9c14c2c2eb190e475f5c311fb1ef4
+data_hash: c1:sha256:f6eecd78432af6e604892c2e5ff6bd6131de9106374a4b6a77f7ac857cd0aa3f
 ---
 
 ## Context
@@ -32,7 +32,7 @@ conventional-pre-commit.
 
 ## Decision
 
-- All of chancellor's files and records use SemVer 2.0.0 for their versions.
+- All of protonotary's files and records use SemVer 2.0.0 for their versions.
 - File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like the data
   tree's.
 - The Python package uses PEP 440, for compatibility with Python packaging tools.
@@ -41,11 +41,11 @@ conventional-pre-commit.
 - PEP 440 `.devN` versions have no SemVer counterpart; they are untagged development versions and
   freeze nothing (D0015).
 - The documentation points out the two spellings and explains briefly why they differ.
-- commitizen checks commit messages, raises chancellor's version and writes the changelog; it
+- commitizen checks commit messages, raises protonotary's version and writes the changelog; it
   replaces bump-my-version and conventional-pre-commit (maintainer, 2026-11-28).
 - `cz bump` writes the release tag and updates `CHANGELOG.md`; the release workflow creates a GitHub
   Release from the tag.
-- Right after a release tag, chancellor's own `arch/` is rebuilt with the version of the next
+- Right after a release tag, protonotary's own `arch/` is rebuilt with the version of the next
   release, the one later commits lead to, and the refreshed lock is committed as
   `chore(arch): refresh lock`, because the lock records the renderer release (R0023) (maintainer,
   2026-11-28).
@@ -76,4 +76,7 @@ conventional-pre-commit.
 
 ## Notes
 
-The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it in 0.1.0a2.
+The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it in 0.1.0a2. The
+project was named chancellor until 2026-12-01 and renamed to protonotary before its first release,
+because its old name was taken on PyPI; the maintainer decided: "Then we take `protonotary` as new
+name."

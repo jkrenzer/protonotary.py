@@ -5,7 +5,7 @@ addresses:
   - R0025
 short_title: Write Pipeline
 description: >-
-  How chancellor applies a change set to the project as a journalled transaction with backups, how
+  How protonotary applies a change set to the project as a journalled transaction with backups, how
   it settles an interrupted one, and how writers take turns.
 tags: []
 author: jkrenzer
@@ -16,12 +16,12 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:0ac87ca727348511de5dd3b696ffa223671e798ce2d1d2ba38e8da2f2ff8e449
+data_hash: c1:sha256:8eb5a5afecec518d842afac1c09737eff82e4175404f69bb9a5d256d54f1eff6
 ---
 
 ## Context
 
-Every file chancellor writes into the project goes through `apply` (D0023): built documents, the
+Every file protonotary writes into the project goes through `apply` (D0023): built documents, the
 lock, the snapshot, later data write-back and generated models. D0046 makes each apply a recoverable
 transaction.
 
@@ -44,8 +44,8 @@ transaction.
 
 ### State tree
 
-- The state tree is `.chancellor/` at the project root; `config/chancellor/state` moves it, confined
-  to the root like `lock`; the key is a layout key.
+- The state tree is `.protonotary/` at the project root; `config/protonotary/state` moves it,
+  confined to the root like `lock`; the key is a layout key.
 - It holds `.gitignore` with `*`, `write.lock` while a transaction runs, `proposals/<id>/` with
   `change-set.json` and the staged files, and `tx/<id>/` with `journal.ndjson` and `backup/`.
 - It is never scanned for data, never reported by `doctor` as untracked, never part of a digest, and
@@ -86,12 +86,12 @@ transaction.
   write goes to a temporary file in the target folder, is flushed and renamed onto the target, and
   the folder is flushed on POSIX; a delete renames the target into the backup; each is journalled
   `done`.
-- A second kept backup of a file is named `<name>.<tx>.chancellor-backup` when the plain name holds
+- A second kept backup of a file is named `<name>.<tx>.protonotary-backup` when the plain name holds
   other bytes.
 - On success it journals `commit`, removes the proposal, keeps the backups of the last three
   transactions, and journals `end`.
 - On failure it rolls back at once and exits 6; if the rollback fails too, the journal stays open
-  and the message names `chancellor recover`.
+  and the message names `protonotary recover`.
 - A failure after `commit` (pruning, `end`) is not rolled back: exit 6 naming `recover`, which
   finishes the clean-up. A non-I/O error inside a transaction rolls back, then exits 6 with the
   traceback; Ctrl-C does not roll back and leaves the journal for `recover`.
@@ -107,7 +107,7 @@ transaction.
 - `recover` settles every transaction with an incomplete journal.
 - An open or rolling-back transaction is rolled back: each `done` in reverse order is restored when
   the target still has its `after` digest; a target changed since is kept, the backup is copied
-  beside it as `<name>.chancellor-backup`, and `recover` exits 1 at the end, naming the kept files.
+  beside it as `<name>.protonotary-backup`, and `recover` exits 1 at the end, naming the kept files.
 - A transaction whose journal has a damaged backup line restores what the readable lines name, keeps
   the files it cannot name (the beside copy where a sound backup exists), names every one of them,
   exits 1 (also with `--check`) and leaves the journal open; the message says to remove the
@@ -116,7 +116,7 @@ transaction.
 - After a successful roll-back `recover` reports what it restored and exits 0; when a roll-back
   fails, the journal stays open and `recover` exits 1.
 - A roll-back that keeps a changed file (the target matches neither the planned base nor the planned
-  result) leaves it, leaves the backup beside it as `<name>.chancellor-backup`, names both on
+  result) leaves it, leaves the backup beside it as `<name>.protonotary-backup`, names both on
   stderr, journals `end` and makes `recover` exit 1; the journal is closed, so later writes are not
   blocked. A missing or damaged backup counts as a failed roll-back and keeps the journal open.
 - A write lock with no open journal, or whose process is gone on this host, is removed; a lock from

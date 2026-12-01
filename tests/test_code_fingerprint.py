@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from chancellor import codeload
-from chancellor.build import explain, run
-from chancellor.codeload import code_fingerprint
-from chancellor.project import Project
+from protonotary import codeload
+from protonotary.build import explain, run
+from protonotary.codeload import code_fingerprint
+from protonotary.project import Project
 
 from .conftest import edit
 from .test_providers import add_provider
@@ -62,11 +62,11 @@ def test_resolution_does_not_execute_parent_packages(code_dir: Path) -> None:
     assert not result.degradations
 
 
-def test_stdlib_distributions_and_chancellor_stop_the_walk(
+def test_stdlib_distributions_and_protonotary_stop_the_walk(
     code_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     write(
-        code_dir, "g1c.py", "import json\nimport chancellor.api\nimport ruamel.yaml\n"
+        code_dir, "g1c.py", "import json\nimport protonotary.api\nimport ruamel.yaml\n"
     )
     monkeypatch.setattr(codeload, "distribution_info", lambda name: ("1.2.3", False))
     released = fingerprint("g1c")
@@ -126,14 +126,14 @@ def test_review_repro_external_model_change_is_drift(
         code_dir,
         "extmod.py",
         """
-        from chancellor.api import Model
+        from protonotary.api import Model
 
         class Task(Model):
             title: str
         """,
     )
     manifest = (
-        "_api:\n  version: 1.0.0\n  kind: chancellor_provider\nname: extprov\nversion: 1\n"
+        "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
         "kinds:\n  interface:\n    folder: arch/interface\n    templates:\n"
         "      records: extprov/interface.md.j2\n    model: extmod:Task\n"
         "templates:\n  directory: templates\n"
@@ -168,13 +168,13 @@ def test_file_override_helper_edit_rebuilds(code_dir: Path, project_dir: Path) -
     )
 
     def change(data: dict) -> None:
-        data["config"]["chancellor"]["kinds"] = {
+        data["config"]["protonotary"]["kinds"] = {
             "decisions": {"model": "arch/models/records.py:TracedDecision"}
         }
         for item in data["decisions"]["records"]:
             item["source"] = ["item-57"]
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
     run(Project.load())
     helper.write_text("PREFIX = 'XX'\n", "utf-8")
     message = "\n".join(explain(Project.load(), "D0001"))
@@ -192,7 +192,7 @@ def test_unversioned_provider_with_unsafe_code_stays_degraded(
         code_dir,
         "g1unsafe.py",
         """
-        from chancellor.api import Model
+        from protonotary.api import Model
 
         def load(name):
             import importlib
@@ -203,7 +203,7 @@ def test_unversioned_provider_with_unsafe_code_stays_degraded(
         """,
     )
     manifest = (
-        "_api:\n  version: 1.0.0\n  kind: chancellor_provider\nname: extprov\n"
+        "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\n"
         "kinds:\n  interface:\n    folder: arch/interface\n    templates:\n"
         "      records: extprov/interface.md.j2\n    model: g1unsafe:Task\n"
         "templates:\n  directory: templates\n"
@@ -218,9 +218,9 @@ def test_file_module_runs_the_bytes_it_fingerprints(tmp_path: Path) -> None:
     """An edit of the same length within the timestamp resolution must not run stale bytecode."""
     path = tmp_path / "same.py"
     path.write_text("VALUE = 'aaa'\n", "utf-8")
-    first, _ = codeload.load_file_module(path, "_chancellor_test.same")
+    first, _ = codeload.load_file_module(path, "_protonotary_test.same")
     stat = path.stat()
     path.write_text("VALUE = 'bbb'\n", "utf-8")
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))  # same size, same mtime
-    second, _ = codeload.load_file_module(path, "_chancellor_test.same")
+    second, _ = codeload.load_file_module(path, "_protonotary_test.same")
     assert (first.VALUE, second.VALUE) == ("aaa", "bbb")

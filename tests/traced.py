@@ -1,6 +1,6 @@
 """Model subclasses for the override tests, importable as `tests.traced`."""
 
-from chancellor.builtin.jkrenzer.models import Decision, DecisionCore, Document, Text
+from protonotary.builtin.jkrenzer.models import Decision, DecisionCore, Document, Text
 
 
 def after(keys, anchor, key):

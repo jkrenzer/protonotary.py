@@ -1,12 +1,12 @@
 ---
-title: Use One Coarse Digest for All of config/chancellor
+title: Use One Coarse Digest for All of config/protonotary
 id: D0003
 addresses:
   - R0008
 short_title: Coarse Environment Digest
 description: >-
-  One fingerprint covers the resolved provider set and one digest the whole of `config/chancellor`;
-  any change in either rebuilds every document chancellor owns.
+  One fingerprint covers the resolved provider set and one digest the whole of `config/protonotary`;
+  any change in either rebuilds every document protonotary owns.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:cb711f5ca79c539d0fa81c99e018b20e4eceb6d7fac02982740c7f7dbbd9b1e2
+data_hash: c1:sha256:c8c8e63fdb8ce4ea2edbc3ecfb4ef2845cb4ae0fe830dbf525a5de34ebf8278b
 ---
 
 ## Context
@@ -27,9 +27,9 @@ which file depends on templates and providers and cannot be known reliably.
 ## Decision
 
 - The configuration part of every document's `input_hash` is one digest over the whole validated
-  `config/chancellor`.
+  `config/protonotary`.
 - The provider part is one fingerprint over the whole resolved provider set; any change in it, too,
-  rebuilds every document chancellor owns.
+  rebuilds every document protonotary owns.
 
 ## Alternatives Considered
 

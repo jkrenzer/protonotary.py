@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import explain, plan, render, run
-from chancellor.errors import ConfigError, InputError
-from chancellor.hashing import data_hash
-from chancellor.project import Project
-from chancellor.yamlio import parse
+from protonotary.build import explain, plan, render, run
+from protonotary.errors import ConfigError, InputError
+from protonotary.hashing import data_hash
+from protonotary.project import Project
+from protonotary.yamlio import parse
 
 from .conftest import edit, record
 
@@ -28,11 +28,11 @@ def override(project_dir: Path, models: str = MODELS, **kinds: str) -> Path:
     path.write_text(textwrap.dedent(models), "utf-8")
 
     def change(data: dict) -> None:
-        data["config"]["chancellor"]["kinds"] = {"decisions": kinds}
+        data["config"]["protonotary"]["kinds"] = {"decisions": kinds}
         for item in data["decisions"]["records"]:
             item["source"] = ["item-57"]
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
     return path
 
 
@@ -53,7 +53,7 @@ def test_file_override_adds_a_field_and_front_matter(project_dir: Path) -> None:
 def test_override_field_is_validated(project_dir: Path) -> None:
     override(project_dir, model="arch/models/records.py:TracedDecision")
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").pop("source"),
     )
     with pytest.raises(
@@ -81,7 +81,7 @@ def test_core_model_override(project_dir: Path) -> None:
     [
         (
             "tests.traced:NotADecision",
-            "is not a subclass of chancellor.builtin.jkrenzer.models.Decision",
+            "is not a subclass of protonotary.builtin.jkrenzer.models.Decision",
         ),
         ("arch/models/missing.py:TracedDecision", "missing.py does not exist"),
         ("arch/models/records.py:Nope", "has no Nope"),
@@ -96,20 +96,20 @@ def test_bad_override_is_a_config_error(
     override(project_dir, model=reference)
     with pytest.raises(ConfigError) as caught:
         Project.load()
-    assert "config.chancellor.kinds.decisions.model" in str(caught.value)
+    assert "config.protonotary.kinds.decisions.model" in str(caught.value)
     assert message in str(caught.value)
 
 
 def test_override_and_data_model_are_exclusive(project_dir: Path) -> None:
     override(project_dir, model="arch/models/records.py:TracedDecision")
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             data_model="tests.rootmodel:Catalogue"
         ),
     )
     with pytest.raises(
-        ConfigError, match="data_model and config.chancellor.kinds.decisions.model"
+        ConfigError, match="data_model and config.protonotary.kinds.decisions.model"
     ):
         Project.load()
 
@@ -131,7 +131,7 @@ def test_override_code_change_rebuilds_everything(project_dir: Path) -> None:
     """An override's code fingerprint is part of the whole-set providers part."""
     path = override(project_dir, model="arch/models/records.py:TracedDecision")
     run(Project.load())
-    before = json.loads((project_dir / "chancellor.lock").read_text("utf-8"))[
+    before = json.loads((project_dir / "protonotary.lock").read_text("utf-8"))[
         "documents"
     ]
     # A validator changes no schema, so only the code fingerprint can notice it.
@@ -146,7 +146,7 @@ def test_override_code_change_rebuilds_everything(project_dir: Path) -> None:
     message = "\n".join(explain(Project.load(), "D0001"))
     assert "providers: model override of kind decisions" in message
     run(Project.load())
-    after = json.loads((project_dir / "chancellor.lock").read_text("utf-8"))[
+    after = json.loads((project_dir / "protonotary.lock").read_text("utf-8"))[
         "documents"
     ]
     moved = {
@@ -161,7 +161,7 @@ def test_override_keeps_data_hash_of_shared_fields_meaningful(
     override(project_dir, model="arch/models/records.py:TracedDecision")
     first = Project.load().records["D0001"][1]
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001").update(source=["item-58"]),
     )
     second = Project.load().records["D0001"][1]
@@ -169,8 +169,8 @@ def test_override_keeps_data_hash_of_shared_fields_meaningful(
 
 
 HOOKS = """
-from chancellor.api import RecordIndex
-from chancellor.builtin.jkrenzer.models import Decision
+from protonotary.api import RecordIndex
+from protonotary.builtin.jkrenzer.models import Decision
 
 
 class Hooked(Decision):
@@ -204,13 +204,13 @@ def hooked(project_dir: Path) -> None:
     path.write_text(textwrap.dedent(HOOKS), "utf-8")
 
     def change(data: dict) -> None:
-        data["config"]["chancellor"]["kinds"] = {
+        data["config"]["protonotary"]["kinds"] = {
             "decisions": {"model": "arch/models/records.py:Hooked"}
         }
         d0001 = record(data, "decisions", "D0001")
         d0001["summary"] = d0001.pop("description")
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
 
 
 def test_model_load_and_canonicalize_overrides_are_honoured(project_dir: Path) -> None:
@@ -223,7 +223,7 @@ def test_model_load_and_canonicalize_overrides_are_honoured(project_dir: Path) -
     before = data_hash(decision)
     assert "description: The sample data is kept in YAML" in document(project, "D0001")
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001").update(tags=["other"]),
     )
     assert data_hash(Project.load().records["D0001"][1]) == before
@@ -232,18 +232,18 @@ def test_model_load_and_canonicalize_overrides_are_honoured(project_dir: Path) -
 def test_model_index_override_decides_what_is_checked(project_dir: Path) -> None:
     hooked(project_dir)
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001")["addresses"].append("R9999"),
     )
     project = Project.load()  # R9999 is hidden from the index, so it is not dangling
     assert project.resolved_refs(project.records["D0001"][1]) == ["R0001"]
 
     def plain(data: dict) -> None:
-        data["config"]["chancellor"].pop("kinds")
+        data["config"]["protonotary"].pop("kinds")
         d0001 = record(data, "decisions", "D0001")
         d0001["description"] = d0001.pop("summary")
 
-    edit(project_dir / "chancellor.yaml", plain)
+    edit(project_dir / "protonotary.yaml", plain)
     with pytest.raises(InputError, match="reference R9999 names no record"):
         Project.load()
 

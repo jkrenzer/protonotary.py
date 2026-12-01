@@ -8,7 +8,7 @@ addressed_by:
   - S0006
 short_title: Degradations
 description: >-
-  An input chancellor cannot fingerprint reliably is made visible and can fail a strict build; an
+  An input protonotary cannot fingerprint reliably is made visible and can fail a strict build; an
   outdated lock is never an error.
 tags:
   - area: hashing
@@ -20,19 +20,19 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:7121569f111751c513827cf17d9d1d6d89ea04fef7bbef8a43e0878537c49437
+data_hash: c1:sha256:0979be2818ecf84651b68b849727500db0415f6eb09e1240a45c13cdc8cb7370
 ---
 
 ## Context
 
 Code that can change without its version changing, such as a loose module or a provider without a
-version, makes a build irreproducible unless chancellor hashes it completely.
+version, makes a build irreproducible unless protonotary hashes it completely.
 
 ## Requirement
 
-- A build input chancellor cannot fingerprint reliably is recorded for that build and reported.
+- A build input protonotary cannot fingerprint reliably is recorded for that build and reported.
 - A strict build fails on such inputs; an input that could be hashed completely only informs.
-- A lock written by an older or incompatible chancellor leads to a full rebuild, never to an error.
+- A lock written by an older or incompatible protonotary leads to a full rebuild, never to an error.
 
 ## Goals
 
@@ -44,7 +44,7 @@ version, makes a build irreproducible unless chancellor hashes it completely.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

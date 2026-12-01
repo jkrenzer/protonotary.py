@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:ee56f53c73fa2ec4241b949e961add0c50e30d291c1e5367915948b7fc78d507
+data_hash: c1:sha256:0677ed7f092b882388194b72161d0981e5a9da89a9be79bfb78623a202ef9785
 ---
 
 ## Context
@@ -42,7 +42,7 @@ record kind for every such list would turn plain data into records with IDs, sta
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

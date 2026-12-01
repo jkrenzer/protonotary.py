@@ -17,12 +17,12 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bdfc827608ba0ce56861759ee24f919000e7fd406afc02cff4100c9db1bf0973
+data_hash: c1:sha256:562982eff44d15e88145e1be6703c31dba643e30034d5dbb55770ee76c608063
 ---
 
 ## Context
 
-The exit-code table does not say which code command-line misuse returns, nor how chancellor tells a
+The exit-code table does not say which code command-line misuse returns, nor how protonotary tells a
 record ID from an external identifier.
 
 ## Decision

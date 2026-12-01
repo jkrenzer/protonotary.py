@@ -1,5 +1,5 @@
 ---
-title: Chancellor Ships Ready-to-Use Kinds for Decision, Requirement and Specification Records
+title: Protonotary Ships Ready-to-Use Kinds for Decision, Requirement and Specification Records
 id: R0001
 addressed_by:
   - D0001
@@ -8,8 +8,8 @@ addressed_by:
   - S0007
 short_title: Built-In Record Kinds
 description: >-
-  Chancellor ships ready-to-use kinds for decision, requirement and specification records, so that a
-  project keeps validated architecture records without writing models or templates of its own.
+  Protonotary ships ready-to-use kinds for decision, requirement and specification records, so that
+  a project keeps validated architecture records without writing models or templates of its own.
 tags:
   - area: records
 author: jkrenzer
@@ -20,19 +20,19 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:0a0b286bc1434a180df23a6ea4756433d9e9e05c667f661e35e0e7a410c022bb
+data_hash: c1:sha256:3084f2959025e5c51d7e507e83506c319c660839f76faa50c510686ccbc49f1d
 ---
 
 ## Context
 
 Architecture records are useful when they look the same across a project and can be checked by
-tools. Chancellor's first purpose is to keep decision, requirement and specification records as
+tools. Protonotary's first purpose is to keep decision, requirement and specification records as
 validated data and render them into Markdown documents, without a project writing models or
 templates of its own.
 
 ## Requirement
 
-- Chancellor ships kinds for decision, requirement and specification records, each with a core
+- Protonotary ships kinds for decision, requirement and specification records, each with a core
   document that introduces the kind, states its rules and indexes its records.
 - A project with an empty configuration can validate and render records of all three kinds.
 - Invalid record data is refused: missing required values, blank text, wrong types, unknown field
@@ -50,7 +50,7 @@ templates of its own.
 
 ## Goals
 
-- A project documents its architecture with chancellor from an empty configuration.
+- A project documents its architecture with protonotary from an empty configuration.
 - Authors and AI agents learn the accepted inputs from the schema alone.
 
 ## Stakeholders
@@ -60,7 +60,7 @@ templates of its own.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

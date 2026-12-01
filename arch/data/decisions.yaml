@@ -1,10 +1,10 @@
-# Decisions of chancellor: this kind's section (core, records). Edit here, then run
-# `poetry run chancellor build`.
+# Decisions of protonotary: this kind's section (core, records). Edit here, then run
+# `poetry run protonotary build`.
 core:
   title: Decision Documentation Core Document
   id: D0000
   short_title: Decision Core
-  description: Rules for chancellor's decision records and the index of all decisions.
+  description: Rules for protonotary's decision records and the index of all decisions.
   author: jkrenzer
   state: accepted
   revisions:
@@ -12,18 +12,18 @@ core:
       date: 2026-10-29
       description: Initial record.
   introduction: |
-    This document is the core and root of chancellor's decision documentation. A decision record,
-    identified as `D####`, states one choice taken for chancellor, the alternatives that were
+    This document is the core and root of protonotary's decision documentation. A decision record,
+    identified as `D####`, states one choice taken for protonotary, the alternatives that were
     evaluated and the consequences. The need behind a decision belongs in a requirement record,
     the resulting format or interface in a specification record.
 
-    The records are data in `arch/data/decisions.yaml` and are rendered by chancellor itself.
+    The records are data in `arch/data/decisions.yaml` and are rendered by protonotary itself.
   rule_sets:
     - scope: 'Following rules are to be applied to the files in this folder:'
       rules:
         - >-
           Do not edit the rendered documents. Change the data in `arch/data/` and run
-          `chancellor build`.
+          `protonotary build`.
         - One record covers one decision actually taken, not one question or one table row.
         - File names are lower-kebab-case of the record ID and short title.
         - Short and long title shall be descriptive and specific.
@@ -65,7 +65,7 @@ records:
         Derived values, such as the short title, the creation date and the version, are
         computed on the model in one place.
       - >-
-        Chancellor serializes the front matter from the model; templates render the body only,
+        Protonotary serializes the front matter from the model; templates render the body only,
         and front matter and body are produced separately, never split back apart.
       - >-
         Templates run with a strict undefined that tolerates chained access (D0045); the
@@ -73,7 +73,7 @@ records:
         do not rely on them for correctness.
       - Each kind's model declares its ID pattern and its core document's ID.
       - >-
-        Chancellor orders records by ID and generates each core document's index; the index is
+        Protonotary orders records by ID and generates each core document's index; the index is
         excluded from the digest and refused as input.
     alternatives:
       - >-
@@ -132,13 +132,13 @@ records:
         pointers:
           - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
 
-  - title: Use One Coarse Digest for All of config/chancellor
+  - title: Use One Coarse Digest for All of config/protonotary
     id: D0003
     addresses: [R0008]
     short_title: Coarse Environment Digest
     description: >-
       One fingerprint covers the resolved provider set and one digest the whole of
-      `config/chancellor`; any change in either rebuilds every document chancellor owns.
+      `config/protonotary`; any change in either rebuilds every document protonotary owns.
     author: jkrenzer
     state: accepted
     revisions:
@@ -151,11 +151,11 @@ records:
     decision:
       - >-
         The configuration part of every document's `input_hash` is one digest over the whole
-        validated `config/chancellor`.
+        validated `config/protonotary`.
       - >-
         The provider part is one fingerprint over the whole resolved provider set; any change
         in
-        it, too, rebuilds every document chancellor owns.
+        it, too, rebuilds every document protonotary owns.
     alternatives:
       - >-
         Per-document configuration slices: rejected, because a wrong slice yields a stale
@@ -181,9 +181,9 @@ records:
       ordered source stack for JSON, YAML, TOML and `pyproject.toml`.
     decision:
       - Build the loader interface on the pydantic-settings source protocol.
-      - Ship one loader in v1, reading `config/chancellor` from the data tree.
+      - Ship one loader in v1, reading `config/protonotary` from the data tree.
       - >-
-        A standalone file and `[tool.chancellor]` are later loaders against the same
+        A standalone file and `[tool.protonotary]` are later loaders against the same
         interface.
       - >-
         Use a source built on ruamel.yaml rather than the `pydantic-settings[yaml]` extra
@@ -278,7 +278,7 @@ records:
     addresses: [R0017]
     short_title: Generation Tooling in the schema Extra
     description: >-
-      Model generation is chancellor's own plugin module inside the `[schema]` extra, with its
+      Model generation is protonotary's own plugin module inside the `[schema]` extra, with its
       settings documented flag by flag and pre-commit hooks for it and the check commands.
     author: jkrenzer
     state: accepted
@@ -291,13 +291,13 @@ records:
       own CI scripts, and drift between them changes fingerprints.
     decision:
       - >-
-        `chancellor model generate` lives in a plugin module inside the `[schema]` extra and
+        `protonotary model generate` lives in a plugin module inside the `[schema]` extra and
         owns the generator settings.
       - >-
         Every setting is documented in one table with its upstream CLI flag;
         `disable_timestamp` comes first.
       - >-
-        Chancellor ships `.pre-commit-hooks.yaml` entries for generation and for the check
+        Protonotary ships `.pre-commit-hooks.yaml` entries for generation and for the check
         forms of `build` and `lint`; they take staged files.
     consequences:
       - >-
@@ -320,7 +320,7 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Wrapping and linting Markdown is one project's workflow, not chancellor's: another
+      Wrapping and linting Markdown is one project's workflow, not protonotary's: another
       consumer may emit HTML, pipe the output through pandoc or check it with something else.
     decision:
       - >-
@@ -333,7 +333,7 @@ records:
         `builtin.none` is the default linter, and `lint` under it exits 1 with "No linter
         set".
       - >-
-        The wrap width becomes `config/chancellor/wrap_width`; `doctor` compares it with
+        The wrap width becomes `config/protonotary/wrap_width`; `doctor` compares it with
         `[tool.pymarkdown]`.
       - '`builtin.shell` runs its command as an argv list, without a shell.'
       - '`builtin.python` takes an import path, a callable and parameters.'
@@ -349,14 +349,14 @@ records:
         document only if it lints clean; otherwise stdout stays empty, the findings go to
         stderr and it exits 5 (D0048).
       - >-
-        `lint <kind> <input>` and `render --lint` hand the linter a copy of the rendered text. The maintainer chose on 2026-11-27 that a linter reads the rendered text from a hidden temporary file in the target document's own folder, so that location-based linter configuration beside the document applies: `.<name>.chancellor-lint<suffix>`, created exclusively and confined like every path (D0051), always removed afterwards, also on failure; a folder that did not exist is created only if needed and removed again.
+        `lint <kind> <input>` and `render --lint` hand the linter a copy of the rendered text. The maintainer chose on 2026-11-27 that a linter reads the rendered text from a hidden temporary file in the target document's own folder, so that location-based linter configuration beside the document applies: `.<name>.protonotary-lint<suffix>`, created exclusively and confined like every path (D0051), always removed afterwards, also on failure; a folder that did not exist is created only if needed and removed again.
       - >-
-        If `.<stem>.chancellor-lint<suffix>` already exists beside the document, chancellor leaves it untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
+        If `.<stem>.protonotary-lint<suffix>` already exists beside the document, protonotary leaves it untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
       - >-
         Linter findings show the document's own name, not the name of the temporary copy (accepted by the maintainer on 2026-11-27).
     alternatives:
       - >-
-        A built-in pymarkdown linter: rejected, because chancellor would hard-wire one
+        A built-in pymarkdown linter: rejected, because protonotary would hard-wire one
         consumer's workflow.
     consequences:
       - A project points `builtin.shell` at its own lint task, such as `poe lint`.
@@ -374,7 +374,7 @@ records:
     addresses: [R0019]
     short_title: Abstract Classes and Six Model Hooks
     description: >-
-      Every extension point is an abstract base class in `chancellor.api`, implemented by the
+      Every extension point is an abstract base class in `protonotary.api`, implemented by the
       built-ins too, and the model interface has six hooks for loading, validation,
       canonicalization, indexing, serialization and saving.
     author: jkrenzer
@@ -388,7 +388,7 @@ records:
       provided the interface is stable; the model is where a later addition hurts most.
     decision:
       - >-
-        One abstract base class per extension point in `chancellor.api`: model, provider,
+        One abstract base class per extension point in `protonotary.api`: model, provider,
         formatter, linter, config loader, version scheme.
       - Built-ins implement the same classes on no privileged path.
       - >-
@@ -411,7 +411,7 @@ records:
     addresses: [R0020]
     short_title: Fixed Exit Codes
     description: >-
-      Chancellor returns one of eight exit codes with fixed meanings from every command.
+      Protonotary returns one of eight exit codes with fixed meanings from every command.
     author: jkrenzer
     state: accepted
     revisions:
@@ -436,7 +436,7 @@ records:
       - >-
         A template that fails while rendering and an input file that is not valid UTF-8 are
         user errors and exit 1, not 6 (maintainer, 2026-11-28); so does a `module:Class`
-        reference whose module fails to import. Code 6 stays for chancellor's own faults.
+        reference whose module fails to import. Code 6 stays for protonotary's own faults.
     consequences:
       - Hooks and CI can react to drift, degradation and lint findings separately.
     notes: >-
@@ -460,15 +460,15 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Once the linter is the consumer's own command, chancellor no longer needs pymarkdown.
-      mdformat shapes the bytes chancellor writes and must stay.
+      Once the linter is the consumer's own command, protonotary no longer needs pymarkdown.
+      mdformat shapes the bytes protonotary writes and must stay.
     decision:
       - Runtime dependencies include mdformat, mdformat-gfm, `rfc8785` and pydantic-settings.
       - >-
         pymarkdownlnt and application-properties leave the runtime dependencies; pymarkdownlnt
         stays a dev dependency.
       - >-
-        YAML is read and written with ruamel.yaml only; chancellor's code never imports PyYAML,
+        YAML is read and written with ruamel.yaml only; protonotary's code never imports PyYAML,
         even where an optional extra pulls it in, and a test checks that.
       - >-
         `packaging` is a runtime dependency, for the built-in `pep440` version scheme.
@@ -482,7 +482,7 @@ records:
     alternatives:
       - 'The `pydantic-settings[yaml]` extra: rejected, because it brings PyYAML.'
     consequences:
-      - Chancellor needs its own pydantic-settings source on ruamel.yaml.
+      - Protonotary needs its own pydantic-settings source on ruamel.yaml.
       - If mdformat ever moves to an extra, the default formatter becomes `builtin.none`.
 
   - title: Scope the Data Tree by Facet and Rename Its Kind to project_records
@@ -490,8 +490,8 @@ records:
     addresses: [R0010, R0013]
     short_title: Facet-Scoped Data Tree
     description: >-
-      The data tree is scoped by facet with chancellor's keys under `_api/chancellor`,
-      `config/chancellor` and `meta/chancellor`, its kind is `project_records`, and the old
+      The data tree is scoped by facet with protonotary's keys under `_api/protonotary`,
+      `config/protonotary` and `meta/protonotary`, its kind is `project_records`, and the old
       layout gets no shim.
     author: jkrenzer
     state: accepted
@@ -500,14 +500,14 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Other tools, such as field-marshall, read the same requirements chancellor renders. An
+      Other tools, such as field-marshall, read the same requirements protonotary renders. An
       unscoped layout, or a data-tree kind named after architecture records only, would tie the
-      shared data to chancellor and to its first document type.
+      shared data to protonotary and to its first document type.
     decision:
       - >-
         Top-level keys are `_api/<module>`, `config/<module>`, `meta/<module>` (D0036) and one
         section per record kind.
-      - '`_api/chancellor.kind` is renamed to `project_records` now.'
+      - '`_api/protonotary.kind` is renamed to `project_records` now.'
       - Data in an unscoped layout gets no compatibility path; it is refused.
       - >-
         The module key is a module-level default plus a mapping of per-facet overrides for
@@ -575,7 +575,7 @@ records:
     addresses: [R0024]
     short_title: Versions Freeze at Releases
     description: >-
-      Chancellor's version and the document versions stay the same across commits and are frozen
+      Protonotary's version and the document versions stay the same across commits and are frozen
       only by a release that increments the SemVer normal version or pre-release version; a change
       in build metadata alone never requires a new document version.
     author: jkrenzer
@@ -587,17 +587,17 @@ records:
     context: |-
       Work on a branch produces many commits, and versioning tools append the commit to the
       version as build metadata. A document version that moved with every commit would mark
-      states that promise nothing. `chancellor.api` is documented as the public surface, so a
+      states that promise nothing. `protonotary.api` is documented as the public surface, so a
       release that freezes a version says something about that surface.
 
       The terms follow Semantic Versioning 2.0.0: the normal version is MAJOR.MINOR.PATCH; a
       pre-release version follows a hyphen, as in `0.1.0-alpha.1`; build metadata follows a plus
       sign, as in `0.1.0a2.dev3+g1a2b3c`, and is ignored when versions are compared for precedence.
-      Chancellor's distribution writes the same versions in PEP 440 spelling.
+      Protonotary's distribution writes the same versions in PEP 440 spelling.
     decision:
       - >-
         While work goes on, on a branch or in the shared history, and no new version of the software
-        is released, chancellor's released version stays the same however many commits are made,
+        is released, protonotary's released version stays the same however many commits are made,
         and so do the document versions, meaning the record revision versions and the record-set
         version.
       - >-
@@ -606,7 +606,7 @@ records:
         raised with commitizen (`cz bump`) and marked by the release tag it writes. A frozen
         version's content does not change; later changes belong to the next version.
       - >-
-        commitizen is the normative way to raise chancellor's version, directly with `cz bump`
+        commitizen is the normative way to raise protonotary's version, directly with `cz bump`
         or through the poe release tasks (D0041); dynamic versioning derives the package
         version from the tag it writes.
       - >-
@@ -624,10 +624,10 @@ records:
         PEP 440 spellings map to SemVer terms one to one (D0041): `0.1.0a1` is the pre-release
         `0.1.0-alpha.1`, `0.1.0b2` is `0.1.0-beta.2`, `0.1.0rc1` is `0.1.0-rc.1`, and the local
         version label in `0.1.0a2.dev3+g1a2b3c` is build metadata.
-      - '`chancellor.api` is documented as the public surface.'
+      - '`protonotary.api` is documented as the public surface.'
     consequences:
       - >-
-        Example: commits on a branch while chancellor's version is 0.1.0 keep chancellor at
+        Example: commits on a branch while protonotary's version is 0.1.0 keep protonotary at
         0.1.0 and leave every document version as it is.
       - >-
         Example: the release 0.1.0-alpha.1, PEP 440 `0.1.0a1`, freezes that version; the
@@ -647,7 +647,7 @@ records:
       - >-
         Record revisions and the record-set version are incremented at these releases only, by
         the rules of S0009.
-      - Under 0.x, breaking changes to `chancellor.api` remain possible before 1.0.
+      - Under 0.x, breaking changes to `protonotary.api` remain possible before 1.0.
     references:
       - designation: Increment policy
         pointers:
@@ -666,7 +666,7 @@ records:
     addresses: [R0001]
     short_title: No Markdown Import
     description: >-
-      Chancellor ships no command that parses records back from Markdown; a project that needs
+      Protonotary ships no command that parses records back from Markdown; a project that needs
       one subclasses the model's load hook.
     author: jkrenzer
     state: accepted
@@ -675,7 +675,7 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Records written before a project adopts chancellor often exist only as Markdown. Moving
+      Records written before a project adopts protonotary often exist only as Markdown. Moving
       them into data could be automated by parsing them back.
     decision:
       - No built-in Markdown import.
@@ -683,16 +683,16 @@ records:
         The API documentation shows a custom load hook as the worked example of a custom
         loader.
       - >-
-        A project moving to chancellor writes its data and reviews the re-rendered documents.
+        A project moving to protonotary writes its data and reviews the re-rendered documents.
     consequences:
       - Paths and documents are never parsed back into records.
 
-  - title: Accept an Editable Install Whose Changes Chancellor Detects
+  - title: Accept an Editable Install Whose Changes Protonotary Detects
     id: D0017
     addresses: [R0009, R0023]
     short_title: Editable Install Detected
     description: >-
-      An editable install of chancellor is no degradation when its code changes are caught
+      An editable install of protonotary is no degradation when its code changes are caught
       by the source digest; `--strict` means fully reproducible.
     author: jkrenzer
     state: accepted
@@ -702,13 +702,13 @@ records:
         description: Initial record.
     context: |-
       An editable install reports the version of its last installation, so after more commits
-      the version names the wrong code. Chancellor now adds a digest of the package source to
+      the version names the wrong code. Protonotary now adds a digest of the package source to
       the fingerprint of an editable install, so a code change is detected and rebuilds what it
       feeds.
     decision:
       - >-
         An editable install whose code changes are caught by the source digest is no
-        degradation; chancellor logs it at INFO level.
+        degradation; protonotary logs it at INFO level.
       - '`--strict` means fully reproducible: equal digests yield equal output.'
     alternatives:
       - >-
@@ -763,7 +763,7 @@ records:
         feeds: first implemented, then reversed for simplicity.
     consequences:
       - >-
-        Any change of a provider or model rebuilds every document chancellor owns; the loaders
+        Any change of a provider or model rebuilds every document protonotary owns; the loaders
         of D0034 join the providers part. A dataset's model is the exception (D0043).
       - >-
         Lock entries carry no per-document list of feeding providers; the lock format version
@@ -794,7 +794,7 @@ records:
         `kinds.<kind>.data` names a file, relative to the project root and confined to it,
         holding the kind's section (`core`, `records`).
       - >-
-        A missing data file means the kind has no data yet; chancellor reports it at INFO
+        A missing data file means the kind has no data yet; protonotary reports it at INFO
         level and never as a degradation. The kind's existing documents are never deleted on
         that basis: `build` keeps them and reports them at INFO, and `doctor` lists them as
         notes, not as problems.
@@ -817,12 +817,12 @@ records:
       - >-
         One shared file for every kind, addressed by the path to its top-level key: planned
         for later, and the code marks where it ties in.
-  - title: Digest the Validated Configuration in Chancellor, Not in the Loader
+  - title: Digest the Validated Configuration in Protonotary, Not in the Loader
     id: D0020
     addresses: [R0008, R0011, R0012, R0021]
-    short_title: Config Digest by Chancellor
+    short_title: Config Digest by Protonotary
     description: >-
-      Configuration loaders return data only; chancellor digests the validated configuration
+      Configuration loaders return data only; protonotary digests the validated configuration
       with defaults filled and without layout keys.
     author: jkrenzer
     state: accepted
@@ -835,7 +835,7 @@ records:
       canonical form, and an omitted default would digest differently from a written one.
     decision:
       - '`ConfigLoader.load()` returns the raw mapping and its origin, no digest.'
-      - Chancellor digests the validated configuration with defaults filled.
+      - Protonotary digests the validated configuration with defaults filled.
       - >-
         Layout keys, `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and
         `state`, are excluded from the digest.
@@ -850,7 +850,7 @@ records:
     addresses: [R0009, R0006]
     short_title: Fingerprinted Code Does Not Degrade
     description: >-
-      Code and resources chancellor can hash completely are no degradation; an unversioned
+      Code and resources protonotary can hash completely are no degradation; an unversioned
       provider hashed completely raises only an INFO message.
     author: jkrenzer
     state: accepted
@@ -881,12 +881,12 @@ records:
         complete.
       - An unversioned provider no longer fails `--strict` by itself.
 
-  - title: Guard Output With Chancellor's Own Golden Fixtures
+  - title: Guard Output With Protonotary's Own Golden Fixtures
     id: D0022
     addresses: [R0016]
     short_title: Own Golden Fixtures
     description: >-
-      Synthetic sample records and their committed renders guard chancellor's output between
+      Synthetic sample records and their committed renders guard protonotary's output between
       versions.
     author: jkrenzer
     state: accepted
@@ -895,7 +895,7 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Consuming projects rely on chancellor's version to know when their documents may change.
+      Consuming projects rely on protonotary's version to know when their documents may change.
       Output that changes without a version bump breaks that silently.
     decision:
       - >-
@@ -961,7 +961,7 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      The hook names are public API in `chancellor.api`, so they are chosen once and reviewed
+      The hook names are public API in `protonotary.api`, so they are chosen once and reviewed
       before consumers depend on them.
     decision:
       - >-
@@ -972,7 +972,7 @@ records:
       - 'Shorter names: load, validate, canonical, index, dump and save.'
       - '`model_canonical` for the canonicalization hook.'
     consequences:
-      - Renaming a hook after the release is a breaking change of `chancellor.api` (D0009).
+      - Renaming a hook after the release is a breaking change of `protonotary.api` (D0009).
 
   - title: Let a Project Subclass a Provider's Kind Model in Configuration
     id: D0025
@@ -980,7 +980,7 @@ records:
     short_title: Model Override in Configuration
     description: >-
       A project replaces a kind's record or core model with a subclass of the provider's model,
-      named in `config/chancellor` as `kinds.<kind>.model` or `kinds.<kind>.core_model`.
+      named in `config/protonotary` as `kinds.<kind>.model` or `kinds.<kind>.core_model`.
     author: jkrenzer
     state: accepted
     revisions:
@@ -992,12 +992,12 @@ records:
       unknown fields, and a later provider may not redefine a kind (R0004).
     decision:
       - >-
-        `config/chancellor` accepts `kinds.<kind>.model` and `kinds.<kind>.core_model`, each a
+        `config/protonotary` accepts `kinds.<kind>.model` and `kinds.<kind>.core_model`, each a
         subclass of the provider's model for that kind; anything else is refused.
       - >-
         A model is named as `path/to/file.py:Class`, relative to the project root, or as
         `module:Class`.
-      - '`chancellor providers` lists each override as `model:<kind>`.'
+      - '`protonotary providers` lists each override as `model:<kind>`.'
       - >-
         An override is fingerprinted by its code and the JSON Schema it emits and is no
         degradation when its code can be hashed completely.
@@ -1058,7 +1058,7 @@ records:
     addresses: [R0010]
     short_title: Log Top-Level Sections
     description: >-
-      Chancellor logs every top-level section of the data tree it encounters at INFO level, and
+      Protonotary logs every top-level section of the data tree it encounters at INFO level, and
       the user documentation explains raising the log level to investigate the YAML.
     author: jkrenzer
     state: accepted
@@ -1067,7 +1067,7 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Other modules may keep their own sections in the shared data tree (R0010), so chancellor
+      Other modules may keep their own sections in the shared data tree (R0010), so protonotary
       cannot reject a section it does not know, and a misspelt kind section would be ignored
       silently.
     decision:
@@ -1084,7 +1084,7 @@ records:
     addresses: [R0010]
     short_title: Data Snapshot Export
     description: >-
-      On request, chancellor writes the validated data tree as JSON to a configured path;
+      On request, protonotary writes the validated data tree as JSON to a configured path;
       the snapshot is output, never input.
     author: jkrenzer
     state: accepted
@@ -1097,7 +1097,7 @@ records:
       YAML, for example to index records or to check them in CI.
     decision:
       - >-
-        `config/chancellor/snapshot` names a path; when it is set, `build` writes the
+        `config/protonotary/snapshot` names a path; when it is set, `build` writes the
         validated data tree there as JSON.
       - The snapshot is opt-in and is excluded from every document's inputs.
     consequences:
@@ -1117,7 +1117,7 @@ records:
         description: Initial record.
     context: |-
       The exit-code table does not say which code command-line misuse returns, nor how
-      chancellor tells a record ID from an external identifier.
+      protonotary tells a record ID from an external identifier.
     decision:
       - Command-line misuse exits 1, as a configuration error.
       - >-
@@ -1143,7 +1143,7 @@ records:
     addresses: [R0015]
     short_title: Root Models by Inheritance
     description: >-
-      A supplied root model inherits from base classes chancellor provides, which bring every
+      A supplied root model inherits from base classes protonotary provides, which bring every
       field and its default, configuration included; it does not block output folders.
     author: jkrenzer
     state: accepted
@@ -1157,16 +1157,16 @@ records:
     decision:
       - Blocking output folders for a project with a supplied root model is not intended.
       - >-
-        Chancellor provides inheritable base classes for all its model classes, bringing every
+        Protonotary provides inheritable base classes for all its model classes, bringing every
         field and its default, especially in the configuration; a supplied root model inherits
         from them, so a valid data model can be filled in by inheritance.
       - A user who supplies classes without the base classes can still break things.
     consequences:
       - A root model and configured output folders work together.
       - >-
-        The public bases are `ProjectModel`, `ApiTree`, `ConfigTree`, `ChancellorConfig`,
+        The public bases are `ProjectModel`, `ApiTree`, `ConfigTree`, `ProtonotaryConfig`,
         `KindConfig` and `Section`; the merged configuration model is built on the consumer's
-        `ChancellorConfig` subclass.
+        `ProtonotaryConfig` subclass.
       - >-
         Settings take priority in this order: command line, environment, data file and
         loaders, the consumer's class defaults, provider defaults, built-in defaults; the
@@ -1176,7 +1176,7 @@ records:
     addresses: [R0006, R0009]
     short_title: One Code Fingerprint Path
     description: >-
-      Every piece of Python code chancellor loads is fingerprinted by one function, by its
+      Every piece of Python code protonotary loads is fingerprinted by one function, by its
       distribution version, its source digest or its static import closure.
     author: jkrenzer
     state: accepted
@@ -1196,7 +1196,7 @@ records:
       - >-
         Any other module is fingerprinted by the digest of its own source and every module it
         imports, found statically without executing anything; the walk stops at the standard
-        library, at installed distributions and at chancellor itself.
+        library, at installed distributions and at protonotary itself.
       - >-
         An import that cannot be resolved, or whose name is computed, records an
         `unfingerprinted-code` degradation; an optional import guarded by `except ImportError`
@@ -1210,7 +1210,7 @@ records:
         (D0017).
       - Model overrides in both forms and their helper modules are fingerprinted (D0025).
 
-      - The user documentation explains how chancellor fingerprints code.
+      - The user documentation explains how protonotary fingerprints code.
       - >-
         For a non-editable development wheel, the `api` digest uses the full development version, while the lock's `renderer` field records the release part only; `renderer` is informational and does not enter the digest. The maintainer confirmed this on 2026-11-27.
   - title: Declare on Each Reference What Flows Over It
@@ -1300,7 +1300,7 @@ records:
     addresses: [R0012]
     short_title: Config Loaders and Overrides
     description: >-
-      `config/chancellor/loaders` names the loaders by type, and `--set KEY=VALUE` overrides
+      `config/protonotary/loaders` names the loaders by type, and `--set KEY=VALUE` overrides
       a setting for one run, recorded in the lock.
     author: jkrenzer
     state: accepted
@@ -1314,7 +1314,7 @@ records:
       of the documented source order did not exist.
     decision:
       - >-
-        `config/chancellor/loaders` lists loader types, default `["builtin.data_file"]`,
+        `config/protonotary/loaders` lists loader types, default `["builtin.data_file"]`,
         resolved through the registry or as an import path; it is a layout key and not
         digested.
       - >-
@@ -1322,7 +1322,7 @@ records:
         exits 1 naming its entry.
       - >-
         The global option `--set KEY=VALUE`, repeatable, overrides a setting below
-        `config/chancellor` with the highest priority; the value is parsed as YAML without
+        `config/protonotary` with the highest priority; the value is parsed as YAML without
         tags, anchors or aliases.
       - >-
         Overrides are logged at INFO level and recorded in the lock, and `explain` names them
@@ -1332,7 +1332,7 @@ records:
       - >-
         A build with `--set` moves the configuration digest, so the next build without it
         rebuilds again.
-  - title: Keep and Report Documents Chancellor Cannot Vouch For
+  - title: Keep and Report Documents Protonotary Cannot Vouch For
     id: D0035
     addresses: [R0014]
     short_title: Unvouched Documents Kept
@@ -1360,7 +1360,7 @@ records:
       - '`doctor` reports untracked documents as problems and exits 1.'
     alternatives:
       - >-
-        Delete such files: rejected, because chancellor cannot tell whether someone edited
+        Delete such files: rejected, because protonotary cannot tell whether someone edited
         them.
     consequences:
       - >-
@@ -1378,7 +1378,7 @@ records:
     addresses: [R0024]
     short_title: Versioning Mechanism
     description: >-
-      Chancellor keeps the record-set version in a `meta` facet, validates versions through
+      Protonotary keeps the record-set version in a `meta` facet, validates versions through
       a pluggable version scheme that defaults to no checks, and resolves bare and absolute
       references.
     author: jkrenzer
@@ -1388,8 +1388,8 @@ records:
         date: 2026-10-30
         description: Initial record.
     context: |-
-      Records carry revision versions, but chancellor treats them as opaque strings, and the
-      record set as a whole has no version. `_api.chancellor.version` is the version of the
+      Records carry revision versions, but protonotary treats them as opaque strings, and the
+      record set as a whole has no version. `_api.protonotary.version` is the version of the
       data-file format, not of the records.
     decision:
       - >-
@@ -1441,7 +1441,7 @@ records:
         Editors can screen for historic references after an increment, and templates can mark
         them.
       - '`packaging` becomes a runtime dependency (D0011).'
-      - '`_api.chancellor.version` stays the version of the data-file format.'
+      - '`_api.protonotary.version` stays the version of the data-file format.'
     references:
       - designation: Specification
         pointers:
@@ -1463,16 +1463,16 @@ records:
         description: Initial record.
     context: |-
       R0024 asks for a decided versioning scheme. The records already write their revision
-      versions as MAJOR.MINOR.PATCH, and chancellor's own releases follow PEP 440 numbers of the
+      versions as MAJOR.MINOR.PATCH, and protonotary's own releases follow PEP 440 numbers of the
       same shape.
     decision:
       - Every record revision and the record set use Semantic Versioning 2.0.0.
       - The absolute ID format is `<version>:<id>`, for example `0.1.0:D0017`.
       - The record set starts at version `0.1.0`.
-      - The repository configures the scheme `semver` once chancellor supports it.
+      - The repository configures the scheme `semver` once protonotary supports it.
     alternatives:
       - >-
-        PEP 440 versions, as for chancellor's distribution: not chosen, because SemVer states
+        PEP 440 versions, as for protonotary's distribution: not chosen, because SemVer states
         what each component means for a reader.
     consequences:
       - >-
@@ -1510,7 +1510,7 @@ records:
       moved. An absolute ID such as `0.1.0:D0017` should keep meaning what it meant.
     decision:
       - >-
-        Increments mark published states, which are releases that increment chancellor's
+        Increments mark published states, which are releases that increment protonotary's
         normal or pre-release version (D0015); all changes between two published states fold
         into one increment by their highest category (S0009).
       - >-
@@ -1523,7 +1523,7 @@ records:
         highest category among the record changes since its last version, once per batch.
       - >-
         While the major version is 0, MAJOR-category changes increment MINOR and all others
-        PATCH; the record set goes to `1.0.0` with chancellor's first final release.
+        PATCH; the record set goes to `1.0.0` with protonotary's first final release.
     alternatives:
       - >-
         One increment per edit: rejected, because versions mark published states, and per-edit
@@ -1546,7 +1546,7 @@ records:
     addresses: [R0002]
     short_title: Commands and Options Specified
     description: >-
-      Chancellor's commands and options are covered by a specification; `build` writes by
+      Protonotary's commands and options are covered by a specification; `build` writes by
       default, and every writing command has an option that shows what would happen without
       writing.
     author: jkrenzer
@@ -1624,12 +1624,12 @@ records:
           - >-
             [D0039: Commands and Options
             Specified](../decisions/D0039-commands-and-options-specified.md)
-  - title: Use SemVer in Chancellor's Files and PEP 440 for the Python Package
+  - title: Use SemVer in Protonotary's Files and PEP 440 for the Python Package
     id: D0041
     addresses: [R0024]
     short_title: SemVer Files, PEP 440 Package
     description: >-
-      Every version written in chancellor's files and records follows SemVer 2.0.0; the
+      Every version written in protonotary's files and records follows SemVer 2.0.0; the
       Python package follows PEP 440, with a one-to-one mapping of pre-release spellings.
     author: jkrenzer
     state: accepted
@@ -1647,7 +1647,7 @@ records:
       and changelog generation if possible" and chose that commitizen replaces both
       bump-my-version and conventional-pre-commit.
     decision:
-      - All of chancellor's files and records use SemVer 2.0.0 for their versions.
+      - All of protonotary's files and records use SemVer 2.0.0 for their versions.
       - >-
         File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like
         the data tree's.
@@ -1662,14 +1662,14 @@ records:
       - >-
         The documentation points out the two spellings and explains briefly why they differ.
       - >-
-        commitizen checks commit messages, raises chancellor's version and writes the
+        commitizen checks commit messages, raises protonotary's version and writes the
         changelog; it replaces bump-my-version and conventional-pre-commit (maintainer,
         2026-11-28).
       - >-
         `cz bump` writes the release tag and updates `CHANGELOG.md`; the release workflow
         creates a GitHub Release from the tag.
       - >-
-        Right after a release tag, chancellor's own `arch/` is rebuilt with the version of the
+        Right after a release tag, protonotary's own `arch/` is rebuilt with the version of the
         next release, the one later commits lead to, and the refreshed lock is committed as
         `chore(arch): refresh lock`, because the lock records the renderer release (R0023)
         (maintainer, 2026-11-28).
@@ -1689,7 +1689,9 @@ records:
         same commits.
     notes: >-
       The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it
-      in 0.1.0a2.
+      in 0.1.0a2. The project was named chancellor until 2026-12-01 and renamed to
+      protonotary before its first release, because its old name was taken on PyPI; the
+      maintainer decided: "Then we take `protonotary` as new name."
     references:
       - designation: Related decisions
         pointers:
@@ -1761,7 +1763,7 @@ records:
       record kind per such list was rejected by the maintainer.
     decision:
       - >-
-        `config/chancellor/datasets.<name>` declares a dataset as `{file, model}`: `file` is a
+        `config/protonotary/datasets.<name>` declares a dataset as `{file, model}`: `file` is a
         path relative to the project root and confined to it, `model` an optional import path
         written like `kinds.<kind>.model`.
       - >-
@@ -1811,7 +1813,7 @@ records:
     addresses: [R0022]
     short_title: Templated Data Fields
     description: >-
-      A model marks the fields whose strings are Jinja2 templates; chancellor renders them
+      A model marks the fields whose strings are Jinja2 templates; protonotary renders them
       once, sandboxed, before the document template.
     author: jkrenzer
     state: accepted
@@ -1826,7 +1828,7 @@ records:
     decision:
       - >-
         A model marks each field whose strings are Jinja2 templates with the `Templated`
-        marker, written into the JSON Schema as `x-chancellor-templated`; unmarked strings
+        marker, written into the JSON Schema as `x-protonotary-templated`; unmarked strings
         stay literal.
       - Front-matter fields may be marked as well.
       - >-
@@ -1949,7 +1951,7 @@ records:
       without a copy.
     decision:
       - >-
-        A state tree, `.chancellor/` at the project root by default and configurable, holds
+        A state tree, `.protonotary/` at the project root by default and configurable, holds
         proposals, transactions and the write lock; it ignores itself in git and is never read
         as data or digested.
       - >-
@@ -1983,7 +1985,7 @@ records:
       - An interrupted build is settled by `recover` and redone by `build`.
       - >-
         A hand-edited document that `build` overwrote stays recoverable from the backups.
-      - Git is not the undo mechanism; chancellor makes no git calls.
+      - Git is not the undo mechanism; protonotary makes no git calls.
     references:
       - designation: Specification
         pointers:
@@ -2016,7 +2018,7 @@ records:
       - >-
         Each operation has an effect class: `read` writes nothing; `stage` writes into the
         state tree only; `write` changes project files, each change backed up; `destructive`
-        removes what chancellor cannot restore.
+        removes what protonotary cannot restore.
       - >-
         The flag `executes` marks an operation that runs an external process: `lint` with
         `builtin.shell` or `builtin.python`, and `render --lint`. `builtin.python` is gated
@@ -2045,7 +2047,7 @@ records:
     consequences:
       - The `--check` rule of D0040 becomes a test over the descriptor table.
       - >-
-        Serving a project to an agent trusts the project's code as much as running chancellor
+        Serving a project to an agent trusts the project's code as much as running protonotary
         on it.
     references:
       - designation: Specifications
@@ -2073,7 +2075,7 @@ records:
         date: 2026-11-26
         description: Initial record.
     context: |-
-      Scripts and agents pipe chancellor's output into other tools. In the maintainer's words:
+      Scripts and agents pipe protonotary's output into other tools. In the maintainer's words:
       "Imagine a command expecting e.g. a list of files returned on stdout but getting log
       messages warning." Lint findings went to stdout from both `lint` and `render --lint`,
       where stdout also carries the rendered document.
@@ -2170,7 +2172,7 @@ records:
     alternatives:
       - 'Select the files by file extension or by the kind of a folder: not proposed, because the lock and the records already say which files are documents.'
     consequences:
-      - A file that is not a built document cannot be linted through chancellor.
+      - A file that is not a built document cannot be linted through protonotary.
       - Orphaned documents that are still in the lock can be linted.
     references:
       - designation: Related records
@@ -2184,7 +2186,7 @@ records:
       - R0025
     short_title: Paths Stay in Scope
     description: >-
-      Every path chancellor takes from data, configuration, the lock, a journal, command-line arguments or a provider manifest is resolved and must lie inside its allowed root; a symlink that resolves outside is refused, and an escape exits 1.
+      Every path protonotary takes from data, configuration, the lock, a journal, command-line arguments or a provider manifest is resolved and must lie inside its allowed root; a symlink that resolves outside is refused, and an escape exits 1.
     author: jkrenzer
     state: accepted
     revisions:
@@ -2192,7 +2194,7 @@ records:
         date: '2026-11-27'
         description: Initial record.
     context: >-
-      Chancellor reads and writes files named by data, configuration, the lock, journals, command-line arguments and provider manifests. Any of them can contain `..`, an absolute path or a symlink that leads out of the place it belongs. On 2026-11-27 the maintainer asked: "If not already done so, check all the path's (e.g. using pathlib's capabilities) to make sure they do not escape scope". The audit found some call sites that confined only a folder, or only checked text.
+      Protonotary reads and writes files named by data, configuration, the lock, journals, command-line arguments and provider manifests. Any of them can contain `..`, an absolute path or a symlink that leads out of the place it belongs. On 2026-11-27 the maintainer asked: "If not already done so, check all the path's (e.g. using pathlib's capabilities) to make sure they do not escape scope". The audit found some call sites that confined only a folder, or only checked text.
     decision:
       - Every path from data, configuration, the lock, a journal, command-line arguments or a provider manifest is resolved (symlinks and `..` included) and must lie inside its allowed root.
       - The allowed root is the project root for documents, data files, the lock, the snapshot and linter paths; the state tree for the journal, backups and temporary files; a local provider's template folder for its templates.
@@ -2211,12 +2213,12 @@ records:
           - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
           - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
           - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
-  - title: Refuse Lock and Snapshot Paths That Overlap Files Chancellor Reads or Writes
+  - title: Refuse Lock and Snapshot Paths That Overlap Files Protonotary Reads or Writes
     id: D0052
     addresses: [R0025]
     short_title: No Overlapping Lock or Snapshot
     description: >-
-      A lock or snapshot path that equals a file chancellor reads while loading, a document
+      A lock or snapshot path that equals a file protonotary reads while loading, a document
       path or the other of the two is refused with exit 1 before anything is written.
     author: jkrenzer
     state: accepted
@@ -2226,14 +2228,14 @@ records:
         description: Initial record.
     context: >-
       The layout keys `lock` and `snapshot` can name any path inside the project. In the
-      0.1.0a1 readiness review, `--set snapshot=chancellor.yaml` overwrote the data file and
+      0.1.0a1 readiness review, `--set snapshot=protonotary.yaml` overwrote the data file and
       `--set lock=<document>` overwrote a document, both with exit 0, and a snapshot equal
       to the lock broke every later write. On 2026-11-28 the maintainer treated this as a
       blocker and chose to refuse such paths. On 2026-11-30 the maintainer widened the guard
       to "every file the load reads".
     decision:
       - >-
-        A lock or snapshot path that equals any file chancellor reads while loading the
+        A lock or snapshot path that equals any file protonotary reads while loading the
         project, a document path, planned or recorded in the lock, or the other of the two is
         refused with exit 1 (maintainer, 2026-11-30: "Every file the load reads").
       - >-
@@ -2244,7 +2246,7 @@ records:
         file, also one that does not exist yet, the files configuration loaders read, local
         provider manifests, templates, Python sources named by settings such as
         `path/to/file.py:Class`, and the root markers present in the project root
-        (`pyproject.toml`, `chancellor.yaml`, and `.git` when it is a file), which find the
+        (`pyproject.toml`, `protonotary.yaml`, and `.git` when it is a file), which find the
         project (maintainer, 2026-11-30); the documents are those the records plan and those
         listed in the lock.
       - >-
@@ -2284,7 +2286,7 @@ records:
       Document names come from record IDs and short titles, so data can produce a name that
       one platform cannot create: too long, a Windows device name, a forbidden character or
       a path separator inside an ID. A checkout with `core.autocrlf` turns the LF documents
-      chancellor writes into CRLF and would make every document look changed. The 0.1.0a1
+      protonotary writes into CRLF and would make every document look changed. The 0.1.0a1
       readiness review found both; the fixes were approved with the fix round on 2026-11-28.
     decision:
       - >-

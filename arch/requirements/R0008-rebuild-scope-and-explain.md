@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:436e98cec2cef50c310b4276db15936d61899badd8e21151ec380cc48e8fe445
+data_hash: c1:sha256:c710dad491a9a93c25f1ba14ebb7067376367fbfe563f87dc5c66684681bdaa3
 ---
 
 ## Context
@@ -33,7 +33,7 @@ prevent.
 
 ## Requirement
 
-- A change of the provider set or of chancellor's configuration rebuilds every document it may
+- A change of the provider set or of protonotary's configuration rebuilds every document it may
   affect; a needless rebuild is preferred over a stale document.
 - A provider that disappeared, moved or changed origin is detected, and the documents it may affect
   are rebuilt.
@@ -52,7 +52,7 @@ prevent.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

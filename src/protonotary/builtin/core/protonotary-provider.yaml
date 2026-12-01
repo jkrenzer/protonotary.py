@@ -1,0 +1,17 @@
+# Types addressed as builtin.<name>. Versioned with the protonotary distribution.
+_api:
+  version: 1.0.0
+  kind: protonotary_provider
+name: builtin
+formatters:
+  mdformat: protonotary.formatting:MdformatFormatter
+  none: protonotary.formatting:NoneFormatter
+linters:
+  none: protonotary.linting:NoneLinter
+  shell: protonotary.linting:ShellLinter
+config_loaders:
+  data_file: protonotary.config:DataTreeLoader
+version_schemes:
+  semver: protonotary.versions:SemverScheme
+  pep440: protonotary.versions:Pep440Scheme
+  free: protonotary.versions:FreeScheme

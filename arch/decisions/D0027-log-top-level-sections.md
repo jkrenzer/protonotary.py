@@ -5,8 +5,8 @@ addresses:
   - R0010
 short_title: Log Top-Level Sections
 description: >-
-  Chancellor logs every top-level section of the data tree it encounters at INFO level, and the user
-  documentation explains raising the log level to investigate the YAML.
+  Protonotary logs every top-level section of the data tree it encounters at INFO level, and the
+  user documentation explains raising the log level to investigate the YAML.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -16,12 +16,12 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6117ba5ab034da265bed5e7c3be950e8179a7272835e756fe2a3c20c176e2a71
+data_hash: c1:sha256:0553284f4d25e8d3360998d7e09b508ec01a3e6b66ea446ec10ad51cd26d70fd
 ---
 
 ## Context
 
-Other modules may keep their own sections in the shared data tree (R0010), so chancellor cannot
+Other modules may keep their own sections in the shared data tree (R0010), so protonotary cannot
 reject a section it does not know, and a misspelt kind section would be ignored silently.
 
 ## Decision

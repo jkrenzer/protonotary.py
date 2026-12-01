@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from chancellor.builtin.jkrenzer import models
+from protonotary.builtin.jkrenzer import models
 
 
 class DecisionSection(BaseModel):
@@ -21,7 +21,7 @@ class SpecificationSection(BaseModel):
 
 
 class Catalogue(BaseModel):
-    """Exposes its sections through `chancellor_sections`, as the protocol describes."""
+    """Exposes its sections through `protonotary_sections`, as the protocol describes."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -29,7 +29,7 @@ class Catalogue(BaseModel):
     requirements: RequirementSection
     specifications: SpecificationSection
 
-    def chancellor_sections(self):
+    def protonotary_sections(self):
         return {
             name: (section.core, section.records)
             for name, section in (

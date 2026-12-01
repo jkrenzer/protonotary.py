@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.errors import ExitCode
+from protonotary.errors import ExitCode
 
 from .conftest import edit, record
 from .test_providers import MANIFEST, add_provider
@@ -20,7 +20,7 @@ def assert_clean(err: str) -> None:
 
 
 def test_data_file_not_utf8(cli, project_dir: Path) -> None:
-    data = project_dir / "chancellor.yaml"
+    data = project_dir / "protonotary.yaml"
     data.write_bytes(NOT_UTF8 + data.read_bytes())
     for command in (["build"], ["build", "--check"], ["hash"]):
         code, _, err = cli(*command)
@@ -42,8 +42,8 @@ def test_included_or_kind_data_file_not_utf8(
         else {"include": ["more.yaml"]}
     )
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(setting),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(setting),
     )
     code, _, err = cli("build", "--check")
     assert code == ExitCode.CONFIG and "more.yaml: not UTF-8 text" in err, err
@@ -62,11 +62,11 @@ def test_render_input_not_utf8(cli, project_dir: Path) -> None:
 def test_lock_not_utf8_is_rebuilt(cli, project_dir: Path) -> None:
     """A lock that cannot be read is ignored and rewritten, never an error (lock.py)."""
     assert cli("build")[0] == ExitCode.SUCCESS
-    lock = project_dir / "chancellor.lock"
+    lock = project_dir / "protonotary.lock"
     good = lock.read_bytes()
     lock.write_bytes(NOT_UTF8 + b"{")
     code, out, err = cli("build", "--check")
-    assert code == ExitCode.DRIFT and "stale\tchancellor.lock" in out
+    assert code == ExitCode.DRIFT and "stale\tprotonotary.lock" in out
     assert_clean(err)
     code, out, err = cli("build")
     assert code == ExitCode.SUCCESS and lock.read_bytes() == good
@@ -118,8 +118,8 @@ def test_module_failing_on_import_exits_1(
     (code_dir / "a1_badmod.py").write_text(RAISES, "utf-8")
     value = "a1_badmod:Root"
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             {setting: value}
             if setting == "data_model"
             else {"kinds": {"decisions": {"model": value}}}
@@ -138,7 +138,7 @@ def test_provider_module_failing_on_import_exits_1(
     manifest = MANIFEST[: MANIFEST.index("kinds:")]
     manifest += "linters:\n  broken: a1_badprov:Linter\n"
     add_provider(project_dir, manifest, interfaces=[])
-    edit(project_dir / "chancellor.yaml", lambda d: d.pop("interface"))
+    edit(project_dir / "protonotary.yaml", lambda d: d.pop("interface"))
     code, _, err = cli("build", "--check")
     assert code == ExitCode.CONFIG, err
     assert "Provider extprov: a1_badprov failed to load: RuntimeError" in err
@@ -147,7 +147,7 @@ def test_provider_module_failing_on_import_exits_1(
 
 def test_union_members_stay_out_of_error_locations(cli, project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001").update(
             tags=["storage", {"area": 1.5}]
         ),
@@ -166,8 +166,8 @@ def test_linter_arguments_are_validated_by_every_command(
     """Not only `lint`: a typo in the linter's arguments fails build and doctor too, with
     the nearest valid key and the loaded providers (0.1.0:R0012)."""
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             linter={"type": "builtin.shell", "command": ["true"], "inptu": "paths"}
         ),
     )
@@ -175,7 +175,7 @@ def test_linter_arguments_are_validated_by_every_command(
     assert code == ExitCode.CONFIG
     text = out + err
     assert "Invalid arguments for linter builtin.shell:" in text
-    assert "config.chancellor.linter.inptu: Extra inputs are not permitted" in text
+    assert "config.protonotary.linter.inptu: Extra inputs are not permitted" in text
     assert "did you mean input?" in text and "providers loaded: builtin" in text
 
 

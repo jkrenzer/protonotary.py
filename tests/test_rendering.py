@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import run
-from chancellor.builtin.jkrenzer.models import Decision
-from chancellor.errors import ConfigError
-from chancellor.hashing import data_hash
-from chancellor.project import Project
-from chancellor.yamlio import dump_front_matter, parse
+from protonotary.build import run
+from protonotary.builtin.jkrenzer.models import Decision
+from protonotary.errors import ConfigError
+from protonotary.hashing import data_hash
+from protonotary.project import Project
+from protonotary.yamlio import dump_front_matter, parse
 
 from .conftest import GOLDEN, edit, record
 
@@ -65,7 +65,7 @@ def test_wrapping_follows_config_and_keeps_structure(project_dir: Path) -> None:
     long_url = "https://example.org/" + "x" * 120
 
     def change(data: dict) -> None:
-        data["config"]["chancellor"]["wrap_width"] = 60
+        data["config"]["protonotary"]["wrap_width"] = 60
         record(data, "decisions", "D0002")["context"] = (
             "word " * 40
             + f"\n\nSee {long_url} for details.\n\n```text\n"
@@ -77,7 +77,7 @@ def test_wrapping_follows_config_and_keeps_structure(project_dir: Path) -> None:
             "Second.",
         ]
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
     run(Project.load())
     body = (
         project_dir / "arch/decisions/D0002-render-documents-without-network-access.md"
@@ -94,8 +94,8 @@ def test_wrapping_follows_config_and_keeps_structure(project_dir: Path) -> None:
 
 def test_none_formatter_leaves_the_body(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(formatter={"type": "builtin.none"}),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(formatter={"type": "builtin.none"}),
     )
     run(Project.load())
     text = (project_dir / "arch/decisions/D0001-yaml-storage.md").read_text("utf-8")
@@ -104,8 +104,8 @@ def test_none_formatter_leaves_the_body(project_dir: Path) -> None:
 
 def test_formatter_arguments_are_validated(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             formatter={"type": "builtin.mdformat", "wrap": 0}
         ),
     )
@@ -147,7 +147,7 @@ def test_block_scalar_items_keep_lists_tight(project_dir: Path) -> None:
         ]
         item["description"] = "Indexed description.\n"
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
     run(Project.load())
     folder = project_dir / "arch/decisions"
     body = (folder / "D0002-render-documents-without-network-access.md").read_text(

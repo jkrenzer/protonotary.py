@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from chancellor.canonical import (
+from protonotary.canonical import (
     PREFIX,
     canonical_bytes,
     digest_of,

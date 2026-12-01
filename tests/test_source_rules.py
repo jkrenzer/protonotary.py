@@ -1,9 +1,9 @@
-"""Rules about chancellor's own source that a code review would otherwise have to catch."""
+"""Rules about protonotary's own source that a code review would otherwise have to catch."""
 
 import re
 from pathlib import Path
 
-SOURCE = Path(__file__).parent.parent / "src" / "chancellor"
+SOURCE = Path(__file__).parent.parent / "src" / "protonotary"
 FILES = sorted(SOURCE.rglob("*.py"))
 
 
@@ -18,13 +18,13 @@ def matches(pattern: str) -> list[str]:
 
 
 def test_no_path_resolution_from_own_location() -> None:
-    """The project root never depends on where chancellor is installed."""
+    """The project root never depends on where protonotary is installed."""
     assert not matches(r"__file__")
 
 
 def test_module_key_is_never_compared_as_a_literal() -> None:
     """Compare against ModuleKeys, never the default string."""
-    assert not matches(r"""[=!]=\s*["']chancellor["']|["']chancellor["']\s*[=!]=""")
+    assert not matches(r"""[=!]=\s*["']protonotary["']|["']protonotary["']\s*[=!]=""")
 
 
 def test_pyyaml_is_never_imported() -> None:
@@ -59,14 +59,15 @@ def test_only_write_package_writes_files() -> None:
 
 
 def test_no_path_into_another_repository() -> None:
-    """0.1.0:R0003.4: what chancellor ships (every schema it prints, its templates) names no
-    path outside the project: no parent hop, no absolute path, no other repository."""
+    """0.1.0:R0003.4: what protonotary ships (every schema it prints, its templates) names no
+    path outside the project: no parent hop, no absolute path, no other repository. Nor the
+    project's old name (spelt with a character class, so this file does not hold it)."""
     # pylint: disable=import-outside-toplevel
-    from chancellor.api import ProviderManifest
-    from chancellor.config import config_model
-    from chancellor.lock import Lock
-    from chancellor.providers import builtin_providers
-    from chancellor.registry import Registry
+    from protonotary.api import ProviderManifest
+    from protonotary.config import config_model
+    from protonotary.lock import Lock
+    from protonotary.providers import builtin_providers
+    from protonotary.registry import Registry
 
     registry = Registry.build(builtin_providers())
     schemas = [
@@ -83,6 +84,7 @@ def test_no_path_into_another_repository() -> None:
     for provider in registry.template_providers:
         texts += registry.provider_templates(provider).values()
     outside = re.compile(
-        r"\.\./|(?<![\w.])/(home|workspaces|usr|tmp)/|[A-Za-z]:\\|reagan", re.IGNORECASE
+        r"\.\./|(?<![\w.])/(home|workspaces|usr|tmp)/|[A-Za-z]:\\|re[a]gan|chancel[l]or",
+        re.IGNORECASE,
     )
     assert not [m.group(0) for text in texts for m in outside.finditer(text)]

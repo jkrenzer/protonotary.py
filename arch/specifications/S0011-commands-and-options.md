@@ -5,7 +5,7 @@ addresses:
   - R0002
 short_title: Commands and Options
 description: >-
-  The commands of the `chancellor` console script, their arguments and options, and which of them
+  The commands of the `protonotary` console script, their arguments and options, and which of them
   write.
 tags: []
 author: jkrenzer
@@ -16,17 +16,17 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:ce346b6570674185d3b094a8dfebc9916ad72c39afe849db1fa6ddd1a04f6d1a
+data_hash: c1:sha256:a9b0fd8512575da83fe6e095a272c87a8fcf33b7e5b8d2146665b9a8659a8456
 ---
 
 ## Context
 
-Scripts, task runners and CI call chancellor by command and option, so both are a contract (R0002).
+Scripts, task runners and CI call protonotary by command and option, so both are a contract (R0002).
 D0039 puts them into one specification.
 
 ## Subject
 
-- The commands, arguments and options of the `chancellor` console script.
+- The commands, arguments and options of the `protonotary` console script.
 - Excluded: exit codes (S0005), the MCP tools and messages on stderr.
 
 ## Terms
@@ -57,12 +57,12 @@ D0039 puts them into one specification.
 
 ### Global options
 
-- `--data <path>`: the data file; default `$CHANCELLOR_DATA`, else the nearest `chancellor.yaml`
+- `--data <path>`: the data file; default `$PROTONOTARY_DATA`, else the nearest `protonotary.yaml`
   upwards.
-- `--set KEY=VALUE`: overrides a setting below `config/chancellor` for one run; repeatable; the
+- `--set KEY=VALUE`: overrides a setting below `config/protonotary` for one run; repeatable; the
   value is plain YAML; the override enters the configuration digest (D0034).
 - `-v`, `--verbose`: logs the load steps to stderr.
-- `--version`: prints chancellor's version and exits.
+- `--version`: prints protonotary's version and exits.
 
 ### Commands that write nothing
 
@@ -70,7 +70,7 @@ D0039 puts them into one specification.
   `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a provider's kind. With
   `--lint` it prints the document only if the configured linter finds nothing; otherwise stdout
   stays empty, the findings go to stderr and it exits 5 (D0048). With `--lint` the linter runs on a
-  hidden temporary copy `.<name>.chancellor-lint<suffix>` in the target document's folder, removed
+  hidden temporary copy `.<name>.protonotary-lint<suffix>` in the target document's folder, removed
   afterwards (D0008). If the temporary file already exists, it is left untouched and the command
   exits 6 naming it; findings show the document's own name, not the copy's (D0008).
 - `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`, `provider` or
@@ -85,8 +85,8 @@ D0039 puts them into one specification.
   document in memory, runs the configured linter on it and prints the findings to stdout, with the
   linter's own output unchanged and only when it reports problems; the output of a clean run goes to
   stderr; findings exit 5, and nothing of the run enters the lock (D0048). The linter runs on a
-  hidden temporary copy `.<name>.chancellor-lint<suffix>` in the target document's folder, created
-  exclusively, confined (D0051) and removed afterwards, also on failure; a folder chancellor had to
+  hidden temporary copy `.<name>.protonotary-lint<suffix>` in the target document's folder, created
+  exclusively, confined (D0051) and removed afterwards, also on failure; a folder protonotary had to
   create is removed again. If the temporary file already exists, it is left untouched and the
   command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
 - `lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or
@@ -96,7 +96,7 @@ D0039 puts them into one specification.
 ### Commands that write
 
 - `build`: renders every document whose inputs changed since the lock, removes orphans that are
-  still what chancellor wrote, and updates the lock, all through the write pipeline as one
+  still what protonotary wrote, and updates the lock, all through the write pipeline as one
   journalled transaction (S0012); it exits 7 while another writer holds the write lock or an
   interrupted write awaits `recover`; it takes no input argument.
 - `build --check`: writes nothing; exits 3 if anything would change.
@@ -127,7 +127,7 @@ Not implemented yet; their arguments and options are not specified until they ar
 
 ## Conformance
 
-- `chancellor --help` and each command's `--help` list the commands, arguments and options stated
+- `protonotary --help` and each command's `--help` list the commands, arguments and options stated
   here.
 - `tests/test_cli.py` covers `build`, `build --check` and `build --strict`.
 

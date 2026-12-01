@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:4d79de837dd4c9506e6fb5d1cacb1433200d62839b15690dfc8fec53aebd4329
+data_hash: c1:sha256:fb6239a284d37d71af2d425ebdb858545908ebff0f0198eb56fcf61ba940595a
 ---
 
 ## Context
@@ -41,7 +41,7 @@ paths given decide what is linted. The maintainer confirmed the rule below on 20
 
 ## Consequences
 
-- A file that is not a built document cannot be linted through chancellor.
+- A file that is not a built document cannot be linted through protonotary.
 - Orphaned documents that are still in the lock can be linted.
 
 ## References and Links

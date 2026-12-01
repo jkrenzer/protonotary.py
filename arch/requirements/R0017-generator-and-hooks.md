@@ -1,5 +1,5 @@
 ---
-title: Model Generation and Check Commands Run From Chancellor and in Hooks
+title: Model Generation and Check Commands Run From Protonotary and in Hooks
 id: R0017
 addressed_by:
   - D0007
@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:56c70080c7e0d75e3b5c8c05c12bf72c97d949a9f75e850eb71fe1d06fcfa371
+data_hash: c1:sha256:25e0d062047f36d705971d430abfca4f4b56ae6971ac20c350b3ccc99c66c0be
 ---
 
 ## Context
@@ -27,7 +27,7 @@ its documents in step with the data before a commit lands.
 
 ## Requirement
 
-- Generating models from a schema runs through chancellor, with the same settings for every
+- Generating models from a schema runs through protonotary, with the same settings for every
   consumer.
 - Every generation setting is documented next to the generator's own option; a setting changed
   without its documentation is a defect.
@@ -45,7 +45,7 @@ its documents in step with the data before a commit lands.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

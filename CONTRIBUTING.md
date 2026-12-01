@@ -48,7 +48,7 @@ jkrenzer-2026-10-27-bootstrap-repo-v01
 
 ## Licensing of contributions
 
-Chancellor is licensed under the GNU Affero General Public License, version 3 only
+Protonotary is licensed under the GNU Affero General Public License, version 3 only
 (`AGPL-3.0-only`). Jörn Krenzer is named as proxy under its section 14 and decides whether later
 versions of the AGPL may be used.
 
@@ -60,9 +60,9 @@ Before a contribution can be merged, its author must accept the contributor lice
 
 The agreement grants everyone the right to use contributions under the project licence. It also lets
 the maintainer designate further free software licences, should a licence formality ever stand in
-the way of a legitimate free software use, such as using Chancellor as a module in another free
+the way of a legitimate free software use, such as using Protonotary as a module in another free
 project. Only licences the Free Software Foundation recognises as free can be designated, and only
-for everyone alike. Chancellor can never be offered under a proprietary licence. You keep your
+for everyone alike. Protonotary can never be offered under a proprietary licence. You keep your
 copyright.
 
 To accept, run `poetry do sign-cla` and add the record it writes to your pull request. This is

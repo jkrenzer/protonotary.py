@@ -1,10 +1,10 @@
-# Specifications of chancellor: this kind's section (core, records). Edit here, then run
-# `poetry run chancellor build`.
+# Specifications of protonotary: this kind's section (core, records). Edit here, then run
+# `poetry run protonotary build`.
 core:
   title: Specification Documentation Core Document
   id: S0000
   short_title: Specification Core
-  description: Rules for chancellor's specification records and the index of all specifications.
+  description: Rules for protonotary's specification records and the index of all specifications.
   author: jkrenzer
   state: accepted
   revisions:
@@ -12,19 +12,19 @@ core:
       date: 2026-10-29
       description: Initial record.
   introduction: |
-    This document is the core and root of chancellor's specification documentation. A
-    specification record, identified as `S####`, states what an artifact of chancellor is: its
+    This document is the core and root of protonotary's specification documentation. A
+    specification record, identified as `S####`, states what an artifact of protonotary is: its
     structure, its permitted content and the conditions an instance of it has to satisfy. The
     need for the artifact belongs in a requirement record, the reasoning that led to it in a
     decision record.
 
-    The records are data in `arch/data/specifications.yaml` and are rendered by chancellor itself.
+    The records are data in `arch/data/specifications.yaml` and are rendered by protonotary itself.
   rule_sets:
     - scope: 'Following rules are to be applied to the files in this folder:'
       rules:
         - >-
           Do not edit the rendered documents. Change the data in `arch/data/` and run
-          `chancellor build`.
+          `protonotary build`.
         - One file should cover one major topic.
         - File names are lower-kebab-case of the record ID and short title.
         - Short and long title shall be descriptive and specific.
@@ -44,7 +44,7 @@ core:
           `addressed_by` consistent.
         - Link the decision that governs a specification under References and Links.
 records:
-  - title: Provider Manifest chancellor-provider.yaml
+  - title: Provider Manifest protonotary-provider.yaml
     id: S0001
     addresses: [R0004, R0005, R0006]
     short_title: Provider Manifest
@@ -61,8 +61,8 @@ records:
       Built-in, plugin and local providers declare themselves in one format, so there is one
       schema to document, validate and fingerprint.
     subject:
-      - The manifest file `chancellor-provider.yaml` of a local or built-in provider.
-      - The manifest object an entry point in the group `chancellor.providers` returns.
+      - The manifest file `protonotary-provider.yaml` of a local or built-in provider.
+      - The manifest object an entry point in the group `protonotary.providers` returns.
       - The load order and addressing of contributions.
       - 'Excluded: the content of templates and the fields of record models.'
     terms:
@@ -83,7 +83,7 @@ records:
           ```yaml
           _api:
             version: 1.0.0
-            kind: chancellor_provider
+            kind: protonotary_provider
           name: example
           version: "3"
           templates:
@@ -99,7 +99,7 @@ records:
                 partners: {type: "list[record_ref]", required: false}
           ```
         statements:
-          - '`_api.version` is `1.0.0` and `_api.kind` is `chancellor_provider`.'
+          - '`_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`.'
           - >-
             `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour,
             as in `builtin.jkrenzer`.
@@ -176,16 +176,16 @@ records:
           - >-
             A model is fingerprinted by the JSON Schema it emits plus the fingerprint of the code
             that defines it (D0031); a supplied root model is fingerprinted by the same rule and
-            listed by `chancellor providers`.
+            listed by `protonotary providers`.
     conformance:
       - >-
-        Manifest keys and kind declarations: `chancellor schema` of the manifest model and the
+        Manifest keys and kind declarations: `protonotary schema` of the manifest model and the
         tests in `tests/test_providers.py`.
       - >-
-        Load order: `chancellor providers` lists providers in load order; covered by the
+        Load order: `protonotary providers` lists providers in load order; covered by the
         provider tests.
       - >-
-        Fingerprints: the `providers` part named by `chancellor explain` after a template
+        Fingerprints: the `providers` part named by `protonotary explain` after a template
         change in a local provider.
     references:
       - designation: Governing decision
@@ -206,7 +206,7 @@ records:
     addresses: [R0003, R0010, R0011, R0012, R0013, R0014, R0015, R0018]
     short_title: Project Data Tree
     description: >-
-      Top-level layout of the project data tree, chancellor's configuration keys, and how several
+      Top-level layout of the project data tree, protonotary's configuration keys, and how several
       data files merge.
     author: jkrenzer
     state: accepted
@@ -218,27 +218,27 @@ records:
       One YAML file, or several, is the source of truth for records and for the configuration
       of the tools that read them.
     subject:
-      - The data file `chancellor.yaml`, the files it includes, and their merged tree.
-      - The keys under `_api/chancellor` and `config/chancellor`.
+      - The data file `protonotary.yaml`, the files it includes, and their merged tree.
+      - The keys under `_api/protonotary` and `config/protonotary`.
       - 'Excluded: the fields of individual record kinds, which their models define.'
     terms:
       - >-
-        Data file: the main file, found as `--data`, else `$CHANCELLOR_DATA`, else the nearest
-        `chancellor.yaml` upwards from the working directory.
+        Data file: the main file, found as `--data`, else `$PROTONOTARY_DATA`, else the nearest
+        `protonotary.yaml` upwards from the working directory.
       - >-
         Module: a tool owning one key under `_api` and one under `config`, such as
-        `chancellor`.
+        `protonotary`.
       - 'Kind section: a top-level key holding the core document and records of one kind.'
     specification:
       - designation: Top level
         description: |
           ```yaml
           _api:
-            chancellor:
+            protonotary:
               version: "2.0.0"
               kind: project_records
           config:
-            chancellor:
+            protonotary:
               kinds:
                 decisions:
                   data: arch/data/decisions.yaml
@@ -248,19 +248,19 @@ records:
           ```
         statements:
           - >-
-            Chancellor reads its own keys `_api.chancellor`, `config.chancellor` and
-            `meta.chancellor` (S0008) and the kind sections; any other top-level section belongs
+            Protonotary reads its own keys `_api.protonotary`, `config.protonotary` and
+            `meta.protonotary` (S0008) and the kind sections; any other top-level section belongs
             to another module (R0010) and is ignored.
-          - '`_api.chancellor` has `version: "2.0.0"` and `kind: project_records`.'
+          - '`_api.protonotary` has `version: "2.0.0"` and `kind: project_records`.'
           - >-
             A kind section holds `core`, the core document, and `records`, the list of records.
           - >-
             Keys under another module of `_api` or `config` are preserved and never read by
-            chancellor.
+            protonotary.
           - A tree without the scoped layout is refused with a message showing the new shape.
           - |-
             Every top-level section encountered is logged at INFO level (D0027).
-      - designation: Chancellor configuration
+      - designation: Protonotary configuration
         statements:
           - >-
             `providers`: list of local providers, each `{name, path}`; only in the main data file.
@@ -287,31 +287,31 @@ records:
             `kinds.<kind>.model` and `kinds.<kind>.core_model`: a subclass of the provider's
             record or core model, as `path/to/file.py:Class` or `module:Class` (D0025).
           - >-
-            `data_model`: a supplied root model as `module:Class`, built from chancellor's public
+            `data_model`: a supplied root model as `module:Class`, built from protonotary's public
             bases; output folders stay configurable alongside it (D0030).
           - >-
             `snapshot`: optional path for a JSON export of the validated data; a layout key
             (D0020, D0028).
-          - '`lock`: lock file path, default `chancellor.lock`; a layout key (D0020).'
+          - '`lock`: lock file path, default `protonotary.lock`; a layout key (D0020).'
           - >-
-            `lock` and `snapshot` must not equal any file chancellor reads while loading (the main
+            `lock` and `snapshot` must not equal any file protonotary reads while loading (the main
             data file and its includes, every kind's `data` file, also a missing one, the files
             configuration loaders read, local provider manifests, templates, Python sources named
             by settings such as `path/to/file.py:Class`, and the root markers `pyproject.toml`,
-            `chancellor.yaml` and a `.git` file present in the project root), a document path,
+            `protonotary.yaml` and a `.git` file present in the project root), a document path,
             planned or recorded in the lock, or each other, compared resolved and case-folded;
             such a path exits 1 while planning, before anything is written, also under `--check`
             and when it comes from `--set` (D0052).
           - >-
-            `state`: the write pipeline's state tree, default `.chancellor/` at the project root;
+            `state`: the write pipeline's state tree, default `.protonotary/` at the project root;
             a layout key (D0020, S0012).
           - >-
             The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only
             from the main data file, and `--set` cannot reach them (D0042).
           - An unknown key is an error naming the loaded providers and the nearest valid keys.
           - >-
-            Configuration loads in two phases: phase one reads `_api/chancellor` and the provider
-            list against a fixed bootstrap schema; phase two validates all of `config/chancellor`
+            Configuration loads in two phases: phase one reads `_api/protonotary` and the provider
+            list against a fixed bootstrap schema; phase two validates all of `config/protonotary`
             against the model merged from the provider set, the only configuration schema (D0004).
           - |-
             A setting can be overridden for one run with `--set KEY=VALUE` (D0034).
@@ -329,7 +329,7 @@ records:
           The write pipeline (S0012) is implemented; data write-back through it is planned for 0.1.0a2.
         statements:
           - >-
-            Chancellor writes no key another module owns; it writes a kind section only through
+            Protonotary writes no key another module owns; it writes a kind section only through
             the kind model's `model_save` (R0010).
           - A changed record is written back to the file it came from.
           - >-
@@ -342,10 +342,10 @@ records:
             The project root is the nearest folder above the data file holding `pyproject.toml` or
             `.git`, else the data file's folder.
           - >-
-            Chancellor's own location and its own `pyproject.toml` never take part in finding the
+            Protonotary's own location and its own `pyproject.toml` never take part in finding the
             root.
           - >-
-            A `chancellor.yaml` in a subfolder of a repository takes the repository's root as the
+            A `protonotary.yaml` in a subfolder of a repository takes the repository's root as the
             project root unless the subfolder itself holds a `pyproject.toml` or `.git`; its
             configured paths are then relative to the repository root, not to the subfolder.
           - >-
@@ -361,11 +361,11 @@ records:
             than 240 characters relative to the root; on every platform (D0053).
     conformance:
       - >-
-        Top level and configuration: `chancellor schema config` prints the merged
+        Top level and configuration: `protonotary schema config` prints the merged
         configuration schema; the scoped-layout tests in `tests/test_project.py`.
       - 'Merging: a split-file test shows equal digests for one file and several.'
       - >-
-        This repository: `chancellor build --check` over `chancellor.yaml`, which names each
+        This repository: `protonotary build --check` over `protonotary.yaml`, which names each
         kind's file with `kinds.<kind>.data`.
     references:
       - designation: Governing decision
@@ -390,7 +390,7 @@ records:
     addresses: [R0007, R0021]
     short_title: Canonical Form and Digests
     description: >-
-      The canonical bytes behind every chancellor digest and the written form of a digest.
+      The canonical bytes behind every protonotary digest and the written form of a digest.
     author: jkrenzer
     state: accepted
     revisions:
@@ -413,7 +413,7 @@ records:
         statements:
           - The input is the validated dump with defaults filled, never raw parsed YAML.
           - >-
-            Fields marked `DigestExclude` or `Generated` in `chancellor.api` are left out of a
+            Fields marked `DigestExclude` or `Generated` in `protonotary.api` are left out of a
             record's data.
           - A key absent with a null default and an explicit null are both serialized as null.
       - designation: Normalization
@@ -439,13 +439,13 @@ records:
       - designation: RFC 8785
         description: JSON Canonicalization Scheme (JCS).
 
-  - title: Extension Interfaces of chancellor.api
+  - title: Extension Interfaces of protonotary.api
     id: S0004
     addresses: [R0004, R0015, R0019, R0021]
     short_title: Extension Interfaces
     description: >-
       The abstract classes, the six model hooks, the field markers and the root-model protocol
-      that make up chancellor's public extension surface.
+      that make up protonotary's public extension surface.
     author: jkrenzer
     state: accepted
     revisions:
@@ -453,14 +453,14 @@ records:
         date: 2026-10-29
         description: Initial record.
     context: |-
-      Consumers extend chancellor by subclassing; the built-in types implement the same classes.
+      Consumers extend protonotary by subclassing; the built-in types implement the same classes.
     subject:
-      - The public module `chancellor.api`.
+      - The public module `protonotary.api`.
       - 'Excluded: internal modules, which may change without notice.'
     terms:
       - 'Hook: a method of an interface a subclass overrides to change one step.'
       - >-
-        Marker: an annotation from `chancellor.api` that also appears in the emitted JSON
+        Marker: an annotation from `protonotary.api` that also appears in the emitted JSON
         Schema.
     specification:
       - designation: Abstract classes
@@ -472,7 +472,7 @@ records:
             `Provider`, `Formatter`, `Linter`, `ConfigLoader` and `VersionScheme` are abstract
             base classes.
           - >-
-            `RootModel` is a Protocol with `chancellor_sections()`, returning per kind its core
+            `RootModel` is a Protocol with `protonotary_sections()`, returning per kind its core
             document or none and its records.
           - Built-in types subclass these same classes.
           - "`Model.output_name(suffix)` gives the file name of a record's document."
@@ -484,7 +484,7 @@ records:
             `CoreModel.index_records(records, *, suffix=".md")` returns a copy of the core
             document with its generated index filled in.
           - >-
-            `ProjectModel`, `ApiTree`, `ConfigTree`, `MetaTree`, `MetaInfo`, `ChancellorConfig`,
+            `ProjectModel`, `ApiTree`, `ConfigTree`, `MetaTree`, `MetaInfo`, `ProtonotaryConfig`,
             `VersioningConfig`, `KindConfig` and `Section` are public bases a supplied root model
             inherits from, with every field and its default (D0030, D0036).
           - >-
@@ -517,7 +517,7 @@ records:
           - >-
             `RecordRef(depends=...)` marks a record ID and declares what flows over the reference:
             `"id"` (default), `"name"` or `"data"`; the value is written into the JSON Schema as
-            `x-chancellor-record-ref`. `RecordRefs` is a list of `depends="id"` references (D0032).
+            `x-protonotary-record-ref`. `RecordRefs` is a list of `depends="id"` references (D0032).
           - >-
             A value shaped like an ID of a registered kind must resolve, except a historic
             absolute reference (S0008); any other value is external, written as
@@ -527,11 +527,11 @@ records:
             pattern; a declarative kind has a pattern only with `id_pattern` (S0001).
           - '`DigestExclude` keeps a field out of `model_canonicalize`.'
           - >-
-            `Generated` marks a field chancellor fills in; it is excluded from the digest and
+            `Generated` marks a field protonotary fills in; it is excluded from the digest and
             rejected as input.
           - >-
             `Version` marks a string field as a version, written into the JSON Schema as
-            `x-chancellor-version`; under a scheme other than `free` every marked value must
+            `x-protonotary-version`; under a scheme other than `free` every marked value must
             parse, and in a list of models with a marked field the versions increase in list order
             (S0008).
       - designation: Extension point names
@@ -554,7 +554,7 @@ records:
       - designation: Model overrides
         statements:
           - >-
-            `config/chancellor/kinds/<kind>/model` and `core_model` name a subclass of the
+            `config/protonotary/kinds/<kind>/model` and `core_model` name a subclass of the
             provider's model; any other class is refused.
           - >-
             A model is named as `path/to/file.py:Class`, relative to the project root, or as
@@ -586,26 +586,26 @@ records:
     notes: >-
       Planned additions: an extension point for template filters and tests, and a per-kind
       `formatter` key. Until then the template helpers are built in only (D0045).
-  - title: Exit Codes of Every Chancellor Command
+  - title: Exit Codes of Every Protonotary Command
     id: S0005
     addresses: [R0018, R0020]
     short_title: Exit Codes
-    description: The exit codes every chancellor command returns and what each means.
+    description: The exit codes every protonotary command returns and what each means.
     author: jkrenzer
     state: accepted
     revisions:
       - version: "1.0.0"
         date: 2026-10-29
         description: Initial record.
-    context: Scripts, hooks and CI react to chancellor by its exit code.
+    context: Scripts, hooks and CI react to protonotary by its exit code.
     subject:
-      - The process exit code of the `chancellor` console script.
+      - The process exit code of the `protonotary` console script.
       - 'Excluded: messages on stderr, which may change.'
     terms:
       - >-
         Drift: a document whose bytes or inputs differ from what the data and the lock say it
         should be.
-      - 'Degradation: a build input chancellor cannot fingerprint reliably.'
+      - 'Degradation: a build input protonotary cannot fingerprint reliably.'
     specification:
       - designation: Codes
         statements:
@@ -638,7 +638,7 @@ records:
         `tests/test_cli.py` asserts codes 0 to 6; code 7 is asserted in
         `tests/test_write_pipeline.py` (`test_held_lock_blocks_build` and the other
         blocked-write tests).
-      - '`chancellor --help` shows the table.'
+      - '`protonotary --help` shows the table.'
     references:
       - designation: Governing decision
         pointers:
@@ -670,7 +670,7 @@ records:
       and `explain` can say why.
     subject:
       - >-
-        The lock file, `chancellor.lock` by default, and the digest parts it stores per
+        The lock file, `protonotary.lock` by default, and the digest parts it stores per
         document.
       - "Excluded: the rendered documents, which carry only their record's `data_hash`."
     terms:
@@ -681,11 +681,11 @@ records:
         description: |
           ```json
           {
-            "_api": {"kind": "chancellor_lock", "version": "2.0.0"},
+            "_api": {"kind": "protonotary_lock", "version": "2.0.0"},
             "renderer": "0.1.0",
             "environment": {"api": "c1:sha256:…", "config": "c1:sha256:…", "providers": "c1:sha256:…",
                           "fingerprints": {"builtin.jkrenzer": "0.1.0"}},
-            "providers": [{"name": "builtin.jkrenzer", "origin": "chancellor", "type": "code",
+            "providers": [{"name": "builtin.jkrenzer", "origin": "protonotary", "type": "code",
                            "fingerprint": "0.1.0", "kinds": ["decisions"]}],
             "degradations": [],
             "documents": {}
@@ -696,10 +696,10 @@ records:
             The lock is JSON with sorted keys and two-space indentation, ending with a newline.
           - In a write transaction the lock file is written last (S0012).
           - >-
-            `_api` is `{kind: chancellor_lock, version: "2.0.0"}`; the format version is SemVer
+            `_api` is `{kind: protonotary_lock, version: "2.0.0"}`; the format version is SemVer
             (D0041).
           - >-
-            `renderer` is chancellor's distribution version stripped of its `.devN` and local `+<label>` parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the renderer fingerprint also carries a digest of the package source, which covers changes between releases (D0015, D0017, D0031).
+            `renderer` is protonotary's distribution version stripped of its `.devN` and local `+<label>` parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the renderer fingerprint also carries a digest of the package source, which covers changes between releases (D0015, D0017, D0031).
           - >-
             `environment` holds the `api`, `config` and `providers` digests and the whole
             fingerprint map under `fingerprints`.
@@ -732,11 +732,11 @@ records:
             `dynamic-template-reference` degradation.
           - '`meta`: the record-set version and the absolute-ID format (D0036, S0008).'
           - >-
-            `config`: the digest of the whole validated `config/chancellor`, without the layout
+            `config`: the digest of the whole validated `config/protonotary`, without the layout
             keys `include`, `loaders`, `kinds.<kind>.data`, `snapshot`, `lock` and `state`, and
             without `linter` (D0020).
           - >-
-            `api`: the data-tree format version and the renderer fingerprint: chancellor's version reduced to its release part, next to a digest of the package source in an editable install (D0031), the Python implementation and major.minor version, and the installed versions of the libraries that shape output (D0017).
+            `api`: the data-tree format version and the renderer fingerprint: protonotary's version reduced to its release part, next to a digest of the package source in an editable install (D0031), the Python implementation and major.minor version, and the installed versions of the libraries that shape output (D0017).
           - >-
             `providers`: one digest per build over the provider set and every fingerprint:
             providers, `data_model`, `model:<kind>`, `code:<address>` and `schema:<kind>` (D0018).
@@ -754,12 +754,12 @@ records:
             write pipeline keeps backups (S0012), `build` overwrites the edit without a copy; from
             then on it stays recoverable from the backups of the last transactions.
           - >-
-            A document whose bytes differ from what chancellor wrote only in CRLF or LF line
+            A document whose bytes differ from what protonotary wrote only in CRLF or LF line
             endings is unchanged: not drift, not rewritten, its line endings kept (D0053).
           - Deleting the lock and building yields the same documents as an incremental build.
           - >-
             A document in the lock that no record produces any more is an orphan: removed when the
-            file is still what chancellor wrote, reported and kept otherwise.
+            file is still what protonotary wrote, reported and kept otherwise.
           - |-
             The document paths of an unusable lock are read best effort; those still on disk are
             reported as orphans and never deleted.
@@ -772,7 +772,7 @@ records:
     conformance:
       - '`tests/test_build.py` covers cold and incremental builds, `explain` and degradations.'
       - >-
-        This repository: `chancellor build --check` after deleting `arch/chancellor.lock`
+        This repository: `protonotary build --check` after deleting `arch/protonotary.lock`
         reports no changed document.
     references:
       - designation: Governing decision
@@ -784,7 +784,7 @@ records:
             [D0017: Editable Install Detected](../decisions/D0017-editable-install-detected.md)
           - >-
             [D0020: Config Digest by
-            Chancellor](../decisions/D0020-config-digest-by-chancellor.md)
+            Protonotary](../decisions/D0020-config-digest-by-protonotary.md)
           - '[D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)'
           - '[D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)'
           - '[D0053: Portable Documents](../decisions/D0053-portable-documents.md)'
@@ -910,7 +910,7 @@ records:
     addresses: [R0024]
     short_title: Versioning and Absolute IDs
     description: >-
-      Where chancellor keeps the record-set version, how a configured scheme validates
+      Where protonotary keeps the record-set version, how a configured scheme validates
       versions, and how absolute IDs refer to records from outside the record set.
     author: jkrenzer
     state: accepted
@@ -919,8 +919,8 @@ records:
         date: 2026-10-30
         description: Initial record.
     context: |-
-      Chancellor's versioning support is scheme-neutral: a project chooses its scheme and
-      policy, and chancellor validates and exposes what the project configured.
+      Protonotary's versioning support is scheme-neutral: a project chooses its scheme and
+      policy, and protonotary validates and exposes what the project configured.
     subject:
       - >-
         The `meta` facet of the data tree, `config.<key>.versioning`, the validation of
@@ -943,7 +943,7 @@ records:
       - designation: Meta facet
         statements:
           - >-
-            `meta.<key>.version` holds the record-set version; `<key>` is chancellor's module key,
+            `meta.<key>.version` holds the record-set version; `<key>` is protonotary's module key,
             as for `_api` and `config`.
           - >-
             `ProjectModel` has a `meta` field with public bases, so a supplied root model inherits
@@ -1023,11 +1023,11 @@ records:
       - >-
         Increments of record revision versions and of the record-set version in this project.
       - >-
-        Excluded: the format of versions (S0010) and how chancellor validates them (S0008).
+        Excluded: the format of versions (S0010) and how protonotary validates them (S0008).
     terms:
       - 'Category: MAJOR, MINOR or PATCH.'
       - >-
-        Published state: the records as released with a chancellor version whose normal or
+        Published state: the records as released with a protonotary version whose normal or
         pre-release version was incremented (D0015).
       - 'Batch: the record changes between two published states.'
     specification:
@@ -1075,7 +1075,7 @@ records:
         statements:
           - >-
             Re-rendered documents whose record data is unchanged, after a template, formatter,
-            chancellor or library upgrade.
+            protonotary or library upgrade.
           - >-
             Layout changes: moving records between data files, `include`, `kinds.<kind>.data`,
             output folders.
@@ -1100,7 +1100,7 @@ records:
           - >-
             While the major version is 0, MAJOR-category changes increment MINOR and all others
             PATCH.
-          - The record set goes to `1.0.0` together with chancellor's first final release.
+          - The record set goes to `1.0.0` together with protonotary's first final release.
           - A version never goes back; a released `<version>:<id>` stays valid in history.
     conformance:
       - >-
@@ -1130,7 +1130,7 @@ records:
       - >-
         Revision versions of this project's records, its record-set version and its absolute
         IDs.
-      - "Excluded: chancellor's own distribution version."
+      - "Excluded: protonotary's own distribution version."
     terms:
       - 'SemVer: Semantic Versioning 2.0.0.'
     specification:
@@ -1149,7 +1149,7 @@ records:
             absolute ID.
     conformance:
       - >-
-        `chancellor build --strict` over this repository validates every version.
+        `protonotary build --strict` over this repository validates every version.
     references:
       - designation: Governing decision
         pointers:
@@ -1159,7 +1159,7 @@ records:
     addresses: [R0002]
     short_title: Commands and Options
     description: >-
-      The commands of the `chancellor` console script, their arguments and options, and
+      The commands of the `protonotary` console script, their arguments and options, and
       which of them write.
     author: jkrenzer
     state: accepted
@@ -1168,10 +1168,10 @@ records:
         date: 2026-11-03
         description: Initial record.
     context: |-
-      Scripts, task runners and CI call chancellor by command and option, so both are a contract
+      Scripts, task runners and CI call protonotary by command and option, so both are a contract
       (R0002). D0039 puts them into one specification.
     subject:
-      - The commands, arguments and options of the `chancellor` console script.
+      - The commands, arguments and options of the `protonotary` console script.
       - 'Excluded: exit codes (S0005), the MCP tools and messages on stderr.'
     terms:
       - >-
@@ -1207,18 +1207,18 @@ records:
       - designation: Global options
         statements:
           - >-
-            `--data <path>`: the data file; default `$CHANCELLOR_DATA`, else the nearest
-            `chancellor.yaml` upwards.
+            `--data <path>`: the data file; default `$PROTONOTARY_DATA`, else the nearest
+            `protonotary.yaml` upwards.
           - >-
-            `--set KEY=VALUE`: overrides a setting below `config/chancellor` for one run;
+            `--set KEY=VALUE`: overrides a setting below `config/protonotary` for one run;
             repeatable; the value is plain YAML; the override enters the configuration digest
             (D0034).
           - '`-v`, `--verbose`: logs the load steps to stderr.'
-          - "`--version`: prints chancellor's version and exits."
+          - "`--version`: prints protonotary's version and exits."
       - designation: Commands that write nothing
         statements:
           - >-
-            `render <kind> <INPUT> [--lint]`: validates one record, read from a YAML file or from stdin for `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a provider's kind. With `--lint` it prints the document only if the configured linter finds nothing; otherwise stdout stays empty, the findings go to stderr and it exits 5 (D0048). With `--lint` the linter runs on a hidden temporary copy `.<name>.chancellor-lint<suffix>` in the target document's folder, removed afterwards (D0008). If the temporary file already exists, it is left untouched and the command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
+            `render <kind> <INPUT> [--lint]`: validates one record, read from a YAML file or from stdin for `-`, and prints its document to stdout; `<kind>` is a kind, an alias or a provider's kind. With `--lint` it prints the document only if the configured linter finds nothing; otherwise stdout stays empty, the findings go to stderr and it exits 5 (D0048). With `--lint` the linter runs on a hidden temporary copy `.<name>.protonotary-lint<suffix>` in the target document's folder, removed afterwards (D0008). If the temporary file already exists, it is left untouched and the command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
           - >-
             `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`,
             `provider` or `lock` (D0026).
@@ -1236,12 +1236,12 @@ records:
             degradations; its report, notes and problems, is its stdout, one finding per line
             (D0048).
           - >-
-            `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its document in memory, runs the configured linter on it and prints the findings to stdout, with the linter's own output unchanged and only when it reports problems; the output of a clean run goes to stderr; findings exit 5, and nothing of the run enters the lock (D0048). The linter runs on a hidden temporary copy `.<name>.chancellor-lint<suffix>` in the target document's folder, created exclusively, confined (D0051) and removed afterwards, also on failure; a folder chancellor had to create is removed again. If the temporary file already exists, it is left untouched and the command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
+            `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its document in memory, runs the configured linter on it and prints the findings to stdout, with the linter's own output unchanged and only when it reports problems; the output of a clean run goes to stderr; findings exit 5, and nothing of the run enters the lock (D0048). The linter runs on a hidden temporary copy `.<name>.protonotary-lint<suffix>` in the target document's folder, created exclusively, confined (D0051) and removed afterwards, also on failure; a folder protonotary had to create is removed again. If the temporary file already exists, it is left untouched and the command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
           - '`lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no document exits 1 (D0048).'
       - designation: Commands that write
         statements:
           - >-
-            `build`: renders every document whose inputs changed since the lock, removes orphans that are still what chancellor wrote, and updates the lock, all through the write pipeline as one journalled transaction (S0012); it exits 7 while another writer holds the write lock or an interrupted write awaits `recover`; it takes no input argument.
+            `build`: renders every document whose inputs changed since the lock, removes orphans that are still what protonotary wrote, and updates the lock, all through the write pipeline as one journalled transaction (S0012); it exits 7 while another writer holds the write lock or an interrupted write awaits `recover`; it takes no input argument.
           - '`build --check`: writes nothing; exits 3 if anything would change.'
           - >-
             `build --strict`: exits 4 if the build has degradations; it combines with `--check`.
@@ -1280,7 +1280,7 @@ records:
           - A planned command that writes follows the general rules, `--check` included.
     conformance:
       - >-
-        `chancellor --help` and each command's `--help` list the commands, arguments and
+        `protonotary --help` and each command's `--help` list the commands, arguments and
         options stated here.
       - '`tests/test_cli.py` covers `build`, `build --check` and `build --strict`.'
     references:
@@ -1308,7 +1308,7 @@ records:
     addresses: [R0025]
     short_title: Write Pipeline
     description: >-
-      How chancellor applies a change set to the project as a journalled transaction with
+      How protonotary applies a change set to the project as a journalled transaction with
       backups, how it settles an interrupted one, and how writers take turns.
     author: jkrenzer
     state: accepted
@@ -1317,7 +1317,7 @@ records:
         date: 2026-11-25
         description: Initial record.
     context: |-
-      Every file chancellor writes into the project goes through `apply` (D0023): built
+      Every file protonotary writes into the project goes through `apply` (D0023): built
       documents, the lock, the snapshot, later data write-back and generated models. D0046 makes
       each apply a recoverable transaction.
     subject:
@@ -1341,7 +1341,7 @@ records:
       - designation: State tree
         statements:
           - >-
-            The state tree is `.chancellor/` at the project root; `config/chancellor/state` moves
+            The state tree is `.protonotary/` at the project root; `config/protonotary/state` moves
             it, confined to the root like `lock`; the key is a layout key.
           - >-
             It holds `.gitignore` with `*`, `write.lock` while a transaction runs,
@@ -1388,13 +1388,13 @@ records:
             renamed onto the target, and the folder is flushed on POSIX; a delete renames the
             target into the backup; each is journalled `done`.
           - >-
-            A second kept backup of a file is named `<name>.<tx>.chancellor-backup` when the plain name holds other bytes.
+            A second kept backup of a file is named `<name>.<tx>.protonotary-backup` when the plain name holds other bytes.
           - >-
             On success it journals `commit`, removes the proposal, keeps the backups of the last
             three transactions, and journals `end`.
           - >-
             On failure it rolls back at once and exits 6; if the rollback fails too, the journal
-            stays open and the message names `chancellor recover`.
+            stays open and the message names `protonotary recover`.
           - >-
             A failure after `commit` (pruning, `end`) is not rolled back: exit 6 naming `recover`, which finishes the clean-up. A non-I/O error inside a transaction rolls back, then exits 6 with the traceback; Ctrl-C does not roll back and leaves the journal for `recover`.
           - >-
@@ -1413,7 +1413,7 @@ records:
           - >-
             An open or rolling-back transaction is rolled back: each `done` in reverse order is
             restored when the target still has its `after` digest; a target changed since is kept,
-            the backup is copied beside it as `<name>.chancellor-backup`, and `recover` exits 1 at
+            the backup is copied beside it as `<name>.protonotary-backup`, and `recover` exits 1 at
             the end, naming the kept files.
           - >-
             A transaction whose journal has a damaged backup line restores what the readable lines name, keeps the files it cannot name (the beside copy where a sound backup exists), names every one of them, exits 1 (also with `--check`) and leaves the journal open; the message says to remove the transaction folder. Damage that hides nothing settles normally.
@@ -1422,7 +1422,7 @@ records:
             After a successful roll-back `recover` reports what it restored and exits 0; when a
             roll-back fails, the journal stays open and `recover` exits 1.
           - >-
-            A roll-back that keeps a changed file (the target matches neither the planned base nor the planned result) leaves it, leaves the backup beside it as `<name>.chancellor-backup`, names both on stderr, journals `end` and makes `recover` exit 1; the journal is closed, so later writes are not blocked. A missing or damaged backup counts as a failed roll-back and keeps the journal open.
+            A roll-back that keeps a changed file (the target matches neither the planned base nor the planned result) leaves it, leaves the backup beside it as `<name>.protonotary-backup`, names both on stderr, journals `end` and makes `recover` exit 1; the journal is closed, so later writes are not blocked. A missing or damaged backup counts as a failed roll-back and keeps the journal open.
           - >-
             A write lock with no open journal, or whose process is gone on this host, is removed; a lock from another host needs `recover --break-lock`. `--break-lock` always removes the lock, also one of a live process; without it `recover` exits 7 naming the pid and `--break-lock`. A lock younger than 5 seconds that cannot be read counts as live.
           - '`recover` never rolls forward; `build` redoes the work.'

@@ -31,8 +31,8 @@ version: "1.0"
 date: 2026-11-02
 ---
 
-I, Alice Example, have read the Chancellor Individual Contributor Licence Agreement, version 1.0
-(git tag cla-v1.0), and accept it for all my Contributions to Chancellor.
+I, Alice Example, have read the Protonotary Individual Contributor Licence Agreement, version 1.0
+(git tag cla-v1.0), and accept it for all my Contributions to Protonotary.
 ```
 
 Your numeric id is shown at `https://api.github.com/users/<github-login>`.

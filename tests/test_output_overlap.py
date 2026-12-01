@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import plan
-from chancellor.canonical import digest
-from chancellor.errors import ConfigError, ExitCode
-from chancellor.paths import portable_path_problem
-from chancellor.project import Project
-from chancellor.write import ChangeSet
+from protonotary.build import plan
+from protonotary.canonical import digest
+from protonotary.errors import ConfigError, ExitCode
+from protonotary.paths import portable_path_problem
+from protonotary.project import Project
+from protonotary.write import ChangeSet
 
 from .conftest import edit, record
 from .test_providers import add_provider
@@ -22,14 +22,14 @@ def tree(root: Path) -> dict[str, bytes]:
     return {
         str(p.relative_to(root)): p.read_bytes()
         for p in sorted(root.rglob("*"))
-        if p.is_file() and ".chancellor" not in p.parts
+        if p.is_file() and ".protonotary" not in p.parts
     }
 
 
 def configure(project_dir: Path, **settings: object) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(settings),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(settings),
     )
 
 
@@ -37,16 +37,16 @@ def configure(project_dir: Path, **settings: object) -> None:
     ("args", "message"),
     [
         (
-            ["--set", "lock=chancellor.yaml"],
-            "lock: chancellor.yaml is also the data file",
+            ["--set", "lock=protonotary.yaml"],
+            "lock: protonotary.yaml is also the data file",
         ),
         (
-            ["--set", "snapshot=chancellor.yaml"],
-            "snapshot: chancellor.yaml is also the data file",
+            ["--set", "snapshot=protonotary.yaml"],
+            "snapshot: protonotary.yaml is also the data file",
         ),
         (
-            ["--set", "snapshot=chancellor.lock"],
-            "lock: chancellor.lock is also the snapshot",
+            ["--set", "snapshot=protonotary.lock"],
+            "lock: protonotary.lock is also the snapshot",
         ),
         (
             ["--set", "lock=arch/decisions/D0001-yaml-storage.md"],
@@ -56,7 +56,7 @@ def configure(project_dir: Path, **settings: object) -> None:
             ["--set", "snapshot=arch/decisions/D0000-decision-core.md"],
             "is also the document of D0000",
         ),
-        (["--set", "lock=CHANCELLOR.YAML"], "is also the data file"),
+        (["--set", "lock=PROTONOTARY.YAML"], "is also the data file"),
     ],
 )
 @pytest.mark.parametrize("check", [False, True])
@@ -101,7 +101,7 @@ def test_output_over_a_loader_config_file_is_refused(project_dir: Path) -> None:
     tool.parent.mkdir()
     tool.write_text(
         textwrap.dedent("""
-            from chancellor.api import ConfigLoader, LoadedConfig
+            from protonotary.api import ConfigLoader, LoadedConfig
 
             class FromFile(ConfigLoader):
                 def load(self):
@@ -125,10 +125,10 @@ def test_output_over_a_local_template_is_refused(project_dir: Path) -> None:
         plan(project)
 
 
-READS = "is also a file chancellor reads while loading"
+READS = "is also a file protonotary reads while loading"
 
 ROOT_MODEL = """
-from chancellor.api import ProjectModel
+from protonotary.api import ProjectModel
 
 
 class Root(ProjectModel):
@@ -136,7 +136,7 @@ class Root(ProjectModel):
 """
 
 LINTER = """
-from chancellor.linting import ShellLinter
+from protonotary.linting import ShellLinter
 
 
 class Mine(ShellLinter):
@@ -161,7 +161,7 @@ def test_output_over_a_provider_manifest_is_refused(cli, project_dir: Path) -> N
     """Every file the load reads is protected (0.1.0:D0052), not only data and templates."""
     add_provider(project_dir)
     assert cli("build")[0] == ExitCode.SUCCESS
-    target = "arch/providers/extprov/chancellor-provider.yaml"
+    target = "arch/providers/extprov/protonotary-provider.yaml"
     before = (project_dir / target).read_bytes()
     code, _, err = cli("--set", f"lock={target}", "build")
     assert code == ExitCode.CONFIG and f"lock: {target} {READS}" in err, err
@@ -187,7 +187,7 @@ def test_output_over_a_python_file_named_by_path_is_refused(
     configure(project_dir, **setting)
     if "kinds" in setting:
         edit(
-            project_dir / "chancellor.yaml",
+            project_dir / "protonotary.yaml",
             lambda d: [r.update(source=["x"]) for r in d["decisions"]["records"]],
         )
     before = (project_dir / "ext" / "code.py").read_bytes()
@@ -200,8 +200,8 @@ def test_output_over_a_python_file_named_by_path_is_refused(
 def test_output_over_a_local_provider_module_is_refused(project_dir: Path) -> None:
     folder = add_provider(project_dir)
     (folder / "lint.py").write_text(textwrap.dedent(LINTER), "utf-8")
-    manifest = (folder / "chancellor-provider.yaml").read_text("utf-8")
-    (folder / "chancellor-provider.yaml").write_text(
+    manifest = (folder / "protonotary-provider.yaml").read_text("utf-8")
+    (folder / "protonotary-provider.yaml").write_text(
         manifest + "linters:\n  mine: lint:Mine\n", "utf-8"
     )
     target = "arch/providers/extprov/lint.py"
@@ -212,11 +212,11 @@ def test_output_over_a_local_provider_module_is_refused(project_dir: Path) -> No
 def test_snapshot_over_a_document_only_the_lock_lists_is_refused(
     cli, project_dir: Path
 ) -> None:
-    """An orphan the lock still lists is chancellor's file: the snapshot would replace it in
+    """An orphan the lock still lists is protonotary's file: the snapshot would replace it in
     the same change set that deletes it."""
     assert cli("build")[0] == ExitCode.SUCCESS
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(short_title="Renamed"),
     )
     old = "arch/decisions/D0002-render-documents-without-network-access.md"
@@ -230,7 +230,7 @@ def test_snapshot_rewrites_its_own_earlier_file(cli, project_dir: Path) -> None:
     configure(project_dir, snapshot="data.json")
     assert cli("build")[0] == ExitCode.SUCCESS
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001").update(title="Store Data as YAML"),
     )
     code, out, _ = cli("build")
@@ -239,9 +239,9 @@ def test_snapshot_rewrites_its_own_earlier_file(cli, project_dir: Path) -> None:
 
 @pytest.mark.usefixtures("project_dir")
 def test_doctor_reports_an_overlap_as_a_problem(cli) -> None:
-    code, out, _ = cli("--set", "lock=chancellor.yaml", "doctor")
+    code, out, _ = cli("--set", "lock=protonotary.yaml", "doctor")
     assert code == ExitCode.CONFIG
-    assert "problem: lock: chancellor.yaml is also the data file" in out
+    assert "problem: lock: protonotary.yaml is also the data file" in out
 
 
 def test_change_set_refuses_two_operations_on_one_path(tmp_path: Path) -> None:
@@ -279,7 +279,7 @@ def test_unportable_document_names_are_refused(
 
 def test_long_titles_are_refused_at_plan_time(cli, project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(
             title=" ".join(["longword"] * 40), short_title=None
         ),

@@ -1,6 +1,6 @@
 # Overriding templates
 
-Chancellor renders records with Jinja2 templates. It ships a built-in template set and lets a
+Protonotary renders records with Jinja2 templates. It ships a built-in template set and lets a
 repository override individual templates with its own. This page explains where the built-in
 templates live, how a repository provides overrides, and what a template can read.
 
@@ -9,19 +9,19 @@ templates live, how a repository provides overrides, and what a template can rea
 The built-in provider `builtin.jkrenzer` ships one template per kind and document type:
 `decision.md.j2` and `decision-core.md.j2`, likewise for requirements and specifications, plus the
 shared `_macros.md.j2` and `_core.md.j2`. A template is addressed as `<provider>/<file>`, such as
-`builtin.jkrenzer/decision.md.j2`; `chancellor schema config` shows each kind's defaults under
+`builtin.jkrenzer/decision.md.j2`; `protonotary schema config` shows each kind's defaults under
 `kinds.<kind>.templates`.
 
 ## Overriding a template
 
 Put your templates into a local provider: a folder in the project with a manifest,
-`chancellor-provider.yaml`, that names the provider and its template folder:
+`protonotary-provider.yaml`, that names the provider and its template folder:
 
 ```yaml
-# templates/chancellor-provider.yaml
+# templates/protonotary-provider.yaml
 _api:
   version: 1.0.0
-  kind: chancellor_provider
+  kind: protonotary_provider
 name: local
 version: 1.0.0
 templates:
@@ -32,7 +32,7 @@ Declare the provider and point the kind's template at it:
 
 ```yaml
 config:
-  chancellor:
+  protonotary:
     providers:
       - name: local
         path: templates
@@ -43,8 +43,8 @@ config:
 ```
 
 An override template can import the built-in macros,
-`{% import "builtin.jkrenzer/_macros.md.j2" as m %}`. Chancellor adds the front matter itself.
-Changing a template rebuilds the documents that use it; `chancellor providers` lists the local
+`{% import "builtin.jkrenzer/_macros.md.j2" as m %}`. Protonotary adds the front matter itself.
+Changing a template rebuilds the documents that use it; `protonotary providers` lists the local
 provider, and `explain` names `templates` as the part that moved. The lock and the snapshot can
 never be written over a template: such a path is refused (exit 1).
 
@@ -64,11 +64,11 @@ no reference, so `{% for p in refs.partners %}` needs no guard.
 
 A reference field holds record IDs, such as `addresses: [R0001]`. A bare ID means the current
 version of the record set, and so does an absolute ID of the current version (`0.1.0:R0001`).
-Chancellor checks every such value against the current records and fails the build when one names no
-record. An absolute ID of an older version is a historic reference: it is not checked, and the build
-warns about it. In `refs.<field>`, every entry carries `historic` and `version`; for a historic
-reference whose ID still exists, `current` holds that record's `id`, `file_name`, `path` and
-`absolute_id`, so a template can link to it or mark the reference as outdated.
+Protonotary checks every such value against the current records and fails the build when one names
+no record. An absolute ID of an older version is a historic reference: it is not checked, and the
+build warns about it. In `refs.<field>`, every entry carries `historic` and `version`; for a
+historic reference whose ID still exists, `current` holds that record's `id`, `file_name`, `path`
+and `absolute_id`, so a template can link to it or mark the reference as outdated.
 
 A value counts as a record ID when it names an existing record of any kind, or when it matches the
 ID pattern of a kind. The built-in kinds have patterns (`D0001`, `R0001`, `S0001`). A kind a

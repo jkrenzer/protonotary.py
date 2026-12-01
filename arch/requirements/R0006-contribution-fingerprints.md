@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4cf6142fab4a6c4dafefb8dc27b3bf8484b9922d3bb1c8f0e4bba22956d3c3aa
+data_hash: c1:sha256:4ea3a0a10d01a9e52db30eae5c975fccf200aebc22defb6b3202b7144fdbb000
 ---
 
 ## Context
@@ -47,7 +47,7 @@ generator upgrade should rebuild nothing.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

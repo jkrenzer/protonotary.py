@@ -1,5 +1,5 @@
 ---
-title: Provider Manifest chancellor-provider.yaml
+title: Provider Manifest protonotary-provider.yaml
 id: S0001
 addresses:
   - R0004
@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:c780f09ba0164b98ca7d36d55ba1eb80c842aab2fdf06b6319a62b07e2e1432b
+data_hash: c1:sha256:827d1ef027a9cd024e467f49171db82e08ad6742907a2d185aad33c03797ced5
 ---
 
 ## Context
@@ -28,8 +28,8 @@ document, validate and fingerprint.
 
 ## Subject
 
-- The manifest file `chancellor-provider.yaml` of a local or built-in provider.
-- The manifest object an entry point in the group `chancellor.providers` returns.
+- The manifest file `protonotary-provider.yaml` of a local or built-in provider.
+- The manifest object an entry point in the group `protonotary.providers` returns.
 - The load order and addressing of contributions.
 - Excluded: the content of templates and the fields of record models.
 
@@ -50,7 +50,7 @@ document, validate and fingerprint.
 ```yaml
 _api:
   version: 1.0.0
-  kind: chancellor_provider
+  kind: protonotary_provider
 name: example
 version: "3"
 templates:
@@ -66,7 +66,7 @@ kinds:
       partners: {type: "list[record_ref]", required: false}
 ```
 
-- `_api.version` is `1.0.0` and `_api.kind` is `chancellor_provider`.
+- `_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`.
 - `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour, as in
   `builtin.jkrenzer`.
 - `version` is optional; a provider without one raises an INFO message when it is hashed completely
@@ -121,14 +121,14 @@ kinds:
 - A model's contribution to a fingerprint is the digest of the JSON Schema it emits.
 - A model is fingerprinted by the JSON Schema it emits plus the fingerprint of the code that defines
   it (D0031); a supplied root model is fingerprinted by the same rule and listed by
-  `chancellor providers`.
+  `protonotary providers`.
 
 ## Conformance
 
-- Manifest keys and kind declarations: `chancellor schema` of the manifest model and the tests in
+- Manifest keys and kind declarations: `protonotary schema` of the manifest model and the tests in
   `tests/test_providers.py`.
-- Load order: `chancellor providers` lists providers in load order; covered by the provider tests.
-- Fingerprints: the `providers` part named by `chancellor explain` after a template change in a
+- Load order: `protonotary providers` lists providers in load order; covered by the provider tests.
+- Fingerprints: the `providers` part named by `protonotary explain` after a template change in a
   local provider.
 
 ## References and Links

@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from chancellor import codeload, hashing, providers
-from chancellor.build import explain, run
-from chancellor.project import Project
-from chancellor.providers import builtin_providers
+from protonotary import codeload, hashing, providers
+from protonotary.build import explain, run
+from protonotary.project import Project
+from protonotary.providers import builtin_providers
 
 
 def test_source_digest_follows_content(tmp_path: Path) -> None:

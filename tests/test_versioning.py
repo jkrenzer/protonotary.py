@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import explain, plan, render, run
-from chancellor.config import config_model
-from chancellor.errors import ConfigError, ExitCode, InputError
-from chancellor.keys import ModuleKeys
-from chancellor.project import Project
-from chancellor.versions import (
+from protonotary.build import explain, plan, render, run
+from protonotary.config import config_model
+from protonotary.errors import ConfigError, ExitCode, InputError
+from protonotary.keys import ModuleKeys
+from protonotary.project import Project
+from protonotary.versions import (
     FreeScheme,
     Pep440Scheme,
     SemverScheme,
@@ -32,15 +32,15 @@ def versioned(
 ) -> None:
     def change(data: dict) -> None:
         if version is not None:
-            data["meta"] = {"chancellor": {"version": version}}
-        data["config"]["chancellor"]["versioning"] = {"scheme": scheme}
+            data["meta"] = {"protonotary": {"version": version}}
+        data["config"]["protonotary"]["versioning"] = {"scheme": scheme}
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
 
 
 def address(project_dir: Path, value: str) -> None:
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001").update(addresses=[value]),
     )
 
@@ -103,8 +103,8 @@ def test_bad_versioning_config_exits_1(
     project_dir: Path, versioning: dict, message: str
 ) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(versioning=versioning),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(versioning=versioning),
     )
     with pytest.raises(ConfigError, match=message):
         Project.load()
@@ -112,7 +112,7 @@ def test_bad_versioning_config_exits_1(
 
 def test_free_scheme_checks_nothing(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0001")["revisions"].__setitem__(
             1, {"version": "first", "date": "2026-10-05", "description": "x"}
         ),
@@ -124,7 +124,7 @@ def test_free_scheme_checks_nothing(project_dir: Path) -> None:
 def test_semver_validates_versions_and_order(project_dir: Path) -> None:
     versioned(project_dir, version="0.1")
     with pytest.raises(
-        InputError, match=r"meta\.chancellor\.version: '0\.1' is not a valid semver"
+        InputError, match=r"meta\.protonotary\.version: '0\.1' is not a valid semver"
     ):
         Project.load()
     versioned(project_dir)
@@ -133,14 +133,15 @@ def test_semver_validates_versions_and_order(project_dir: Path) -> None:
         return record(data, "decisions", "D0001")["revisions"]
 
     edit(
-        project_dir / "chancellor.yaml", lambda d: revisions(d)[1].update(version="1.1")
+        project_dir / "protonotary.yaml",
+        lambda d: revisions(d)[1].update(version="1.1"),
     )
     with pytest.raises(
         InputError, match=r"revisions\[1\]\.version: '1\.1' is not a valid semver"
     ):
         Project.load()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: revisions(d)[1].update(version="0.9.0"),
     )
     with pytest.raises(
@@ -193,7 +194,7 @@ def test_historic_reference_warns_and_is_listed(project_dir: Path, cli) -> None:
     # R0001 no longer lists D0001: a historic reference is no current link (doctor would
     # report the link as one-sided otherwise).
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "requirements", "R0001").update(addressed_by=["S0001"]),
     )
     code, _, err = cli("build", "--strict")
@@ -252,7 +253,7 @@ def test_templates_can_mark_historic_references(project_dir: Path) -> None:
 def test_external_references_pass(project_dir: Path) -> None:
     versioned(project_dir)
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(
             addresses=["other-project:1.0.0:D0001", "https://example.org/spec"]
         ),
@@ -278,7 +279,7 @@ def test_command_arguments_take_absolute_ids(cli, project_dir: Path) -> None:
 def test_doctor_notes_missing_version(cli, project_dir: Path) -> None:
     versioned(project_dir, version=None)
     code, out, _ = cli("doctor")
-    assert code == 0 and "meta.chancellor.version is not set" in out
+    assert code == 0 and "meta.protonotary.version is not set" in out
 
 
 @pytest.mark.usefixtures("project_dir")
@@ -293,28 +294,28 @@ def test_meta_is_data(project_dir: Path) -> None:
     """`meta` holds data: defined twice across files, or malformed, is invalid input."""
     versioned(project_dir)
     (project_dir / "more.yaml").write_text(
-        'meta:\n  chancellor:\n    version: "0.2.0"\n', "utf-8"
+        'meta:\n  protonotary:\n    version: "0.2.0"\n', "utf-8"
     )
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(include=["more.yaml"]),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(include=["more.yaml"]),
     )
-    with pytest.raises(InputError, match=r"meta\.chancellor\.version is defined in"):
+    with pytest.raises(InputError, match=r"meta\.protonotary\.version is defined in"):
         Project.load()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: (
-            d["config"]["chancellor"].pop("include"),
-            d["meta"]["chancellor"].update(version=3),
+            d["config"]["protonotary"].pop("include"),
+            d["meta"]["protonotary"].update(version=3),
         ),
     )
-    with pytest.raises(InputError, match="meta.chancellor"):
+    with pytest.raises(InputError, match="meta.protonotary"):
         Project.load()
 
 
 def test_meta_key_follows_module_keys(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: d.update(meta={"records": {"version": "1.2.3"}}),
     )
     assert (
@@ -338,7 +339,7 @@ def test_meta_and_absolute_id_are_reserved_names(project_dir: Path) -> None:
 CALVER = '''
 import re
 
-from chancellor.api import VersionScheme
+from protonotary.api import VersionScheme
 
 
 class CalVer(VersionScheme):
@@ -351,16 +352,16 @@ class CalVer(VersionScheme):
 
 
 def test_provider_contributes_a_version_scheme(project_dir: Path) -> None:
-    head = "_api:\n  version: 1.0.0\n  kind: chancellor_provider\nname: extprov\nversion: 1\n"
+    head = "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
     folder = add_provider(
         project_dir,
         head + "version_schemes:\n  calver: schemes:CalVer\n",
         interfaces=[],
     )
     (folder / "schemes.py").write_text(textwrap.dedent(CALVER), "utf-8")
-    edit(project_dir / "chancellor.yaml", lambda d: d.pop("interface"))
+    edit(project_dir / "protonotary.yaml", lambda d: d.pop("interface"))
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: [
             rev.update(version=f"2026.{i + 1:02d}")
             for r in d["decisions"]["records"]
@@ -388,7 +389,7 @@ def test_import_path_scheme_is_fingerprinted(project_dir: Path) -> None:
     path.write_text(textwrap.dedent(CALVER), "utf-8")
     versioned(project_dir, version=None, scheme="tools/calver.py:CalVer")
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: [
             rev.update(version=f"2026.{i + 1:02d}")
             for r in d["decisions"]["records"]

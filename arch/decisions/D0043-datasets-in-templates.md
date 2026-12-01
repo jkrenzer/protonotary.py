@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:89eb6d3788312c14cc2a3d080efea7494b4e483c9a5e6c0a8a2a063c8f227859
+data_hash: c1:sha256:eddba7694f54ce4b86a130458c84e5bf7a7a4756c374d580677c32852d37f149
 ---
 
 ## Context
@@ -27,7 +27,7 @@ rejected by the maintainer.
 
 ## Decision
 
-- `config/chancellor/datasets.<name>` declares a dataset as `{file, model}`: `file` is a path
+- `config/protonotary/datasets.<name>` declares a dataset as `{file, model}`: `file` is a path
   relative to the project root and confined to it, `model` an optional import path written like
   `kinds.<kind>.model`.
 - Templates read a dataset as `datasets.<name>`, and `datasets` is a reserved name of the template

@@ -6,7 +6,7 @@ addresses:
   - R0006
 short_title: Fingerprinted Code Does Not Degrade
 description: >-
-  Code and resources chancellor can hash completely are no degradation; an unversioned provider
+  Code and resources protonotary can hash completely are no degradation; an unversioned provider
   hashed completely raises only an INFO message.
 tags: []
 author: jkrenzer
@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:5ba4fc72eebd7caf84c818f1923f6105ee5062993798703b893d61aeab1ca906
+data_hash: c1:sha256:e6ca6b7c2879a61cadfe9679565d0585f9c8388e52bef458b9f32a27a90fcb6c
 ---
 
 ## Context

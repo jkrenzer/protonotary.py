@@ -1,5 +1,5 @@
 ---
-title: Keep and Report Documents Chancellor Cannot Vouch For
+title: Keep and Report Documents Protonotary Cannot Vouch For
 id: D0035
 addresses:
   - R0014
@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:c52d2f3e0a69c470103e651c5285838f975a2a5394733833a1b85ccf9c03d6d6
+data_hash: c1:sha256:888be3f9104bba29426f450b608a5fc60bb26e3ddd9c5d119f00fe69549ad48d
 ---
 
 ## Context
@@ -35,7 +35,7 @@ documents the old lock tracked, so a renamed document stays behind and looks cur
 
 ## Alternatives Considered
 
-- Delete such files: rejected, because chancellor cannot tell whether someone edited them.
+- Delete such files: rejected, because protonotary cannot tell whether someone edited them.
 
 ## Consequences
 

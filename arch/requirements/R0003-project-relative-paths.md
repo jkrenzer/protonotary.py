@@ -7,7 +7,7 @@ addressed_by:
   - D0053
 short_title: Project-Relative Paths
 description: >-
-  Chancellor resolves paths against the consuming project and keeps them inside it, and nothing it
+  Protonotary resolves paths against the consuming project and keeps them inside it, and nothing it
   publishes points into another repository.
 tags:
   - area: paths
@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2db8c63320c557cd8245511792a6d4e4e81d4713dd4c39ed3f2c461c7c1b0002
+data_hash: c1:sha256:3682762f04d78f86b7d7304b3f34ad216955878a1a0ed1919a8272799399c3fa
 ---
 
 ## Context
@@ -29,8 +29,8 @@ publishes must not point into a repository the reader does not have.
 
 ## Requirement
 
-- Running chancellor from any folder of a project finds the same project root, wherever chancellor
-  itself is installed; chancellor's own installation never takes part in path resolution.
+- Running protonotary from any folder of a project finds the same project root, wherever protonotary
+  itself is installed; protonotary's own installation never takes part in path resolution.
 - When several project root markers lie above the data file, the nearest one wins; this has a test
   of its own.
 - Configured paths resolve inside the project; a path or symlink escaping it is an error with a
@@ -40,15 +40,15 @@ publishes must not point into a repository the reader does not have.
 
 ## Goals
 
-- Running chancellor from any folder of a project gives the same result.
+- Running protonotary from any folder of a project gives the same result.
 
 ## Stakeholders
 
-- Consuming projects, whose locks and documents must not depend on where chancellor is installed.
+- Consuming projects, whose locks and documents must not depend on where protonotary is installed.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

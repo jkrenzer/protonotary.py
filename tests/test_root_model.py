@@ -1,4 +1,4 @@
-"""Supplied root models built from chancellor's public bases (0.1.0:D0030): every field and default
+"""Supplied root models built from protonotary's public bases (0.1.0:D0030): every field and default
 is inherited, config included."""
 
 import json
@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.api import ProjectModel, Section
-from chancellor.build import explain, plan, render, run
-from chancellor.config import config_model
-from chancellor.errors import ConfigError, InputError
-from chancellor.keys import ModuleKeys
-from chancellor.project import Project, config_class
-from chancellor.providers import builtin_providers
-from chancellor.registry import Registry
+from protonotary.api import ProjectModel, Section
+from protonotary.build import explain, plan, render, run
+from protonotary.config import config_model
+from protonotary.errors import ConfigError, InputError
+from protonotary.keys import ModuleKeys
+from protonotary.project import Project, config_class
+from protonotary.providers import builtin_providers
+from protonotary.registry import Registry
 
 from .conftest import edit, record
 
 SECTIONS = """
-from chancellor.api import ProjectModel
-from chancellor.builtin.jkrenzer.models import (
+from protonotary.api import ProjectModel
+from protonotary.builtin.jkrenzer.models import (
     DecisionSection, RequirementSection, SpecificationSection,
 )
 
@@ -34,10 +34,10 @@ class Catalogue(ProjectModel):
 CONFIG = SECTIONS + """
 
 from pydantic import Field, field_validator
-from chancellor.api import ChancellorConfig, ConfigTree
+from protonotary.api import ProtonotaryConfig, ConfigTree
 
 
-class MyConfig(ChancellorConfig):
+class MyConfig(ProtonotaryConfig):
     wrap_width: int = 80
     team: str = Field(default="docs", description="A project field of our own.")
 
@@ -50,7 +50,7 @@ class MyConfig(ChancellorConfig):
 
 
 class MyConfigTree(ConfigTree):
-    chancellor: MyConfig = Field(default_factory=MyConfig)
+    protonotary: MyConfig = Field(default_factory=MyConfig)
 
 
 class Configured(Catalogue):
@@ -63,8 +63,8 @@ def supply(project_dir: Path, source: str, reference: str, **config) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(textwrap.dedent(source), "utf-8")
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             data_model=f"arch/models/root.py:{reference}", **config
         ),
     )
@@ -94,17 +94,17 @@ def test_config_defaults_inherit_with_file_and_environment_winning(
     project_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].pop("wrap_width"),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].pop("wrap_width"),
     )
     supply(project_dir, CONFIG, "Configured")
     assert Project.load().config.wrap_width == 80  # the class default
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(wrap_width=90),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(wrap_width=90),
     )
     assert Project.load().config.wrap_width == 90  # the file wins
-    monkeypatch.setenv("CHANCELLOR_WRAP_WIDTH", "70")
+    monkeypatch.setenv("PROTONOTARY_WRAP_WIDTH", "70")
     assert Project.load().config.wrap_width == 70  # the environment wins
 
 
@@ -115,19 +115,19 @@ def test_added_field_and_validator_survive(project_dir: Path, cli) -> None:
     assert project.config.team == "docs"
     digest = project.config_digest
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(team="ops"),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(team="ops"),
     )
     assert Project.load().config_digest != digest
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(team="Ops"),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(team="Ops"),
     )
     with pytest.raises(ConfigError, match="team must be lower case"):
         Project.load()
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(team="ops"),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(team="ops"),
     )
     code, out, _ = cli("schema", "config")
     schema = json.loads(out)
@@ -137,8 +137,8 @@ def test_added_field_and_validator_survive(project_dir: Path, cli) -> None:
 
 def test_changed_class_default_rebuilds_everything(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].pop("wrap_width"),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].pop("wrap_width"),
     )
     supply(project_dir, CONFIG, "Configured")
     run(Project.load())
@@ -147,15 +147,15 @@ def test_changed_class_default_rebuilds_everything(project_dir: Path) -> None:
         path.read_text("utf-8").replace("wrap_width: int = 80", "wrap_width: int = 72"),
         "utf-8",
     )
-    assert "config: config/chancellor changed" in "\n".join(
+    assert "config: config/protonotary changed" in "\n".join(
         explain(Project.load(), "D0001")
     )
 
 
 def test_override_exclusive_only_for_declared_kinds(project_dir: Path) -> None:
     only_requirements = """
-from chancellor.api import ProjectModel
-from chancellor.builtin.jkrenzer.models import RequirementSection
+from protonotary.api import ProjectModel
+from protonotary.builtin.jkrenzer.models import RequirementSection
 
 
 class Partial(ProjectModel):
@@ -168,13 +168,13 @@ class Partial(ProjectModel):
         kinds={"requirements": {"model": "tests.traced:TracedDecision"}},
     )
     with pytest.raises(
-        ConfigError, match="data_model and config.chancellor.kinds.requirements.model"
+        ConfigError, match="data_model and config.protonotary.kinds.requirements.model"
     ):
         Project.load()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: (
-            d["config"]["chancellor"].update(
+            d["config"]["protonotary"].update(
                 kinds={"decisions": {"model": "tests.traced:TracedDecision"}}
             ),
             [r.update(source=["item-42"]) for r in d["decisions"]["records"]],
@@ -185,8 +185,8 @@ class Partial(ProjectModel):
 
 def test_section_with_foreign_record_model_is_refused(project_dir: Path) -> None:
     foreign = """
-from chancellor.api import ProjectModel, Section
-from chancellor.builtin.jkrenzer.models import Decision, RequirementCore
+from protonotary.api import ProjectModel, Section
+from protonotary.builtin.jkrenzer.models import Decision, RequirementCore
 
 
 class Wrong(ProjectModel):
@@ -202,16 +202,16 @@ class Wrong(ProjectModel):
 def test_config_error_exits_1_record_error_exits_2(project_dir: Path) -> None:
     supply(project_dir, CONFIG, "Configured")
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").pop("author"),
     )
     with pytest.raises(InputError, match="author"):
         Project.load()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: (
             record(d, "decisions", "D0002").update(author="x"),
-            d["config"]["chancellor"].update(team="Ops"),
+            d["config"]["protonotary"].update(team="Ops"),
         ),
     )
     with pytest.raises(ConfigError):
@@ -222,15 +222,15 @@ def test_protocol_root_model_still_works_with_a_log(
     project_dir: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             data_model="tests.rootmodel:Catalogue"
         ),
     )
-    with caplog.at_level("INFO", logger="chancellor"):
+    with caplog.at_level("INFO", logger="protonotary"):
         Project.load()
     assert any(
-        "does not inherit chancellor.api.ProjectModel" in r.getMessage()
+        "does not inherit protonotary.api.ProjectModel" in r.getMessage()
         for r in caplog.records
     )
 
@@ -246,7 +246,7 @@ def test_module_key_alias_moves_config(tmp_path: Path) -> None:
     source = textwrap.dedent(CONFIG) + """
 
 class EmbeddedTree(ConfigTree):
-    chancellor: MyConfig = Field(default_factory=MyConfig, alias="embedded")
+    protonotary: MyConfig = Field(default_factory=MyConfig, alias="embedded")
 
 
 class Embedded(Catalogue):
@@ -259,17 +259,18 @@ class Embedded(Catalogue):
         == "MyConfig"
     )
     assert (
-        config_class(namespace["Embedded"], ModuleKeys()).__name__ == "ChancellorConfig"
+        config_class(namespace["Embedded"], ModuleKeys()).__name__
+        == "ProtonotaryConfig"
     )
     del tmp_path
 
 
 def test_merged_model_extends_the_consumer_class() -> None:
-    from chancellor.api import (  # pylint: disable=import-outside-toplevel
-        ChancellorConfig,
+    from protonotary.api import (  # pylint: disable=import-outside-toplevel
+        ProtonotaryConfig,
     )
 
-    class Mine(ChancellorConfig):
+    class Mine(ProtonotaryConfig):
         extra_flag: bool = True
 
     model = config_model(Registry.build(builtin_providers()), base=Mine)

@@ -1,11 +1,11 @@
 ---
-title: Refuse Lock and Snapshot Paths That Overlap Files Chancellor Reads or Writes
+title: Refuse Lock and Snapshot Paths That Overlap Files Protonotary Reads or Writes
 id: D0052
 addresses:
   - R0025
 short_title: No Overlapping Lock or Snapshot
 description: >-
-  A lock or snapshot path that equals a file chancellor reads while loading, a document path or the
+  A lock or snapshot path that equals a file protonotary reads while loading, a document path or the
   other of the two is refused with exit 1 before anything is written.
 tags: []
 author: jkrenzer
@@ -16,20 +16,20 @@ revisions:
   - version: 1.0.0
     date: '2026-11-28'
     description: Initial record.
-data_hash: c1:sha256:294eb250b5380cee9e4899f87d4e2dd10044f720d98d1b016c26fafa6a04c87e
+data_hash: c1:sha256:c2c947d9df38bd3ba820aedd86ed3c86c6b183c17c04ef3268fc35a496bc5b95
 ---
 
 ## Context
 
 The layout keys `lock` and `snapshot` can name any path inside the project. In the 0.1.0a1 readiness
-review, `--set snapshot=chancellor.yaml` overwrote the data file and `--set lock=<document>`
+review, `--set snapshot=protonotary.yaml` overwrote the data file and `--set lock=<document>`
 overwrote a document, both with exit 0, and a snapshot equal to the lock broke every later write. On
 2026-11-28 the maintainer treated this as a blocker and chose to refuse such paths. On 2026-11-30
 the maintainer widened the guard to "every file the load reads".
 
 ## Decision
 
-- A lock or snapshot path that equals any file chancellor reads while loading the project, a
+- A lock or snapshot path that equals any file protonotary reads while loading the project, a
   document path, planned or recorded in the lock, or the other of the two is refused with exit 1
   (maintainer, 2026-11-30: "Every file the load reads").
 - The check runs before anything is written, for paths from the configuration and from `--set`
@@ -37,7 +37,7 @@ the maintainer widened the guard to "every file the load reads".
 - The files the load reads are the main data file and its includes, every kind's `data` file, also
   one that does not exist yet, the files configuration loaders read, local provider manifests,
   templates, Python sources named by settings such as `path/to/file.py:Class`, and the root markers
-  present in the project root (`pyproject.toml`, `chancellor.yaml`, and `.git` when it is a file),
+  present in the project root (`pyproject.toml`, `protonotary.yaml`, and `.git` when it is a file),
   which find the project (maintainer, 2026-11-30); the documents are those the records plan and
   those listed in the lock.
 - Paths are compared resolved and case-folded, so a layout that collides only on a case-insensitive

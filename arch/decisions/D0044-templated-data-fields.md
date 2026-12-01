@@ -5,7 +5,7 @@ addresses:
   - R0022
 short_title: Templated Data Fields
 description: >-
-  A model marks the fields whose strings are Jinja2 templates; chancellor renders them once,
+  A model marks the fields whose strings are Jinja2 templates; protonotary renders them once,
   sandboxed, before the document template.
 tags: []
 author: jkrenzer
@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:3552fc76075ea95ff02a130cc88061dccacf1fbce22f1ca17526c6ae32fe0e0d
+data_hash: c1:sha256:04a5bce066db3339e1daa04bd55501e5158467cc401b0443c35b077e0f5d1d75
 ---
 
 ## Context
@@ -28,7 +28,7 @@ generates a list or a table.
 ## Decision
 
 - A model marks each field whose strings are Jinja2 templates with the `Templated` marker, written
-  into the JSON Schema as `x-chancellor-templated`; unmarked strings stay literal.
+  into the JSON Schema as `x-protonotary-templated`; unmarked strings stay literal.
 - Front-matter fields may be marked as well.
 - Marked strings are rendered before the document template, and once: their output is not rendered
   again, and they see the raw values of sibling fields.

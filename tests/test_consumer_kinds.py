@@ -9,28 +9,28 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.api import ChancellorConfig, KindConfig, KindTemplatesConfig
-from chancellor.build import explain, plan, run
-from chancellor.config import config_model, consumer_kind_defaults
-from chancellor.errors import ConfigError
-from chancellor.project import Project
-from chancellor.providers import builtin_providers
-from chancellor.registry import Registry
+from protonotary.api import KindConfig, KindTemplatesConfig, ProtonotaryConfig
+from protonotary.build import explain, plan, run
+from protonotary.config import config_model, consumer_kind_defaults
+from protonotary.errors import ConfigError
+from protonotary.project import Project
+from protonotary.providers import builtin_providers
+from protonotary.registry import Registry
 
 from .conftest import edit
 
 ROOT = """
 from pydantic import Field, field_validator
-from chancellor.api import ChancellorConfig, ConfigTree, KindConfig, KindTemplatesConfig, ProjectModel
-from chancellor.builtin.jkrenzer.models import RequirementSection, SpecificationSection
+from protonotary.api import ProtonotaryConfig, ConfigTree, KindConfig, KindTemplatesConfig, ProjectModel
+from protonotary.builtin.jkrenzer.models import RequirementSection, SpecificationSection
 
 
-class MyConfig(ChancellorConfig):
+class MyConfig(ProtonotaryConfig):
     kinds: dict[str, KindConfig] = Field(default_factory=lambda: {KINDS_HERE})
 
 
 class MyTree(ConfigTree):
-    chancellor: MyConfig = Field(default_factory=MyConfig)
+    protonotary: MyConfig = Field(default_factory=MyConfig)
 
 
 class Root(ProjectModel):
@@ -45,8 +45,8 @@ def supply(project_dir: Path, kinds: str, source: str = ROOT, **config) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(textwrap.dedent(source.replace("KINDS_HERE", kinds)), "utf-8")
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             data_model="arch/models/root.py:Root", **config
         ),
     )
@@ -66,8 +66,8 @@ def test_consumer_folder_default_is_used_and_shown(project_dir: Path, cli) -> No
 def test_partial_override_keeps_the_other_fields(project_dir: Path) -> None:
     supply(project_dir, '"decisions": KindConfig(folder="out/dec")')
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             kinds={
                 "decisions": {
                     "templates": {"records": "builtin.jkrenzer/requirement.md.j2"}
@@ -91,20 +91,20 @@ def test_priority_level_by_level(
     supply(project_dir, '"decisions": KindConfig(folder="consumer")')
     assert folder() == "consumer"
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             kinds={"decisions": {"folder": "file"}}
         ),
     )
     assert folder() == "file"
-    monkeypatch.setenv("CHANCELLOR_KINDS__DECISIONS__FOLDER", "env")
+    monkeypatch.setenv("PROTONOTARY_KINDS__DECISIONS__FOLDER", "env")
     assert folder() == "env"
     assert folder(overrides={"kinds": {"decisions": {"folder": "cli"}}}) == "cli"
 
 
 def test_consumer_kind_config_subclass_survives(project_dir: Path) -> None:
     source = ROOT.replace(
-        "class MyConfig(ChancellorConfig):",
+        "class MyConfig(ProtonotaryConfig):",
         """class Owned(KindConfig):
     owner: str = "docs"
 
@@ -116,7 +116,7 @@ def test_consumer_kind_config_subclass_survives(project_dir: Path) -> None:
         return value
 
 
-class MyConfig(ChancellorConfig):""",
+class MyConfig(ProtonotaryConfig):""",
     ).replace("kinds: dict[str, KindConfig]", "kinds: dict[str, Owned]")
     supply(project_dir, '"decisions": Owned(owner="arch")', source)
     project = Project.load()
@@ -124,15 +124,15 @@ class MyConfig(ChancellorConfig):""",
     assert project.config.kinds.requirements.owner == "docs"
     digest = project.config_digest
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             kinds={"requirements": {"owner": "ops"}}
         ),
     )
     assert Project.load().config_digest != digest
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             kinds={"requirements": {"owner": "Ops"}}
         ),
     )
@@ -149,14 +149,14 @@ def test_unregistered_kind_default_is_refused(project_dir: Path) -> None:
 
 
 def test_consumer_data_default_is_honoured(project_dir: Path) -> None:
-    from chancellor.yamlio import dump, load  # pylint: disable=import-outside-toplevel
+    from protonotary.yamlio import dump, load  # pylint: disable=import-outside-toplevel
 
-    data = load(project_dir / "chancellor.yaml")
+    data = load(project_dir / "protonotary.yaml")
     (project_dir / "arch" / "data").mkdir(parents=True)
     (project_dir / "arch" / "data" / "decisions.yaml").write_text(
         dump(data.pop("decisions")), "utf-8"
     )
-    (project_dir / "chancellor.yaml").write_text(dump(data), "utf-8")
+    (project_dir / "protonotary.yaml").write_text(dump(data), "utf-8")
     supply(project_dir, '"decisions": KindConfig(data="arch/data/decisions.yaml")')
     assert "arch/decisions/D0001-yaml-storage.md" in decision_paths(Project.load())
 
@@ -165,7 +165,7 @@ def test_changed_consumer_default_moves_the_config_digest(project_dir: Path) -> 
     supply(project_dir, '"decisions": KindConfig(folder="out/a")')
     run(Project.load())
     supply(project_dir, '"decisions": KindConfig(folder="out/b")')
-    assert "config: config/chancellor changed" in "\n".join(
+    assert "config: config/protonotary changed" in "\n".join(
         explain(Project.load(), "R0001")
     )
 
@@ -173,7 +173,7 @@ def test_changed_consumer_default_moves_the_config_digest(project_dir: Path) -> 
 def test_consumer_model_default_takes_the_override_checks(project_dir: Path) -> None:
     """The same subclass check, fingerprint and data_model clash as config."""
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: [r.update(source=["S-1"]) for r in d["decisions"]["records"]],
     )
     supply(project_dir, '"decisions": KindConfig(model="tests.traced:TracedDecision")')
@@ -196,7 +196,7 @@ def test_consumer_model_default_takes_the_override_checks(project_dir: Path) -> 
 def test_explicit_built_in_value_wins() -> None:
     """An explicitly set field counts, even at its built-in value."""
 
-    class Explicit(ChancellorConfig):
+    class Explicit(ProtonotaryConfig):
         kinds: dict[str, KindConfig] = {"decisions": KindConfig(folder=None, data=None)}
 
     assert consumer_kind_defaults(Explicit) == {
@@ -210,7 +210,7 @@ def test_explicit_built_in_value_wins() -> None:
         decisions.model_fields["folder"].default is None
     )  # explicit beats the provider's
 
-    class Implicit(ChancellorConfig):
+    class Implicit(ProtonotaryConfig):
         kinds: dict[str, KindConfig] = {
             "decisions": KindConfig(templates=KindTemplatesConfig())
         }

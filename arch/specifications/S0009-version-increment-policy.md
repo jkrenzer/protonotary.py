@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:14c6e98108b7dfcbf7daf5fa0ec25babcb56f49f3dfe8e0728776cdf655feeb9
+data_hash: c1:sha256:c60cdd2bfa109d99335e0bb14d3db4fd6b17d62bb76366e37b168162b0d3aa9c
 ---
 
 ## Context
@@ -26,12 +26,12 @@ The rules apply to this project's records and record set under SemVer (S0010).
 ## Subject
 
 - Increments of record revision versions and of the record-set version in this project.
-- Excluded: the format of versions (S0010) and how chancellor validates them (S0008).
+- Excluded: the format of versions (S0010) and how protonotary validates them (S0008).
 
 ## Terms
 
 - Category: MAJOR, MINOR or PATCH.
-- Published state: the records as released with a chancellor version whose normal or pre-release
+- Published state: the records as released with a protonotary version whose normal or pre-release
   version was incremented (D0015).
 - Batch: the record changes between two published states.
 
@@ -76,7 +76,7 @@ PATCH applies to corrections that do not change meaning.
 
 ### No increment
 
-- Re-rendered documents whose record data is unchanged, after a template, formatter, chancellor or
+- Re-rendered documents whose record data is unchanged, after a template, formatter, protonotary or
   library upgrade.
 - Layout changes: moving records between data files, `include`, `kinds.<kind>.data`, output folders.
 - Configuration, lock and provider changes.
@@ -95,7 +95,7 @@ PATCH applies to corrections that do not change meaning.
 ### Initial development
 
 - While the major version is 0, MAJOR-category changes increment MINOR and all others PATCH.
-- The record set goes to `1.0.0` together with chancellor's first final release.
+- The record set goes to `1.0.0` together with protonotary's first final release.
 - A version never goes back; a released `<version>:<id>` stays valid in history.
 
 ## Conformance

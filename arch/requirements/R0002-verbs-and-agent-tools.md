@@ -12,7 +12,7 @@ addressed_by:
   - D0050
 short_title: Verbs and Agent Tools
 description: >-
-  Scripts, task runners and agent configurations keep calling chancellor's verbs and agent tools by
+  Scripts, task runners and agent configurations keep calling protonotary's verbs and agent tools by
   their names and arguments from the installed command.
 tags:
   - area: cli
@@ -24,12 +24,12 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:71fc29c9a515ccdd12722a4152d9af0bca5dd686031528276f80132a29b53289
+data_hash: c1:sha256:78ad115ed63900d20b3e92ca450ba57234ad9661eb38bb40ce52cd60b2a2cf7d
 ---
 
 ## Context
 
-Scripts, task runners and agent configurations call chancellor's verbs and its nine agent tools by
+Scripts, task runners and agent configurations call protonotary's verbs and its nine agent tools by
 name, so those names are a contract.
 
 ## Requirement
@@ -45,7 +45,7 @@ name, so those names are a contract.
 
 ## Goals
 
-- A project calls chancellor through its installed command, from scripts, task runners and
+- A project calls protonotary through its installed command, from scripts, task runners and
   `.mcp.json`.
 
 ## Stakeholders
@@ -54,7 +54,7 @@ name, so those names are a contract.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

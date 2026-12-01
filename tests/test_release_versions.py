@@ -5,7 +5,7 @@ pre-release stages a, b and rc, counted from 1. The tests read `[tool.commitizen
 apply commitizen's own version scheme to it, as the release-* poe tasks call it.
 
 commitizen is imported in a subprocess only: on import it reconfigures logging with
-`disable_existing_loggers` (silencing chancellor's loggers for every later test) and lets
+`disable_existing_loggers` (silencing protonotary's loggers for every later test) and lets
 colorama wrap stdout and stderr.
 """
 

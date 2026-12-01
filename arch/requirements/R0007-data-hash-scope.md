@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ae2fd13b85c15478686a594fa03f1dc51c22811db79ed39ff8270b86d2340e2e
+data_hash: c1:sha256:ed861741f810c40c9438235b11a79ef8a7290f671bbff7445e0c78edefdb1f94
 ---
 
 ## Context
@@ -42,7 +42,7 @@ per-record hash keeps edits local.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

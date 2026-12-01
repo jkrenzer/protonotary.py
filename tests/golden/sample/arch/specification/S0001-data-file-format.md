@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-03'
     description: Initial record.
-data_hash: c1:sha256:1b76801ef1848d56d9087e025d6c93d2f575f2092c4a279ec1c4dc9a713ae374
+data_hash: c1:sha256:d47b4b469a61f90d104f5cec80ef920017333ea912217a0e4e132dab6cbb5374
 ---
 
 ## Context
@@ -52,7 +52,7 @@ decisions:
 
 ## Conformance
 
-- Loading the file with chancellor succeeds.
+- Loading the file with protonotary succeeds.
 
 ## References and Links
 

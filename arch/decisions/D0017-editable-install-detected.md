@@ -1,13 +1,13 @@
 ---
-title: Accept an Editable Install Whose Changes Chancellor Detects
+title: Accept an Editable Install Whose Changes Protonotary Detects
 id: D0017
 addresses:
   - R0009
   - R0023
 short_title: Editable Install Detected
 description: >-
-  An editable install of chancellor is no degradation when its code changes are caught by the source
-  digest; `--strict` means fully reproducible.
+  An editable install of protonotary is no degradation when its code changes are caught by the
+  source digest; `--strict` means fully reproducible.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -17,19 +17,19 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bf6a1e53bd67256be86c814691c2154a088b5773ba742ec4e5c32d3fc87d95e6
+data_hash: c1:sha256:f01b15aa3fe4da1eab45353695fd32509dd3cc831896e3249831bfb8bd8c4488
 ---
 
 ## Context
 
 An editable install reports the version of its last installation, so after more commits the version
-names the wrong code. Chancellor now adds a digest of the package source to the fingerprint of an
+names the wrong code. Protonotary now adds a digest of the package source to the fingerprint of an
 editable install, so a code change is detected and rebuilds what it feeds.
 
 ## Decision
 
 - An editable install whose code changes are caught by the source digest is no degradation;
-  chancellor logs it at INFO level.
+  protonotary logs it at INFO level.
 - `--strict` means fully reproducible: equal digests yield equal output.
 
 ## Alternatives Considered

@@ -6,19 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import plan, render
-from chancellor.config import config_model
-from chancellor.errors import ConfigError, InputError
-from chancellor.project import Project
-from chancellor.providers import builtin_providers
-from chancellor.registry import Registry
+from protonotary.build import plan, render
+from protonotary.config import config_model
+from protonotary.errors import ConfigError, InputError
+from protonotary.project import Project
+from protonotary.providers import builtin_providers
+from protonotary.registry import Registry
 
 from .conftest import edit
 
 MANIFEST = """\
 _api:
   version: 1.0.0
-  kind: chancellor_provider
+  kind: protonotary_provider
 name: extprov
 version: 3
 kinds:
@@ -48,11 +48,11 @@ def add_provider(
 ) -> Path:
     folder = project_dir / "arch" / "providers" / "extprov"
     (folder / "templates").mkdir(parents=True, exist_ok=True)
-    (folder / "chancellor-provider.yaml").write_text(manifest, "utf-8")
+    (folder / "protonotary-provider.yaml").write_text(manifest, "utf-8")
     (folder / "templates" / "interface.md.j2").write_text(template, "utf-8")
 
     def change(data: dict) -> None:
-        data["config"]["chancellor"]["providers"] = [
+        data["config"]["protonotary"]["providers"] = [
             {"name": "extprov", "path": "arch/providers/extprov"}
         ]
         data["interface"] = {
@@ -70,7 +70,7 @@ def add_provider(
             )
         }
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
     return folder
 
 
@@ -79,11 +79,11 @@ def override_decision_template(project_dir: Path, address: str) -> None:
 
     def change(data: dict) -> None:
         data.pop("interface", None)
-        data["config"]["chancellor"]["kinds"] = {
+        data["config"]["protonotary"]["kinds"] = {
             "decisions": {"templates": {"records": address}}
         }
 
-    edit(project_dir / "chancellor.yaml", change)
+    edit(project_dir / "protonotary.yaml", change)
 
 
 def test_local_provider_adds_a_kind(project_dir: Path) -> None:
@@ -130,8 +130,8 @@ def test_template_override_through_config(project_dir: Path) -> None:
     folder = add_provider(project_dir)
     (folder / "templates" / "decision.md.j2").write_text("Custom {{ id }}\n", "utf-8")
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             kinds={"decisions": {"templates": {"records": "extprov/decision.md.j2"}}}
         ),
     )
@@ -143,8 +143,8 @@ def test_template_override_through_config(project_dir: Path) -> None:
 
 def test_missing_override_template_is_a_config_error(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             kinds={"decisions": {"templates": {"records": "project/decision.md.j2"}}}
         ),
     )
@@ -170,8 +170,8 @@ def test_redefining_a_kind_is_an_error(project_dir: Path) -> None:
 
 def test_declared_but_missing_provider(project_dir: Path) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             providers=[{"name": "ghost", "path": "arch/providers/ghost"}]
         ),
     )
@@ -206,7 +206,7 @@ def test_unversioned_but_fully_hashed_provider_is_only_logged(
 ) -> None:
     """No degradation while the content can be hashed safely, an INFO message instead."""
     add_provider(project_dir, MANIFEST.replace("version: 3\n", ""))
-    with caplog.at_level("INFO", logger="chancellor"):
+    with caplog.at_level("INFO", logger="protonotary"):
         project = Project.load()
     assert "extprov" not in {d.subject for d in project.degradations}
     assert any(
@@ -226,7 +226,7 @@ def test_loose_module_model_and_linter(project_dir: Path) -> None:
     folder = add_provider(project_dir, manifest)
     (folder / "models.py").write_text(
         textwrap.dedent("""
-        from chancellor.api import LintResult, Linter, Model, RecordRefs
+        from protonotary.api import LintResult, Linter, Model, RecordRefs
 
         class Interface(Model):
             title: str
@@ -355,7 +355,7 @@ def test_without_id_pattern_unknown_values_stay_external(project_dir: Path) -> N
             "kinds.interface.id_pattern: not a regular expression",
         ),
         (
-            "    id_pattern: I.*\n    model: chancellor.api:Model\n",
+            "    id_pattern: I.*\n    model: protonotary.api:Model\n",
             "id_pattern applies to declarative fields only",
         ),
     ],
@@ -386,7 +386,7 @@ def test_empty_reference_fields_are_in_refs(project_dir: Path) -> None:
 
 
 PLUGIN = """
-from chancellor.linting import ShellLinter
+from protonotary.linting import ShellLinter
 
 
 class Echo(ShellLinter):
@@ -394,7 +394,7 @@ class Echo(ShellLinter):
 
 
 MANIFEST = {
-    "_api": {"version": "1.0.0", "kind": "chancellor_provider"},
+    "_api": {"version": "1.0.0", "kind": "protonotary_provider"},
     "name": "demo",
     "version": "1.2.3",
     "linters": {"echo": "a1_demo_plugin:Echo"},
@@ -405,7 +405,7 @@ MANIFEST = {
 def test_provider_from_an_installed_entry_point(
     cli, project_dir: Path, code_dir: Path
 ) -> None:
-    """0.1.0:R0004: the third provider source, a distribution's `chancellor.providers`
+    """0.1.0:R0004: the third provider source, a distribution's `protonotary.providers`
     entry point; listed with its distribution and used like any other provider."""
     (code_dir / "a1_demo_plugin").mkdir()
     (code_dir / "a1_demo_plugin" / "__init__.py").write_text(PLUGIN, "utf-8")
@@ -415,7 +415,7 @@ def test_provider_from_an_installed_entry_point(
         "Metadata-Version: 2.1\nName: a1-demo-plugin\nVersion: 1.2.3\n", "utf-8"
     )
     (info / "entry_points.txt").write_text(
-        "[chancellor.providers]\ndemo = a1_demo_plugin:MANIFEST\n", "utf-8"
+        "[protonotary.providers]\ndemo = a1_demo_plugin:MANIFEST\n", "utf-8"
     )
     (info / "top_level.txt").write_text("a1_demo_plugin\n", "utf-8")
     code, out, _ = cli("providers")
@@ -423,8 +423,8 @@ def test_provider_from_an_installed_entry_point(
     demo = next(line for line in out.splitlines() if line.startswith("demo\t"))
     assert demo.split("\t")[1:3] == ["a1-demo-plugin", "code"]
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             linter={"type": "demo.echo", "command": [sys.executable, "-c", "pass"]}
         ),
     )

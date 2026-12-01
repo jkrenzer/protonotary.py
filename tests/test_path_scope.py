@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from chancellor.canonical import digest
-from chancellor.codeload import load_object
-from chancellor.errors import ConfigError, ExitCode
-from chancellor.paths import confine, inside, output_path_for
-from chancellor.write import ChangeSet, MemoryStore, Pipeline
-from chancellor.write.recover import recover
+from protonotary.canonical import digest
+from protonotary.codeload import load_object
+from protonotary.errors import ConfigError, ExitCode
+from protonotary.paths import confine, inside, output_path_for
+from protonotary.write import ChangeSet, MemoryStore, Pipeline
+from protonotary.write.recover import recover
 
 from .conftest import edit
 from .test_providers import add_provider
@@ -54,8 +54,8 @@ def escape(
 
 def set_config(project_dir: Path, **values: Any) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(values),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(values),
     )
 
 
@@ -199,7 +199,7 @@ def test_lock_entry_cannot_lead_out(
     is never deleted."""
     assert cli("build")[0] == ExitCode.SUCCESS
     path = escape(project_dir, outside, how, "arch/decisions/link.md", folder=False)
-    lock_path = project_dir / "chancellor.lock"
+    lock_path = project_dir / "protonotary.lock"
     lock = json.loads(lock_path.read_text("utf-8"))
     entry = dict(next(iter(lock["documents"].values())))
     entry["output"] = digest((outside / "out.yaml").read_bytes())
@@ -218,8 +218,8 @@ def test_lint_files_cannot_lead_out(
     project_dir: Path, cli, outside: Path, how: str
 ) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             linter={"type": "builtin.shell", "command": ["true"]}
         ),
     )
@@ -240,7 +240,7 @@ def test_write_target_symlink_cannot_lead_out(tmp_path: Path, outside: Path) -> 
     root.mkdir()
     (root / "link.yaml").symlink_to(outside / "out.yaml")
     (root / "dir").symlink_to(outside)
-    pipeline = Pipeline(root, root / ".chancellor")
+    pipeline = Pipeline(root, root / ".protonotary")
     for target in (root / "link.yaml", root / "dir" / "new.md"):
         changes = ChangeSet()
         changes.write(target, b"x", None)
@@ -250,12 +250,12 @@ def test_write_target_symlink_cannot_lead_out(tmp_path: Path, outside: Path) -> 
     assert (outside / "out.yaml").read_text("utf-8") == "{}\n"
 
 
-@pytest.mark.parametrize("path", ["../x.md", "/tmp/x.md", ".chancellor/write.lock"])
+@pytest.mark.parametrize("path", ["../x.md", "/tmp/x.md", ".protonotary/write.lock"])
 def test_journal_path_cannot_lead_out(tmp_path: Path, path: str) -> None:
     """A damaged or edited journal naming a file outside the root or in the state tree:
     recover refuses to touch it and keeps the journal."""
     store = MemoryStore()
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     line = {
         "event": "backup",
         "op": "write",
@@ -284,7 +284,7 @@ def test_local_provider_manifest_cannot_lead_out(
     project_dir: Path, cli, outside: Path
 ) -> None:
     folder = add_provider(project_dir)
-    manifest = folder / "chancellor-provider.yaml"
+    manifest = folder / "protonotary-provider.yaml"
     (outside / "m.yaml").write_bytes(manifest.read_bytes())
     manifest.unlink()
     manifest.symlink_to(outside / "m.yaml")

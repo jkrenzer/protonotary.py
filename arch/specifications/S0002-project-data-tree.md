@@ -12,7 +12,7 @@ addresses:
   - R0018
 short_title: Project Data Tree
 description: >-
-  Top-level layout of the project data tree, chancellor's configuration keys, and how several data
+  Top-level layout of the project data tree, protonotary's configuration keys, and how several data
   files merge.
 tags: []
 author: jkrenzer
@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:5ddf943a0cd2d118f53d058d6bc816702765c499398a756d31844eddb62d55c1
+data_hash: c1:sha256:2fd57dab17cd83677412786d46d8bb6919064d89a8bb8f57ac42d90f576ead24
 ---
 
 ## Context
@@ -33,15 +33,15 @@ that read them.
 
 ## Subject
 
-- The data file `chancellor.yaml`, the files it includes, and their merged tree.
-- The keys under `_api/chancellor` and `config/chancellor`.
+- The data file `protonotary.yaml`, the files it includes, and their merged tree.
+- The keys under `_api/protonotary` and `config/protonotary`.
 - Excluded: the fields of individual record kinds, which their models define.
 
 ## Terms
 
-- Data file: the main file, found as `--data`, else `$CHANCELLOR_DATA`, else the nearest
-  `chancellor.yaml` upwards from the working directory.
-- Module: a tool owning one key under `_api` and one under `config`, such as `chancellor`.
+- Data file: the main file, found as `--data`, else `$PROTONOTARY_DATA`, else the nearest
+  `protonotary.yaml` upwards from the working directory.
+- Module: a tool owning one key under `_api` and one under `config`, such as `protonotary`.
 - Kind section: a top-level key holding the core document and records of one kind.
 
 ## Specification
@@ -50,11 +50,11 @@ that read them.
 
 ```yaml
 _api:
-  chancellor:
+  protonotary:
     version: "2.0.0"
     kind: project_records
 config:
-  chancellor:
+  protonotary:
     kinds:
       decisions:
         data: arch/data/decisions.yaml
@@ -63,16 +63,16 @@ decisions:
   records: []
 ```
 
-- Chancellor reads its own keys `_api.chancellor`, `config.chancellor` and `meta.chancellor` (S0008)
-  and the kind sections; any other top-level section belongs to another module (R0010) and is
-  ignored.
-- `_api.chancellor` has `version: "2.0.0"` and `kind: project_records`.
+- Protonotary reads its own keys `_api.protonotary`, `config.protonotary` and `meta.protonotary`
+  (S0008) and the kind sections; any other top-level section belongs to another module (R0010) and
+  is ignored.
+- `_api.protonotary` has `version: "2.0.0"` and `kind: project_records`.
 - A kind section holds `core`, the core document, and `records`, the list of records.
-- Keys under another module of `_api` or `config` are preserved and never read by chancellor.
+- Keys under another module of `_api` or `config` are preserved and never read by protonotary.
 - A tree without the scoped layout is refused with a message showing the new shape.
 - Every top-level section encountered is logged at INFO level (D0027).
 
-### Chancellor configuration
+### Protonotary configuration
 
 - `providers`: list of local providers, each `{name, path}`; only in the main data file.
 - `include`: data-tree files or folders to merge, relative to the project root; a folder contributes
@@ -91,25 +91,25 @@ decisions:
   kept (D0019).
 - `kinds.<kind>.model` and `kinds.<kind>.core_model`: a subclass of the provider's record or core
   model, as `path/to/file.py:Class` or `module:Class` (D0025).
-- `data_model`: a supplied root model as `module:Class`, built from chancellor's public bases;
+- `data_model`: a supplied root model as `module:Class`, built from protonotary's public bases;
   output folders stay configurable alongside it (D0030).
 - `snapshot`: optional path for a JSON export of the validated data; a layout key (D0020, D0028).
-- `lock`: lock file path, default `chancellor.lock`; a layout key (D0020).
-- `lock` and `snapshot` must not equal any file chancellor reads while loading (the main data file
+- `lock`: lock file path, default `protonotary.lock`; a layout key (D0020).
+- `lock` and `snapshot` must not equal any file protonotary reads while loading (the main data file
   and its includes, every kind's `data` file, also a missing one, the files configuration loaders
   read, local provider manifests, templates, Python sources named by settings such as
-  `path/to/file.py:Class`, and the root markers `pyproject.toml`, `chancellor.yaml` and a `.git`
+  `path/to/file.py:Class`, and the root markers `pyproject.toml`, `protonotary.yaml` and a `.git`
   file present in the project root), a document path, planned or recorded in the lock, or each
   other, compared resolved and case-folded; such a path exits 1 while planning, before anything is
   written, also under `--check` and when it comes from `--set` (D0052).
-- `state`: the write pipeline's state tree, default `.chancellor/` at the project root; a layout key
-  (D0020, S0012).
+- `state`: the write pipeline's state tree, default `.protonotary/` at the project root; a layout
+  key (D0020, S0012).
 - The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from the main
   data file, and `--set` cannot reach them (D0042).
 - An unknown key is an error naming the loaded providers and the nearest valid keys.
-- Configuration loads in two phases: phase one reads `_api/chancellor` and the provider list against
-  a fixed bootstrap schema; phase two validates all of `config/chancellor` against the model merged
-  from the provider set, the only configuration schema (D0004).
+- Configuration loads in two phases: phase one reads `_api/protonotary` and the provider list
+  against a fixed bootstrap schema; phase two validates all of `config/protonotary` against the
+  model merged from the provider set, the only configuration schema (D0004).
 - A setting can be overridden for one run with `--set KEY=VALUE` (D0034).
 
 ### Merging files
@@ -124,7 +124,7 @@ decisions:
 
 The write pipeline (S0012) is implemented; data write-back through it is planned for 0.1.0a2.
 
-- Chancellor writes no key another module owns; it writes a kind section only through the kind
+- Protonotary writes no key another module owns; it writes a kind section only through the kind
   model's `model_save` (R0010).
 - A changed record is written back to the file it came from.
 - A new record goes to the kind's `kinds.<kind>.data` file when one is set, else to the main data
@@ -135,9 +135,9 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
 
 - The project root is the nearest folder above the data file holding `pyproject.toml` or `.git`,
   else the data file's folder.
-- Chancellor's own location and its own `pyproject.toml` never take part in finding the root.
-- A `chancellor.yaml` in a subfolder of a repository takes the repository's root as the project root
-  unless the subfolder itself holds a `pyproject.toml` or `.git`; its configured paths are then
+- Protonotary's own location and its own `pyproject.toml` never take part in finding the root.
+- A `protonotary.yaml` in a subfolder of a repository takes the repository's root as the project
+  root unless the subfolder itself holds a `pyproject.toml` or `.git`; its configured paths are then
   relative to the repository root, not to the subfolder.
 - Every configured path is relative to the project root and must resolve inside it, symlinks
   included.
@@ -151,10 +151,10 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
 
 ## Conformance
 
-- Top level and configuration: `chancellor schema config` prints the merged configuration schema;
+- Top level and configuration: `protonotary schema config` prints the merged configuration schema;
   the scoped-layout tests in `tests/test_project.py`.
 - Merging: a split-file test shows equal digests for one file and several.
-- This repository: `chancellor build --check` over `chancellor.yaml`, which names each kind's file
+- This repository: `protonotary build --check` over `protonotary.yaml`, which names each kind's file
   with `kinds.<kind>.data`.
 
 ## References and Links

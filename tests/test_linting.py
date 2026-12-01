@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.api import LintContext
-from chancellor.builtin.jkrenzer import models
-from chancellor.errors import ConfigError, ExitCode
-from chancellor.linting import ShellLinter
-from chancellor.lock import read_lock
-from chancellor.yamlio import dump
+from protonotary.api import LintContext
+from protonotary.builtin.jkrenzer import models
+from protonotary.errors import ConfigError, ExitCode
+from protonotary.linting import ShellLinter
+from protonotary.lock import read_lock
+from protonotary.yamlio import dump
 
 from .conftest import edit, record
 from .test_models import INPUTS
@@ -40,8 +40,8 @@ def checker_fixture(project_dir: Path) -> list[str]:
 
 def use_linter(project_dir: Path, **arguments) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             linter={"type": "builtin.shell", **arguments}
         ),
     )
@@ -115,7 +115,10 @@ def test_no_shell(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "arguments, message",
     [
-        ({"command": ["chancellor-no-such-program"]}, "cannot run chancellor-no-such"),
+        (
+            {"command": ["protonotary-no-such-program"]},
+            "cannot run protonotary-no-such",
+        ),
         (
             {
                 "command": [sys.executable, "-c", "import time; time.sleep(9)"],
@@ -143,7 +146,7 @@ def test_float_timeout_is_a_configuration_error(
     code, _, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
     assert code == ExitCode.CONFIG
     assert (
-        "config.chancellor" in err and "linter.timeout: floats are not allowed" in err
+        "config.protonotary" in err and "linter.timeout: floats are not allowed" in err
     )
 
 
@@ -206,7 +209,7 @@ def test_lint_files_by_lock_only(cli, project_dir: Path, checker: list[str]) -> 
     assert cli("build")[0] == 0
     orphan = next((project_dir / "arch" / "decisions").glob("D0002-*.md"))
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: d["decisions"]["records"].remove(record(d, "decisions", "D0002")),
     )
     code, out, err = cli("lint", "--files", str(orphan))
@@ -216,7 +219,7 @@ def test_lint_files_by_lock_only(cli, project_dir: Path, checker: list[str]) -> 
 @pytest.mark.parametrize(
     "args, message",
     [
-        (["--files", "chancellor.yaml"], "Not a document of any kind"),
+        (["--files", "protonotary.yaml"], "Not a document of any kind"),
         (["--files", "arch/decisions/D0099-nothing.md"], "Not a document of any kind"),
         (["adr", "-", "--files", "x.md"], "not both"),
         (["--files", "x.md", "adr", "-"], "not both"),
@@ -269,7 +272,7 @@ def test_lint_files_from_another_working_directory(
     elsewhere = project_dir.parent / f"{project_dir.name}-elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
-    data = str(project_dir / "chancellor.yaml")
+    data = str(project_dir / "protonotary.yaml")
     code, out, err = cli("--data", data, "lint", "--files", str(document))
     assert code == ExitCode.LINT and out == found and not err
     relative_path = Path("..") / project_dir.name / document.relative_to(project_dir)
@@ -285,7 +288,7 @@ def test_lint_files_ignores_lock_entries_outside_the_root(
     assert cli("build")[0] == 0
     outside = project_dir.parent / f"{project_dir.name}-outside.md"
     outside.write_text("fine\n", "utf-8")
-    lock_path = project_dir / "chancellor.lock"
+    lock_path = project_dir / "protonotary.lock"
     lock = json.loads(lock_path.read_text("utf-8"))
     entry = next(iter(lock["documents"].values()))
     lock["documents"][f"../{outside.name}"] = entry
@@ -355,7 +358,7 @@ def test_lint_copy_folder_is_removed_again(
 
 
 def test_lint_copy_is_removed_on_failure(cli, project_dir: Path) -> None:
-    use_linter(project_dir, command=["chancellor-no-such-program"])
+    use_linter(project_dir, command=["protonotary-no-such-program"])
     folder = project_dir / "arch" / "decisions"
     folder.mkdir(parents=True)
     code, _, err = cli(
@@ -372,7 +375,7 @@ def test_existing_lint_copy_is_left_alone(
     use_linter(project_dir, command=checker)
     folder = project_dir / "arch" / "decisions"
     folder.mkdir(parents=True)
-    stale = folder / ".D0001-full-title.chancellor-lint.md"
+    stale = folder / ".D0001-full-title.protonotary-lint.md"
     stale.write_text("someone else's\n", "utf-8")
     code, out, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
     assert code == ExitCode.INTERNAL and not out

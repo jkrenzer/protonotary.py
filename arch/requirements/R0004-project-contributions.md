@@ -1,5 +1,5 @@
 ---
-title: Projects Add Kinds and Templates Without Changing Chancellor
+title: Projects Add Kinds and Templates Without Changing Protonotary
 id: R0004
 addressed_by:
   - D0002
@@ -12,7 +12,7 @@ addressed_by:
 short_title: Project Contributions
 description: >-
   Projects add their own record kinds, templates and other contributions without changing
-  chancellor, from named, versioned sources that never shadow one another silently.
+  protonotary, from named, versioned sources that never shadow one another silently.
 tags:
   - area: extension
 author: jkrenzer
@@ -23,18 +23,18 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:625ed85a3bc671bcfb3087b22efc058e55d85467f838ad03a09c3ee323a42166
+data_hash: c1:sha256:d7da51cac05a2948506cce7879a011eb4beb7c747d38da1d905b48dec8c76378
 ---
 
 ## Context
 
-Projects need their own record kinds and templates without forking chancellor, and nothing may
+Projects need their own record kinds and templates without forking protonotary, and nothing may
 shadow anything silently. The `PrefixLoader` decision taken for templates is extended to models.
 
 ## Requirement
 
-- A project adds record kinds, templates and other contributions without changing chancellor's code,
-  from its own folders or from installed packages.
+- A project adds record kinds, templates and other contributions without changing protonotary's
+  code, from its own folders or from installed packages.
 - Every contribution is addressed by the name of the source that contributes it, and that source
   carries a version.
 - A kind's model can be written by hand in Python or generated from a JSON Schema.
@@ -43,11 +43,11 @@ shadow anything silently. The `PrefixLoader` decision taken for templates is ext
   is an error naming what is loaded.
 - Contributions load in a fixed, reported order; a later one may add a kind or template but never
   silently redefine one, and an intended override is written out in configuration.
-- Chancellor's built-in contributions arrive the same way as a project's own.
+- Protonotary's built-in contributions arrive the same way as a project's own.
 
 ## Goals
 
-- A local provider adds a record kind and renders it without a line of chancellor changing.
+- A local provider adds a record kind and renders it without a line of protonotary changing.
 
 ## Stakeholders
 
@@ -56,7 +56,7 @@ shadow anything silently. The `PrefixLoader` decision taken for templates is ext
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

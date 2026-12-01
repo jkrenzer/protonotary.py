@@ -82,20 +82,20 @@ jobs:
       - name: Check the version the CLI reports
         run: |
           built=$(basename dist/*.whl | cut -d- -f2)
-          reported=$(poetry run chancellor --version)
-          echo "built: $built, chancellor --version: $reported"
+          reported=$(poetry run protonotary --version)
+          echo "built: $built, protonotary --version: $reported"
           if [ "$reported" != "$built" ]; then
-            echo "::error::chancellor --version reports $reported, the wheel is $built."
+            echo "::error::protonotary --version reports $reported, the wheel is $built."
             exit 1
           fi
 
       - name: Run tests against the wheel
         run: |
-          poetry run python -c "import chancellor, sys; sys.exit('chancellor imported from the checkout' if '/src/' in chancellor.__file__ else 0)"
+          poetry run python -c "import protonotary, sys; sys.exit('protonotary imported from the checkout' if '/src/' in protonotary.__file__ else 0)"
           # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
           poetry do test
 
-  # The documentation builds without warnings, and chancellor's own records in arch/ are up to
+  # The documentation builds without warnings, and protonotary's own records in arch/ are up to
   # date and consistent. Pull requests only: the lock records the release a build leads to (the
   # renderer field), which changes at a release tag until the lock is refreshed after it
   # (docs/developer/releasing.md). The lock's digests include the Python version, so this job uses
@@ -124,7 +124,7 @@ jobs:
         run: |
           poetry install
           poetry install --only-root
-          poetry run chancellor --version
+          poetry run protonotary --version
 
       - name: Build the documentation
         run: |
@@ -133,8 +133,8 @@ jobs:
 
       - name: Check the records in arch/
         run: |
-          poetry run chancellor build --check --strict
-          poetry run chancellor doctor
+          poetry run protonotary build --check --strict
+          poetry run protonotary doctor
 
   # Names that must not appear in tracked files outside .agents/ (case-insensitive). The pattern is
   # written as a bracket expression so that this file does not match itself.

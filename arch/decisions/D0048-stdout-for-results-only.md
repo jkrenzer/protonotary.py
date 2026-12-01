@@ -16,12 +16,12 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:4e2b43c022d24fad8c2ccb3a71587eed5038560cbe5e620b910d2c4c68815316
+data_hash: c1:sha256:a87a287578ea14433ddbb089bdd9b886784568d6962c8b698f3c52550a31e778
 ---
 
 ## Context
 
-Scripts and agents pipe chancellor's output into other tools. In the maintainer's words: "Imagine a
+Scripts and agents pipe protonotary's output into other tools. In the maintainer's words: "Imagine a
 command expecting e.g. a list of files returned on stdout but getting log messages warning." Lint
 findings went to stdout from both `lint` and `render --lint`, where stdout also carries the rendered
 document.

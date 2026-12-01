@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:caad89fa603d20b0082906ef8b726b4d358aba9deb9b50185567a24cf052194f
+data_hash: c1:sha256:bb6025aa87b3412d4a9e770d1c3f0e85cc39ab0070ffc7ea28b7dcaabd65ece1
 ---
 
 ## Context
@@ -41,7 +41,7 @@ invisible unless it can be listed.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

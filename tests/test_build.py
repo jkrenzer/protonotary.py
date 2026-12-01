@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import explain, run
-from chancellor.errors import ExitCode
-from chancellor.hashing import data_hash
-from chancellor.lock import read_lock
-from chancellor.project import Project
+from protonotary.build import explain, run
+from protonotary.errors import ExitCode
+from protonotary.hashing import data_hash
+from protonotary.lock import read_lock
+from protonotary.project import Project
 
 from .conftest import edit, record
 from .test_providers import TEMPLATE, add_provider
@@ -25,7 +25,7 @@ def rebuilt(result) -> set[str]:
 
 
 def input_hashes() -> dict[str, str]:
-    lock = json.loads(Path("chancellor.lock").read_text("utf-8"))
+    lock = json.loads(Path("protonotary.lock").read_text("utf-8"))
     return {rel: entry["input_hash"] for rel, entry in lock["documents"].items()}
 
 
@@ -63,7 +63,7 @@ ALL = {
 def test_first_build_writes_everything_second_nothing(project_dir: Path) -> None:
     first = build()
     assert rebuilt(first) == ALL and first.lock_changed
-    assert (project_dir / "chancellor.lock").is_file()
+    assert (project_dir / "protonotary.lock").is_file()
     second = build()
     assert rebuilt(second) == set() and not second.lock_changed
     assert not build(check=True).drift
@@ -72,24 +72,24 @@ def test_first_build_writes_everything_second_nothing(project_dir: Path) -> None
 def test_cold_lock_equals_incremental(project_dir: Path) -> None:
     build()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(state="accepted"),
     )
     build()
     incremental = outputs(project_dir)
-    lock = (project_dir / "chancellor.lock").read_text("utf-8")
-    (project_dir / "chancellor.lock").unlink()
+    lock = (project_dir / "protonotary.lock").read_text("utf-8")
+    (project_dir / "protonotary.lock").unlink()
     for path in (project_dir / "arch").rglob("*.md"):
         path.unlink()
     build()
     assert outputs(project_dir) == incremental
-    assert (project_dir / "chancellor.lock").read_text("utf-8") == lock
+    assert (project_dir / "protonotary.lock").read_text("utf-8") == lock
 
 
 def test_change_rebuilds_only_what_can_flow_over_references(project_dir: Path) -> None:
     """Only changes that can flow over a reference rebuild the referrer."""
     build()
-    path = project_dir / "chancellor.yaml"
+    path = project_dir / "protonotary.yaml"
     # R0001's state is shown nowhere but in its own document: D0001 and S0001 hold its ID only
     # (depends="id"), and R0000's index shows ID, short title, description and tags.
     assert moved(
@@ -115,7 +115,7 @@ def test_change_rebuilds_only_what_can_flow_over_references(project_dir: Path) -
 def test_check_reports_drift_and_writes_nothing(project_dir: Path) -> None:
     build()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(state="x"),
     )
     before = outputs(project_dir)
@@ -133,16 +133,16 @@ def test_config_change_rebuilds_everything_and_explain_names_it(
 ) -> None:
     build()
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(wrap_width=60),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(wrap_width=60),
     )
-    assert "config: config/chancellor changed" in explained("D0001")
+    assert "config: config/protonotary changed" in explained("D0001")
     assert rebuilt(build()) >= {"arch/decisions/D0001-yaml-storage.md"}
     assert (
         moved(
             lambda: edit(
-                project_dir / "chancellor.yaml",
-                lambda d: d["config"]["chancellor"].update(wrap_width=70),
+                project_dir / "protonotary.yaml",
+                lambda d: d["config"]["protonotary"].update(wrap_width=70),
             )
         )
         == ALL
@@ -153,8 +153,8 @@ def test_layout_only_config_change_rebuilds_nothing(project_dir: Path) -> None:
     build()
     (project_dir / "empty.yaml").write_text("{}\n", "utf-8")
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(include=["empty.yaml"]),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(include=["empty.yaml"]),
     )
     assert rebuilt(build()) == set()
 
@@ -162,7 +162,7 @@ def test_layout_only_config_change_rebuilds_nothing(project_dir: Path) -> None:
 def test_other_module_change_rebuilds_nothing(project_dir: Path) -> None:
     build()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: d["config"].update({"field-marshall": {"x": 1}}),
     )
     result = build()
@@ -175,7 +175,7 @@ def test_local_kind_change_rebuilds_everything_and_names_the_provider(
     """A provider change rebuilds everything; explain names the provider."""
     folder = add_provider(project_dir)
     build()
-    manifest = folder / "chancellor-provider.yaml"
+    manifest = folder / "protonotary-provider.yaml"
     manifest.write_text(
         manifest.read_text("utf-8").replace(
             "description: Wire protocol.", "description: Bus protocol."
@@ -229,7 +229,7 @@ def test_external_edit_is_rendered_again(project_dir: Path) -> None:
 def test_renamed_record_removes_its_old_document(project_dir: Path) -> None:
     build()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(short_title="Offline"),
     )
     result = build()
@@ -250,7 +250,7 @@ def test_edited_orphan_is_left_alone(project_dir: Path) -> None:
     )
     old.write_text("mine now\n", "utf-8")
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(short_title="Offline"),
     )
     assert (old.relative_to(project_dir).as_posix(), "orphan") in build().statuses
@@ -260,7 +260,7 @@ def test_edited_orphan_is_left_alone(project_dir: Path) -> None:
 @pytest.mark.parametrize("damage", ["garbage", "old-api", "unknown-tag"])
 def test_unusable_lock_is_ignored_and_rebuilt(project_dir: Path, damage: str) -> None:
     build()
-    lock_path = project_dir / "chancellor.lock"
+    lock_path = project_dir / "protonotary.lock"
     if damage == "garbage":
         lock_path.write_text("not json", "utf-8")
     else:
@@ -279,7 +279,7 @@ def test_unusable_lock_is_ignored_and_rebuilt(project_dir: Path, damage: str) ->
 
 def test_lock_records_providers_and_degradations(project_dir: Path) -> None:
     build()
-    lock = json.loads((project_dir / "chancellor.lock").read_text("utf-8"))
+    lock = json.loads((project_dir / "protonotary.lock").read_text("utf-8"))
     assert [p["name"] for p in lock["providers"]] == ["builtin", "builtin.jkrenzer"]
     assert lock["providers"][1]["kinds"] == [
         "decisions",
@@ -297,7 +297,7 @@ def test_lock_records_providers_and_degradations(project_dir: Path) -> None:
         "api",
         "providers",
     }
-    assert entry["sources"] == ["chancellor.yaml"]
+    assert entry["sources"] == ["protonotary.yaml"]
     assert all(value.startswith("c1:sha256:") for value in entry["parts"].values())
 
 
@@ -312,8 +312,8 @@ def test_snapshot_is_opt_in(project_dir: Path) -> None:
     build()
     assert not (project_dir / "data.json").exists()
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(snapshot="data.json"),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(snapshot="data.json"),
     )
     build()
     snapshot = json.loads((project_dir / "data.json").read_text("utf-8"))
@@ -325,13 +325,13 @@ def test_snapshot_and_lock_are_layout_keys(project_dir: Path) -> None:
     build()
     before = input_hashes()
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             snapshot="data.json", lock="state/records.lock"
         ),
     )
     (project_dir / "state").mkdir()
-    (project_dir / "chancellor.lock").rename(project_dir / "state/records.lock")
+    (project_dir / "protonotary.lock").rename(project_dir / "state/records.lock")
     assert rebuilt(build()) == {"data.json"}
     lock = json.loads((project_dir / "state/records.lock").read_text("utf-8"))
     after = {rel: entry["input_hash"] for rel, entry in lock["documents"].items()}
@@ -344,8 +344,8 @@ def test_linter_moves_no_digest(project_dir: Path) -> None:
     build()
     before = input_hashes()
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(
             linter={"type": "builtin.shell", "command": ["true"], "timeout": 5}
         ),
     )
@@ -356,7 +356,7 @@ def test_linter_moves_no_digest(project_dir: Path) -> None:
 def test_pre_semver_lock_is_read_and_migrated(project_dir: Path) -> None:
     """A lock with `_api.version` "2" is trusted; the next build writes "2.0.0" (0.1.0:D0041)."""
     build()
-    lock_path = project_dir / "chancellor.lock"
+    lock_path = project_dir / "protonotary.lock"
     data = json.loads(lock_path.read_text("utf-8"))
     assert data["_api"]["version"] == "2.0.0"
     data["_api"]["version"] = "2"
@@ -373,10 +373,10 @@ def test_outdated_lock_still_names_orphans(project_dir: Path) -> None:
     """After an `_api` bump the old lock is not trusted, but its paths are read."""
     build()
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: record(d, "decisions", "D0002").update(short_title="Offline"),
     )
-    lock_path = project_dir / "chancellor.lock"
+    lock_path = project_dir / "protonotary.lock"
     data = json.loads(lock_path.read_text("utf-8"))
     data["_api"]["version"] = "0"
     lock_path.write_text(json.dumps(data), "utf-8")
@@ -426,7 +426,7 @@ def test_crlf_documents_are_not_edits() -> None:
     assert {path: path.read_bytes() for path in documents} == crlf
     # A real change still rewrites the document, as LF.
     edit(
-        Path("chancellor.yaml"),
+        Path("protonotary.yaml"),
         lambda d: record(d, "decisions", "D0001").update(title="Store Data as YAML"),
     )
     assert D0001_PATH in rebuilt(build())
@@ -441,7 +441,7 @@ def test_crlf_orphan_is_still_removed() -> None:
     build()
     to_crlf(Path(D0001_PATH))
     edit(
-        Path("chancellor.yaml"),
+        Path("protonotary.yaml"),
         lambda d: record(d, "decisions", "D0001").update(short_title="Moved"),
     )
     result = build()

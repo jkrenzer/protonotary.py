@@ -1,6 +1,6 @@
 # Development environments
 
-One image and one set of scripts serve every place chancellor is developed in: a dev container on a
+One image and one set of scripts serve every place protonotary is developed in: a dev container on a
 workstation, GitHub Codespaces, and later other hosts. People and coding agents (Claude Code, Codex,
 others) use the same environment, interactively or unattended.
 
@@ -46,7 +46,7 @@ without either side knowing about the other.
   then gone too. Keys added by hand to `~/.ssh/authorized_keys` are lost on the next rebuild; add
   them to the workspace file instead.
 - MCP from outside: an agent on another machine can start a server inside the container as a stdio
-  server, e.g. `ssh <host> chancellor serve`.
+  server, e.g. `ssh <host> protonotary serve`.
 
 Run `ssh-info` in the container to see how to reach it: the environment, user, sshd state and port,
 authorized keys, and the commands for this environment, filled in as far as the container can tell

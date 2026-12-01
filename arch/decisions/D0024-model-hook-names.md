@@ -16,12 +16,12 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3a13de259b80979bbefd837d05afc4371cd6a5611117e9edff7ad6b5b2dbf4fa
+data_hash: c1:sha256:6bc2009102668840fd67d3e94178228ccaa4a6e4dee4d8ad5c7f96c4c62db4ab
 ---
 
 ## Context
 
-The hook names are public API in `chancellor.api`, so they are chosen once and reviewed before
+The hook names are public API in `protonotary.api`, so they are chosen once and reviewed before
 consumers depend on them.
 
 ## Decision
@@ -37,7 +37,7 @@ consumers depend on them.
 
 ## Consequences
 
-- Renaming a hook after the release is a breaking change of `chancellor.api` (D0009).
+- Renaming a hook after the release is a breaking change of `protonotary.api` (D0009).
 
 ## References and Links
 

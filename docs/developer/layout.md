@@ -1,13 +1,13 @@
 # Project layout
 
-- `src/chancellor/`: the package (see below).
-  - `builtin/core/`: the `builtin` provider, with chancellor's formatters, linters, configuration
+- `src/protonotary/`: the package (see below).
+  - `builtin/core/`: the `builtin` provider, with protonotary's formatters, linters, configuration
     loader and version schemes.
   - `builtin/jkrenzer/`: the `builtin.jkrenzer` provider, with the three record kinds, their models
     and, in `templates/`, their Jinja2 templates. Both providers ship in sdist and wheel.
 - `tests/`: the pytest suite, with `fixtures/` and `golden/` ({doc}`testing`).
 - `docs/`: this documentation, Sphinx with MyST Markdown sources.
-- `arch/` and `chancellor.yaml`: chancellor's own design records and their data file
+- `arch/` and `protonotary.yaml`: protonotary's own design records and their data file
   ({doc}`design-records`).
 - `.github/workflows/`: CI: tests, pre-commit hooks, the CLA check and releases.
 - `.agents/`: rules, skills and context for AI coding agents.

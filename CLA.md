@@ -1,10 +1,10 @@
-# Chancellor Individual Contributor Licence Agreement
+# Protonotary Individual Contributor Licence Agreement
 
 Version 1.0. Referenced by the git tag `cla-v1.0`.
 
-This agreement is between you and Jörn Krenzer, the maintainer of Chancellor.
+This agreement is between you and Jörn Krenzer, the maintainer of Protonotary.
 
-Chancellor is free software and is meant to stay free software for good. Free software licences can
+Protonotary is free software and is meant to stay free software for good. Free software licences can
 still turn out to stand in the way of legitimate free software use: a court ruling, a change in the
 law or an incompatibility between two free licences can, for example, stop the Project from being
 used as a module in another free software project. This agreement exists so that the Maintainer can
@@ -21,7 +21,7 @@ proprietary. You keep the copyright in your contributions.
   employment, your employer must also sign the Entity Contributor Licence Agreement
   (`CLA-entity.md`); see section 6.
 - **"Maintainer"** means Jörn Krenzer, or a successor named under section 9.
-- **"Project"** means the software Chancellor, maintained at the repository in which this agreement
+- **"Project"** means the software Protonotary, maintained at the repository in which this agreement
   is published, including its documentation and every later version.
 - **"Contribution"** means any work of authorship, including source code, documentation, templates,
   tests and images, that you submit to the Project, through a pull request, patch, commit or any

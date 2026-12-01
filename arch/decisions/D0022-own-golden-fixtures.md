@@ -1,11 +1,11 @@
 ---
-title: Guard Output With Chancellor's Own Golden Fixtures
+title: Guard Output With Protonotary's Own Golden Fixtures
 id: D0022
 addresses:
   - R0016
 short_title: Own Golden Fixtures
 description: >-
-  Synthetic sample records and their committed renders guard chancellor's output between versions.
+  Synthetic sample records and their committed renders guard protonotary's output between versions.
 tags: []
 author: jkrenzer
 date: '2026-10-29'
@@ -15,13 +15,13 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ac37a813b1d52795efac3617042f29c146a949e371b8a040ebed9705a9c65fcf
+data_hash: c1:sha256:f29b5894c79e0534191defd0a70dbf949204c31e39c5b4d6e80d9fe502f13d2e
 ---
 
 ## Context
 
-Consuming projects rely on chancellor's version to know when their documents may change. Output that
-changes without a version bump breaks that silently.
+Consuming projects rely on protonotary's version to know when their documents may change. Output
+that changes without a version bump breaks that silently.
 
 ## Decision
 

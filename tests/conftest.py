@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from chancellor import codeload, providers
-from chancellor.cli import main
-from chancellor.yamlio import dump, load
+from protonotary import codeload, providers
+from protonotary.cli import main
+from protonotary.yamlio import dump, load
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SAMPLE = FIXTURES / "sample"
@@ -30,14 +30,14 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 @pytest.fixture(autouse=True)
 def _clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
-        if name.startswith("CHANCELLOR_"):
+        if name.startswith("PROTONOTARY_"):
             monkeypatch.delenv(name)
 
 
 @pytest.fixture
 def project_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """The sample project in a temporary folder, which is the working directory."""
-    shutil.copy(SAMPLE / "chancellor.yaml", tmp_path / "chancellor.yaml")
+    shutil.copy(SAMPLE / "protonotary.yaml", tmp_path / "protonotary.yaml")
     (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     return tmp_path
@@ -45,7 +45,7 @@ def project_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 @pytest.fixture
 def released(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Pretend chancellor is a released, non-editable install: no degradations."""
+    """Pretend protonotary is a released, non-editable install: no degradations."""
     monkeypatch.setattr(providers, "distribution_info", lambda name: ("0.1.0", False))
 
 

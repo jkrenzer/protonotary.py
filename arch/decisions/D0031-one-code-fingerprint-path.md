@@ -6,7 +6,7 @@ addresses:
   - R0009
 short_title: One Code Fingerprint Path
 description: >-
-  Every piece of Python code chancellor loads is fingerprinted by one function, by its distribution
+  Every piece of Python code protonotary loads is fingerprinted by one function, by its distribution
   version, its source digest or its static import closure.
 tags: []
 author: jkrenzer
@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8fe4ad6979f9c34cdced566abfc91b87ef7a29b559369b37f5f4738539bf2484
+data_hash: c1:sha256:837087c84568df37a1621784b634525a7ab228ccd19387df559ec460c14951ef
 ---
 
 ## Context
@@ -36,7 +36,7 @@ them lets code change output unnoticed.
   when that source digest is incomplete (D0017).
 - Any other module is fingerprinted by the digest of its own source and every module it imports,
   found statically without executing anything; the walk stops at the standard library, at installed
-  distributions and at chancellor itself.
+  distributions and at protonotary itself.
 - An import that cannot be resolved, or whose name is computed, records an `unfingerprinted-code`
   degradation; an optional import guarded by `except ImportError` that does not resolve is recorded
   as absent.
@@ -56,7 +56,7 @@ them lets code change output unnoticed.
 - The Python patch version and files a module reads at runtime stay outside every digest; the Python
   implementation and its major.minor version are in the `api` part (D0017).
 - Model overrides in both forms and their helper modules are fingerprinted (D0025).
-- The user documentation explains how chancellor fingerprints code.
+- The user documentation explains how protonotary fingerprints code.
 - For a non-editable development wheel, the `api` digest uses the full development version, while
   the lock's `renderer` field records the release part only; `renderer` is informational and does
   not enter the digest. The maintainer confirmed this on 2026-11-27.

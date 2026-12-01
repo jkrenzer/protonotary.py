@@ -1,6 +1,6 @@
 # Release notes
 
-The first alpha release. Chancellor keeps a project's records as validated data and renders them
+The first alpha release. Protonotary keeps a project's records as validated data and renders them
 into Markdown documents, incrementally and deterministically. The command line is complete for this
 stage; the MCP server follows in `0.1.0a2`. The data format, the configuration and the command line
 may still change before `0.1.0`.

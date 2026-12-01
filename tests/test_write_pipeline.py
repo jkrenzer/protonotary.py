@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from chancellor.build import run as run_build
-from chancellor.canonical import digest
-from chancellor.errors import ConfigError, ExitCode, WriteBlocked, WriteFailed
-from chancellor.project import Project
-from chancellor.write import (
+from protonotary.build import run as run_build
+from protonotary.canonical import digest
+from protonotary.errors import ConfigError, ExitCode, WriteBlocked, WriteFailed
+from protonotary.project import Project
+from protonotary.write import (
     ChangeSet,
     DiskStore,
     FailingStore,
@@ -23,9 +23,9 @@ from chancellor.write import (
     Operation,
     Pipeline,
 )
-from chancellor.write.journal import parse_journal
-from chancellor.write.recover import recover
-from chancellor.write.store import Store, temporary_path
+from protonotary.write.journal import parse_journal
+from protonotary.write.recover import recover
+from protonotary.write.store import Store, temporary_path
 
 from .conftest import edit
 
@@ -45,7 +45,7 @@ def tree(root: Path) -> dict[str, bytes]:
     return {
         path.relative_to(root).as_posix(): path.read_bytes()
         for path in sorted(root.rglob("*"))
-        if path.is_file() and ".chancellor" not in path.relative_to(root).parts
+        if path.is_file() and ".protonotary" not in path.relative_to(root).parts
     }
 
 
@@ -61,8 +61,8 @@ class Crash(BaseException):
 
 def set_config(project_dir: Path, **values: Any) -> None:
     edit(
-        project_dir / "chancellor.yaml",
-        lambda d: d["config"]["chancellor"].update(values),
+        project_dir / "protonotary.yaml",
+        lambda d: d["config"]["protonotary"].update(values),
     )
 
 
@@ -74,7 +74,7 @@ def test_build_journals_one_transaction(project_dir: Path, cli) -> None:
     begin with the change set, `backup` and `done` per file in order, the lock file last.
     """
     assert cli("build")[0] == ExitCode.SUCCESS
-    state = project_dir / ".chancellor"
+    state = project_dir / ".protonotary"
     assert (state / ".gitignore").read_bytes() == b"*\n"
     assert not (state / "write.lock").exists()
     [(tx, events)] = journals(state).items()
@@ -90,7 +90,7 @@ def test_build_journals_one_transaction(project_dir: Path, cli) -> None:
     assert begin["command"] == "build" and begin["pid"] == os.getpid()
     assert {"host", "version", "ts"} <= set(begin)
     paths = [op["path"] for op in begin["ops"]]
-    assert paths[-1] == "chancellor.lock"
+    assert paths[-1] == "protonotary.lock"
     for op, done in zip(begin["ops"], events[2:-2:2], strict=True):
         assert done["path"] == op["path"] and done["op"] == op["op"] == "write"
         assert op["before"] is None
@@ -104,50 +104,50 @@ def test_build_journals_one_transaction(project_dir: Path, cli) -> None:
 
 def test_unchanged_build_opens_no_transaction(project_dir: Path, cli) -> None:
     cli("build")
-    before = journals(project_dir / ".chancellor")
+    before = journals(project_dir / ".protonotary")
     assert cli("build")[0] == ExitCode.SUCCESS
-    assert journals(project_dir / ".chancellor") == before
+    assert journals(project_dir / ".protonotary") == before
 
 
 def test_check_writes_no_state_tree(project_dir: Path, cli) -> None:
     assert cli("build", "--check")[0] == ExitCode.DRIFT
-    assert not (project_dir / ".chancellor").exists()
+    assert not (project_dir / ".protonotary").exists()
 
 
 def test_journal_records_bases_of_changes_and_deletes(project_dir: Path, cli) -> None:
     """`before` is the digest the change was planned on; a delete has no `after`."""
     cli("build")
-    lock_before = digest((project_dir / "chancellor.lock").read_bytes())
+    lock_before = digest((project_dir / "protonotary.lock").read_bytes())
     removed = "D0002"
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: d["decisions"].update(
             records=[r for r in d["decisions"]["records"] if r["id"] != removed]
         ),
     )
     code, out, _ = cli("build", "-q")
     assert code == ExitCode.SUCCESS and "removed\t" in out
-    events = list(journals(project_dir / ".chancellor").values())[-1]
+    events = list(journals(project_dir / ".protonotary").values())[-1]
     ops = {op["path"]: op for op in events[0]["ops"]}
     [deleted] = [op for op in ops.values() if op["op"] == "delete"]
     assert deleted["after"] is None and deleted["before"].startswith("c1:sha256:")
-    assert ops["chancellor.lock"]["before"] == lock_before
-    assert list(ops)[-1] == "chancellor.lock"
+    assert ops["protonotary.lock"]["before"] == lock_before
+    assert list(ops)[-1] == "protonotary.lock"
     assert [op["op"] for op in ops.values()][-2] == "delete"
 
 
 def test_state_key_moves_the_tree_and_leaves_the_digest(project_dir: Path, cli) -> None:
     cli("build")
-    set_config(project_dir, state="var/chancellor-state")
+    set_config(project_dir, state="var/protonotary-state")
     code, _, err = cli("build", "--check")
     assert code == ExitCode.SUCCESS, err
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: d["decisions"]["core"].update(title="T"),
     )
     assert cli("build")[0] == ExitCode.SUCCESS
-    assert (project_dir / "var/chancellor-state/.gitignore").is_file()
-    assert len(journals(project_dir / "var/chancellor-state")) == 1
+    assert (project_dir / "var/protonotary-state/.gitignore").is_file()
+    assert len(journals(project_dir / "var/protonotary-state")) == 1
 
 
 @pytest.mark.parametrize(
@@ -155,7 +155,7 @@ def test_state_key_moves_the_tree_and_leaves_the_digest(project_dir: Path, cli) 
     [
         ({"state": "../outside"}, "state"),
         ({"state": "."}, "state"),
-        ({"state": "out", "lock": "out/chancellor.lock"}, "lock"),
+        ({"state": "out", "lock": "out/protonotary.lock"}, "lock"),
         ({"state": "out", "snapshot": "out/data.json"}, "snapshot"),
         (
             {"state": "docs", "kinds": {"decisions": {"folder": "docs/decisions"}}},
@@ -184,7 +184,7 @@ def test_misplaced_state_tree_is_a_config_error(
 
 
 def test_held_lock_blocks_build(project_dir: Path, cli) -> None:
-    state = project_dir / ".chancellor"
+    state = project_dir / ".protonotary"
     state.mkdir()
     holder = {
         "pid": 4242,
@@ -196,9 +196,9 @@ def test_held_lock_blocks_build(project_dir: Path, cli) -> None:
     (state / "write.lock").write_text(json.dumps(holder), encoding="utf-8")
     code, out, err = cli("build")
     assert code == ExitCode.BLOCKED, err
-    assert "pid 4242 on elsewhere" in err and "chancellor recover" in err
+    assert "pid 4242 on elsewhere" in err and "protonotary recover" in err
     assert tree(project_dir) == {
-        "chancellor.yaml": (project_dir / "chancellor.yaml").read_bytes(),
+        "protonotary.yaml": (project_dir / "protonotary.yaml").read_bytes(),
         "pyproject.toml": b"",
     }
     assert out == ""  # refused before any listing
@@ -210,7 +210,7 @@ def interrupt(project_dir: Path, fail_at: int) -> None:
     is the state tree's `.gitignore`)."""
     store = FailingStore(DiskStore(), fail_at, only="write", error=Crash)
     with pytest.raises(Crash):
-        run_build(Project.load(project_dir / "chancellor.yaml"), store=store)
+        run_build(Project.load(project_dir / "protonotary.yaml"), store=store)
 
 
 def test_incomplete_journal_blocks_build_and_check(project_dir: Path, cli) -> None:
@@ -219,14 +219,14 @@ def test_incomplete_journal_blocks_build_and_check(project_dir: Path, cli) -> No
     for args in (["build"], ["build", "--check"]):
         code, _, err = cli(*args)
         assert code == ExitCode.BLOCKED, err
-        assert "interrupted" in err and "chancellor recover" in err and "open" in err
+        assert "interrupted" in err and "protonotary recover" in err and "open" in err
     assert tree(project_dir) == written
-    assert not (project_dir / ".chancellor/write.lock").exists()
+    assert not (project_dir / ".protonotary/write.lock").exists()
 
 
 def test_changed_base_blocks_before_a_byte(tmp_path: Path) -> None:
     store = MemoryStore({tmp_path / "a": b"old a", tmp_path / "b": b"old b"})
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     changes = ChangeSet()
     changes.write(tmp_path / "a", b"new a", digest(b"old a"))
     changes.write(tmp_path / "b", b"new b", digest(b"planned b"))
@@ -239,7 +239,7 @@ def test_changed_base_blocks_before_a_byte(tmp_path: Path) -> None:
 def test_lock_holder_is_named_while_its_journal_is_open(tmp_path: Path) -> None:
     """Another writer mid-transaction: the refusal names it, not an interruption."""
     store = MemoryStore()
-    state = tmp_path / ".chancellor"
+    state = tmp_path / ".protonotary"
     store.files[state / "write.lock"] = b'{"pid": 7, "host": "h", "command": "build"}'
     store.files[state / "tx/T/journal.ndjson"] = b'{"event": "begin"}\n'
     with pytest.raises(WriteBlocked, match="held by pid 7 on h"):
@@ -268,14 +268,14 @@ def project_files(store: MemoryStore, root: Path) -> dict[Path, bytes]:
     return {
         p: b
         for p, b in store.files.items()
-        if not p.is_relative_to(root / ".chancellor")
+        if not p.is_relative_to(root / ".protonotary")
     }
 
 
 def count_steps(root: Path, old: dict[Path, bytes], changes: ChangeSet) -> int:
     """Store operations of a successful apply of `changes` to `old`."""
     counting = FailingStore(MemoryStore(old))
-    Pipeline(root, root / ".chancellor", counting).apply(changes, command="t")
+    Pipeline(root, root / ".protonotary", counting).apply(changes, command="t")
     return counting.count
 
 
@@ -290,13 +290,13 @@ def test_failure_at_every_step_rolls_back(tmp_path: Path) -> None:
     for step in range(1, steps + 1):
         store = MemoryStore(old)
         pipeline = Pipeline(
-            tmp_path, tmp_path / ".chancellor", FailingStore(store, step)
+            tmp_path, tmp_path / ".protonotary", FailingStore(store, step)
         )
         with pytest.raises(WriteFailed) as failure:
             pipeline.apply(changes, command="t")
         message = str(failure.value)
         files = project_files(store, tmp_path)
-        plain = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+        plain = Pipeline(tmp_path, tmp_path / ".protonotary", store)
         states = [item.state for item in plain.incomplete()]
         if (
             "rolled back, nothing changed" in message
@@ -336,7 +336,7 @@ def stray_temporaries(store: Store, root: Path) -> list[Path]:
     return [
         path
         for path in found
-        if path.name.endswith(".tmp") and not path.is_relative_to(root / ".chancellor")
+        if path.name.endswith(".tmp") and not path.is_relative_to(root / ".protonotary")
     ]
 
 
@@ -346,7 +346,7 @@ def project_tree(store: Store, root: Path) -> dict[Path, bytes]:
     return {
         path: path.read_bytes()
         for path in root.rglob("*")
-        if path.is_file() and not path.is_relative_to(root / ".chancellor")
+        if path.is_file() and not path.is_relative_to(root / ".protonotary")
     }
 
 
@@ -373,10 +373,10 @@ def test_crash_at_every_step_then_recover(tmp_path: Path, kind: str) -> None:
                     path.write_bytes(data)
                 store = DiskStore(fsync=False)
             failing = FailingStore(store, step, error=Crash, torn=torn, dies=True)
-            pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", failing)
+            pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", failing)
             with pytest.raises(Crash):
                 pipeline.apply(changes, command="t")
-            plain = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+            plain = Pipeline(tmp_path, tmp_path / ".protonotary", store)
             left.add(
                 (plain.holder() is not None, bool(stray_temporaries(store, tmp_path)))
             )
@@ -401,7 +401,7 @@ def test_crash_at_every_step_of_recover(tmp_path: Path) -> None:
     """`recover` itself crashing at any step, also mid-line, then `recover` again: the old
     tree byte for byte and a closed journal."""
     old, changes, _ = five_files(tmp_path)
-    state = tmp_path / ".chancellor"
+    state = tmp_path / ".protonotary"
     ended = gone_pid()
 
     def interrupted() -> MemoryStore:
@@ -437,12 +437,12 @@ def test_recover_after_a_failed_roll_back(tmp_path: Path) -> None:
     # file writes: 1 .gitignore, 2 f0, 3 f1 (fails), 4 restoring f0 (fails)
     failing = FailingStore(store, {3, 4}, only="write")
     with pytest.raises(
-        WriteFailed, match="rolling back failed too.*chancellor recover"
+        WriteFailed, match="rolling back failed too.*protonotary recover"
     ):
-        Pipeline(tmp_path, tmp_path / ".chancellor", failing).apply(
+        Pipeline(tmp_path, tmp_path / ".protonotary", failing).apply(
             changes, command="t"
         )
-    plain = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    plain = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     assert [item.state for item in plain.incomplete()] == ["rolling_back"]
     assert project_files(store, tmp_path) != old
     result = recover(plain)
@@ -456,12 +456,12 @@ def test_recover_after_a_failed_roll_back(tmp_path: Path) -> None:
 def test_build_failure_blocks_the_next_build(project_dir: Path) -> None:
     interrupt(project_dir, fail_at=4)
     with pytest.raises(WriteBlocked, match="interrupted"):
-        run_build(Project.load(project_dir / "chancellor.yaml"))
+        run_build(Project.load(project_dir / "protonotary.yaml"))
 
 
 def test_last_three_transactions_are_kept(tmp_path: Path) -> None:
     store = MemoryStore()
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     ids = []
     for i in range(5):
         changes = ChangeSet()
@@ -470,7 +470,7 @@ def test_last_three_transactions_are_kept(tmp_path: Path) -> None:
             tmp_path / "f", str(i).encode(), digest(before) if before else None
         )
         ids.append(pipeline.apply(changes, command="t"))
-    assert store.names(tmp_path / ".chancellor/tx") == sorted(ids[-3:])
+    assert store.names(tmp_path / ".protonotary/tx") == sorted(ids[-3:])
 
 
 # Journal reading and atomic files
@@ -572,8 +572,8 @@ def crash_rebuild(project_dir: Path, cli, fail_at: int | None = 2) -> dict[str, 
         records[1]["title"] = "Changed Second"
         records.pop()
 
-    edit(project_dir / "chancellor.yaml", change)
-    before["chancellor.yaml"] = (project_dir / "chancellor.yaml").read_bytes()
+    edit(project_dir / "protonotary.yaml", change)
+    before["protonotary.yaml"] = (project_dir / "protonotary.yaml").read_bytes()
     if fail_at is None:
         assert cli("build")[0] == ExitCode.SUCCESS
     else:
@@ -584,8 +584,8 @@ def crash_rebuild(project_dir: Path, cli, fail_at: int | None = 2) -> dict[str, 
 def test_backups_hold_what_a_build_replaced(project_dir: Path, cli) -> None:
     """Every overwritten or deleted file is in the transaction's backup folder."""
     before = crash_rebuild(project_dir, cli, fail_at=None)
-    [*_, (tx, events)] = journals(project_dir / ".chancellor").items()
-    backup = project_dir / ".chancellor/tx" / tx / "backup"
+    [*_, (tx, events)] = journals(project_dir / ".protonotary").items()
+    backup = project_dir / ".protonotary/tx" / tx / "backup"
     replaced = [e for e in events if e["event"] == "backup" and e["before"] is not None]
     assert {e["op"] for e in replaced} == {"write", "delete"}
     for entry in replaced:
@@ -612,7 +612,7 @@ def test_recover_keeps_a_file_changed_since(project_dir: Path, cli) -> None:
     """A file edited after the crash is kept, its backup beside it, exit 1; the journal
     is settled, so the next `recover` has nothing to do."""
     before = crash_rebuild(project_dir, cli, fail_at=3)
-    [*_, (tx, events)] = journals(project_dir / ".chancellor").items()
+    [*_, (tx, events)] = journals(project_dir / ".protonotary").items()
     [first, *_] = [e["path"] for e in events if e["event"] == "done"]
     (project_dir / first).write_text("edited by hand\n", encoding="utf-8")
     code, out, err = cli("recover", "--check")
@@ -621,7 +621,7 @@ def test_recover_keeps_a_file_changed_since(project_dir: Path, cli) -> None:
     assert code == ExitCode.CONFIG
     assert f"kept\t{first}\n" in out and "restored\t" in out
     assert f"kept: {first} changed since transaction {tx}" in err
-    beside = project_dir / (first + ".chancellor-backup")
+    beside = project_dir / (first + ".protonotary-backup")
     assert beside.read_bytes() == before[first]
     assert (project_dir / first).read_text("utf-8") == "edited by hand\n"
     assert cli("recover")[0] == ExitCode.SUCCESS
@@ -629,9 +629,9 @@ def test_recover_keeps_a_file_changed_since(project_dir: Path, cli) -> None:
 
 def test_recover_fails_on_a_damaged_backup(project_dir: Path, cli) -> None:
     crash_rebuild(project_dir, cli, fail_at=3)
-    [*_, (tx, events)] = journals(project_dir / ".chancellor").items()
+    [*_, (tx, events)] = journals(project_dir / ".protonotary").items()
     [first, *_] = [e["path"] for e in events if e["event"] == "done"]
-    (project_dir / ".chancellor/tx" / tx / "backup" / first).write_bytes(b"damaged")
+    (project_dir / ".protonotary/tx" / tx / "backup" / first).write_bytes(b"damaged")
     code, _, err = cli("recover")
     assert code == ExitCode.CONFIG and "missing or damaged" in err
     assert "journal stays incomplete" in err
@@ -642,27 +642,27 @@ def test_recover_finishes_a_committed_transaction(project_dir: Path, cli) -> Non
     """Interrupted after the commit: the new files stay, only the clean-up is done."""
     cli("build")
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: d["decisions"]["records"][0].update(title="Changed"),
     )
     store = FailingStore(DiskStore(), 1, only="remove_tree", error=Crash)
     for _ in range(3):  # three closed transactions, so the next build prunes
         (project_dir / "f").write_text("x", encoding="utf-8")
-        Pipeline(project_dir, project_dir / ".chancellor").apply(
+        Pipeline(project_dir, project_dir / ".protonotary").apply(
             ChangeSet([Operation("delete", project_dir / "f", digest(b"x"))]),
             command="t",
         )
     with pytest.raises(Crash):
-        run_build(Project.load(project_dir / "chancellor.yaml"), store=store)
+        run_build(Project.load(project_dir / "protonotary.yaml"), store=store)
     after = tree(project_dir)
     code, out, err = cli("recover")
     assert code == ExitCode.SUCCESS and out == "" and "finished its clean-up" in err
     assert tree(project_dir) == after
-    assert len(journals(project_dir / ".chancellor")) == 3
+    assert len(journals(project_dir / ".protonotary")) == 3
 
 
 def write_lock(project_dir: Path, **holder: Any) -> Path:
-    state = project_dir / ".chancellor"
+    state = project_dir / ".protonotary"
     state.mkdir(exist_ok=True)
     lock = state / "write.lock"
     lock.write_text(json.dumps(holder), encoding="utf-8")
@@ -684,7 +684,7 @@ def test_recover_removes_a_stale_lock(project_dir: Path, cli) -> None:
     lock = write_lock(project_dir, pid=gone_pid(), host=socket.gethostname())
     assert cli("recover", "--check")[0] == ExitCode.DRIFT and lock.exists()
     code, out, err = cli("recover")
-    assert code == ExitCode.SUCCESS and out == "unlocked\t.chancellor/write.lock\n"
+    assert code == ExitCode.SUCCESS and out == "unlocked\t.protonotary/write.lock\n"
     assert "removed the stale lock" in err and not lock.exists()
 
 
@@ -701,14 +701,16 @@ def test_running_writer_blocks_recover_unless_break_lock(
         assert f"pid {pid} " in err and "still running" in err and "--break-lock" in err
     assert lock.exists()
     code, out, err = cli("recover", "--break-lock")
-    assert code == ExitCode.SUCCESS and out == "unlocked\t.chancellor/write.lock\n", err
+    assert (
+        code == ExitCode.SUCCESS and out == "unlocked\t.protonotary/write.lock\n"
+    ), err
     assert not lock.exists()
 
 
 def test_unreadable_lock_is_live_while_young(tmp_path: Path) -> None:
     """A lock that cannot be read may be one a writer is creating right now."""
     store = MemoryStore()
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     store.files[pipeline.lock_path] = b""
     store.ages[pipeline.lock_path] = 1.0
     with pytest.raises(WriteBlocked, match="still running"):
@@ -724,7 +726,7 @@ def test_lock_is_removed_only_by_its_owner(tmp_path: Path) -> None:
     """Releasing leaves a lock someone else took meanwhile; `recover` removes a stale lock
     only while it is the one it judged."""
     store = MemoryStore()
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     pipeline.take_lock("recover")
     other = b'{"pid": 7, "host": "elsewhere"}'
     store.files[pipeline.lock_path] = other
@@ -740,7 +742,7 @@ def test_lock_is_removed_only_by_its_owner(tmp_path: Path) -> None:
 
     store.files[pipeline.lock_path] = own_lock()
     with pytest.raises(WriteBlocked, match="changed while recover looked"):
-        recover(Pipeline(tmp_path, tmp_path / ".chancellor", Swapping(store)))
+        recover(Pipeline(tmp_path, tmp_path / ".protonotary", Swapping(store)))
     assert b'"pid": 8' in store.files[pipeline.lock_path]
 
 
@@ -764,10 +766,10 @@ def test_doctor_and_reading_commands_report_an_interrupted_write(
     crash_rebuild(project_dir, cli)
     code, out, _ = cli("doctor")
     assert code == ExitCode.CONFIG
-    assert "problem: transaction " in out and "chancellor recover" in out
+    assert "problem: transaction " in out and "protonotary recover" in out
     code, out, err = cli("hash", "D0001")
     assert code == ExitCode.SUCCESS and out.startswith("D0001\t")
-    assert "warning: transaction " in err and "chancellor recover" in err
+    assert "warning: transaction " in err and "protonotary recover" in err
     cli("recover")
     write_lock(project_dir, pid=os.getppid(), host=socket.gethostname())
     code, out, _ = cli("doctor")
@@ -781,7 +783,7 @@ def test_failed_build_rolls_back_at_once(project_dir: Path, cli) -> None:
     """An I/O failure mid-build: exit 6, the old tree byte for byte, nothing blocked."""
     assert cli("build")[0] == ExitCode.SUCCESS
     edit(
-        project_dir / "chancellor.yaml",
+        project_dir / "protonotary.yaml",
         lambda d: [
             r.update(title=f"Changed {r['id']}") for r in d["decisions"]["records"]
         ],
@@ -789,11 +791,11 @@ def test_failed_build_rolls_back_at_once(project_dir: Path, cli) -> None:
     before = tree(project_dir)
     store = FailingStore(DiskStore(), 3, only="write")
     with pytest.raises(WriteFailed, match="rolled back, nothing changed") as failure:
-        run_build(Project.load(project_dir / "chancellor.yaml"), store=store)
+        run_build(Project.load(project_dir / "protonotary.yaml"), store=store)
     assert failure.value.code == ExitCode.INTERNAL
     assert "recover" not in str(failure.value)
     assert tree(project_dir) == before
-    [*_, (_, events)] = journals(project_dir / ".chancellor").items()
+    [*_, (_, events)] = journals(project_dir / ".protonotary").items()
     names = [e["event"] for e in events]
     assert names[-1] == "end" and "rollback" in names and names.count("restored") == 2
     assert cli("build")[0] == ExitCode.SUCCESS
@@ -846,12 +848,12 @@ def test_file_edited_during_apply_is_never_overwritten(
             path.write_bytes(data)
         store = DiskStore(fsync=False)
     editing = EditsOn(store, op, tmp_path / trigger, tmp_path / victim)
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", editing)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", editing)
     with pytest.raises(WriteBlocked, match=f"changed since .*: {victim};") as blocked:
         pipeline.apply(changes, command="t")
     assert "rolled back, nothing changed" in str(blocked.value)
     assert project_tree(store, tmp_path) == {**old, tmp_path / victim: b"USER EDIT"}
-    plain = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    plain = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     assert not plain.incomplete() and plain.holder() is None
     assert not recover(plain).acted
 
@@ -863,19 +865,19 @@ def test_targets_are_confined_by_resolved_path(tmp_path: Path) -> None:
     root = tmp_path / "root"
     (root / "sub").mkdir(parents=True)
     (root / "x.md").write_bytes(b"old")
-    pipeline = Pipeline(root, root / ".chancellor")
+    pipeline = Pipeline(root, root / ".protonotary")
     changes = ChangeSet()
     changes.write(root / "sub/../x.md", b"new", digest(b"old"))
     tx = pipeline.apply(changes, command="t")
     assert tx is not None and (root / "x.md").read_bytes() == b"new"
     [entry] = pipeline.reading(tx).backups
     assert entry["path"] == "x.md"
-    assert (root / ".chancellor/tx" / tx / "backup/x.md").read_bytes() == b"old"
+    assert (root / ".protonotary/tx" / tx / "backup/x.md").read_bytes() == b"old"
     for target in (
         root / "sub/../../outside.md",
         tmp_path / "outside.md",
-        root / ".chancellor/tx/journal.ndjson",
-        root / "sub/../.chancellor/write.lock",
+        root / ".protonotary/tx/journal.ndjson",
+        root / "sub/../.protonotary/write.lock",
         root / "sub/..",
     ):
         changes = ChangeSet()
@@ -896,12 +898,12 @@ def crash_after_first_done(store: Store, root: Path, old: bytes, new: bytes) -> 
     # appends: begin, backup f.md, done f.md, backup g.md (crash)
     failing = FailingStore(store, 4, only="append", error=Crash, dies=True)
     with pytest.raises(Crash):
-        Pipeline(root, root / ".chancellor", failing).apply(changes, command="t")
+        Pipeline(root, root / ".protonotary", failing).apply(changes, command="t")
 
 
 def test_second_kept_file_never_overwrites_the_first_backup(tmp_path: Path) -> None:
     store = MemoryStore({tmp_path / "f.md": b"v1"})
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     besides = []
     for old, new, edit_ in ((b"v1", b"v2", b"edit 1"), (b"edit 1", b"v3", b"edit 2")):
         crash_after_first_done(store, tmp_path, old, new)
@@ -909,9 +911,9 @@ def test_second_kept_file_never_overwrites_the_first_backup(tmp_path: Path) -> N
         [step] = recover(pipeline).kept
         besides.append(step.beside)
     tx = besides[1].split(".")[2]
-    assert besides == ["f.md.chancellor-backup", f"f.md.{tx}.chancellor-backup"]
-    assert store.files[tmp_path / "f.md.chancellor-backup"] == b"v1"
-    assert store.files[tmp_path / f"f.md.{tx}.chancellor-backup"] == b"edit 1"
+    assert besides == ["f.md.protonotary-backup", f"f.md.{tx}.protonotary-backup"]
+    assert store.files[tmp_path / "f.md.protonotary-backup"] == b"v1"
+    assert store.files[tmp_path / f"f.md.{tx}.protonotary-backup"] == b"edit 1"
 
 
 def damage_line(store: MemoryStore, pipeline: Pipeline, event: str) -> str:
@@ -939,9 +941,9 @@ def test_damaged_backup_line_is_never_settled_silently(tmp_path: Path) -> None:
         )
     # appends: begin, backup a, done a, backup b, done b, commit (crash)
     failing = FailingStore(store, 6, only="append", error=Crash, dies=True)
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     with pytest.raises(Crash):
-        Pipeline(tmp_path, tmp_path / ".chancellor", failing).apply(
+        Pipeline(tmp_path, tmp_path / ".protonotary", failing).apply(
             changes, command="t"
         )
     tx = damage_line(store, pipeline, "backup")
@@ -949,12 +951,12 @@ def test_damaged_backup_line_is_never_settled_silently(tmp_path: Path) -> None:
         result = recover(pipeline)
         [settlement] = result.failed
         assert "line 2 of its journal is damaged" in str(settlement.failed)
-        assert "a.md (its earlier content in a.md.chancellor-backup)" in str(
+        assert "a.md (its earlier content in a.md.protonotary-backup)" in str(
             settlement.failed
         )
-        assert f"remove .chancellor/tx/{tx}" in str(settlement.failed)
+        assert f"remove .protonotary/tx/{tx}" in str(settlement.failed)
         assert store.files[tmp_path / "a.md"] == b"new a"
-        assert store.files[tmp_path / "a.md.chancellor-backup"] == b"old a"
+        assert store.files[tmp_path / "a.md.protonotary-backup"] == b"old a"
         assert store.files[tmp_path / "b.md"] == b"old b"
         assert [item.state for item in pipeline.incomplete()] == ["rolling_back"]
     store.remove_tree(pipeline.tx_folder / tx)
@@ -963,13 +965,13 @@ def test_damaged_backup_line_is_never_settled_silently(tmp_path: Path) -> None:
 
 def test_damaged_begin_line_names_the_backups(tmp_path: Path) -> None:
     store = MemoryStore({tmp_path / "f.md": b"v1"})
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     crash_after_first_done(store, tmp_path, b"v1", b"v2")
     tx = damage_line(store, pipeline, "begin")
     result = recover(pipeline, check=True)
     [settlement] = result.failed
     assert "files it changed are unknown" in str(settlement.damaged)
-    assert f".chancellor/tx/{tx}/backup" in str(settlement.damaged)
+    assert f".protonotary/tx/{tx}/backup" in str(settlement.damaged)
     result = recover(pipeline)
     assert (
         result.failed and store.files[tmp_path / "f.md"] == b"v1"
@@ -980,7 +982,7 @@ def test_damaged_begin_line_names_the_backups(tmp_path: Path) -> None:
 def test_damaged_line_that_hides_nothing_is_settled(tmp_path: Path) -> None:
     """A damaged `done` line: every backup line is readable, so the roll-back is whole."""
     store = MemoryStore({tmp_path / "f.md": b"v1"})
-    pipeline = Pipeline(tmp_path, tmp_path / ".chancellor", store)
+    pipeline = Pipeline(tmp_path, tmp_path / ".protonotary", store)
     crash_after_first_done(store, tmp_path, b"v1", b"v2")
     damage_line(store, pipeline, "done")
     result = recover(pipeline)
@@ -990,8 +992,8 @@ def test_damaged_line_that_hides_nothing_is_settled(tmp_path: Path) -> None:
 
 def test_recover_check_exits_1_on_a_damaged_journal(project_dir: Path, cli) -> None:
     before = crash_rebuild(project_dir, cli, fail_at=3)
-    [*_, (tx, _)] = journals(project_dir / ".chancellor").items()
-    journal = project_dir / ".chancellor/tx" / tx / "journal.ndjson"
+    [*_, (tx, _)] = journals(project_dir / ".protonotary").items()
+    journal = project_dir / ".protonotary/tx" / tx / "journal.ndjson"
     lines = journal.read_bytes().split(b"\n")
     lines[1] = b"x" * len(lines[1])  # the first `backup` line
     journal.write_bytes(b"\n".join(lines))

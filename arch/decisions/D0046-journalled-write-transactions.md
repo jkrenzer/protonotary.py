@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:c180e43c827f02a93711366d24c39e41330ba57b45817c654e1dd313fbe22eb3
+data_hash: c1:sha256:d0478301b1031eacda5970e7200008cab4454d71b66c2d443b91b1fc1aaefa38
 ---
 
 ## Context
@@ -26,7 +26,7 @@ could leave a mix of old and new files, and a hand-edited document was overwritt
 
 ## Decision
 
-- A state tree, `.chancellor/` at the project root by default and configurable, holds proposals,
+- A state tree, `.protonotary/` at the project root by default and configurable, holds proposals,
   transactions and the write lock; it ignores itself in git and is never read as data or digested.
 - Each `apply` is a transaction: it journals its change set and progress, backs up every file it
   replaces or deletes, and writes each file atomically through a temporary file and a rename.
@@ -53,7 +53,7 @@ could leave a mix of old and new files, and a hand-edited document was overwritt
 
 - An interrupted build is settled by `recover` and redone by `build`.
 - A hand-edited document that `build` overwrote stays recoverable from the backups.
-- Git is not the undo mechanism; chancellor makes no git calls.
+- Git is not the undo mechanism; protonotary makes no git calls.
 
 ## References and Links
 

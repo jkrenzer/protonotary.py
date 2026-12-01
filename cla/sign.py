@@ -65,9 +65,9 @@ def github_account(login: str | None) -> tuple[str, int]:
 def render(name: str, login: str, ident: int, version: str, date: str) -> str:
     """Return the signature record as Markdown with front matter."""
     statement = textwrap.fill(
-        f"I, {name}, have read the Chancellor Individual Contributor Licence Agreement, "
+        f"I, {name}, have read the Protonotary Individual Contributor Licence Agreement, "
         f"version {version} (git tag cla-v{version}), and accept it for all my "
-        "Contributions to Chancellor.",
+        "Contributions to Protonotary.",
         width=100,
     )
     return (

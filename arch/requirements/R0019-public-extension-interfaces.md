@@ -11,7 +11,7 @@ addressed_by:
 short_title: Public Extension Interfaces
 description: >-
   Every extension point is a public, documented interface that the built-ins implement too, so that
-  consumers extend chancellor without forking it.
+  consumers extend protonotary without forking it.
 tags:
   - area: extension
 author: jkrenzer
@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:dd677eadf89f6209810223e120bc75a9bf15a65433a22b7d8c3e72092d4dc029
+data_hash: c1:sha256:f94a57f5656b1bdcaeb05d90d436e4628fe3edc3139090e3022c4deddd22ccdf
 ---
 
 ## Context
@@ -43,7 +43,7 @@ cheaper to support than an option for every edge case.
 
 ## Goals
 
-- Consumers extend chancellor without forking it.
+- Consumers extend protonotary without forking it.
 
 ## Stakeholders
 
@@ -51,7 +51,7 @@ cheaper to support than an option for every edge case.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 
@@ -59,4 +59,4 @@ None.
 
 ## Notes
 
-The `chancellor.api` reference documentation is not complete yet.
+The `protonotary.api` reference documentation is not complete yet.

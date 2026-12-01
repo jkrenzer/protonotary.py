@@ -73,6 +73,38 @@ repos:
           sys.exit(0 if ok else 'pyproject.toml still holds a build-time version from'
           ' poetry-dynamic-versioning: restore the version lines from git')"
 
+  # The project was renamed to protonotary and keeps nothing of its old name: no file name, no
+  # content. The patterns spell the old name with a character class, so this file does not hold
+  # it. The one exception is the rename note of a single decision record: one mention in its
+  # document below arch/decisions/ and one in its entry in arch/data/decisions.yaml.
+  - repo: local
+    hooks:
+      - id: old-name-in-file-names
+        name: no file named after the old project name
+        language: fail
+        entry: the file name keeps the old project name; name it after protonotary
+        files: (?i)chancel[l]or
+      - id: old-name-in-content
+        name: no old project name in file contents
+        language: pygrep
+        entry: (?i)chancel[l]or
+        exclude: ^arch/(data/decisions\.yaml|decisions/D[0-9]{4}-[^/]+\.md)$
+      - id: old-name-in-records
+        name: old project name only in the rename note of one decision record
+        language: python
+        pass_filenames: false
+        always_run: true
+        entry: >-
+          python -c "import glob, re, sys;
+          name = re.compile('chancel[l]or', re.I);
+          count = lambda path: len(name.findall(open(path, encoding='utf-8').read()));
+          paths = sorted(glob.glob('arch/decisions/D[0-9][0-9][0-9][0-9]-*.md'));
+          docs = {path: n for path in paths if (n := count(path))};
+          data = count('arch/data/decisions.yaml');
+          ok = data <= 1 and len(docs) <= 1 and sum(docs.values()) <= 1;
+          sys.exit(0 if ok else 'old project name beyond the rename note of one decision record:'
+          f' arch/data/decisions.yaml {data}, documents {docs}')"
+
   # `cz check` on each commit message; its settings are [tool.commitizen] in pyproject.toml. The
   # version matches poetry.lock.
   - repo: https://github.com/commitizen-tools/commitizen

@@ -1,26 +1,26 @@
 # Quickstart
 
-This page sets up records in a repository and renders them for the first time. It assumes chancellor
-is installed ({doc}`installation`).
+This page sets up records in a repository and renders them for the first time. It assumes
+protonotary is installed ({doc}`installation`).
 
 ## Where the project lives
 
-Chancellor works on a project: a data file, `chancellor.yaml`, and the documents it renders. The
+Protonotary works on a project: a data file, `protonotary.yaml`, and the documents it renders. The
 project root is the nearest folder, from the data file upwards, that holds a `pyproject.toml` or a
-`.git`; usually that is the repository root. Put `chancellor.yaml` there. Every path chancellor
+`.git`; usually that is the repository root. Put `protonotary.yaml` there. Every path protonotary
 reads or writes is relative to the root and stays inside it ({ref}`project-root`).
 
-Chancellor runs the Python code the project names, such as local providers and models, whenever it
+Protonotary runs the Python code the project names, such as local providers and models, whenever it
 opens the project, also for commands that only read ({ref}`project-code-runs`).
 
 ## The first records
 
-Create `chancellor.yaml` with the decisions' core document, which introduces the kind and indexes
+Create `protonotary.yaml` with the decisions' core document, which introduces the kind and indexes
 its records, and one decision record:
 
 ```yaml
 _api:
-  chancellor:
+  protonotary:
     version: "2.0.0"
     kind: project_records
 decisions:
@@ -44,7 +44,7 @@ decisions:
     - id: D0001
       title: Keep the records as data
       short_title: Records as data
-      description: The records live in chancellor.yaml and are rendered into Markdown.
+      description: The records live in protonotary.yaml and are rendered into Markdown.
       author: Jane Doe
       state: accepted
       revisions:
@@ -53,32 +53,32 @@ decisions:
           description: First version.
       context: Hand-written decision documents drift apart in form and in content.
       decision:
-        - Keep every decision as data in chancellor.yaml and render it with chancellor.
+        - Keep every decision as data in protonotary.yaml and render it with protonotary.
       consequences:
         - The documents in arch/decisions are generated; edit the data, not the documents.
 ```
 
 `_api` names the format of the data file. Each further top-level section is a record kind:
-`decisions`, `requirements` and `specifications` come with chancellor. The fields above are the
-required ones; `chancellor schema decisions` prints the schema of a decision record with every field
-and its description, and `chancellor schema adr-core` the one of the core document.
+`decisions`, `requirements` and `specifications` come with protonotary. The fields above are the
+required ones; `protonotary schema decisions` prints the schema of a decision record with every
+field and its description, and `protonotary schema adr-core` the one of the core document.
 
 ## Rendering
 
 ```console
-$ chancellor build
+$ protonotary build
 new  arch/decisions/D0000-decisions.md
 new  arch/decisions/D0001-records-as-data.md
-updated  chancellor.lock
+updated  protonotary.lock
 ```
 
 The build writes one document per record into the kind's folder, `arch/decisions`, and records in
-`chancellor.lock` what each document was rendered from. It also creates `.chancellor/`, its state
-tree for write journals and backups, which ignores itself in git. Commit `chancellor.yaml`, the
+`protonotary.lock` what each document was rendered from. It also creates `.protonotary/`, its state
+tree for write journals and backups, which ignores itself in git. Commit `protonotary.yaml`, the
 documents and the lock.
 
-`chancellor build --check` compares the documents with the data without writing; exit code 0 means
-they match. `chancellor doctor` checks the project as a whole; a record that no other record
+`protonotary build --check` compares the documents with the data without writing; exit code 0 means
+they match. `protonotary doctor` checks the project as a whole; a record that no other record
 references is a note, not a problem.
 
 ## Changing a record
@@ -87,15 +87,15 @@ Edit the data, never the documents: the next build overwrites them. After changi
 `context`, the check reports what is out of date and exits with 3:
 
 ```console
-$ chancellor build --check
+$ protonotary build --check
 unchanged  arch/decisions/D0000-decisions.md
 changed  arch/decisions/D0001-records-as-data.md
-stale  chancellor.lock
-$ chancellor explain D0001
+stale  protonotary.lock
+$ protonotary explain D0001
 arch/decisions/D0001-records-as-data.md (decisions, records)
-  sources: chancellor.yaml
+  sources: protonotary.yaml
   data: the record's own data changed
-$ chancellor build
+$ protonotary build
 ```
 
 The build renders only the documents whose inputs changed. A new record under `records` gets its own
@@ -104,7 +104,7 @@ document, and the core document lists it.
 ## Next steps
 
 - Add requirements and specifications as `requirements` and `specifications` sections, each with a
-  `core` and `records`; `chancellor schema arr` and `chancellor schema asr` show their fields.
+  `core` and `records`; `protonotary schema arr` and `protonotary schema asr` show their fields.
 - Keep a kind's data in a file of its own, change its output folder or its templates:
   {doc}`configuration`.
 - Change how documents look: {doc}`templates`.

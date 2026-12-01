@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:c10b559cf87fcebd3dfbb2a95eb68fd25d5f2a71831cab6cb41cd527eccc14bb
+data_hash: c1:sha256:151f56c3a1ae614b41a5387af218027cce2aaeea4ef4640feff3ac97f8875b57
 ---
 
 ## Context
@@ -32,13 +32,13 @@ forgets a field then produces a document that still looks valid.
   that lists every violation.
 - Derived values, such as the short title, the creation date and the version, are computed on the
   model in one place.
-- Chancellor serializes the front matter from the model; templates render the body only, and front
+- Protonotary serializes the front matter from the model; templates render the body only, and front
   matter and body are produced separately, never split back apart.
 - Templates run with a strict undefined that tolerates chained access (D0045); the `required_text`
   and `required_list` filters stay available, but the built-in templates do not rely on them for
   correctness.
 - Each kind's model declares its ID pattern and its core document's ID.
-- Chancellor orders records by ID and generates each core document's index; the index is excluded
+- Protonotary orders records by ID and generates each core document's index; the index is excluded
   from the digest and refused as input.
 
 ## Alternatives Considered

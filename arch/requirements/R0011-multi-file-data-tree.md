@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:995fd5601a3a29d3ca296fcfea14b08f961e4c716d6cbd6128d6742f727b3dd4
+data_hash: c1:sha256:727c5f2fd2b9f456b1012360bcf09c736bbc518b0315fd6f6fe31a654d511e79
 ---
 
 ## Context
@@ -43,7 +43,7 @@ A single file suits small projects; larger ones split by kind or topic. File lay
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

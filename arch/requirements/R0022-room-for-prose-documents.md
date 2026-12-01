@@ -7,7 +7,7 @@ addressed_by:
   - D0045
 short_title: Room for Prose Documents
 description: >-
-  Chancellor builds no reports or prose documents yet, but its rendering must allow
+  Protonotary builds no reports or prose documents yet, but its rendering must allow
   template-to-template rendering and functions that walk documents.
 tags:
   - area: rendering
@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:7a64bc112fdf503a159f3e842b6d6ce82d7fe566e2022656a9a407daf896e010
+data_hash: c1:sha256:0792681dd023075692ea4f84338498e89181c3b78f7c504778cc1324cf94469d
 ---
 
 ## Context
@@ -39,11 +39,11 @@ with Jinja2.
 
 ## Stakeholders
 
-- Future users of chancellor for reports and document templates.
+- Future users of protonotary for reports and document templates.
 
 ## Responsibility
 
-- Jörn Krenzer (jkrenzer), chancellor maintainer.
+- Jörn Krenzer (jkrenzer), protonotary maintainer.
 
 ## References and Links
 

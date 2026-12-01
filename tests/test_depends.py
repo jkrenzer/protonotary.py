@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from chancellor.build import plan, render, run
-from chancellor.errors import ConfigError
-from chancellor.project import Project
+from protonotary.build import plan, render, run
+from protonotary.errors import ConfigError
+from protonotary.project import Project
 
 from .conftest import edit, record
 from .test_providers import MANIFEST, add_provider, override_decision_template
@@ -22,7 +22,7 @@ def manifest(depends: str) -> str:
 
 
 def input_hash(rel: str) -> str:
-    lock = json.loads(Path("chancellor.lock").read_text("utf-8"))
+    lock = json.loads(Path("protonotary.lock").read_text("utf-8"))
     return lock["documents"][rel]["input_hash"]
 
 
@@ -48,7 +48,7 @@ def test_name_flow_gives_a_link_and_rebuilds_on_rename_only(project_dir: Path) -
     built = plan(project)
     text = render(project, next(d for d in built.documents if d.id == "I0001"), built)
     assert text == "[D0001](arch/decisions/D0001-yaml-storage.md)\n"
-    data = project_dir / "chancellor.yaml"
+    data = project_dir / "protonotary.yaml"
     assert not rebuilds(
         lambda: edit(data, lambda d: record(d, "decisions", "D0001").update(state="x"))
     )
@@ -68,7 +68,7 @@ def test_data_flow_reads_the_target_and_rebuilds_on_its_data(project_dir: Path) 
     built = plan(project)
     text = render(project, next(d for d in built.documents if d.id == "I0001"), built)
     assert text == "Store the Sample Data as YAML/accepted\n"
-    data = project_dir / "chancellor.yaml"
+    data = project_dir / "protonotary.yaml"
     assert rebuilds(
         lambda: edit(data, lambda d: record(d, "decisions", "D0001").update(state="x"))
     )
@@ -82,7 +82,7 @@ def test_data_flow_reaches_one_hop_only(project_dir: Path) -> None:
         "{{ refs.partners[0].data.title }}\n",
         interfaces=interface(["D0001"]),
     )
-    data = project_dir / "chancellor.yaml"
+    data = project_dir / "protonotary.yaml"
     assert not rebuilds(
         lambda: edit(
             data, lambda d: record(d, "requirements", "R0001").update(state="x")
@@ -97,7 +97,7 @@ def test_id_flow_target_change_does_not_rebuild(project_dir: Path) -> None:
         "{{ refs.partners | map(attribute='id') | join(',') }}\n",
         interfaces=interface(["D0001"]),
     )
-    data = project_dir / "chancellor.yaml"
+    data = project_dir / "protonotary.yaml"
     assert not rebuilds(
         lambda: edit(data, lambda d: record(d, "decisions", "D0001").update(state="x"))
     )
@@ -141,8 +141,8 @@ def test_overriding_builtin_template_cannot_read_address_targets(
 CORE = '''
 from typing import Annotated
 
-from chancellor.api import Generated
-from chancellor.builtin.jkrenzer.models import DecisionCore
+from protonotary.api import Generated
+from protonotary.builtin.jkrenzer.models import DecisionCore
 
 
 class StatefulCore(DecisionCore):
@@ -158,7 +158,7 @@ class StatefulCore(DecisionCore):
 
 def test_core_refs_part_is_exactly_its_index_context(project_dir: Path) -> None:
     """Add a field to the index context, and the core's part moves with it."""
-    data = project_dir / "chancellor.yaml"
+    data = project_dir / "protonotary.yaml"
     run(Project.load())
     before = input_hash("arch/decisions/D0000-decision-core.md")
     edit(data, lambda d: record(d, "decisions", "D0002").update(state="x"))
@@ -171,7 +171,7 @@ def test_core_refs_part_is_exactly_its_index_context(project_dir: Path) -> None:
     module.write_text(CORE, "utf-8")
     edit(
         data,
-        lambda d: d["config"]["chancellor"].update(
+        lambda d: d["config"]["protonotary"].update(
             kinds={"decisions": {"core_model": "arch/models/core.py:StatefulCore"}}
         ),
     )
@@ -186,7 +186,7 @@ def test_depends_travels_into_the_schema(project_dir: Path) -> None:
     add_provider(project_dir, manifest("name"), "x\n", interfaces=interface([]))
     schema = Project.load().registry.kinds["interface"].model.model_json_schema()
     assert (
-        schema["properties"]["partners"]["items"]["x-chancellor-record-ref"] == "name"
+        schema["properties"]["partners"]["items"]["x-protonotary-record-ref"] == "name"
     )
 
 

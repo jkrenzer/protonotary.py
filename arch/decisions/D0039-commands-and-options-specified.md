@@ -5,7 +5,7 @@ addresses:
   - R0002
 short_title: Commands and Options Specified
 description: >-
-  Chancellor's commands and options are covered by a specification; `build` writes by default, and
+  Protonotary's commands and options are covered by a specification; `build` writes by default, and
   every writing command has an option that shows what would happen without writing.
 tags: []
 author: jkrenzer
@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:b7a49cf4616420860cb2837291aab8dea4005386dbfb8b76598ecd50ab3503f3
+data_hash: c1:sha256:e71550ce3349b3f93d396c5de022ae69308278b98e20c50b1fc51865f521b118
 ---
 
 ## Context

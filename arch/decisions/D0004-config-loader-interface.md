@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:02387c4219c362a1da7065e7a868250058a5f324bc0d950805ed0d79156230d1
+data_hash: c1:sha256:4b51a3198115796919e8d6710d459edb20ca4bd5b7a4af37f25c207dac3a7202
 ---
 
 ## Context
@@ -27,8 +27,8 @@ source stack for JSON, YAML, TOML and `pyproject.toml`.
 ## Decision
 
 - Build the loader interface on the pydantic-settings source protocol.
-- Ship one loader in v1, reading `config/chancellor` from the data tree.
-- A standalone file and `[tool.chancellor]` are later loaders against the same interface.
+- Ship one loader in v1, reading `config/protonotary` from the data tree.
+- A standalone file and `[tool.protonotary]` are later loaders against the same interface.
 - Use a source built on ruamel.yaml rather than the `pydantic-settings[yaml]` extra (D0011).
 
 ## Alternatives Considered

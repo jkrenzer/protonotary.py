@@ -16,24 +16,24 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:21749c4031fe8d1b7697708c73a78530fbc1437bc476c97cb76ae42e326f7bfd
+data_hash: c1:sha256:161bf4a963fcbc7ddc29f32d5dae0ec0df2eebf4e422fff610bfe16bce0ca277
 ---
 
 ## Context
 
 R0024 asks for a decided versioning scheme. The records already write their revision versions as
-MAJOR.MINOR.PATCH, and chancellor's own releases follow PEP 440 numbers of the same shape.
+MAJOR.MINOR.PATCH, and protonotary's own releases follow PEP 440 numbers of the same shape.
 
 ## Decision
 
 - Every record revision and the record set use Semantic Versioning 2.0.0.
 - The absolute ID format is `<version>:<id>`, for example `0.1.0:D0017`.
 - The record set starts at version `0.1.0`.
-- The repository configures the scheme `semver` once chancellor supports it.
+- The repository configures the scheme `semver` once protonotary supports it.
 
 ## Alternatives Considered
 
-- PEP 440 versions, as for chancellor's distribution: not chosen, because SemVer states what each
+- PEP 440 versions, as for protonotary's distribution: not chosen, because SemVer states what each
   component means for a reader.
 
 ## Consequences

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:9912f210aaf69c809179a5148fe6ca7e9ca0c3b6b4f89a8cd51650a7764055b5
+data_hash: c1:sha256:b76b7afcdc33aba100d934dac714feb40df88d9c259e2af4a68e13dfed5f5342
 ---
 
 ## Context
@@ -42,7 +42,7 @@ fed what, and that map is easy to get wrong. A needless rebuild is cheaper than 
 
 ## Consequences
 
-- Any change of a provider or model rebuilds every document chancellor owns; the loaders of D0034
+- Any change of a provider or model rebuilds every document protonotary owns; the loaders of D0034
   join the providers part. A dataset's model is the exception (D0043).
 - Lock entries carry no per-document list of feeding providers; the lock format version is `2.0.0`
   (D0041).

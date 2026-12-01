@@ -1,6 +1,6 @@
 # Development setup
 
-Chancellor uses [Poetry](https://python-poetry.org/) 2.3 or later for dependencies and virtual
+Protonotary uses [Poetry](https://python-poetry.org/) 2.3 or later for dependencies and virtual
 environments, and [Poe the Poet](https://poethepoet.natn.io/) tasks for routine work.
 
 ## Dev container
@@ -10,10 +10,10 @@ in a dev container or a codespace gives Python 3.14, git, the GitHub CLI, Poetry
 Codex, with all dependency groups installed. You work as the non-root user `dev`.
 {doc}`environments` describes agent access, accounts, unattended runs and how to extend the setup.
 
-Chancellor itself is installed in editable mode, so the `chancellor` command always runs the code in
-your working tree; chancellor manages its own design records in `arch/`. `poetry install` does this
-by default, in the dev container (re-run after creation, so it points at the mounted repository),
-locally and in CI.
+Protonotary itself is installed in editable mode, so the `protonotary` command always runs the code
+in your working tree; protonotary manages its own design records in `arch/`. `poetry install` does
+this by default, in the dev container (re-run after creation, so it points at the mounted
+repository), locally and in CI.
 
 The container uses the Docker daemon of the host (dev container feature `docker-outside-of-docker`)
 so that MCP servers shipped as images, like GitHub's, can run as containers: for VS Code from
@@ -23,8 +23,8 @@ the Docker socket amounts to root access on the host's Docker.
 ## Local setup
 
 ```bash
-git clone https://github.com/jkrenzer/chancellor.py.git
-cd chancellor.py
+git clone https://github.com/jkrenzer/protonotary.py.git
+cd protonotary.py
 export POETRY_DYNAMIC_VERSIONING_COMMANDS=install,sync,build,publish,version
 poetry install
 poetry install
@@ -47,7 +47,7 @@ poetry run pre-commit install
 
 The optional `agents` group adds [uv](https://docs.astral.sh/uv/), which runs
 [Serena](https://github.com/oraios/serena) (semantic code navigation and editing for agents) in an
-environment of its own: Serena pins exact versions that cannot share chancellor's environment.
+environment of its own: Serena pins exact versions that cannot share protonotary's environment.
 
 ```bash
 poetry install --with agents
