@@ -21,14 +21,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Editable install (`poetry install`), once without extras and once per extra.
+  # Editable install (`poetry install`) on every supported Python.
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
-        extras: ["", "git"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,15 +38,17 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - uses: abatilo/actions-poetry@v4
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
 
       - name: Install dependencies
-        env:
-          EXTRAS: ${{ matrix.extras }}
-        run: poetry install ${EXTRAS:+--extras "$EXTRAS"}
+        run: poetry install
 
       - name: Run tests
-        run: poetry do test
+        run: |
+          # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
+          poetry do test
 
   # The built wheel, installed as a user would get it, against the same suite.
   wheel:
@@ -61,13 +62,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - uses: abatilo/actions-poetry@v4
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
 
       # `poetry install` also installs the poetry-dynamic-versioning plugin, which is enabled
       # (see docs/developer/releasing.md), so the wheel carries the version from git, not the one
       # in pyproject.toml. --no-root: the package itself comes from the wheel.
       - name: Install dependencies
-        run: poetry install --no-root --all-extras
+        run: poetry install --no-root
 
       - name: Build and install the wheel
         run: |
@@ -89,7 +92,49 @@ jobs:
       - name: Run tests against the wheel
         run: |
           poetry run python -c "import chancellor, sys; sys.exit('chancellor imported from the checkout' if '/src/' in chancellor.__file__ else 0)"
+          # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
           poetry do test
+
+  # The documentation builds without warnings, and chancellor's own records in arch/ are up to
+  # date and consistent. Pull requests only: the lock records the release a build leads to (the
+  # renderer field), which changes at a release tag until the lock is refreshed after it
+  # (docs/developer/releasing.md). The lock's digests include the Python version, so this job uses
+  # the one the records are built with.
+  records:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
+
+      # In a fresh checkout, the first `poetry install` is the one that installs the project
+      # plugin poetry-dynamic-versioning, so it still installs the project as the placeholder
+      # 0.0.0. The lock records the release the build leads to, so the check needs the dynamic
+      # version: install the project again once the plugin is in place.
+      - name: Install dependencies
+        run: |
+          poetry install
+          poetry install --only-root
+          poetry run chancellor --version
+
+      - name: Build the documentation
+        run: |
+          # shellcheck disable=SC1010 # `poetry do` runs a poe task; `do` is no shell keyword here.
+          poetry do docs
+
+      - name: Check the records in arch/
+        run: |
+          poetry run chancellor build --check --strict
+          poetry run chancellor doctor
 
   # Names that must not appear in tracked files outside .agents/ (case-insensitive). The pattern is
   # written as a bracket expression so that this file does not match itself.

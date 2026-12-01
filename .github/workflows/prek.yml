@@ -28,7 +28,9 @@ jobs:
         with:
           python-version: "3.11"
 
-      - uses: abatilo/actions-poetry@v4
+      # Poetry 2 as pyproject.toml's requires-poetry asks for; Poetry 3 may break the workflows.
+      - name: Install Poetry
+        run: pipx install "poetry>=2.3,<3"
 
       - name: Install dependencies
         run: poetry install
@@ -36,6 +38,8 @@ jobs:
       - name: Run pre-commit
         run: poetry run pre-commit run --all-files --show-diff-on-failure
 
+      # The commit-msg hook's check (cz check) on the subject of every commit of the pull
+      # request, so commits made without the hook are caught too.
       - name: Validate commit subjects
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -46,5 +50,6 @@ jobs:
             if [ "$subject" = "Initial plan" ]; then
               continue
             fi
-            echo "$subject" | poetry run conventional-pre-commit --strict
+            echo "$sha $subject"
+            poetry run cz check --message "$subject" </dev/null
           done
