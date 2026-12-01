@@ -15,7 +15,7 @@ Steps needed per environment should be zero or one.
 - Other CI systems: `npm i -g @devcontainers/cli`, then
   `devcontainer up --workspace-folder . --remote-env CI=true` and
   `devcontainer exec --workspace-folder . <checks>`.
-- Status: the `ci` hook and workflow are new in this skill and were not run in chancellor.py. Tell
+- Status: the `ci` hook and workflow are new in this skill and were not run in protonotary.py. Tell
   the user and verify on the first CI run.
 
 ## GitHub Codespaces
@@ -26,7 +26,7 @@ Steps needed per environment should be zero or one.
   `onCreateCommand`; this setup reads them in `postCreateCommand`/`postStartCommand` only.
 - SSH: `gh codespace ssh` (needs the sshd feature). Docker works on the codespace's own VM; the hook
   registers no container-based MCP servers by default.
-- Unverified in chancellor.py: sshd with non-root `remoteUser` in Codespaces, and whether the
+- Unverified in protonotary.py: sshd with non-root `remoteUser` in Codespaces, and whether the
   connection survives `AGENT_FIREWALL=1`.
 
 ## Vendor clouds and other hosts

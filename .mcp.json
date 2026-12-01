@@ -1,12 +1,28 @@
 {
   "mcpServers": {
-    "chancellor-records": {
+    "protonotary-records": {
       "command": "poetry",
-      "args": ["run", "chancellor", "serve"]
+      "args": [
+        "run",
+        "protonotary",
+        "serve"
+      ]
     },
     "serena": {
       "command": "poetry",
-      "args": ["do", "-q", "serena"]
+      "args": [
+        "do",
+        "-q",
+        "serena"
+      ]
+    },
+    "caut": {
+      "type": "stdio",
+      "command": "caut",
+      "args": [
+        "mcp"
+      ],
+      "env": {}
     }
   }
 }

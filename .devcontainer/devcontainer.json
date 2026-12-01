@@ -3,7 +3,7 @@
 // environment specifics in environments/<name>.sh. Overview and tie-in points for new
 // environments, agents and MCP servers: docs/developer/environments.md.
 {
-  "name": "chancellor",
+  "name": "protonotary",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": "..",
@@ -62,7 +62,12 @@
         "anthropic.claude-code",
         "openai.chatgpt",
         "github.copilot-chat"
-      ]
+      ],
+      // The project's venv (VIRTUAL_ENV in the Dockerfile's agent stage). Without this the Python
+      // extension may pick /usr/local/bin/python, which has the same version but no project.
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
     }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh create",

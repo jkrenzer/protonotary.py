@@ -16,9 +16,9 @@ This folder contains cross-tool agent metadata, context, scripts, and skills.
   Markdown file and the folders get no index files. The coworking roles, all following
   `context/coworking.md`, each runnable as a subagent, a teammate or a session:
   - `coordinator/`: monitor and coordinator; the parent that starts the others (opus, medium).
-  - `implementer/`: the only role that changes chancellor's code (opus, high).
+  - `implementer/`: the only role that changes protonotary's code (opus, high).
   - `reviewer/`: read-only review against requirements, with repros (opus, high).
-  - `arch-recorder/`: keeps `arch/` with chancellor itself (opus, medium).
+  - `arch-recorder/`: keeps `arch/` with protonotary itself (opus, medium).
   - `sweeper/`: read-only helper for mechanical sweeps, called by the roles (sonnet, low).
   - `planner/`: schedules tasks against the usage caps for the coordinator (sonnet, high).
 - `skills/`: tool-prescribed. One folder per skill, each with a `SKILL.md`; no index files.

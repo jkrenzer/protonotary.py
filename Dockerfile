@@ -23,22 +23,34 @@ WORKDIR /build
 # Pull in Cargo.toml for settings
 # COPY .docker/Cargo.toml ./
 
-# Build the projects in subdirs and create a .deb package in /tmp
-## Common Agent Usage Tracker (CAUT) for tracking agent usage and resource consumption
-## Pinned to a commit so that image builds are reproducible; bump it to update CAUT.
-ARG CAUT_COMMIT=39a0ddcb2a0032462610073512e422f3d33068f8
+# Build each tool from a pinned git ref (commit or tag) into a .deb in /tmp.
+# Bump a *_REF to update that tool.
+
+## CAUT (coding agent usage tracker): agent usage and rate limits
+ARG CAUT_REF=39a0ddcb2a0032462610073512e422f3d33068f8
 RUN git init coding_agent_usage_tracker \
     && cd coding_agent_usage_tracker \
     && git fetch --depth 1 \
-        https://github.com/Dicklesworthstone/coding_agent_usage_tracker "$CAUT_COMMIT" \
+        https://github.com/Dicklesworthstone/coding_agent_usage_tracker "$CAUT_REF" \
     && git checkout --quiet FETCH_HEAD \
     && cargo deb --output /tmp/caut.deb \
     && cd .. \
     && rm -rf coding_agent_usage_tracker
 
+## mdq: jq-like queries on Markdown files
+ARG MDQ_REF=refs/tags/v0.10.0
+RUN git init mdq \
+    && cd mdq \
+    && git fetch --depth 1 \
+        https://github.com/yshavit/mdq "$MDQ_REF" \
+    && git checkout --quiet FETCH_HEAD \
+    && cargo deb --output /tmp/mdq.deb \
+    && cd .. \
+    && rm -rf mdq
+
 FROM python:3.14-slim-trixie AS toolchain
 
-# Poetry lives in its own venv so that project dependencies (dulwich among them, which Poetry
+# Poetry lives in its own venv so that project dependencies (for example dulwich, which Poetry
 # also depends on) cannot break it. The project installs into /opt/venv, which Poetry uses
 # because VIRTUAL_ENV points at it.
 ENV POETRY_HOME=/opt/poetry
@@ -71,10 +83,9 @@ FROM toolchain AS builder
 # Add any build steps here
 ## None yet
 
-# Copy Install .debs from other builder images
-## Common Agent Usage Tracker (CAUT) for tracking agent usage and resource consumption
-COPY --from=rust-builder /tmp/caut.deb /tmp/caut.deb
-RUN dpkg -i /tmp/caut.deb && rm /tmp/caut.deb
+# Install the .debs built in rust-builder (CAUT, mdq).
+COPY --from=rust-builder /tmp/*.deb /tmp/
+RUN dpkg -i /tmp/*.deb && rm /tmp/*.deb
 
 # Add any clean-up steps here to keep the image size down.
 ## None yet

@@ -1,8 +1,8 @@
 # Serena MCP server
 
 Serena (`serena-agent` on PyPI) gives agents symbol-level code navigation and editing through
-language servers. Proven in chancellor.py with Serena 2.1, Poetry 2.5 and Python projects; adapt the
-package-manager steps for others.
+language servers. Proven in protonotary.py with Serena 2.1, Poetry 2.5 and Python projects; adapt
+the package-manager steps for others.
 
 ## Recipe
 
@@ -19,7 +19,7 @@ package-manager steps for others.
 4. **Point pyright at the project venv.** Serena's pyright runs inside uvx and otherwise sees only
    uvx's Python: every third-party import shows as unresolved. A small idempotent task writes
    `venvPath`/`venv` for `sys.prefix` into a gitignored `pyrightconfig.json`; make it a `deps` of
-   the Serena task. Template: chancellor.py's `.agents/scripts/pyright_config.py`.
+   the Serena task. Template: protonotary.py's `.agents/scripts/pyright_config.py`.
 5. **Register it per agent, with the matching context** (`ide-assistant` is deprecated):
    - Claude Code: `.mcp.json`, `"serena": {"command": "poetry", "args": ["do", "-q", "serena"]}`.
    - VS Code: `.vscode/mcp.json`, `"type": "stdio"`, args plus `--context vscode`,

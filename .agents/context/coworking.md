@@ -22,7 +22,7 @@ What each role owns:
 - **Coordinator:** the board, the decision register, routing, commits on the maintainer's go.
 - **Implementer:** `src/`, `tests/`, `docs/`, `pyproject.toml`, findings fixes, proposals.
 - **Reviewer:** review reports and repros; read-only everywhere else.
-- **Arch recorder:** `arch/`, `/chancellor.yaml`.
+- **Arch recorder:** `arch/`, `/protonotary.yaml`.
 - **Sweeper:** nothing; read-only, reports back to its caller.
 - **Planner:** `plan.md` on the board; read-only everywhere else.
 
@@ -70,7 +70,7 @@ The coordinator is the team lead and spawns roles as teammates from the same def
 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, which the maintainer sets.
 
 - **Fits** two roles that must go back and forth while both keep working. An example is the arch
-  recorder waiting on a chancellor fix from the implementer.
+  recorder waiting on a protonotary fix from the implementer.
 - **Messaging.** Teammates message each other and the lead by name and share a task list. The
   maintainer can talk to any teammate directly.
 - **Limits.**
@@ -253,7 +253,7 @@ because it is in the bind-mounted checkout). It is the only memory a subagent ha
 - `<role>/handoff.md`: hand-off for a pause, a container rebuild or a session end. That role.
 - `<role>/commit-plan.md`: commits proposed for the maintainer's go. The role that prepared them.
 - `review/report-<n>.md`, `review/repros/`: review reports and executable repros. Reviewer.
-- `.agents/tmp/chancellor-findings.md`: findings F-nn, append-only. Implementer, arch recorder.
+- `.agents/tmp/protonotary-findings.md`: findings F-nn, append-only. Implementer, arch recorder.
 
 `<role>` is the role's folder: `implementer/`, `arch-recorder/`, and `review/` for the reviewer. A
 brief may name other paths for an existing role (the first implementation round used
@@ -303,7 +303,7 @@ able to review or roll back from the log alone. A subagent writes its state befo
 
 ## Findings and gap classes
 
-Findings go to `.agents/tmp/chancellor-findings.md`, numbered F-nn, append-only, in this shape:
+Findings go to `.agents/tmp/protonotary-findings.md`, numbered F-nn, append-only, in this shape:
 
 ```markdown
 ### F-nn — YYYY-MM-DD — <title>
@@ -338,11 +338,11 @@ Subagents, teammates and sessions all write in the same checkout.
 - Before a risky change and after each step, take a save point:
   `.agents/scripts/savepoint.sh <role> "<label>"`. It stores the whole tree as a stash entry without
   touching the working tree or the index.
-- Shared config (`.pre-commit-config.yaml`, `pyproject.toml`, `chancellor.yaml`): announce a change
+- Shared config (`.pre-commit-config.yaml`, `pyproject.toml`, `protonotary.yaml`): announce a change
   to the coordinator at once. An unstaged change to the hook config blocks every other commit.
 - Never dismiss a failure as flaky or as a race without a second run and a stated cause. One "flaky"
   test was a real stale-bytecode bug.
-- In this editable checkout chancellor's source digest enters every lock, so `arch/` goes stale
+- In this editable checkout protonotary's source digest enters every lock, so `arch/` goes stale
   after each code edit. `build --check` exiting 3 while the implementer works is expected, not a
   finding.
 
@@ -361,8 +361,8 @@ role that owns the commit plan.
    write them into config or files.
 4. Hooks that rewrite files (end-of-file, line endings, mdformat) fail the first attempt: re-stage
    and commit again. `--no-verify` only on the maintainer's word.
-5. Conventional Commits, checked with `conventional-pre-commit --strict`. Messages cite records by
-   absolute ID (`0.1.0:D0018`); no IDs from gitignored documents (F-nn, CH-nn, m-n).
+5. Conventional Commits, checked with `cz check` (commitizen). Messages cite records by absolute ID
+   (`0.1.0:D0018`); no IDs from gitignored documents (F-nn, CH-nn, m-n).
 6. Check that every planned hunk landed (`git show --stat`, a diff against the plan) and that the
    tests pass at each commit (side worktree if needed). Never push without a separate go.
 

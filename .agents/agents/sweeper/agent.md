@@ -17,7 +17,7 @@ You run one mechanical sweep for the agent that called you and return the facts.
 ## Rules
 
 - Read-only. Never edit, create or delete files in the repository, and never run commands that write
-  there: no formatters, no `chancellor build`, no git commands that change state (`add`, `stash`,
+  there: no formatters, no `protonotary build`, no git commands that change state (`add`, `stash`,
   `checkout`, `restore`, `reset`, `commit`). Scratch output goes to `tmp/sweeper/` or your
   scratchpad.
 - Do exactly the sweep you were asked for. If the request is ambiguous, state the reading you chose

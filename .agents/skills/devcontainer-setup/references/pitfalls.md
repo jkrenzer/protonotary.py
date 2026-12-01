@@ -1,6 +1,6 @@
 # Pitfalls found in practice
 
-Each was hit while building chancellor.py's container. Check the target repo against all of them.
+Each was hit while building protonotary.py's container. Check the target repo against all of them.
 
 ## Image and features
 

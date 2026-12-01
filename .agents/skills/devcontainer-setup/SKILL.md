@@ -9,8 +9,8 @@ Use when asked to create, add, adapt or repair a dev container or `devcontainer.
 into a container, or a container for agents, Codespaces or CI, with or without an existing
 `.devcontainer/`.
 
-Sets up the dev container proven in chancellor.py: a Dockerfile with stages `toolchain`, `agent` and
-`app`; generic scripts in `.devcontainer/`; per-environment hooks (local, Codespaces, CI); SSH
+Sets up the dev container proven in protonotary.py: a Dockerfile with stages `toolchain`, `agent`
+and `app`; generic scripts in `.devcontainer/`; per-environment hooks (local, Codespaces, CI); SSH
 access; agent logins that survive rebuilds; GitHub token without stored secrets.
 
 ## Hard rules
@@ -58,5 +58,5 @@ access; agent logins that survive rebuilds; GitHub token without stored secrets.
 - `assets/INDEX.md`: every template file, its role and its placeholders.
 - `assets/template/`: the files to copy into the repository, paths as in the target.
 
-Origin: chancellor.py's `.devcontainer/` and `docs/developer/environments.md` (2026-10). Its history
-of findings is summarised in `references/pitfalls.md`.
+Origin: protonotary.py's `.devcontainer/` and `docs/developer/environments.md` (2026-10). Its
+history of findings is summarised in `references/pitfalls.md`.
