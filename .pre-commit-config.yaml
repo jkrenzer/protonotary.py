@@ -10,6 +10,10 @@ repos:
     rev: v5.0.0
     hooks:
       - id: check-added-large-files
+      # The executable bit as git records it. On a checkout with core.fileMode=false, such as a
+      # Windows folder mounted into the dev container, set it with `git update-index --chmod=+x`.
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
       - id: check-json
         # The dev container spec allows comments (JSONC), plain JSON parsers reject them. Also
         # matches the template copy in the devcontainer-setup skill.
