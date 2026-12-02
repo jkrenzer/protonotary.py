@@ -159,24 +159,24 @@ only.
 
 ## TestPyPI
 
-Running the `release` workflow manually (workflow dispatch) builds the package from the selected
-branch and publishes it to TestPyPI instead. This is a dry run of the build and of Trusted
-Publishing; run it once before the first real release. Package indexes reject the `+g<hash>` part,
-so the job publishes the version without it, e.g. `0.1.1.dev3`. TestPyPI rejects a version that was
-already uploaded, so a second dispatch from the same commit fails.
+Running the `release` workflow manually (workflow dispatch) with the `tag` input left empty builds
+the package from the selected branch and publishes it to TestPyPI instead. This is a dry run of the
+build and of Trusted Publishing; run it once before the first real release. Package indexes reject
+the `+g<hash>` part, so the job publishes the version without it, e.g. `0.1.1.dev3`. TestPyPI
+rejects a version that was already uploaded, so a second dispatch from the same commit fails.
 
 TestPyPI is a separate service with its own project names. A successful upload there says nothing
 about whether the name is available on PyPI.
 
 ## First release
 
-No release tag exists yet. The first release is the pre-release `0.1.0a1`, named explicitly:
+The first release was the pre-release `0.1.0a1`, named explicitly:
 
 ```bash
 poetry do release-version 0.1.0a1
 ```
 
-Its notes are in `RELEASE_NOTES.md`. From then on, use the other `poetry do release-*` tasks.
+Its notes came from `RELEASE_NOTES.md`. From then on, use the other `poetry do release-*` tasks.
 
 ## One-time setup
 
@@ -196,7 +196,24 @@ Its notes are in `RELEASE_NOTES.md`. From then on, use the other `poetry do rele
    name is available. The package is published as `protonotary`.
 
 3. **Enable publishing.** Set the repository variable `PYPI_PUBLISH` to `true`. Until then, release
-   tags create the GitHub Release only, and the `pypi` job is skipped.
+   tags create the GitHub Release only, and the `pypi` job is skipped. Publish such a release later
+   as "Publishing an existing release" describes.
+
+## Publishing an existing release
+
+A release whose tag was pushed while `PYPI_PUBLISH` was not set, or whose `pypi` job failed, is on
+GitHub but not on PyPI. Publish it without a new tag or build:
+
+1. **Start** the `release` workflow manually from `main` (Actions → release → Run workflow) and
+   enter the tag, e.g. `v0.1.0a1`, as `tag`.
+2. **Checks.** The `pypi-existing` job refuses when `PYPI_PUBLISH` is not `true`, when the tag does
+   not exist or does not point at a commit on `main`, when the tag has no published GitHub Release,
+   or when that release does not hold exactly one wheel and one sdist of the tag's version.
+3. **Upload.** It uploads the GitHub Release's own wheel and sdist, the files the tag push tested
+   and built, through Trusted Publishing in the `pypi` environment. PyPI and the GitHub Release then
+   carry the same files.
+
+PyPI rejects files that were already uploaded, so a second run for the same tag fails.
 
 ## Emergency publishing
 
