@@ -9,7 +9,13 @@
 - `docs/`: this documentation, Sphinx with MyST Markdown sources.
 - `arch/` and `protonotary.yaml`: protonotary's own design records and their data file
   ({doc}`design-records`).
-- `.github/workflows/`: CI: tests, pre-commit hooks, the CLA check and releases.
+- `.github/workflows/`: CI: tests, pre-commit hooks, the CLA check and releases. Every action is
+  pinned to a full commit SHA with its version as a comment
+  (`uses: actions/checkout@<sha> # v7.0.1`); pin a new one the same way, the SHA of the commit its
+  release tag points at. Checkouts keep no credentials (`persist-credentials: false`), the token is
+  read-only unless a job needs more, and every job has a timeout.
+- `.github/dependabot.yml`: one grouped pull request a week that updates those pins, offering only
+  releases at least a week old.
 - `.agents/`: rules, skills and context for AI coding agents.
 - `pyproject.toml`: package metadata and the configuration of all tools.
 - `CHANGELOG.md`, `CHANGELOG.md.j2`, `RELEASE_NOTES.md`: the release history, its template and the
