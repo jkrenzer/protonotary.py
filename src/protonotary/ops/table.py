@@ -253,7 +253,7 @@ OPERATIONS: tuple[Operation, ...] = (
     ),
     Operation(
         # The server itself only loads the project; every tool it offers is a row of its
-        # own, gated by the server's tier (0.1.0:D0054). TODO(jörn): effect class of serve.
+        # own, gated by the server's tier (0.1.0:D0054); the row itself is `read`.
         name="serve",
         effect=Effect.READ,
         executes=Executes.NEVER,
