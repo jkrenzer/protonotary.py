@@ -1,6 +1,7 @@
 ---
 title: Record-Set Version, Versioning Scheme and Absolute IDs
 id: S0008
+uuid: 5966fa82-0bfb-45df-997c-714666fba2dc
 addresses:
   - R0024
 short_title: Versioning and Absolute IDs
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:e645fb5ed47576e51dd7317e7475385efc9104d9783cc5ff137ffdc6666b7acc
+data_hash: c1:sha256:f4f9983f80441730f9828ad79bb5077bf591ad6afdb5c5674ab2f5fa3a065b98
 ---
 
 ## Context
@@ -29,6 +30,7 @@ protonotary validates and exposes what the project configured.
 - The `meta` facet of the data tree, `config.<key>.versioning`, the validation of versions, and
   absolute IDs.
 - Excluded: a project's choice of scheme and increment policy.
+- Excluded: record identity, which is the `uuid` of D0057, not the ID or the absolute ID.
 
 ## Terms
 

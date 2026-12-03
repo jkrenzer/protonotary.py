@@ -1,6 +1,7 @@
 ---
 title: Give Every Extension Point an Abstract Class and the Model Six Hooks
 id: D0009
+uuid: 89650558-6cac-4907-9814-7b9f7fdffb32
 addresses:
   - R0019
 short_title: Abstract Classes and Six Model Hooks
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:f7129c4dffd909b4a2724fbfa54e30db7ce81d388aba44afe382b9def4a97fe0
+data_hash: c1:sha256:0083a86668a2dc34b00aeb62d2ce4c16a8409339a4e3d5248bfd19710ba83151
 ---
 
 ## Context

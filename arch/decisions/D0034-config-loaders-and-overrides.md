@@ -1,6 +1,7 @@
 ---
 title: Resolve Configuration Loaders Through the Registry and Accept Command-Line Overrides
 id: D0034
+uuid: 7b1847f4-cd74-4535-a532-699ea7d4dacc
 addresses:
   - R0012
 short_title: Config Loaders and Overrides
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:41d020e93ffb9de2007e55e57e15ed5381fc6045770b502bf2740b28524d82b9
+data_hash: c1:sha256:6ed0020ef5bcbedb5809044ae43e03cf166f4838eb482053ed2bacbae6f500d7
 ---
 
 ## Context

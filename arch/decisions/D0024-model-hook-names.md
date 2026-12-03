@@ -1,6 +1,7 @@
 ---
 title: Name the Model Hooks After Pydantic's Conventions
 id: D0024
+uuid: c62850b1-c004-420d-ba6e-d26c02dd1144
 addresses:
   - R0019
 short_title: Model Hook Names
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6bc2009102668840fd67d3e94178228ccaa4a6e4dee4d8ad5c7f96c4c62db4ab
+data_hash: c1:sha256:b56c3ed46d34bc48acd31fbf2e2636840dece59c5f75c79e8dcbf470e6f925c7
 ---
 
 ## Context

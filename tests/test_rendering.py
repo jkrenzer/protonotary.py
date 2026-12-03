@@ -52,10 +52,10 @@ def test_front_matter_order_and_types(project_dir: Path) -> None:
     run(Project.load())
     text = (project_dir / "arch/decisions/D0001-yaml-storage.md").read_text("utf-8")
     data = front(text)
-    # Front matter follows the model's declaration, with the link right after the ID and the
-    # data hash last.
+    # Front matter follows the model's declaration, with the link right after the ID and its
+    # uuid, and the data hash last.
     assert list(data) == [*Decision.front_matter, "data_hash"]
-    assert list(data)[:3] == ["title", "id", "addresses"]
+    assert list(data)[:4] == ["title", "id", "uuid", "addresses"]
     assert data["version"] == "1.1.0" and data["date"] == "2026-10-02"
     assert data["tags"] == ["storage", {"area": "data"}]
     assert text.startswith("---\n") and "\n---\n\n## Context\n" in text

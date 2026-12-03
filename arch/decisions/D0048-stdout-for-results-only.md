@@ -1,6 +1,7 @@
 ---
 title: Keep stdout for a Command's Documented Results
 id: D0048
+uuid: 8ad0da11-6475-4b49-b1c5-f535ca4bea24
 addresses:
   - R0002
 short_title: Stdout for Results Only
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:d7395b23b60d476be3f8d9ad5ecc7a8d3897b913d3b553fb76d50bf3ff803c17
+data_hash: c1:sha256:7413a8db893a530a0047c239e4ec7f8e6878c5356f6c7a362441878dbd979aef
 ---
 
 ## Context
@@ -63,4 +64,4 @@ document.
 
 ## Notes
 
-The structured mode is specified in S0014 for 0.1.0a2 and not built yet.
+The structured mode (S0014) is implemented for 0.1.0a2.

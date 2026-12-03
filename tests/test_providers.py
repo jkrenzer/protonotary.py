@@ -17,7 +17,7 @@ from .conftest import edit
 
 MANIFEST = """\
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: extprov
 version: 3
@@ -62,6 +62,7 @@ def add_provider(
                 else [
                     {
                         "id": "I0001",
+                        "uuid": "5f0c7d9e-2b1a-4e3c-9d8f-7a6b5c4d3e2f",
                         "title": "Bus",
                         "protocol": "CAN",
                         "partners": ["D0001"],
@@ -394,7 +395,7 @@ class Echo(ShellLinter):
 
 
 MANIFEST = {
-    "_api": {"version": "1.0.0", "kind": "protonotary_provider"},
+    "_api": {"version": "0.1.0", "kind": "protonotary_provider"},
     "name": "demo",
     "version": "1.2.3",
     "linters": {"echo": "a1_demo_plugin:Echo"},

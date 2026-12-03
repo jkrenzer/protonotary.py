@@ -1,6 +1,7 @@
 ---
 title: Provider Manifest protonotary-provider.yaml
 id: S0001
+uuid: ba148a1a-e970-4b45-a256-939a3d22e65d
 addresses:
   - R0004
   - R0005
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:827d1ef027a9cd024e467f49171db82e08ad6742907a2d185aad33c03797ced5
+data_hash: c1:sha256:7e56ca0b5abdf4b94d1e372e8f213ff09d16c09a6ea2f761e7696c85faf01131
 ---
 
 ## Context
@@ -49,7 +50,7 @@ document, validate and fingerprint.
 
 ```yaml
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: example
 version: "3"
@@ -66,7 +67,8 @@ kinds:
       partners: {type: "list[record_ref]", required: false}
 ```
 
-- `_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`.
+- `_api.version` is `0.1.0` and `_api.kind` is `protonotary_provider`; a manifest still declaring
+  `1.0.0`, its version before 0.1.0a2, is refused with exit 1 (D0059, D0060).
 - `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour, as in
   `builtin.jkrenzer`.
 - `version` is optional; a provider without one raises an INFO message when it is hashed completely
@@ -138,6 +140,8 @@ kinds:
   - [D0005: Pydantic Models and Schema Fingerprints](../decisions/D0005-pydantic-models-and-schema-fingerprints.md)
 - **Governing decisions**:
   - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
+- **Format version**:
+  - [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

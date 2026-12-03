@@ -1,6 +1,7 @@
 ---
 title: Let the User Select How the MCP Server Discloses Its Tools
 id: D0056
+uuid: 953877d1-8e99-49a1-8730-ef5c05bb87b0
 addresses:
   - R0002
 short_title: Tool Disclosure Modes
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:8b7bc7184f0382a6e71ac24695e2f3f49f1eaa2e38c9d8798f9a166e5901008a
+data_hash: c1:sha256:703993b98286ab8ebab83925cb5189144496f00d794d49dedaae7ed30a3a041f
 ---
 
 ## Context

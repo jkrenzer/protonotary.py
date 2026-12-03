@@ -1,6 +1,7 @@
 ---
 title: Ship No Markdown Import
 id: D0016
+uuid: 9b0f3375-5fb0-4763-9e7d-45f50dffe647
 addresses:
   - R0001
 short_title: No Markdown Import
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3de014dc4d873e00f59ad9ccaf4495adbd150c95d4412bdcae9053370a82dbfa
+data_hash: c1:sha256:e758ffdcc4682699f26753486fc5d420430b8ef93289ff54d34d676ed6ed0544
 ---
 
 ## Context

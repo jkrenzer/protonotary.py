@@ -1,6 +1,7 @@
 ---
 title: Log Every Top-Level Section at INFO Level
 id: D0027
+uuid: f0398665-6974-4b0a-87f8-03fdcb438f55
 addresses:
   - R0010
 short_title: Log Top-Level Sections
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0553284f4d25e8d3360998d7e09b508ec01a3e6b66ea446ec10ad51cd26d70fd
+data_hash: c1:sha256:1a160c1d9dac2afa781b2b9cfaed13fae39fe55587d3c8ea64efc324d3522676
 ---
 
 ## Context

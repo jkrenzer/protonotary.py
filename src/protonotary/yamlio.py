@@ -8,7 +8,7 @@ from ruamel.yaml import YAML, YAMLError
 from ruamel.yaml.scalarstring import FoldedScalarString, LiteralScalarString
 
 from .errors import ConfigError, InputError, not_utf8
-from .reads import note_read
+from .reads import note_read, overlay_text
 
 
 def _safe(typ: str = "safe") -> YAML:
@@ -51,8 +51,11 @@ def parse_plain_value(text: str, where: str) -> Any:
 
 
 def load(path: Path, *, error: type[ConfigError | InputError] = InputError) -> Any:
-    """Parse a YAML file."""
+    """Parse a YAML file, or the text an overlay gives it (`reads.overlaid`)."""
     note_read(path)
+    overlay = overlay_text(path)
+    if overlay is not None:
+        return parse(overlay, str(path), error=error)
     try:
         text = path.read_text("utf-8")
     except OSError as exc:
@@ -82,6 +85,20 @@ def dump_front_matter(data: dict[str, Any], width: int) -> str:
     stream = StringIO()
     _safe("rt").dump(_blocks(data, 0, width), stream)
     return stream.getvalue()
+
+
+def block_styled(value: Any, column: int, width: int) -> Any:
+    """`value`, about to be written with its key (or dash) at `column`, with strings that
+    would overflow `width` turned into block scalars, as `dump_front_matter` writes them; a
+    data file's write-back uses it for the values it changes (0.1.0:S0002, "Writing data").
+    """
+    if isinstance(value, dict):
+        return _blocks(value, column, width)
+    if isinstance(value, list):
+        return _sequence_blocks(value, column, width)
+    if isinstance(value, str) and ("\n" in value or column + len(value) + 2 > width):
+        return _block(value, column + 2, width)
+    return value
 
 
 def _blocks(mapping: dict[str, Any], column: int, width: int) -> dict[str, Any]:

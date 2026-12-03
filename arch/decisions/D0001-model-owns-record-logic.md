@@ -1,6 +1,7 @@
 ---
 title: Keep Validation, Derived Values and Front Matter in the Model
 id: D0001
+uuid: a5232904-69c5-4da1-a477-43a2e1e66ad1
 addresses:
   - R0001
   - R0019
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:151f56c3a1ae614b41a5387af218027cce2aaeea4ef4640feff3ac97f8875b57
+data_hash: c1:sha256:3060ee0366268a2f6a294a372a01cba3a641edd205c856213a1fa49663de9715
 ---
 
 ## Context

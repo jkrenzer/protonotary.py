@@ -26,6 +26,7 @@ from pydantic_settings import (
 )
 
 from .api import (
+    DATA_API_VERSION,
     ApiMeta,
     ConfigLoader,
     KindConfig,
@@ -42,9 +43,6 @@ from .yamlio import parse_plain_value
 
 logger = logging.getLogger(__name__)
 
-DATA_API_VERSION = "2.0.0"
-"""Format version of the data tree, independent of the package version."""
-
 DATA_KIND = "project_records"
 
 ENV_PREFIX = "PROTONOTARY_"
@@ -52,8 +50,13 @@ ENV_PREFIX = "PROTONOTARY_"
 DEFAULT_LOADERS = ("builtin.data_file",)
 """Config loaders when `config/<key>/loaders` is not set (0.1.0:D0034)."""
 
-BOOTSTRAP_KEYS = frozenset({"providers", "include", "loaders", "data_model"})
+BOOTSTRAP_KEYS = frozenset(
+    {"providers", "include", "loaders", "data_model", "root_discovery"}
+)
 """Keys read before any configuration source exists; `--set` cannot reach them."""
+
+LOCATION_KEYS = frozenset({"root_discovery"})
+"""Config keys that locate the project; they never enter the config digest (0.1.0:D0062)."""
 
 LAYOUT_KEYS = frozenset({"include", "loaders", "snapshot", "lock", "state"})
 """Config keys about file layout; they never enter the config digest (`snapshot`, `lock`:
@@ -325,6 +328,11 @@ def parse_overrides(pairs: Sequence[str]) -> dict[str, Any]:
             raise ConfigError(
                 f"--set {pair!r}: write it as KEY=VALUE, e.g. wrap_width=80"
             )
+        if key.split(".")[0] == "root_discovery":
+            raise ConfigError(
+                f"--set {key}: the project root is found before --set applies; use "
+                "--root-discovery or set it in the data file"
+            )
         if key.split(".")[0] in BOOTSTRAP_KEYS:
             raise ConfigError(
                 f"--set {key}: {', '.join(sorted(BOOTSTRAP_KEYS))} are read before any source; "
@@ -353,12 +361,27 @@ def flatten(mapping: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     return flat
 
 
+def unflatten(flat: Mapping[str, Any]) -> dict[str, Any]:
+    """`{"a.b": 1}` as `{"a": {"b": 1}}`: the overrides a load applied, for loading again."""
+    nested: dict[str, Any] = {}
+    for key, value in flat.items():
+        *parents, last = key.split(".")
+        node = nested
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[last] = value
+    return nested
+
+
 def config_digest(settings: BaseModel) -> str:
     """Digest of the whole validated configuration, file-layout keys excluded: `include` and
     each kind's `data` path only say where data is read from (0.1.0:D0019); `snapshot` and
     `lock` only say where output goes (0.1.0:D0028), `state` where protonotary keeps its write
-    state (0.1.0:S0012). The report-only `linter` is excluded too (0.1.0:D0008)."""
-    data = settings.model_dump(mode="json", exclude=set(LAYOUT_KEYS | REPORT_ONLY_KEYS))
+    state (0.1.0:S0012). The report-only `linter` is excluded too (0.1.0:D0008), and
+    `root_discovery`, which only locates the project (0.1.0:D0062)."""
+    data = settings.model_dump(
+        mode="json", exclude=set(LAYOUT_KEYS | REPORT_ONLY_KEYS | LOCATION_KEYS)
+    )
     for kind in (data.get("kinds") or {}).values():
         if isinstance(kind, dict):
             kind.pop("data", None)

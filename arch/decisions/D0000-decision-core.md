@@ -1,6 +1,7 @@
 ---
 title: Decision Documentation Core Document
 id: D0000
+uuid: 1e628162-e2b2-4264-a38a-671b3f12aebf
 short_title: Decision Core
 description: Rules for protonotary's decision records and the index of all decisions.
 tags: []
@@ -12,7 +13,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d0a6dcaa8064a434334c0646b169d0f25e7595f1cdaf312add0ae0e02a5c4cf5
+data_hash: c1:sha256:7b93555863830633f9c5225144daa11f5eb604e143a0d9e28e023e5378b67696
 ---
 
 ## Introduction
@@ -202,3 +203,24 @@ Following rules are to be applied to the content of a record:
 - [D0056: Tool Disclosure Modes](D0056-tool-disclosure-modes.md): `serve --mode tools|search|code`
   lists every tool of the tier, offers fastmcp's tool search, or offers fastmcp's experimental code
   mode; the default is `tools`.
+- [D0057: Stable Record UUIDs](D0057-stable-record-uuids.md): Every leaf model has a `uuid` field
+  for stable identity; a new item without one gets a UUID4, and the lock records it so that a change
+  is an error.
+- [D0058: Record UUID Details](D0058-record-uuid-details.md): Every record and core document carries
+  a mandatory lowercase `uuid`; `propose` and a plain `build` fill in missing ones, the lock pairs
+  each ID with its `uuid`, and a changed `uuid` is an error; a reference may name a record by its
+  `uuid`.
+- [D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md): Every `_api` version
+  moves to major 0: data tree and lock to `0.2.0`, provider manifest to `0.1.0`; record identity is
+  the step to `0.3.0`, and files declaring a former version are refused.
+- [D0060: UUID and Version Refusals](D0060-uuid-and-version-refusals.md): `build --check`,
+  `build --strict` and `check_project` exit 2 on an item without `uuid`, naming `propose` and
+  `build`; a data file or provider manifest with a former `_api` version exits 1, a former lock is
+  ignored.
+- [D0061: Root Discovery Hierarchy](D0061-root-discovery-hierarchy.md): The project root is found by
+  a hierarchy: a location named directly wins; otherwise a preference decides, which by default is
+  protonotary's own data file and can be changed in its configuration, the environment or on the
+  command line.
+- [D0062: Root Discovery Details](D0062-root-discovery-details.md): `--root` and `$PROTONOTARY_ROOT`
+  name the root; the preference `root_discovery` (`data-file` by default, or `repository`) is set by
+  `--root-discovery`, `$PROTONOTARY_ROOT_DISCOVERY` or the configuration, in that order.

@@ -1,6 +1,7 @@
 ---
 title: Read Each Kind's Records From Its Own Data File
 id: D0019
+uuid: 0a85693e-2da2-4464-9e1c-c34b96190929
 addresses:
   - R0014
   - R0011
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8b8ba3996f121f5ce54ffd1a4eadc3e05e9a380b8f76f4c314274921548b8558
+data_hash: c1:sha256:24b697b8fd0cfead5c9fc2aee0a3cb3746b254fe44140d48262d515f384b4944
 ---
 
 ## Context

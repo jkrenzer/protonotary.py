@@ -1,6 +1,7 @@
 ---
 title: Writes Are Recoverable and Can Be Reviewed Before They Land
 id: R0025
+uuid: 507c87e1-d4b4-4db3-a8d2-2638c7e1bfea
 addressed_by:
   - D0023
   - D0046
@@ -22,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:044686b36b75bde54a77741e07dd7503288f36d99847b55336455ea8a1cedbd8
+data_hash: c1:sha256:07ccc76d99f181e5117d68cd28b0b09835ddc5250b13059d0fe59c26e6ae8da2
 ---
 
 ## Context

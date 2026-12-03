@@ -100,7 +100,7 @@ def test_lint_without_linter_exits_1(cli) -> None:
 
 
 def test_lint_problems_exit_5(cli, project_dir: Path) -> None:
-    head = "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
+    head = "_api:\n  version: '0.1.0'\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
     folder = add_provider(
         project_dir, head + "linters:\n  strict: models:FailingLinter\n", interfaces=[]
     )

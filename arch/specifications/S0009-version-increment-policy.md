@@ -1,6 +1,7 @@
 ---
 title: Increment Policy for Record Revisions and the Record Set
 id: S0009
+uuid: 9bbb977f-3e7d-46be-be8d-5fcce93b4d2e
 addresses:
   - R0024
 short_title: Version Increment Policy
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:c60cdd2bfa109d99335e0bb14d3db4fd6b17d62bb76366e37b168162b0d3aa9c
+data_hash: c1:sha256:2411606568560d8abc2e8c80eae8291ff47fd27cb84b7b4b81fd1604d2894e87
 ---
 
 ## Context

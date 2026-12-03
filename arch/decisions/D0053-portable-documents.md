@@ -1,6 +1,7 @@
 ---
 title: Keep Document Paths and Line Endings Portable Across Platforms
 id: D0053
+uuid: afd4aff5-0731-4ab9-b14c-d5829a7241d9
 addresses:
   - R0003
 short_title: Portable Documents
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-28'
     description: Initial record.
-data_hash: c1:sha256:0c76689c39a34fa3127d1e925eb078b63a22a73deb4054d0b498c8f93d5b4ffd
+data_hash: c1:sha256:8ae61e05b531d7c7ee99dde168d2df2e18d4946c67c04c4344d56377c6b04181
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Serve Command Line, JSON Mode and Agent Tools From One Operation Layer
 id: D0055
+uuid: 7ed0ad98-c11e-4886-a656-599fa6b890ba
 addresses:
   - R0002
 short_title: One Result Structure
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:0983ac4d6a25df5443eac9bb01b97b3985921c95483964e78462094e16a5b2b6
+data_hash: c1:sha256:1ca48c0142cc9d2458cf26ca00a35760d2e1687b9fa2de8b2b64091efd5496b8
 ---
 
 ## Context
@@ -74,4 +75,6 @@ core serving both agent surfaces and accepted the recommended result structure.
 
 ## Notes
 
-Specified for 0.1.0a2 in S0013 and S0014; not implemented yet.
+The operation layer, the result models in `protonotary.results`, the JSON envelope and
+`schema output` are implemented for 0.1.0a2 (S0014); the MCP server and the pydantic-ai toolset are
+specified for 0.1.0a2 in S0013 and not implemented yet.

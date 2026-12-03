@@ -133,7 +133,7 @@ def test_review_repro_external_model_change_is_drift(
         """,
     )
     manifest = (
-        "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
+        "_api:\n  version: '0.1.0'\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
         "kinds:\n  interface:\n    folder: arch/interface\n    templates:\n"
         "      records: extprov/interface.md.j2\n    model: extmod:Task\n"
         "templates:\n  directory: templates\n"
@@ -203,7 +203,7 @@ def test_unversioned_provider_with_unsafe_code_stays_degraded(
         """,
     )
     manifest = (
-        "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\n"
+        "_api:\n  version: '0.1.0'\n  kind: protonotary_provider\nname: extprov\n"
         "kinds:\n  interface:\n    folder: arch/interface\n    templates:\n"
         "      records: extprov/interface.md.j2\n    model: g1unsafe:Task\n"
         "templates:\n  directory: templates\n"

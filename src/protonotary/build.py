@@ -11,13 +11,16 @@ still what protonotary wrote, reported and left alone when someone changed it.
 
 import json
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from . import identity
 from .api import Degradation, Model
 from .canonical import digest, digest_of, is_current
-from .errors import ConfigError
+from .datawrite import DataEdit
+from .errors import ConfigError, InputError
 from .hashing import (
     PARTS,
     DocumentInputs,
@@ -80,6 +83,28 @@ class BuildResult:
     # Kept because their kind's data file is missing; reported once per kind at INFO
     # (0.1.0:D0019), so the per-document untracked warning is not repeated for them.
     kept_for_missing_data: frozenset[str] = frozenset()
+    changes: ChangeSet = field(default_factory=ChangeSet)
+    """What the build writes, or would write: documents and the snapshot, deletes, the lock."""
+    transaction: str | None = None
+    """The write transaction's ID; `None` under `check` or when nothing was written."""
+    uuids: list[tuple[str, str]] = field(default_factory=list)
+    """`(kind.id, uuid)` of every item the build gave a `uuid` (0.1.0:D0058)."""
+    data_files: list[str] = field(default_factory=list)
+    """The data files the build writes, relative to the project root."""
+    reformatted: list[str] = field(default_factory=list)
+    """Those of them the YAML round trip cannot keep in their form: they change beyond the
+    `uuid`s."""
+
+    def uuids_text(self) -> str:
+        """What a build or proposal says about the `uuid`s it filled in (0.1.0:D0058)."""
+        labels = [label for label, _ in self.uuids]
+        shown = ", ".join(labels[: identity.SHOWN])
+        rest = len(labels) - identity.SHOWN
+        return (
+            f"gave {len(labels)} item(s) a uuid, written into "
+            f"{', '.join(self.data_files)}: {shown}"
+            + (f" and {rest} more" if rest > 0 else "")
+        )
 
     @property
     def drift(self) -> bool:
@@ -262,19 +287,55 @@ def render(project: Project, document: PlannedDocument, built: Plan) -> str:
 
 
 def run(
-    project: Project, *, check: bool = False, store: Store | None = None
+    project: Project,
+    *,
+    check: bool = False,
+    strict: bool = False,
+    store: Store | None = None,
 ) -> BuildResult:
     """Build every document; with `check`, write nothing and only report. The writes go
-    through the project's write pipeline as one transaction (0.1.0:S0012): documents and the
-    snapshot, then deletes, then the lock. `store` replaces the file system, for tests.
+    through the project's write pipeline as one transaction (0.1.0:S0012): data files that
+    get missing `uuid`s, documents and the snapshot, then deletes, then the lock. `check` and
+    `strict` expect complete data: an item without `uuid` exits 2 (0.1.0:D0060). `store`
+    replaces the file system, for tests.
     """
     pipeline = Pipeline(project.root, project.state_dir, store)
+    options = [name for name, on in (("--check", check), ("--strict", strict)) if on]
+    complete = f"build {' '.join(options)}" if options else None
+    result = prepare(project, pipeline, complete=complete)
+    if not check:
+        result.transaction = pipeline.apply(result.changes, command="build")
+    return result
+
+
+def prepare(
+    project: Project,
+    pipeline: Pipeline | None = None,
+    *,
+    data: Sequence[DataEdit] = (),
+    complete: str | None = None,
+) -> BuildResult:
+    """Plan the build and the change set that carries it out, writing nothing: what `build`
+    applies and `propose` stages (0.1.0:S0012). Exit 7 while an earlier write is incomplete.
+
+    `project` was loaded with the data-file edits `data` overlaid; they lead the change set.
+    The data must keep the identity the lock recorded, else exit 2 (0.1.0:D0058). Items
+    without `uuid` get one, written into their data files in the same change set, unless
+    `complete` names the command that expects complete data (`build --check`): then they
+    exit 2 (0.1.0:D0060).
+    """
+    pipeline = pipeline or Pipeline(project.root, project.state_dir)
     pipeline.refuse_if_incomplete()
+    filled = _identified(project, data, complete)
+    project = filled.project
     built = plan(project)
     old = read_lock(built.lock_path)
     old_documents = old.documents if old else {}
     statuses: list[tuple[str, Status]] = []
     changes = ChangeSet()
+    for edit in filled.edits:
+        if edit.changed:
+            changes.write(edit.path, edit.after, _digest_or_none(edit.before))
     entries: dict[str, LockDocument] = {}
     for document in built.documents:
         entry = old_documents.get(document.rel)
@@ -314,14 +375,31 @@ def run(
         changes.write(
             built.lock_path, lock.text().encode("utf-8"), _digest_or_none(old_bytes)
         )
-    if not check:
-        pipeline.apply(changes, command="build")
     return BuildResult(
         statuses=statuses,
         lock_changed=lock_changed,
         degradations=degradations,
         kept_for_missing_data=kept_for_missing_data,
+        changes=changes,
+        uuids=filled.items,
+        data_files=[edit.rel for edit in filled.edits if edit.changed],
+        reformatted=[e.rel for e in filled.edits if e.changed and e.reformatted],
     )
+
+
+def _identified(
+    project: Project, data: Sequence[DataEdit], complete: str | None
+) -> identity.Filled:
+    """Check the data against the identity the lock recorded, then fill in missing `uuid`s,
+    or refuse them when `complete` names a command that expects complete data."""
+    lock_path = confine(project.root, project.config.lock, setting="lock")
+    identity.check_lock(project, read_lock(lock_path))
+    if complete is None:
+        return identity.fill(project, data)
+    absent = identity.missing(project)
+    if absent:
+        raise InputError(identity.missing_message(absent, command=complete))
+    return identity.Filled(project, list(data))
 
 
 def untracked_by_kind(project: Project, known: set[str]) -> list[tuple[str, str]]:
@@ -432,6 +510,7 @@ def _unique(degradations: list[Degradation]) -> list[Degradation]:
 def _lock_entry(document: PlannedDocument, output: str) -> LockDocument:
     return LockDocument(
         id=document.id,
+        uuid=document.record.uuid if document.record is not None else None,
         kind=document.kind,
         part=document.part,
         data_hash=document.inputs.parts["data"],
@@ -506,6 +585,7 @@ def explain(project: Project, record_id: str) -> list[str]:
         entry = old.documents.get(document.rel) if old else None
         if entry is None:
             lines.append("  not in the lock: rendered as new")
+            lines += _explain_renamed(document, old)
             continue
         if entry.sources != document.sources:
             lines.append(f"  sources moved from {', '.join(entry.sources) or '-'}")
@@ -515,6 +595,21 @@ def explain(project: Project, record_id: str) -> list[str]:
         for name in moved:
             lines.append(f"  {name}: {_explain_part(name, old, built)}")
     return lines
+
+
+def _explain_renamed(document: PlannedDocument, old: Lock | None) -> list[str]:
+    """Where the lock knows the same item, by its `uuid`, under another ID or path: an ID
+    change that keeps the `uuid` is an edit, the old document an orphan (0.1.0:D0058).
+    """
+    record_uuid = document.record.uuid if document.record is not None else None
+    if old is None or record_uuid is None:
+        return []
+    return [
+        f"  same item (uuid {record_uuid}) as {entry.id} in the lock; its document {rel} "
+        "is now an orphan"
+        for rel, entry in sorted(old.documents.items())
+        if entry.uuid == record_uuid and rel != document.rel
+    ]
 
 
 def _explain_part(name: str, old: Lock | None, built: Plan) -> str:
@@ -588,4 +683,4 @@ def _explain_config(old: Lock | None, built: Plan) -> str:
     return "config/protonotary changed: CLI override " + "; ".join(details)
 
 
-__all__ = ["BuildResult", "PlannedDocument", "explain", "plan", "run"]
+__all__ = ["BuildResult", "PlannedDocument", "explain", "plan", "prepare", "run"]

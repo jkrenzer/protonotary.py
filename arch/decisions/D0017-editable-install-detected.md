@@ -1,6 +1,7 @@
 ---
 title: Accept an Editable Install Whose Changes Protonotary Detects
 id: D0017
+uuid: aefe818a-9c5f-425c-b905-c96d2d65422e
 addresses:
   - R0009
   - R0023
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:f01b15aa3fe4da1eab45353695fd32509dd3cc831896e3249831bfb8bd8c4488
+data_hash: c1:sha256:46d61b8d8a7f0991baafad2a2daf1d4d0f09e232718c1fbdf6c7da367197c5f6
 ---
 
 ## Context

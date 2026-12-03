@@ -1,6 +1,7 @@
 ---
 title: Store the Sample Data as YAML
 id: D0001
+uuid: 31b26c5d-34bb-4e29-ad62-76c830758abb
 addresses:
   - R0001
 short_title: YAML Storage
@@ -19,7 +20,7 @@ revisions:
   - version: 1.1.0
     date: '2026-10-05'
     description: Clarify the alternatives.
-data_hash: c1:sha256:5293a7a4b6ec0b43328e6e50b517859ecacf080072a16d16930e264dabd44aa6
+data_hash: c1:sha256:507026f7398bf8cef98ed5aebe6fe4b1472697f83e9ad79ae67409c11b104a35
 ---
 
 ## Context

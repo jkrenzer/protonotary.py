@@ -17,17 +17,34 @@ default and its description, for the providers the project loads.
 ## The project root
 
 Protonotary first finds the data file: the path given with `--data`, else the one in the environment
-variable `PROTONOTARY_DATA`, else the nearest `protonotary.yaml` from the current folder upwards.
-The project root is then the nearest folder, from the data file's folder upwards, that holds a
-`pyproject.toml` or a `.git`; when there is none, it is the data file's own folder. The nearest one
-wins, so a `pyproject.toml` above the repository does not take the root out of it.
+variable `PROTONOTARY_DATA`, else the nearest `protonotary.yaml` from the current folder upwards. It
+then finds the project root by a hierarchy:
+
+1. A root named directly wins: `--root FOLDER`, else the environment variable `PROTONOTARY_ROOT`. A
+   relative path resolves against the current folder. The search for the data file then starts at
+   the current folder when it lies inside the root, else at the root, and never goes above the root;
+   a data file outside the root is a configuration error (exit 1).
+2. Otherwise the preference `root_discovery` decides. It is taken from `--root-discovery`, else the
+   environment variable `PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery` in
+   the main data file, else the default `data-file`:
+   - `data-file`: the folder that holds the data file, whatever its name.
+   - `repository`: the nearest folder, from the data file's folder upwards, that holds a
+     `pyproject.toml` or a `.git`; when there is none, the data file's own folder. The nearest one
+     wins, so a `pyproject.toml` above the repository does not take the root out of it.
+
+A named root that is not an existing folder and an unknown `root_discovery` value are configuration
+errors (exit 1). `root_discovery` is read from the main data file only, and `--set` cannot reach it,
+because the root decides where everything else is read from; use `--root-discovery` for a single
+run. Neither the preference nor a named root enters the configuration digest. `protonotary doctor`
+names the root and the rule that found it.
 
 Every path in the configuration is relative to the project root, and so are the documents, the lock,
-the snapshot and the state tree. A `protonotary.yaml` in a subfolder of a repository therefore reads
-and writes relative to the repository root: with `kinds.decisions.folder` left at its default, a
-`records/protonotary.yaml` writes its documents to `arch/decisions/` at the repository root, not
-below `records/`, and its lock to `protonotary.lock` there. To keep a project in a subfolder, give
-that folder a `pyproject.toml` of its own, or set the folders, `lock` and `state` to paths below it.
+the snapshot and the state tree, and every one must stay inside it. By default a `protonotary.yaml`
+in a subfolder of a repository therefore reads and writes relative to that subfolder: with
+`kinds.decisions.folder` left at its default, a `records/protonotary.yaml` writes its documents to
+`records/arch/decisions/` and its lock to `records/protonotary.lock`. To read and write relative to
+the repository root instead, set `root_discovery: repository` or name the root with `--root`;
+`doctor` points out a `pyproject.toml` or `.git` above a `data-file` root.
 
 (project-code-runs)=
 
@@ -47,6 +64,8 @@ protonotary only on projects whose code you trust, as you would run their tests.
   `[builtin.data_file]`.
 - `data_model`: the project's own root model, `path/to/file.py:Class` or `module:Class`
   ({ref}`root-model`). Default: none.
+- `root_discovery`: how the project root is found, `data-file` or `repository`
+  ({ref}`project-root`). Default: `data-file`.
 - `kinds.<kind>`: per kind, its output folder, data file, templates and models ({ref}`kinds`).
   Default: the provider's.
 - `wrap_width`: the width that rendered prose wraps at. Default: `100`.
@@ -91,14 +110,15 @@ Settings below `config/protonotary` arrive from several sources; a higher one wi
 4. A supplied root model's configuration defaults (see below), then the providers' and protonotary's
    own defaults.
 
-`providers`, `include`, `loaders` and `data_model` are read first, from the main data file only.
-Under `kinds`, each kind's settings merge field by field: a source that sets only
+`providers`, `include`, `loaders`, `data_model` and `root_discovery` are read first, from the main
+data file only. Under `kinds`, each kind's settings merge field by field: a source that sets only
 `kinds.decisions.folder` keeps that kind's other settings from the levels below. Every other nested
 value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as a whole by the
 highest source that sets it. Every setting enters the configuration digest, `--set` values too,
 except the file-layout keys `include`, `loaders`, `snapshot`, `lock`, `state` and each kind's
 `data`, which only say where data is read from, output goes or protonotary keeps its write state,
-and `linter`, which only reports: changing them rebuilds nothing.
+`linter`, which only reports, and `root_discovery`, which only locates the project: changing them
+rebuilds nothing.
 
 Every path protonotary takes from the configuration, the data, the lock, its journal, a command-line
 argument or a local provider is resolved, symlinks followed and `..` collapsed, and must stay inside
@@ -138,6 +158,50 @@ and `doctor` lists the kind and its documents as notes. A misspelt path therefor
 documents; fix the path, or delete the documents yourself if the kind has no data any more. Moving
 records between these files changes no digest. A file shared by several kinds, with a key path to
 each kind's section, is planned for a later version.
+
+The data file declares its format under `_api/protonotary`: `version: "0.3.0"`, the format this
+release reads, and `kind: project_records`. The file formats moved to major 0 with protonotary
+0.1.0a2: a data file still declaring `"2.0.0"` and a provider manifest still declaring `1.0.0` are
+refused with exit 1, naming the version to declare. A lock of an earlier format is ignored and
+rewritten by the next build.
+
+(record-identity)=
+
+## Record identity
+
+Every record and core document carries a `uuid` next to its `id`: a UUID in canonical form,
+lowercase with hyphens, 36 characters. The ID and the document's file name may change, when records
+are renumbered, a short title is reworded or the project changes its ID format; the `uuid` does not,
+so the item stays recognisable as the same one.
+
+```yaml
+decisions:
+  records:
+    - id: D0001
+      uuid: 0b7c2f4e-9d1a-4c3b-8e5f-6a7b8c9d0e1f
+      title: Keep the records as data
+```
+
+- **Filling in.** You never write a `uuid` yourself. `propose`, in every form, and a plain `build`
+  give each item without one a new UUID (version 4) and write it into the item's data file; any UUID
+  version is accepted as input. `build --check`, `build --strict` and the agent tool `check_project`
+  expect complete data and exit 2 instead, naming the commands that fill them in. `render` and
+  `lint` take a record without `uuid` and render it without one; `doctor` reports each item without
+  one.
+- **Never edit it.** The lock records each item's `uuid` next to its ID. A `uuid` that differs from
+  the one the lock recorded for the same ID, or a `uuid` removed, exits 2 with a message naming the
+  `uuid` to restore; so does a record deleted and added again under the same ID with a new `uuid`.
+  Changing an ID while keeping the `uuid` is an ordinary edit: the old document becomes an orphan
+  and the new one is written.
+- **Copying a record.** Drop the `uuid` from the copy; the next `propose` or `build` gives it its
+  own. Two items sharing a `uuid`, also across files and kinds, exit 2.
+- **Spelling.** Upper case, braces and `urn:uuid:` fail validation (exit 2); protonotary does not
+  rewrite a value into canonical form.
+- **References.** A reference field accepts a record's `uuid` besides its ID; it names the record
+  that carries that `uuid`, and a `uuid` that names no record is a dangling reference. `hash`,
+  `explain` and `propose --delete` take a `uuid` as well.
+- **Digest and front matter.** The `uuid` is record data: it enters the record's `data_hash` and the
+  document's front matter, so filling it in renders each document once more.
 
 (kinds)=
 
@@ -199,7 +263,7 @@ A local provider's folder holds its manifest, `protonotary-provider.yaml`:
 
 ```yaml
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: local
 version: 1.0.0                  # optional; without it, a degradation
@@ -446,10 +510,11 @@ a lock stale.
 
 ## How protonotary writes
 
-Every file protonotary writes into the project, documents, the snapshot and the lock, goes through
-one write pipeline (`0.1.0:S0012`). Protonotary writes LF line endings. A document that differs from
-what the lock recorded only in its line endings, such as one that a git checkout converted to CRLF,
-counts as unchanged and is not rewritten. A `build` that changes anything applies its changes as one
+Every file protonotary writes into the project, documents, the snapshot, the lock and data files
+written back by a proposal, goes through one write pipeline (`0.1.0:S0012`). Protonotary writes
+documents, the lock and the snapshot with LF line endings. A document that differs from what the
+lock recorded only in its line endings, such as one that a git checkout converted to CRLF, counts as
+unchanged and is not rewritten. A `build` that changes anything applies its changes as one
 transaction:
 
 1. It takes the write lock, `write.lock` in the state tree, holding the process ID, host, command,
@@ -476,6 +541,27 @@ The state tree is `.protonotary/` at the project root; `config/protonotary/state
 the root. It holds a `.gitignore` that ignores the whole folder, so your own `.gitignore` needs no
 entry. Protonotary never reads data from it, and a data file, kind folder, lock or snapshot inside
 it is a configuration error (exit 1).
+
+(proposals)=
+
+### Proposals
+
+`protonotary propose` stages a change instead of writing it: the change set, with the bytes it would
+write, goes into `proposals/<id>/` in the state tree (`change-set.json` and the staged files below
+`files/`). Its ID has the transaction ID format. Each operation records the digest of the file it
+was planned against, its base. A proposal is `ready` while every base holds and `stale` once a file
+changed; `apply` applies a ready proposal through the write pipeline, as one transaction, and
+removes it after the commit. A stale proposal is refused with exit 7, never merged. Proposals never
+expire: `proposals --discard` removes one. While proposals are pending, `build` warns about them and
+names those its change makes stale.
+
+A record proposal writes the record into the data through a YAML round trip, so comments, key order
+and quoting stay where the round trip can keep them: unchanged values keep their form, a changed
+value is replaced in place, and a new record is inserted in ID order with its fields in model order.
+The values written are what the kind model's `model_save` returns. A data file with CRLF line
+endings keeps them. When a data file does not survive the round trip unchanged, for instance a flow
+mapping inside a flow list, `propose` warns that it rewrites more than the record; check the diff
+with `proposals --show`.
 
 A build that was killed, or whose roll-back failed, leaves an incomplete journal. While one exists,
 `build` and `build --check` exit 7 and name the transaction, `doctor` reports it as a problem, and

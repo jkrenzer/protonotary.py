@@ -1,6 +1,7 @@
 ---
 title: Formatter and Linter Are Configured by Type
 id: R0018
+uuid: e03244d1-0fa2-4491-ad56-b464b6434635
 addressed_by:
   - D0008
   - D0011
@@ -23,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:827c0eef3b93d826292ea3b84c978cad28cde176930b8daf7cacb0a8924e974a
+data_hash: c1:sha256:63e25ca3d0efaafd4c4ff24d4fec4f1a90cb9990f1d5107c257d78a678ba224c
 ---
 
 ## Context

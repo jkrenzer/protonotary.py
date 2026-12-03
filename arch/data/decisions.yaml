@@ -3,6 +3,7 @@
 core:
   title: Decision Documentation Core Document
   id: D0000
+  uuid: 1e628162-e2b2-4264-a38a-671b3f12aebf
   short_title: Decision Core
   description: Rules for protonotary's decision records and the index of all decisions.
   author: jkrenzer
@@ -42,6 +43,7 @@ core:
 records:
   - title: Keep Validation, Derived Values and Front Matter in the Model
     id: D0001
+    uuid: a5232904-69c5-4da1-a477-43a2e1e66ad1
     addresses: [R0001, R0019]
     short_title: Model Owns Record Logic
     description: >-
@@ -91,6 +93,7 @@ records:
           - '[D0045: Template Helpers](D0045-template-helpers.md)'
   - title: Contribute Kinds and Templates Through Providers Addressed by Prefix
     id: D0002
+    uuid: e601ded3-5a58-409e-b9d1-fb17141518a8
     addresses: [R0004, R0005]
     short_title: Providers With Prefix Addressing
     description: >-
@@ -134,6 +137,7 @@ records:
 
   - title: Use One Coarse Digest for All of config/protonotary
     id: D0003
+    uuid: 475c3026-9492-435a-ae54-b4a6c0159670
     addresses: [R0008]
     short_title: Coarse Environment Digest
     description: >-
@@ -165,6 +169,7 @@ records:
       - '`explain` can always name `config` or the provider set as the moved part.'
   - title: Load Configuration Through a Loader Interface Built on pydantic-settings
     id: D0004
+    uuid: c5cfc69d-44be-4bea-8a48-ab828b33c0d1
     addresses: [R0012]
     short_title: Config Loader Interface
     description: >-
@@ -197,6 +202,7 @@ records:
 
   - title: Define Kinds by Imported Pydantic Models Fingerprinted by Their Schema
     id: D0005
+    uuid: a1aa2099-bba0-49b1-b0c1-c744400106dc
     addresses: [R0004, R0006]
     short_title: Pydantic Models and Schema Fingerprints
     description: >-
@@ -229,6 +235,7 @@ records:
 
   - title: Canonicalize With JCS and Tag Every Digest
     id: D0006
+    uuid: 988d4888-50d3-4fb7-ac0e-fb694ddba8d6
     addresses: [R0021, R0007]
     short_title: JCS Canonical Form
     description: >-
@@ -275,6 +282,7 @@ records:
 
   - title: Ship Model Generation as a Plugin of the schema Extra With Hooks
     id: D0007
+    uuid: 3a525b08-0b11-483e-a8e7-c8c3bd1739dc
     addresses: [R0017]
     short_title: Generation Tooling in the schema Extra
     description: >-
@@ -307,6 +315,7 @@ records:
 
   - title: Configure Formatter and Linter by Type With No Default Linter
     id: D0008
+    uuid: ae75c075-abfa-4a1f-9c6a-02aef07b31fa
     addresses: [R0018]
     short_title: Formatter and Linter by Type
     description: >-
@@ -389,6 +398,7 @@ records:
           - '[S0013: MCP Server and Agent Tools](../specifications/S0013-mcp-server-and-agent-tools.md)'
   - title: Give Every Extension Point an Abstract Class and the Model Six Hooks
     id: D0009
+    uuid: 89650558-6cac-4907-9814-7b9f7fdffb32
     addresses: [R0019]
     short_title: Abstract Classes and Six Model Hooks
     description: >-
@@ -426,6 +436,7 @@ records:
 
   - title: Use a Fixed Exit-Code Table With One Meaning per Code
     id: D0010
+    uuid: ce67bad8-9447-4820-863a-e77bdef5df68
     addresses: [R0020]
     short_title: Fixed Exit Codes
     description: >-
@@ -466,6 +477,7 @@ records:
 
   - title: Keep the Runtime Dependencies Small and Free of PyYAML
     id: D0011
+    uuid: 218290d0-ee62-4052-ad18-40154f13fc9d
     addresses: [R0018, R0021]
     short_title: Runtime Dependencies
     description: >-
@@ -526,6 +538,7 @@ records:
             Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
   - title: Scope the Data Tree by Facet and Rename Its Kind to project_records
     id: D0012
+    uuid: e32385b3-54dd-415b-b6f7-5a90e160730c
     addresses: [R0010, R0013]
     short_title: Facet-Scoped Data Tree
     description: >-
@@ -564,6 +577,7 @@ records:
 
   - title: Ship Only the jkrenzer Flavour in the First Release
     id: D0013
+    uuid: b34841d3-e9e7-48bc-8abb-fbefd85301af
     addresses: [R0001, R0004]
     short_title: Built-In Flavours
     description: >-
@@ -589,6 +603,7 @@ records:
 
   - title: Defer Reports and Prose Documents but Keep Room for Them
     id: D0014
+    uuid: 43f0ca02-ab1e-4bc5-8a29-aef4747a729e
     addresses: [R0022]
     short_title: Defer Prose Documents
     description: >-
@@ -611,6 +626,7 @@ records:
 
   - title: Freeze Versions Only at Releases That Increment the Normal or Pre-release Version
     id: D0015
+    uuid: 5e4f880e-b0cb-4ec9-9161-b3a68bef85c9
     addresses: [R0024]
     short_title: Versions Freeze at Releases
     description: >-
@@ -702,6 +718,7 @@ records:
             [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
   - title: Ship No Markdown Import
     id: D0016
+    uuid: 9b0f3375-5fb0-4763-9e7d-45f50dffe647
     addresses: [R0001]
     short_title: No Markdown Import
     description: >-
@@ -728,6 +745,7 @@ records:
 
   - title: Accept an Editable Install Whose Changes Protonotary Detects
     id: D0017
+    uuid: aefe818a-9c5f-425c-b905-c96d2d65422e
     addresses: [R0009, R0023]
     short_title: Editable Install Detected
     description: >-
@@ -769,6 +787,7 @@ records:
       - A development checkout passes `--strict`.
   - title: Rebuild Every Document After a Provider Change
     id: D0018
+    uuid: f963344d-457b-4fa1-a072-8dbb29993f94
     addresses: [R0008, R0006]
     short_title: Whole-Set Provider Part
     description: >-
@@ -806,13 +825,14 @@ records:
         of D0034 join the providers part. A dataset's model is the exception (D0043).
       - >-
         Lock entries carry no per-document list of feeding providers; the lock format version
-        is `2.0.0` (D0041).
+        is `2.0.0` (D0041). From 0.1.0a2 the lock's format version is `0.3.0` (D0059).
     references:
       - designation: Related decisions
         pointers:
           - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
   - title: Read Each Kind's Records From Its Own Data File
     id: D0019
+    uuid: 0a85693e-2da2-4464-9e1c-c34b96190929
     addresses: [R0014, R0011]
     short_title: Per-Kind Data Files
     description: >-
@@ -858,6 +878,7 @@ records:
         for later, and the code marks where it ties in.
   - title: Digest the Validated Configuration in Protonotary, Not in the Loader
     id: D0020
+    uuid: 28fdf3cf-c7a6-4991-b7fe-15578c2cef31
     addresses: [R0008, R0011, R0012, R0021]
     short_title: Config Digest by Protonotary
     description: >-
@@ -897,6 +918,7 @@ records:
             Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
   - title: Treat Completely Hashed Code as No Degradation
     id: D0021
+    uuid: 8cfe90f5-36cc-496e-aae4-8a73c7d05e2b
     addresses: [R0009, R0006]
     short_title: Fingerprinted Code Does Not Degrade
     description: >-
@@ -933,6 +955,7 @@ records:
 
   - title: Guard Output With Protonotary's Own Golden Fixtures
     id: D0022
+    uuid: 82a387a9-bb4a-4fbc-8ce9-9051c9f6de37
     addresses: [R0016]
     short_title: Own Golden Fixtures
     description: >-
@@ -965,6 +988,7 @@ records:
       it to 0.1.0a3 on 2026-12-02.
   - title: Write Every File Through One Propose-and-Apply Path
     id: D0023
+    uuid: 3f43809e-79c8-444b-b408-cc0851d63e2f
     addresses: [R0025]
     short_title: One Write Path
     description: >-
@@ -1000,6 +1024,7 @@ records:
           - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
   - title: Name the Model Hooks After Pydantic's Conventions
     id: D0024
+    uuid: c62850b1-c004-420d-ba6e-d26c02dd1144
     addresses: [R0019]
     short_title: Model Hook Names
     description: >-
@@ -1027,6 +1052,7 @@ records:
 
   - title: Let a Project Subclass a Provider's Kind Model in Configuration
     id: D0025
+    uuid: 681429f8-0dc1-4918-989e-e71072b2a4a7
     addresses: [R0004, R0019]
     short_title: Model Override in Configuration
     description: >-
@@ -1073,6 +1099,7 @@ records:
 
   - title: Command-Line Changes Taken While Coding
     id: D0026
+    uuid: 3ff16aac-47a6-45af-ad13-205a8c70121b
     addresses: [R0002]
     short_title: CLI Changes While Coding
     description: >-
@@ -1106,6 +1133,7 @@ records:
             Specified](../decisions/D0039-commands-and-options-specified.md)
   - title: Log Every Top-Level Section at INFO Level
     id: D0027
+    uuid: f0398665-6974-4b0a-87f8-03fdcb438f55
     addresses: [R0010]
     short_title: Log Top-Level Sections
     description: >-
@@ -1132,6 +1160,7 @@ records:
       - An unknown section is neither an error nor a degradation.
   - title: Export a Snapshot of the Validated Data on Request
     id: D0028
+    uuid: c1af9c1c-fd6f-4276-a2ef-97a37cdede1d
     addresses: [R0010]
     short_title: Data Snapshot Export
     description: >-
@@ -1155,6 +1184,7 @@ records:
       - Writing a snapshot never causes a rebuild.
   - title: Usage Errors and Ref Resolution Taken While Coding
     id: D0029
+    uuid: 0b8827e1-b32e-49a2-9d27-036cab30ef6e
     addresses: [R0020, R0024]
     short_title: Usage Errors and Ref Resolution
     description: >-
@@ -1191,6 +1221,7 @@ records:
         A declarative kind without `id_pattern` cannot catch a typo in a reference to it.
   - title: Supplied Root Models Inherit Every Field and Default From Base Classes
     id: D0030
+    uuid: 6b6506a4-fa2d-42bf-8b43-57baae34539c
     addresses: [R0015]
     short_title: Root Models by Inheritance
     description: >-
@@ -1224,6 +1255,7 @@ records:
         maintainer confirmed this order.
   - title: Fingerprint Code by Where It Comes From, Along One Path
     id: D0031
+    uuid: 503f8c6f-17f5-4511-abf9-f2637e27a92d
     addresses: [R0006, R0009]
     short_title: One Code Fingerprint Path
     description: >-
@@ -1266,6 +1298,7 @@ records:
         For a non-editable development wheel, the `api` digest uses the full development version, while the lock's `renderer` field records the release part only; `renderer` is informational and does not enter the digest. The maintainer confirmed this on 2026-11-27.
   - title: Declare on Each Reference What Flows Over It
     id: D0032
+    uuid: edb0c42f-8edb-4300-aa4f-4c0b76cd44e4
     addresses: [R0004, R0008, R0019]
     short_title: Reference Dependencies
     description: >-
@@ -1316,6 +1349,7 @@ records:
         input hashes, but no rendered output.
   - title: Expose Only One Hop of References to a Template
     id: D0033
+    uuid: 7eb8745f-07be-43fb-a671-e0031299792c
     addresses: [R0008]
     short_title: One-Hop References
     description: >-
@@ -1348,6 +1382,7 @@ records:
         directly.
   - title: Resolve Configuration Loaders Through the Registry and Accept Command-Line Overrides
     id: D0034
+    uuid: 7b1847f4-cd74-4535-a532-699ea7d4dacc
     addresses: [R0012]
     short_title: Config Loaders and Overrides
     description: >-
@@ -1385,6 +1420,7 @@ records:
         rebuilds again.
   - title: Keep and Report Documents Protonotary Cannot Vouch For
     id: D0035
+    uuid: 71023711-e13d-4c92-9865-9718115d66f6
     addresses: [R0014]
     short_title: Unvouched Documents Kept
     description: >-
@@ -1426,6 +1462,7 @@ records:
           - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
   - title: Version the Record Set in a meta Facet With a Configurable Scheme
     id: D0036
+    uuid: f0159fff-12dc-4914-8d2d-683f7b4b64e9
     addresses: [R0024]
     short_title: Versioning Mechanism
     description: >-
@@ -1501,6 +1538,7 @@ records:
             IDs](../specifications/S0008-versioning-and-absolute-ids.md)
   - title: Use SemVer 2.0.0 for Record Revisions and the Record Set
     id: D0037
+    uuid: da40c9a9-6eb3-44cf-865c-46e217830800
     addresses: [R0024]
     short_title: SemVer for Records
     description: >-
@@ -1544,6 +1582,7 @@ records:
             [D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)
   - title: Increment Versions by Their Impact on Absolute References
     id: D0038
+    uuid: 0a340de8-ed44-452f-9058-b20a62c05073
     addresses: [R0024]
     short_title: Version Increment Policy
     description: >-
@@ -1594,6 +1633,7 @@ records:
             Releases](../decisions/D0015-versions-freeze-at-releases.md)
   - title: Cover Commands and Options by a Specification
     id: D0039
+    uuid: 109524e3-4362-4792-86ff-725740baa4eb
     addresses: [R0002]
     short_title: Commands and Options Specified
     description: >-
@@ -1634,6 +1674,7 @@ records:
             [D0026: CLI Changes While Coding](../decisions/D0026-cli-changes-while-coding.md)
   - title: Name the Check Option of Every Writing Command --check
     id: D0040
+    uuid: e4e4c091-954a-40a1-aa39-8499f0f81b46
     addresses: [R0002]
     short_title: One Check Option Name
     description: >-
@@ -1677,6 +1718,7 @@ records:
             Specified](../decisions/D0039-commands-and-options-specified.md)
   - title: Use SemVer in Protonotary's Files and PEP 440 for the Python Package
     id: D0041
+    uuid: 269a045b-6cce-44ce-865c-e0aafecceba4
     addresses: [R0024]
     short_title: SemVer Files, PEP 440 Package
     description: >-
@@ -1701,7 +1743,7 @@ records:
       - All of protonotary's files and records use SemVer 2.0.0 for their versions.
       - >-
         File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like
-        the data tree's.
+        the data tree's. From 0.1.0a2 every file format version is in major 0 (D0059).
       - The Python package uses PEP 440, for compatibility with Python packaging tools.
       - >-
         The two map one to one: PEP 440 `aN`, `bN` and `rcN` are SemVer `-alpha.N`, `-beta.N`
@@ -1749,6 +1791,7 @@ records:
         pointers:
           - '[D0015: Versions Freeze at Releases](D0015-versions-freeze-at-releases.md)'
           - '[D0037: SemVer for Records](D0037-semver-for-records.md)'
+          - '[D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)'
       - designation: Version specifications
         pointers:
           - '[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)'
@@ -1758,6 +1801,7 @@ records:
           - '[Commitizen](https://commitizen-tools.github.io/commitizen/)'
   - title: Merge Consumer, Provider and Built-In Configuration
     id: D0042
+    uuid: f69d4198-8003-4f8a-aa43-280ccecf0853
     addresses: [R0012, R0015]
     short_title: Configuration Merge Rules
     description: >-
@@ -1798,6 +1842,7 @@ records:
           - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
   - title: Load Additional Data Files Into the Template Context as Datasets
     id: D0043
+    uuid: 30a8a336-a592-49e0-a9b6-98e2a89c87f4
     addresses: [R0026]
     short_title: Datasets in Templates
     description: >-
@@ -1850,7 +1895,7 @@ records:
     consequences:
       - >-
         Editing a dataset rebuilds only the documents that read it, and `explain` says so.
-      - The lock gains a digest part, so its format version rises to `3.0.0`.
+      - The lock gains a digest part, so its format version rises past `0.3.0` (D0059).
     references:
       - designation: Related decisions
         pointers:
@@ -1858,11 +1903,13 @@ records:
           - '[D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)'
           - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
           - '[D0045: Template Helpers](D0045-template-helpers.md)'
+          - '[D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)'
     notes: >-
       Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on
       2026-12-02; S0002, S0004 and S0006 are amended with it.
   - title: Render Model-Marked Data Fields as Jinja2 Templates
     id: D0044
+    uuid: 5060b354-77c3-44ff-b1de-6bb7e407a984
     addresses: [R0022]
     short_title: Templated Data Fields
     description: >-
@@ -1927,6 +1974,7 @@ records:
       2026-12-02.
   - title: Offer Template Helpers for Missing, Unset and Unmodelled Values
     id: D0045
+    uuid: 8c5840ef-7256-4c7e-b7be-a29f5c125b21
     addresses: [R0022]
     short_title: Template Helpers
     description: >-
@@ -1990,6 +2038,7 @@ records:
       2026-12-02.
   - title: Apply Every Write as a Journalled Transaction With Backups
     id: D0046
+    uuid: a338a26f-8842-4808-8770-f21370576b8b
     addresses: [R0025]
     short_title: Journalled Write Transactions
     description: >-
@@ -2052,9 +2101,12 @@ records:
           - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
           - '[D0010: Fixed Exit Codes](D0010-fixed-exit-codes.md)'
     notes: >-
-      The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and exit code 7 are implemented (0.1.0a1); proposals and data write-back are planned for 0.1.0a2.
+      The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and
+      exit code 7 are implemented (0.1.0a1); proposals and data write-back are implemented
+      for 0.1.0a2.
   - title: Classify Every Operation by Its Effect on the Project
     id: D0047
+    uuid: c93d6061-1690-4c94-8b9c-eb6bf2e62e9f
     addresses: [R0002, R0025, R0018]
     short_title: Operation Effect Classes
     description: >-
@@ -2095,6 +2147,9 @@ records:
       - >-
         Proposals never expire; `proposals --discard` removes one, and `build` warns about
         pending proposals and names those it makes stale (maintainer, 2026-12-02).
+      - >-
+        From 0.1.0a2, `build` also writes data files and `propose` also stages them when items
+        lack `uuid` (D0058); the effect classes stay as they are.
       - MCP authority tiers gate writes and external processes (D0054).
       - >-
         Tiers do not gate project code: opening a project imports its Python code, such as
@@ -2127,12 +2182,14 @@ records:
           - '[D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)'
           - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
           - '[D0055: One Result Structure](D0055-one-result-structure.md)'
+          - '[D0058: Record UUID Details](D0058-record-uuid-details.md)'
     notes: >-
-      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`,
-      `proposals` and the MCP tiers are specified for 0.1.0a2 (S0011, S0012, S0013) and not
-      built yet.
+      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply` and
+      `proposals` are implemented for 0.1.0a2 (S0011, S0012); the MCP tiers are specified
+      for 0.1.0a2 (S0013) and not built yet.
   - title: Keep stdout for a Command's Documented Results
     id: D0048
+    uuid: 8ad0da11-6475-4b49-b1c5-f535ca4bea24
     addresses: [R0002]
     short_title: Stdout for Results Only
     description: >-
@@ -2186,9 +2243,10 @@ records:
           - '[D0049: Build Output Streams](D0049-build-output-streams.md)'
           - '[S0014: Structured CLI Mode](../specifications/S0014-structured-cli-mode.md)'
     notes: >-
-      The structured mode is specified in S0014 for 0.1.0a2 and not built yet.
+      The structured mode (S0014) is implemented for 0.1.0a2.
   - title: Report Build Results on stdout and Degradations on stderr
     id: D0049
+    uuid: 6d3dc0d5-bb89-4969-b39f-9a64bcdfdb0e
     addresses:
       - R0002
     short_title: Build Output Streams
@@ -2222,6 +2280,7 @@ records:
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
   - title: Select the Files of lint --files by Their Documents
     id: D0050
+    uuid: 221416e2-e1ae-4389-ad7c-fa54219d01e7
     addresses:
       - R0002
     short_title: Files Qualifying for lint --files
@@ -2253,6 +2312,7 @@ records:
           - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
   - title: Paths Stay in Scope
     id: D0051
+    uuid: c7795067-3e8e-43c8-beee-515bd38738fb
     addresses:
       - R0003
       - R0025
@@ -2287,6 +2347,7 @@ records:
           - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
   - title: Refuse Lock and Snapshot Paths That Overlap Files Protonotary Reads or Writes
     id: D0052
+    uuid: 74aa8550-d6a9-4b8c-b4d6-451c4f8f4fdd
     addresses: [R0025]
     short_title: No Overlapping Lock or Snapshot
     description: >-
@@ -2343,6 +2404,7 @@ records:
           - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
   - title: Keep Document Paths and Line Endings Portable Across Platforms
     id: D0053
+    uuid: afd4aff5-0731-4ab9-b14c-d5829a7241d9
     addresses: [R0003]
     short_title: Portable Documents
     description: >-
@@ -2398,6 +2460,7 @@ records:
           - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
   - title: Gate Agent Tools by Authority Tier and a Separate Execution Switch
     id: D0054
+    uuid: 9d5aabee-1fc8-461e-bd88-62fcdd9e2699
     addresses: [R0002, R0018]
     short_title: Authority Tiers
     description: >-
@@ -2488,6 +2551,7 @@ records:
       Specified for 0.1.0a2 in S0013; not implemented yet.
   - title: Serve Command Line, JSON Mode and Agent Tools From One Operation Layer
     id: D0055
+    uuid: 7ed0ad98-c11e-4886-a656-599fa6b890ba
     addresses: [R0002]
     short_title: One Result Structure
     description: >-
@@ -2565,9 +2629,12 @@ records:
           - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
           - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
     notes: >-
-      Specified for 0.1.0a2 in S0013 and S0014; not implemented yet.
+      The operation layer, the result models in `protonotary.results`, the JSON envelope and
+      `schema output` are implemented for 0.1.0a2 (S0014); the MCP server and the
+      pydantic-ai toolset are specified for 0.1.0a2 in S0013 and not implemented yet.
   - title: Let the User Select How the MCP Server Discloses Its Tools
     id: D0056
+    uuid: 953877d1-8e99-49a1-8730-ef5c05bb87b0
     addresses: [R0002]
     short_title: Tool Disclosure Modes
     description: >-
@@ -2646,3 +2713,530 @@ records:
           - '[Tool search](https://gofastmcp.com/servers/transforms/tool-search)'
     notes: >-
       Specified for 0.1.0a2 in S0013; not implemented yet.
+  - title: Give Every Leaf Model a Stable UUID That the Lock Guards
+    id: D0057
+    uuid: 61ebf80a-8fc1-4f47-805b-3ab1513bdbd0
+    addresses: [R0027]
+    short_title: Stable Record UUIDs
+    description: >-
+      Every leaf model has a `uuid` field for stable identity; a new item without one gets a
+      UUID4, and the lock records it so that a change is an error.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-03
+        description: Initial record.
+    context: >-
+      R0027 asks that a record's identity survive changes of document naming and of the ID
+      format. The ID and the file name both change in those cases, so neither can carry the
+      identity. The maintainer decided on 2026-12-03.
+    decision:
+      - >-
+        Use UUIDs in a `uuid` field on every leaf model to establish a stable identity
+        (maintainer, 2026-12-03).
+      - Assign a UUID4 if no `uuid` is given on a new item.
+      - >-
+        Record `uuid` in the lock, and fail with an error if a change of it is detected on any
+        item.
+      - The field is stable, and the documentation says so.
+    alternatives:
+      - >-
+        Identity by record ID or by document file name: not chosen, because both change when
+        document naming or the ID format changes (R0027).
+    consequences:
+      - >-
+        A record can be renumbered or renamed and still be recognised as the same record.
+      - The lock gains the `uuid` of each item, so its format changes.
+      - Every existing item needs a `uuid` once.
+    references:
+      - designation: Specifications
+        pointers:
+          - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
+          - '[S0007: Built-In Record Kinds](../specifications/S0007-built-in-record-kinds.md)'
+      - designation: Details
+        pointers:
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
+          - '[D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)'
+    notes: >-
+      Decided by the maintainer on 2026-12-03; implemented for 0.1.0a2. The details, from
+      the scope of a leaf model to the exit code, are decided in D0058.
+  - title: Fill In Record UUIDs Through Propose and Build and Check Them Against the Lock
+    id: D0058
+    uuid: ee9d6079-86b0-4594-a2f6-5c2d9729874e
+    addresses: [R0027]
+    short_title: Record UUID Details
+    description: >-
+      Every record and core document carries a mandatory lowercase `uuid`; `propose` and a
+      plain `build` fill in missing ones, the lock pairs each ID with its `uuid`, and a
+      changed `uuid` is an error; a reference may name a record by its `uuid`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-03
+        description: Initial record.
+    context: >-
+      D0057 fixes the `uuid` field, UUID4 assignment, its record in the lock and the error
+      on a change. The maintainer answered the points it leaves open on 2026-12-03: which
+      models carry a `uuid`, whether it is mandatory and who fills it in, how existing
+      projects get theirs, what counts as a change, the format, the exit code, the lock
+      entry and the results. On the digest he asked for an opinion: "uuid should be constant
+      and set before the first hash is ever calculated. What is your opinion?"
+    decision:
+      - 'Release: 0.1.0a2 (maintainer, 2026-12-03).'
+      - >-
+        Scope: the record kinds, anything that has an ID which might change (maintainer,
+        2026-12-03): every record and core document of every kind has `uuid`. The field is
+        declared on protonotary's record base models, so provider kinds and supplied models
+        inherit it (D0030). Nested values, such as revisions, references, clauses and rule
+        sets, have none.
+      - >-
+        References: a reference field accepts a record's `uuid` besides its ID, because a
+        `uuid` stays stable when IDs change (maintainer, 2026-12-03); this holds for the
+        reference fields of the built-in kinds and for every `RecordRef` field, and a
+        reference by `uuid` resolves to the record with that `uuid` (S0004).
+      - >-
+        `uuid` is mandatory (maintainer, 2026-12-03). It is optional to the model and required
+        by the project: a record without `uuid` validates, so `render` and `lint` accept such
+        an input (D0060) and the JSON Schema does not list the field as required, while `build
+        --check`, `build --strict` and `doctor` refuse an item of the data without it
+        (maintainer, 2026-12-03, accepted as built).
+      - >-
+        Assignment: `propose` fills in missing UUIDs, UUID4, and stages the data file with
+        them in the same change set as the documents (S0012). `build` fills them in too and
+        writes the data file in its transaction, unless `--check`, `--strict` or a comparable
+        option that expects complete mandatory data is given; then it fails with an
+        informative error naming the command that fills in missing UUIDs (maintainer,
+        2026-12-03). D0060 decides which options count as comparable and the exit code.
+      - >-
+        The fill-in writes only the `uuid` keys into the data files: `model_save` decides the
+        values, and only the keys whose saved value differs between the record without and
+        with its new `uuid` are written, so derived defaults are not written back (maintainer,
+        2026-12-03, accepted as built).
+      - >-
+        A record that `propose <kind> <INPUT>` replaces keeps its `uuid` when the input gives
+        none; an input giving another `uuid` is a change of it (maintainer, 2026-12-03,
+        accepted as built).
+      - Reading operations, such as `render`, assign none.
+      - >-
+        Existing projects follow the same rule; there is no separate migration command
+        (maintainer, 2026-12-03). This repository's `arch/` is migrated with protonotary
+        itself.
+      - >-
+        Format: the canonical lowercase hyphenated form of 36 characters; any UUID version is
+        accepted as input, protonotary generates version 4; another spelling (upper case,
+        braces, `urn:uuid:`) fails validation (maintainer, 2026-12-03).
+      - >-
+        Digest: `uuid` is record data; it enters the `data_hash` and the front matter, right
+        after `id`, so assigning it rebuilds the item's documents once (recommended by the
+        coordinator, recorded as the decision; see the notes; the position accepted as built
+        by the maintainer, 2026-12-03).
+      - >-
+        Lock: each `documents` entry records the item's `uuid` next to its `id` (maintainer,
+        2026-12-03); the lock format version is set by D0059.
+      - >-
+        Change: the same ID or IDs with a changed `uuid` is an error and a break of contract;
+        changing IDs and the like are edits (maintainer, 2026-12-03). It exits 2, record data
+        invalid (maintainer, 2026-12-03).
+      - >-
+        An item the lock knows with a `uuid` and that has none in the data is checked before
+        anything is filled in: it exits 2, and the message names the `uuid` to restore.
+      - Two items sharing a `uuid`, also across files and kinds, exit 2.
+      - >-
+        An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the
+        new one is written, and `explain` names the old and the new ID.
+      - >-
+        A record deleted leaves the lock with the build that deletes it; added again later
+        with a new `uuid` it is a new item. Deleted and added again with the same ID and a new
+        `uuid` within one build, it is a change and fails.
+      - Without a usable lock only the format and duplicates are checked.
+      - >-
+        Results: every result and agent tool result that names a record carries its `uuid`:
+        `RenderedRecord`, `get_record` and `list_records` (S0013, S0014) (maintainer,
+        2026-12-03).
+      - >-
+        The documentation says that `uuid` is stable, never to edit it, and to drop it when
+        copying a record.
+    alternatives:
+      - >-
+        Every pydantic model, nested values included, or addressable nested values such as
+        clauses: not chosen, because nothing refers to them from outside and the data would
+        grow.
+      - >-
+        `uuid` optional, filled in on demand: not chosen by the maintainer, who made it
+        mandatory.
+      - >-
+        Only `propose` filling in UUIDs: not chosen; the maintainer lets `build` fill them in
+        too.
+      - >-
+        `build` filling in UUIDs also under `--check` or `--strict`: not chosen by the
+        maintainer, because these options expect complete data.
+      - 'References by ID only: not chosen by the maintainer.'
+      - >-
+        Assigning in memory or in the lock only: not chosen, because the identity would not be
+        in the data and would be lost with the lock.
+      - >-
+        `uuid` outside the `data_hash` and the front matter: not chosen, because a document
+        would then not show its identity.
+      - >-
+        UUID5 derived from the project and the ID for existing items: not chosen, because
+        D0057 names UUID4 and the ID is what may change.
+      - >-
+        Restoring a removed `uuid` from the lock silently: not chosen, because D0057 makes
+        every change an error.
+      - >-
+        Normalising other spellings on load: not chosen, because a written value would differ
+        from the data.
+    consequences:
+      - >-
+        `build` writes data files, not only documents and the lock, when items lack `uuid`
+        (D0047, S0012).
+      - '`build --check` in CI fails until every item has its `uuid`.'
+      - >-
+        An item whose ID changes and whose `uuid` is removed in the same edit looks new; the
+        lock cannot tell.
+      - Adopting the release rebuilds every document once.
+    references:
+      - designation: Decisions
+        pointers:
+          - '[D0057: Stable Record UUIDs](D0057-stable-record-uuids.md)'
+          - '[D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)'
+          - '[D0060: UUID and Version Refusals](D0060-uuid-and-version-refusals.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0023: One Write Path](D0023-one-write-path.md)'
+          - '[D0030: Root Models by Inheritance](D0030-root-models-by-inheritance.md)'
+          - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
+          - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
+      - designation: Specifications
+        pointers:
+          - '[S0004: Extension Interfaces](../specifications/S0004-extension-interfaces.md)'
+          - '[S0005: Exit Codes](../specifications/S0005-exit-codes.md)'
+          - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
+          - '[S0007: Built-In Record Kinds](../specifications/S0007-built-in-record-kinds.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+          - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+          - >-
+            [S0013: MCP Server and Agent
+            Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
+          - '[S0014: Structured CLI Mode](../specifications/S0014-structured-cli-mode.md)'
+    notes: >-
+      Decided by the maintainer on 2026-12-03, apart from the digest. On the digest the
+      maintainer asked for an opinion; the coordinator recommended including `uuid`, because
+      it is record data shown in the front matter and, being constant, costs one rebuild at
+      migration only, while the lock check gives the specific error. That recommendation is
+      recorded as the decision; the maintainer may still overrule it. Implemented for
+      0.1.0a2. The maintainer accepted as built, on 2026-12-03, four points the
+      implementation settled: the field optional to the model, the `uuid` kept by a
+      replacing `propose`, the fill-in writing only the `uuid` keys, and the front-matter
+      position. The `uuid` in the agent tool results arrives with the MCP server (S0013).
+  - title: Keep Every File Format Version in Major Zero Before Protonotary 1.0.0
+    id: D0059
+    uuid: 8a2cbcd7-b31e-4f1f-8811-7727425d36db
+    addresses: [R0024]
+    short_title: API Versions in Major Zero
+    description: >-
+      Every `_api` version moves to major 0: data tree and lock to `0.2.0`, provider
+      manifest to `0.1.0`; record identity is the step to `0.3.0`, and files declaring a
+      former version are refused.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-03
+        description: Initial record.
+    context: >-
+      File format versions are SemVer (D0041). Before 0.1.0a2 the data tree and the lock
+      declare `_api` version `2.0.0` and a provider manifest `1.0.0`, although no release of
+      protonotary is 1.0.0 yet and the package has no users. Record identity (D0057, D0058)
+      changes the data tree and the lock again in 0.1.0a2.
+    decision:
+      - >-
+        "As we are in the major version 0, alpha of first release and this package is not used
+        by anyone right now, we should have the API also have major 0 version and deliberately
+        take the step to 0.3 then." (maintainer, 2026-12-03)
+      - >-
+        All `_api` versions move to major 0: the data tree and the lock from `2.0.0` to
+        `0.2.0`, the provider manifest from `1.0.0` to `0.1.0` (maintainer, 2026-12-03).
+      - >-
+        The record-identity change (D0057) is the deliberate step to `0.3.0` for the data tree
+        and the lock (maintainer, 2026-12-03); 0.1.0a2 releases them as `0.3.0`.
+      - >-
+        Files still declaring `2.0.0` are refused (maintainer, 2026-12-03); D0060 decides how
+        this applies to each file.
+      - >-
+        Protonotary's own `arch/` and `protonotary.yaml` are migrated in the same change.
+    alternatives:
+      - >-
+        Keeping `2.0.0` and `1.0.0` and stepping to `3.0.0` for record identity: not chosen by
+        the maintainer, because "It will be puzzling for a user when we start into v1.0.0 with
+        the software and some APIs are already at high majors."
+      - >-
+        Reading former versions and migrating them on load: not chosen, because nobody uses
+        the package yet.
+    consequences:
+      - A project written for 0.1.0a1 has to change its declared version by hand.
+      - >-
+        The lock's next format change after `0.3.0`, such as the `datasets` part of D0043,
+        raises it again within major 0.
+    references:
+      - designation: Related decisions
+        pointers:
+          - '[D0041: SemVer Files, PEP 440 Package](D0041-semver-files-pep-440-package.md)'
+          - '[D0057: Stable Record UUIDs](D0057-stable-record-uuids.md)'
+          - '[D0058: Record UUID Details](D0058-record-uuid-details.md)'
+          - '[D0060: UUID and Version Refusals](D0060-uuid-and-version-refusals.md)'
+      - designation: Specifications
+        pointers:
+          - '[S0001: Provider Manifest](../specifications/S0001-provider-manifest.md)'
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
+    notes: >-
+      The maintainer stated the principle on 2026-12-03; the coordinator read it as the
+      version numbers above, and the maintainer confirmed that reading and the refusal on
+      the same day. Implemented for 0.1.0a2.
+  - title: Fail on Missing UUIDs With Exit 2 Under Check Options and Refuse Former Formats by File
+    id: D0060
+    uuid: d9091560-cf2f-4ddf-8b39-36c73fcd5b58
+    addresses: [R0024, R0027]
+    short_title: UUID and Version Refusals
+    description: >-
+      `build --check`, `build --strict` and `check_project` exit 2 on an item without
+      `uuid`, naming `propose` and `build`; a data file or provider manifest with a former
+      `_api` version exits 1, a former lock is ignored.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-03
+        description: Initial record.
+    context: >-
+      D0058 lets a plain `build` fill in missing UUIDs and makes `build` fail under
+      `--check`, `--strict` or a comparable option; it leaves open which options are
+      comparable and the exit code. D0059 refuses files still declaring `2.0.0`; the data
+      tree and the lock declare `2.0.0`, a provider manifest `1.0.0`, and today a lock with
+      another `_api` version is ignored and everything rebuilt (S0006).
+    decision:
+      - >-
+        The options that expect complete mandatory data are `build --check` and `build
+        --strict`, alone or together, and the agent tool `check_project`, which is `build
+        --check` (S0013). `doctor` reports each item without `uuid` as a record-data problem.
+      - >-
+        `apply` fills in nothing; it writes only what its proposal staged, and `propose` has
+        filled in the UUIDs already.
+      - >-
+        `render` and `lint` validate an input without `uuid` and render it without one,
+        because `propose` fills it in when the record enters the data.
+      - >-
+        The failure exits 2, record data invalid, because the data and not the output is
+        incomplete; `--strict` alone has no drift to report. The message names the items, up
+        to ten, their count, and the commands `protonotary propose` with `protonotary apply`,
+        or `protonotary build`.
+      - >-
+        A data file declaring `_api.protonotary.version` `2.0.0`, and a provider manifest
+        declaring `1.0.0`, exit 1, configuration, as any other unknown version does today; the
+        message names the version this release reads and says that the format moved to major 0
+        (D0059).
+      - >-
+        A lock declaring `2.0.0` is ignored and everything is rebuilt, as for any other `_api`
+        version (S0006), because protonotary writes the lock itself and an old lock holds no
+        `uuid` to check against.
+      - Accepted as proposed by the maintainer, 2026-12-03.
+    alternatives:
+      - >-
+        Exit 3, drift, under `--check`: not chosen, because `--strict` alone is no check and
+        one code for both is simpler for scripts.
+      - >-
+        Refusing a former lock with exit 1: not chosen, because the user would delete it by
+        hand to reach the same rebuild.
+      - >-
+        `apply` filling in missing UUIDs: not chosen, because it would write what nobody
+        reviewed.
+    consequences:
+      - >-
+        CI that runs `build --check` exits 2, not 3, until the project's UUIDs are filled in.
+    references:
+      - designation: Decisions
+        pointers:
+          - '[D0058: Record UUID Details](D0058-record-uuid-details.md)'
+          - '[D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)'
+      - designation: Specifications
+        pointers:
+          - '[S0005: Exit Codes](../specifications/S0005-exit-codes.md)'
+          - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+    notes: >-
+      Recommended by the architecture recorder; the maintainer accepted all points as
+      proposed on 2026-12-03. Implemented for 0.1.0a2.
+  - title: Find the Project Root by a Hierarchy That Prefers Protonotary's Own Data File
+    id: D0061
+    uuid: 2972872e-b881-43be-9336-8e9d21b709a6
+    addresses: [R0003]
+    short_title: Root Discovery Hierarchy
+    description: >-
+      The project root is found by a hierarchy: a location named directly wins; otherwise a
+      preference decides, which by default is protonotary's own data file and can be changed
+      in its configuration, the environment or on the command line.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-03
+        description: Initial record.
+    context: >-
+      Until 0.1.0a1 the project root is the nearest folder above the data file holding
+      `pyproject.toml` or `.git` (S0002), while the data file is `--data`,
+      `$PROTONOTARY_DATA` or the nearest `protonotary.yaml` upwards. A sample project copied
+      into a subfolder of a repository, with its own `protonotary.yaml` but without
+      `pyproject.toml` or `.git`, was therefore built with the enclosing repository as its
+      root: data and root came from different projects (found while dogfooding, 2026-12-03).
+    decision:
+      - >-
+        "Implement a hierarchy. Prefer our own config by default (except in there or in ENV or
+        command line the preference is changed or we are pointed to a location directly)."
+        (maintainer, 2026-12-03)
+      - >-
+        The project root is found by a hierarchy: a location named directly wins over every
+        preference (maintainer, 2026-12-03).
+      - >-
+        Otherwise a preference decides; by default it prefers protonotary's own data file over
+        the repository markers `pyproject.toml` and `.git` (maintainer, 2026-12-03).
+      - >-
+        The preference can be changed in protonotary's own configuration, in the environment
+        and on the command line; a location can be named directly in the environment and on
+        the command line (maintainer, 2026-12-03).
+      - >-
+        The repository markers, the rule until 0.1.0a1, remain a preference that can be
+        chosen.
+      - >-
+        Protonotary's own installation still never takes part in finding the root (R0003).
+      - D0062 decides the names, the precedence and the remaining details.
+    alternatives:
+      - >-
+        Keeping the repository markers as the only rule: not chosen, because data and root can
+        then come from different projects.
+      - >-
+        Refusing a data file whose folder is not the root: not chosen, because a project may
+        keep its data file in a subfolder on purpose.
+    consequences:
+      - >-
+        A `protonotary.yaml` in a subfolder of a repository takes its own folder as the root
+        by default; a project that relies on the repository's root must choose the repository
+        preference or name the root directly.
+      - >-
+        Protonotary's own `protonotary.yaml` lies at the repository root, so its root does not
+        change.
+    references:
+      - designation: Requirements
+        pointers:
+          - '[R0003: Project-Relative Paths](../requirements/R0003-project-relative-paths.md)'
+      - designation: Decisions
+        pointers:
+          - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
+          - '[D0062: Root Discovery Details](D0062-root-discovery-details.md)'
+      - designation: Specifications
+        pointers:
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+    notes: >-
+      Implemented for 0.1.0a2.
+  - title: Name the Root Options and the Root Preference and Fix Their Precedence
+    id: D0062
+    uuid: f2004c46-5741-4d0f-8df5-450622672177
+    addresses: [R0003]
+    short_title: Root Discovery Details
+    description: >-
+      `--root` and `$PROTONOTARY_ROOT` name the root; the preference `root_discovery`
+      (`data-file` by default, or `repository`) is set by `--root-discovery`,
+      `$PROTONOTARY_ROOT_DISCOVERY` or the configuration, in that order.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-03
+        description: Initial record.
+    context: >-
+      D0061 records the maintainer's hierarchy and leaves open the names, the precedence
+      between option, environment and configuration, how a named root combines with
+      `--data`, the subfolder case, the digest and what `doctor` reports.
+    decision:
+      - >-
+        The global option `--root <folder>` and the environment variable `$PROTONOTARY_ROOT`
+        name the root directly, the option over the variable; a relative path resolves against
+        the working directory; a named root wins over every preference.
+      - >-
+        The data file is still `--data`, else `$PROTONOTARY_DATA`, else the nearest
+        `protonotary.yaml` upwards; with a named root the search starts at the working
+        directory when it lies inside the root, else at the root, and never goes above the
+        root; a data file outside a named root exits 1 (D0051).
+      - >-
+        The preference is the setting `root_discovery` with the values `data-file`, the
+        default, and `repository`; `data-file` makes the folder holding the data file the
+        root, whatever the file's name; `repository` is the rule until 0.1.0a1, the nearest
+        folder above the data file holding `pyproject.toml` or `.git`, else the data file's
+        folder.
+      - >-
+        The preference is set by the global option `--root-discovery`, else
+        `$PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery` in the main
+        data file, else the default; `root_discovery` is a bootstrap key (D0042), read only
+        from the main data file, and `--set` cannot reach it, because the root decides where
+        includes and every other path resolve.
+      - >-
+        Under `data-file`, a `protonotary.yaml` in a subfolder of a repository makes the
+        subfolder the root and its configured paths relative to it; under `repository` the
+        subfolder rule of S0002 holds unchanged. Every configured path still must resolve
+        inside the root (D0051), so a project with files above its data file chooses
+        `repository` or names the root.
+      - >-
+        Neither the preference nor a named root enters the configuration digest (D0020): they
+        locate the project rather than shape its output, and the lock's paths are relative to
+        the root, so another root shows as other files.
+      - >-
+        `doctor` reports, as a note, the root and the rule that found it: `--root`,
+        `$PROTONOTARY_ROOT`, or the preference with its source (option, environment,
+        configuration or default); under `data-file`, when a `pyproject.toml` or `.git` lies
+        above the root, a second note names that folder and the `repository` preference.
+        Neither is a problem. `-v` logs the same line.
+      - >-
+        A named root that is not an existing folder, an unknown preference value, a data file
+        outside a named root and `--set root_discovery=...` exit 1, configuration.
+      - Accepted as proposed by the maintainer, 2026-12-03.
+    alternatives:
+      - >-
+        Default: the nearest folder holding a `protonotary.yaml`, treated as a root marker
+        ahead of `pyproject.toml` and `.git`: not chosen, because it differs from the data
+        file's folder only when `--data` names a file of another name, and then it would split
+        data and root again.
+      - >-
+        With a named root and no `--data`, always `<root>/protonotary.yaml`: not chosen,
+        because a project may keep its data file in a subfolder of the root.
+      - >-
+        Letting `--set` reach `root_discovery`: not chosen, because `--set` applies after the
+        root is known (D0042); `--root-discovery` covers the one-run case.
+      - >-
+        Taking the preference into the configuration digest: not chosen, because the same
+        project under the same root builds the same output whichever rule found the root.
+      - 'The option name `--project`: not chosen, because `root` is the term S0002 uses.'
+    consequences:
+      - >-
+        S0002, S0005 and S0011 state the names, the precedence, the error cases and the
+        `doctor` note.
+      - >-
+        A project with configured paths above its data file's folder must set `root_discovery:
+        repository` or name the root once 0.1.0a2 is out.
+    references:
+      - designation: Decisions
+        pointers:
+          - '[D0061: Root Discovery Hierarchy](D0061-root-discovery-hierarchy.md)'
+          - '[D0020: Config Digest by Protonotary](D0020-config-digest-by-protonotary.md)'
+          - '[D0042: Configuration Merge Rules](D0042-configuration-merge-rules.md)'
+          - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
+      - designation: Specifications
+        pointers:
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - '[S0005: Exit Codes](../specifications/S0005-exit-codes.md)'
+          - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
+    notes: >-
+      Recommended by the architecture recorder; the maintainer accepted all points as
+      proposed on 2026-12-03. Implemented for 0.1.0a2.

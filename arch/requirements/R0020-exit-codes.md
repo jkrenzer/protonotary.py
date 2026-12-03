@@ -1,6 +1,7 @@
 ---
 title: Every Command Returns Exit Codes From One Fixed Table
 id: R0020
+uuid: e76b5760-4bfb-467c-bab7-20e3fcb6e1d7
 addressed_by:
   - D0010
   - D0029
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:47b8fcbce72dd38fd405a8fecf4bb9c65ff5a0177593c94f05fcba887469f7af
+data_hash: c1:sha256:707a0a855299d968794a2a3c73b3b4e96845ac642914757087d4fff33ea23dc8
 ---
 
 ## Context

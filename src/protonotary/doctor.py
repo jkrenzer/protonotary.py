@@ -4,13 +4,14 @@ Problems make `doctor` exit 1; notes are informational.
 """
 
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, get_args
 
 from pydantic import BaseModel
 
+from . import identity
 from .api import MANIFEST_FILE
 from .build import plan, untracked_by_kind
 from .config import bootstrap
@@ -18,8 +19,8 @@ from .datatree import check_scoped
 from .errors import ConfigError, InputError, ProtonotaryError
 from .keys import ModuleKeys
 from .lock import read_lock, read_lock_paths
-from .paths import confine, find_data_file, find_root, relative
-from .project import Project
+from .paths import Location, RootOptions, confine, locate, relative
+from .project import Project, configured_root_discovery
 from .registry import Registry
 from .write import Pipeline
 from .write.journal import STATE_TEXT
@@ -42,31 +43,48 @@ def diagnose(
     data_file: Path | None,
     keys: ModuleKeys | None = None,
     overrides: Mapping[str, Any] | None = None,
+    root: RootOptions | None = None,
+    loaded: Callable[[Project], None] | None = None,
 ) -> Report:
     """Run every check; load errors become problems instead of exceptions. `overrides` are
-    the run's `--set` values, applied as for every other command."""
+    the run's `--set` values, `root` its `--root` and `--root-discovery`, applied as for every
+    other command; `loaded` is called with the project once it has loaded."""
     keys = keys or ModuleKeys()
     report = Report()
-    found = find_data_file(data_file)
+    try:
+        location = locate(
+            data_file,
+            root,
+            configured=lambda found: configured_root_discovery(
+                load_yaml(found, error=ConfigError), keys
+            ),
+        )
+    except ProtonotaryError as exc:
+        report.problems.append(str(exc))
+        return report
+    found = location.data_file
     if found is None:
         report.problems.append(
             "No protonotary.yaml found; pass --data or set PROTONOTARY_DATA"
         )
         return report
-    root = find_root(found)
-    _check_declared_providers(found, root, keys, report)
+    _note_root(location, report)
+    _check_declared_providers(found, location.root, keys, report)
     if report.problems:
         return report
     try:
-        project = Project.load(found, keys=keys, overrides=overrides)
+        project = Project.load(found, keys=keys, overrides=overrides, root=root)
     except InputError as exc:
         report.input_problems.append(str(exc))
         return report
     except ProtonotaryError as exc:
         report.problems.append(str(exc))
         return report
+    if loaded is not None:
+        loaded(project)
     _check_writes(project, report)
     _check_sections(project, report)
+    _check_identity(project, report)
     _check_links(project, report)
     for kind, record_id, ref in project.historic_refs:
         report.notes.append(
@@ -96,6 +114,19 @@ def diagnose(
             f"{degradation.message}"
         )
     return report
+
+
+def _note_root(location: Location, report: Report) -> None:
+    """The root and the rule that found it; under `data-file`, also the folder above that
+    `repository` would take. Notes, never problems (0.1.0:D0062)."""
+    report.notes.append(location.describe())
+    above = location.repository_above()
+    if above is not None:
+        marker = "pyproject.toml" if (above / "pyproject.toml").exists() else ".git"
+        report.notes.append(
+            f"{above} above the project root holds {marker}; root_discovery repository "
+            "would make it the root"
+        )
 
 
 def _check_writes(project: Project, report: Report) -> None:
@@ -147,6 +178,16 @@ def _check_declared_providers(
                 f"provider {entry.name} is declared in config but {entry.path}/{MANIFEST_FILE} "
                 "is missing"
             )
+
+
+def _check_identity(project: Project, report: Report) -> None:
+    """Each item without `uuid`, and each break of the identity the lock recorded, is a
+    record-data problem (0.1.0:D0058, 0.1.0:D0060)."""
+    for item in identity.missing(project):
+        report.input_problems.append(f"no uuid: {item.label}; {identity.FILL_COMMANDS}")
+    lock = read_lock(confine(project.root, project.config.lock, setting="lock"))
+    for problem in identity.lock_problems(project, lock):
+        report.input_problems.append(f"record identity changed: {problem[2:]}")
 
 
 def _check_sections(project: Project, report: Report) -> None:

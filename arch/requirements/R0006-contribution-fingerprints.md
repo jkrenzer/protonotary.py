@@ -1,6 +1,7 @@
 ---
 title: Code and Declarative Contributions Carry Fingerprints
 id: R0006
+uuid: 9b7296b4-d288-4e31-a752-f8ab5405686c
 addressed_by:
   - D0005
   - D0018
@@ -22,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4ea3a0a10d01a9e52db30eae5c975fccf200aebc22defb6b3202b7144fdbb000
+data_hash: c1:sha256:faead600cfa5e16320f2c770656f36225b2bd98f178cf511f449e52fe7c63614
 ---
 
 ## Context

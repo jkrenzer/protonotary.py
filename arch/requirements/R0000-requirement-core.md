@@ -1,6 +1,7 @@
 ---
 title: Requirement Documentation Core Document
 id: R0000
+uuid: 2147bc4b-7d57-43e3-ae75-a3632a76a374
 short_title: Requirement Core
 description: Rules for protonotary's requirement records and the index of all requirements.
 tags: []
@@ -12,7 +13,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2df64f2863a51e5f52d3952304e073e9bbdc4fa0813e9fbf90e59e90a4fdae34
+data_hash: c1:sha256:813b2e44a68f08084ca1c2d6c35ac88a77a189f818a6e7068d0529f617027deb
 ---
 
 ## Introduction
@@ -137,3 +138,6 @@ Following rules are to be applied to the content of a record:
   data that is not a record, such as a list kept in a data file, without that data becoming a record
   kind.
   - Tags: `area: rendering`
+- [R0027: Stable Record Identity](R0027-stable-record-identity.md): Every record keeps one identity
+  that survives changes of its ID, of its document's name and of the ID format.
+  - Tags: `area: data`

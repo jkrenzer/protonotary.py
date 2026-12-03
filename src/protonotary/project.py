@@ -35,7 +35,13 @@ from .api import (
     RootModel,
 )
 from .api import Version as VersionMarker
-from .api import VersionScheme, collect_ref_links, ref_field_paths, section_types
+from .api import (
+    VersionScheme,
+    collect_ref_links,
+    is_uuid,
+    ref_field_paths,
+    section_types,
+)
 from .canonical import digest_of
 from .codeload import load_object, model_fingerprint, reset_source_digests
 from .config import (
@@ -45,21 +51,23 @@ from .config import (
     flatten,
     load_config,
     type_argument_errors,
+    unflatten,
 )
 from .datatree import DataTree, check_scoped, location_for, merge_kind_data, read_tree
 from .errors import ConfigError, InputError, ProtonotaryError, location_text
 from .keys import ModuleKeys
 from .paths import (
     ROOT_MARKERS,
+    Location,
+    RootOptions,
     confine,
-    find_data_file,
-    find_root,
+    locate,
     output_path_for,
     relative,
     template_suffix,
 )
 from .providers import builtin_providers, local_providers, plugin_providers
-from .reads import note_read, recording_reads
+from .reads import note_read, overlaid, recording_reads
 from .registry import Registry
 from .versions import SCHEME_ALIASES, absolute_id, split_absolute
 from .yamlio import load as load_yaml
@@ -108,7 +116,7 @@ class ModelOverride:
 
 
 @dataclass
-class Project:
+class Project:  # pylint: disable=too-many-instance-attributes
     """Everything a command needs about the project."""
 
     root: Path
@@ -120,6 +128,8 @@ class Project:
     tree: DataTree | None = None
     sections: dict[str, Section] = field(default_factory=dict)
     records: dict[str, tuple[str, Model]] = field(default_factory=dict)
+    uuids: dict[str, str] = field(default_factory=dict)
+    """Record ID by `uuid`, for every record and core document that has one (0.1.0:D0058)."""
     root_model: RootModelInfo | None = None
     model_overrides: dict[str, ModelOverride] = field(default_factory=dict)
     code_fingerprints: dict[str, str] = field(default_factory=dict)
@@ -135,6 +145,9 @@ class Project:
     read_files: set[Path] = field(default_factory=set)
     """Every file the load read, resolved (`protonotary.reads`)."""
     degradations: list[Degradation] = field(default_factory=list)
+    location: Location | None = None
+    """How the data file and the root were found, with the run's `--root` and
+    `--root-discovery`, which `reload` reuses (0.1.0:D0062)."""
     _patterns: tuple[Registry, list[re.Pattern[str] | None]] | None = field(
         default=None, repr=False
     )
@@ -148,9 +161,11 @@ class Project:
         keys: ModuleKeys | None = None,
         require_data: bool = True,
         overrides: Mapping[str, Any] | None = None,
+        root: RootOptions | None = None,
     ) -> "Project":
         """Load the project; without a data file, built-in defaults apply unless required.
-        Every file the load reads is recorded in `read_files`."""
+        `root` holds the run's `--root` and `--root-discovery` (0.1.0:D0062). Every file the
+        load reads is recorded in `read_files`."""
         reads: set[Path] = set()
         with recording_reads(reads):
             project = cls._load(
@@ -159,9 +174,23 @@ class Project:
                 keys=keys,
                 require_data=require_data,
                 overrides=overrides,
+                root_options=root or RootOptions(),
             )
         project.read_files = reads
         return project
+
+    def reload(self, texts: Mapping[Path, str] | None = None) -> "Project":
+        """The project loaded again from the same data file with the same overrides; data
+        files in `texts` read as the text given there (a proposal's data, 0.1.0:S0012).
+        """
+        with overlaid(texts or {}):
+            return type(self).load(
+                self.data_file,
+                keys=self.keys,
+                require_data=self.data_file is not None,
+                overrides=unflatten(self.cli_overrides),
+                root=self.location.options if self.location else None,
+            )
 
     def reading(self) -> AbstractContextManager[set[Path]]:
         """Record further reads (templates while planning, say) into `read_files`."""
@@ -176,25 +205,30 @@ class Project:
         keys: ModuleKeys | None,
         require_data: bool,
         overrides: Mapping[str, Any] | None,
+        root_options: RootOptions,
     ) -> "Project":
         keys = keys or ModuleKeys()
         reset_source_digests()
-        found = find_data_file(data_file, start)
+        location, main = _locate(data_file, root_options, start, keys)
+        logger.info("%s", location.describe())
+        found = location.data_file
         if found is None:
             if require_data:
                 raise ConfigError(
                     "No protonotary.yaml found in this folder or above; pass --data or set "
                     "PROTONOTARY_DATA"
                 )
-            return cls._defaults(start or Path.cwd(), keys, overrides)
-        root = find_root(found)
+            project = cls._defaults(location.root, keys, overrides)
+            project.location = location
+            return project
+        root = location.root
         for marker in ROOT_MARKERS:
             # The files that make the root the root count as inputs: writing the lock over
             # one would move the project (0.1.0:D0052). A `.git` folder is no file to write.
             if (root / marker).is_file():
                 note_read(root / marker)
         where = relative(root, found)
-        main = check_scoped(load_yaml(found, error=ConfigError), where, keys)
+        main = check_scoped(main, where, keys)
         boot = bootstrap(main, keys, where)
         providers = [*builtin_providers(), *plugin_providers()]
         providers += local_providers([p.model_dump() for p in boot.providers], root)
@@ -216,6 +250,7 @@ class Project:
             data_file=found,
             tree=tree,
             root_model=root_model,
+            location=location,
         )
         project.record_set_version = _record_set_version(tree, keys)
         project.code_degradations.extend(root_degradations)
@@ -576,6 +611,7 @@ class Project:
                     )
                     continue
                 self.records[record.id] = (name, record)
+        shared = self._index_uuids()
         for record_id, (name, record) in sorted(self.records.items()):
             for ref in record.model_index().refs:
                 kind_of = self.classify_ref(ref)
@@ -600,27 +636,48 @@ class Project:
                     )
                 elif bare not in self.records:
                     problems.append(f"{where} names no record")
+        lines = ["Shared uuids:", *shared] if shared else []
         if problems:
-            raise InputError(
-                "\n".join(
-                    [
-                        "Invalid record references:",
-                        *problems,
-                        "A value shaped like a record ID must name a record. Write an external "
-                        "reference so it cannot be mistaken for one: "
-                        "<project>:<version>:<id> (other-project:1.0.0:D0001) or a URL.",
-                    ]
-                )
-            )
+            lines += [
+                "Invalid record references:",
+                *problems,
+                "A value shaped like a record ID must name a record. Write an external "
+                "reference so it cannot be mistaken for one: "
+                "<project>:<version>:<id> (other-project:1.0.0:D0001) or a URL.",
+            ]
+        if lines:
+            raise InputError("\n".join(lines))
         self._validate_versions()
+
+    def _index_uuids(self) -> list[str]:
+        """Fill `uuids`; two items sharing a `uuid`, also across files and kinds, is a
+        problem (0.1.0:D0058)."""
+        problems: list[str] = []
+        owners: dict[str, list[str]] = {}
+        for record_id, (name, record) in sorted(self.records.items()):
+            if record.uuid is not None:
+                owners.setdefault(record.uuid, []).append(f"{name}.{record_id}")
+                self.uuids.setdefault(record.uuid, record_id)
+        for uuid, items in sorted(owners.items()):
+            if len(items) > 1:
+                problems.append(
+                    f"- uuid {uuid} is shared by {', '.join(items)}; a uuid names one item. "
+                    "Remove it from the copies, so `protonotary propose` or `protonotary "
+                    "build` gives them their own"
+                )
+        return problems
 
     def id_shaped(self, value: str) -> bool:
         """Whether `value` is meant as a record ID: it names a loaded record, or it matches
         the ID pattern of a registered kind. A kind without a pattern (a declarative kind
         without `id_pattern`) is only recognised by its existing records."""
-        return value in self.records or any(
-            pattern is not None and pattern.fullmatch(value)
-            for pattern in self._id_patterns()
+        return (
+            value in self.records
+            or is_uuid(value)
+            or any(
+                pattern is not None and pattern.fullmatch(value)
+                for pattern in self._id_patterns()
+            )
         )
 
     def _id_patterns(self) -> list[re.Pattern[str] | None]:
@@ -660,12 +717,17 @@ class Project:
         )
 
     def classify_ref(self, value: str) -> tuple[str, str | None, str] | None:
-        """(bare ID, version, state) of a reference value, or `None` for an external one.
+        """(bare ID, version, state) of a reference value, or `None` for an external one. A
+        `uuid` in canonical form is read as the ID of the record that carries it.
 
         State: `bare` (an ID alone, meaning the current version), `current` (an absolute ID
         of the current version), `historic` (an older version, or any other version when the
         scheme does not order versions or the record set has none), `newer`.
         """
+        if is_uuid(value):
+            # A reference by `uuid` names the record with that uuid (0.1.0:S0004); one
+            # naming no record stays as written and is dangling.
+            return self.uuids.get(value, value), None, "bare"
         scheme = self.version_scheme
         if scheme is not None:
             absolute = split_absolute(value, self.config.versioning.absolute_id, scheme)
@@ -1046,6 +1108,36 @@ def _class_in(annotation: Any, base: type) -> Any:
     return None
 
 
+def _locate(
+    data_file: Path | None, options: RootOptions, start: Path | None, keys: ModuleKeys
+) -> tuple[Location, Any]:
+    """The data file and the root (`paths.locate`), and the main data file's tree, read once
+    whether or not finding the root needed it; `None` without a data file."""
+    parsed: dict[Path, Any] = {}
+
+    def configured(found: Path) -> tuple[str, Any]:
+        parsed[found] = load_yaml(found, error=ConfigError)
+        return configured_root_discovery(parsed[found], keys)
+
+    location = locate(data_file, options, start=start, configured=configured)
+    found = location.data_file
+    if found is None:
+        return location, None
+    return location, (
+        parsed[found] if found in parsed else load_yaml(found, error=ConfigError)
+    )
+
+
+def configured_root_discovery(main: Any, keys: ModuleKeys) -> tuple[str, Any]:
+    """`config/<key>/root_discovery` in the main data file's tree `main`, with the setting's
+    name; `None` when unset. A bootstrap key: read before the root is known (0.1.0:D0062).
+    """
+    setting = f"config.{keys.config}.root_discovery"
+    config = main.get("config") if isinstance(main, dict) else None
+    module = config.get(keys.config) if isinstance(config, dict) else None
+    return setting, module.get("root_discovery") if isinstance(module, dict) else None
+
+
 def _check_bootstrap_unchanged(
     tree: DataTree, boot: Bootstrap, keys: ModuleKeys
 ) -> None:
@@ -1059,7 +1151,8 @@ def _check_bootstrap_unchanged(
         return value if isinstance(value, dict) else {}
 
     sites = [(keys.providers, "providers")] + [
-        (keys.config, name) for name in ("include", "loaders", "data_model")
+        (keys.config, name)
+        for name in ("include", "loaders", "data_model", "root_discovery")
     ]
     moved = [
         f"config.{key}.{name}"

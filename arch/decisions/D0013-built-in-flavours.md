@@ -1,6 +1,7 @@
 ---
 title: Ship Only the jkrenzer Flavour in the First Release
 id: D0013
+uuid: b34841d3-e9e7-48bc-8abb-fbefd85301af
 addresses:
   - R0001
   - R0004
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:c4fe25d8a1d167d846a7ae7add163270d2e693a1e4a3c0cb559514833e160a45
+data_hash: c1:sha256:56ebc6e1e3f7fc3b6885a662fa6a8ddbdcd5dd3b366bf34e8e8b94b571486132
 ---
 
 ## Context

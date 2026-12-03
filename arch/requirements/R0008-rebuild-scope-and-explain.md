@@ -1,6 +1,7 @@
 ---
 title: Environment Changes Rebuild Conservatively and Explain Why
 id: R0008
+uuid: 5bd58778-a94d-433b-afd2-51c9edc6282a
 addressed_by:
   - D0003
   - D0018
@@ -22,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:c710dad491a9a93c25f1ba14ebb7067376367fbfe563f87dc5c66684681bdaa3
+data_hash: c1:sha256:db72c5e66cf26451fb6422757f9130f70e843efcb4dcdd2252b2166b13fa640e
 ---
 
 ## Context

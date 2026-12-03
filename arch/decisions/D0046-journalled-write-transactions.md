@@ -1,6 +1,7 @@
 ---
 title: Apply Every Write as a Journalled Transaction With Backups
 id: D0046
+uuid: a338a26f-8842-4808-8770-f21370576b8b
 addresses:
   - R0025
 short_title: Journalled Write Transactions
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:d0478301b1031eacda5970e7200008cab4454d71b66c2d443b91b1fc1aaefa38
+data_hash: c1:sha256:1487ca1a7bfebe02e8898c0e1aa6fe5496a263b67502224ad1a6806f2102c042
 ---
 
 ## Context
@@ -67,4 +68,4 @@ could leave a mix of old and new files, and a hand-edited document was overwritt
 ## Notes
 
 The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and exit code 7 are
-implemented (0.1.0a1); proposals and data write-back are planned for 0.1.0a2.
+implemented (0.1.0a1); proposals and data write-back are implemented for 0.1.0a2.

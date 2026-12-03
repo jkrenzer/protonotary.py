@@ -45,6 +45,9 @@ LOCK_NAME = "write.lock"
 
 TX_FOLDER = "tx"
 
+PROPOSALS_FOLDER = "proposals"
+"""Below the state tree: one folder per pending proposal (0.1.0:S0012, "Proposals")."""
+
 BACKUP_FOLDER = "backup"
 """Below a transaction's folder: the bytes it replaced or deleted, at their project paths."""
 
@@ -175,7 +178,7 @@ class Pipeline:
     def tx_folder(self) -> Path:
         return self.state / TX_FOLDER
 
-    def _rel(self, path: Path) -> str:
+    def rel(self, path: Path) -> str:
         """`path` relative to the root; resolving only when the plain path is not below it,
         since resolving every path costs seconds on slow mounts."""
         try:
@@ -227,7 +230,7 @@ class Pipeline:
         )
         raise WriteBlocked(
             f"an earlier write was interrupted: transaction {names} "
-            f"(journal in {self._rel(self.tx_folder)}); nothing was written. "
+            f"(journal in {self.rel(self.tx_folder)}); nothing was written. "
             "Run `protonotary recover` to settle it"
         )
 
@@ -240,7 +243,7 @@ class Pipeline:
             if holder
             else "a process that left it unreadable"
         )
-        return f"the write lock {self._rel(self.lock_path)} is held by {who}"
+        return f"the write lock {self.rel(self.lock_path)} is held by {who}"
 
     def _held_message(self, holder: dict[str, Any]) -> str:
         return (
@@ -257,24 +260,28 @@ class Pipeline:
         if self.store.read(gitignore) is None:
             self.store.write(gitignore, GITIGNORE, tag)
 
-    def apply(self, changes: ChangeSet, *, command: str) -> str | None:
+    def apply(
+        self, changes: ChangeSet, *, command: str, proposal: str | None = None
+    ) -> str | None:
         """Apply `changes` as one journalled transaction; returns its ID, `None` when there was
         nothing to apply. Exit 7 before a byte is written when the lock is held, a journal is
         incomplete or a target changed since planned; exit 6 on an I/O failure, after rolling
-        the transaction back (naming `recover` when that fails too)."""
+        the transaction back (naming `recover` when that fails too). `proposal` names the
+        proposal the change set comes from: its `begin` line carries it, and the proposal is
+        removed after `commit`, with the clean-up."""
         if not changes:
             # With nothing to write, a held lock alone does not block (0.1.0:S0012); an
             # incomplete journal still does, as for every writing command.
             self.refuse_if_incomplete()
             return None
-        changes = self._confined(changes)
+        changes = self.confined(changes)
         tx = transaction_id()
         try:
             self.ensure_tree(tx)
             self._acquire(tx, command)
         except OSError as exc:
             raise WriteFailed(
-                f"{command}: could not take the write lock in {self._rel(self.state)}: {exc}; "
+                f"{command}: could not take the write lock in {self.rel(self.state)}: {exc}; "
                 "nothing was written"
             ) from exc
         try:
@@ -286,7 +293,7 @@ class Pipeline:
                     f"{command}: could not check the project before writing: {exc}; "
                     "nothing was written"
                 ) from exc
-            self._run(tx, changes, command)
+            self._run(tx, changes, command, proposal)
         except BaseException:
             self._release(quiet=True)
             raise
@@ -300,7 +307,7 @@ class Pipeline:
             self._acquire(None, command)
         except OSError as exc:
             raise WriteFailed(
-                f"{command}: could not take the write lock in {self._rel(self.state)}: {exc}; "
+                f"{command}: could not take the write lock in {self.rel(self.state)}: {exc}; "
                 "nothing was changed"
             ) from exc
 
@@ -308,7 +315,7 @@ class Pipeline:
         """Remove the write lock taken with `take_lock`."""
         self._release(done="recovery is done")
 
-    def _confined(self, changes: ChangeSet) -> ChangeSet:
+    def confined(self, changes: ChangeSet) -> ChangeSet:
         """`changes` with each target resolved (`paths.confine`); exit 1 for a target
         outside the project root, inside the state tree or the root itself, before anything
         is locked or written."""
@@ -356,13 +363,13 @@ class Pipeline:
             if quiet:
                 return
             raise WriteFailed(
-                f"the write lock {self._rel(self.lock_path)} could not be removed: {exc}; "
+                f"the write lock {self.rel(self.lock_path)} could not be removed: {exc}; "
                 f"{done}. Run `protonotary recover` to remove the lock"
             ) from exc
 
     def _check_bases(self, changes: ChangeSet) -> None:
         moved = [
-            self._rel(operation.path)
+            self.rel(operation.path)
             for operation in changes
             if _digest_or_none(self.store.read(operation.path)) != operation.base
         ]
@@ -372,11 +379,14 @@ class Pipeline:
                 "written. Run the command again"
             )
 
-    def _run(self, tx: str, changes: ChangeSet, command: str) -> None:
+    def _run(
+        self, tx: str, changes: ChangeSet, command: str, proposal: str | None
+    ) -> None:
         journal = Journal(self.store, self.tx_folder / tx, tx)
         entries = [self._entry(operation) for operation in changes]
         current = None
         stage = "start"
+        who: dict[str, Any] = {"proposal": proposal} if proposal is not None else {}
         try:
             journal.begin(
                 entries,
@@ -384,6 +394,7 @@ class Pipeline:
                 pid=os.getpid(),
                 host=socket.gethostname(),
                 version=__version__,
+                **who,
             )
             stage = "change"
             for operation, entry in zip(changes, entries, strict=True):
@@ -392,7 +403,7 @@ class Pipeline:
             current = None
             journal.event("commit")
             stage = "clean"
-            self._prune(keep=tx)
+            self._clean_up(tx, proposal)
             journal.event("end")
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # any failure mid-change rolls back; only an OSError becomes exit 6 here
@@ -567,7 +578,7 @@ class Pipeline:
         if reading.begin is not None and not unknown:
             return None
         lines = ", ".join(str(number) for number in reading.damaged)
-        folder = self._rel(self.tx_folder / tx)
+        folder = self.rel(self.tx_folder / tx)
         if reading.begin is None:
             what = (
                 "its `begin` line is lost, so the files it changed are unknown; compare "
@@ -630,9 +641,11 @@ class Pipeline:
         return steps
 
     def finish(self, tx: str) -> None:
-        """Finish the clean-up of a committed transaction: prune, then `end`."""
+        """Finish the clean-up of a committed transaction: remove the proposal it applied,
+        prune, then `end`."""
         reading = self.reading(tx)
-        self._prune(keep=tx)
+        proposal = (reading.begin or {}).get("proposal")
+        self._clean_up(tx, proposal if isinstance(proposal, str) else None)
         Journal(
             self.store, self.tx_folder / tx, tx, seq=reading.next_seq, torn=reading.torn
         ).event("end")
@@ -646,7 +659,7 @@ class Pipeline:
         return data
 
     def _entry(self, operation: Operation) -> dict[str, Any]:
-        # `_confined` resolved each path below the root, so backups stay in the transaction
+        # `confined` resolved each path below the root, so backups stay in the transaction
         # folder and the plain `relative_to` holds.
         return {
             "op": operation.op,
@@ -654,6 +667,14 @@ class Pipeline:
             "before": operation.base,
             "after": operation.after,
         }
+
+    def _clean_up(self, tx: str, proposal: str | None) -> None:
+        """After `commit`: remove the applied proposal, then old transactions."""
+        if proposal is not None:
+            folder = proposal_folder(self.state, proposal)
+            if self.store.names(folder):
+                self.store.remove_tree(folder)
+        self._prune(keep=tx)
 
     def _prune(self, keep: str) -> None:
         """Remove closed transactions beyond the newest `KEEP_TRANSACTIONS`; `keep` is the
@@ -671,6 +692,16 @@ class Pipeline:
         others = KEEP_TRANSACTIONS - 1
         for _, name in sorted(closed, reverse=True)[others:]:
             self.store.remove_tree(self.tx_folder / name)
+
+
+def proposal_folder(state: Path, proposal: str) -> Path:
+    """The folder of a proposal below the state tree's proposals folder, never outside."""
+    return confine(
+        state,
+        Path(PROPOSALS_FOLDER, proposal),
+        setting="proposal",
+        scope="the state tree",
+    )
 
 
 def _digest_or_none(data: bytes | None) -> str | None:

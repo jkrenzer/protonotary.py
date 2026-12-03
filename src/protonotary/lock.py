@@ -6,9 +6,9 @@ the digest of the bytes written and the data files it came from. It is JSON with
 so it diffs well and serializes the same everywhere.
 
 A lock that cannot be read, or carries another `_api` version — such as one written before
-protonotary knew providers — is ignored and everything is rebuilt; it is never an error. The
-pre-SemVer spelling "2" of the current version is read as "2.0.0" and rewritten as such by the
-next build (0.1.0:D0041).
+record identity, at 2.0.0 — is ignored and everything is rebuilt; it is never an error
+(0.1.0:D0060). Each record's entry carries its `uuid`, which the next build checks the data
+against (0.1.0:D0058).
 """
 
 import json
@@ -16,16 +16,13 @@ import logging
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 logger = logging.getLogger(__name__)
 
-LOCK_API_VERSION = "2.0.0"
-"""2.0.0: the whole fingerprint map in `environment`, no per-document `feeding` (0.1.0:D0018);
-SemVer like every file format version (0.1.0:D0041)."""
-
-_LEGACY_API_VERSIONS = {"2": "2.0.0"}
-"""Earlier spellings of a lock format protonotary still reads unchanged."""
+LOCK_API_VERSION = "0.3.0"
+"""0.3.0: each document entry carries the record's `uuid` (0.1.0:D0058); the format moved to
+major 0 (0.1.0:D0059). SemVer like every file format version (0.1.0:D0041)."""
 
 
 class _Lock(BaseModel):
@@ -33,16 +30,8 @@ class _Lock(BaseModel):
 
 
 class LockApi(_Lock):
-    version: Literal["2.0.0"]
+    version: Literal["0.3.0"]
     kind: Literal["protonotary_lock"]
-
-    @field_validator("version", mode="before")
-    @classmethod
-    def _migrate(cls, value: Any) -> Any:
-        """Read the pre-SemVer spelling; the next build writes the current one."""
-        return (
-            _LEGACY_API_VERSIONS.get(value, value) if isinstance(value, str) else value
-        )
 
 
 class LockProvider(_Lock):
@@ -61,6 +50,10 @@ class LockDegradation(_Lock):
 
 class LockDocument(_Lock):
     id: str
+    uuid: str | None = Field(
+        default=None,
+        description="The record's `uuid`; null for a document of no record (the snapshot).",
+    )
     kind: str
     part: str
     data_hash: str

@@ -1,6 +1,7 @@
 ---
 title: Load Additional Data Files Into the Template Context as Datasets
 id: D0043
+uuid: 30a8a336-a592-49e0-a9b6-98e2a89c87f4
 addresses:
   - R0026
 short_title: Datasets in Templates
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:9ccc3093fb26ffbb4c95e995e23357c635de2f7ede1c24178719d4020a018dd2
+data_hash: c1:sha256:36062597483cd9682d5dc01b8b4e48bf648dc1cf373fd95f3808980b4e963b05
 ---
 
 ## Context
@@ -55,7 +56,7 @@ rejected by the maintainer.
 ## Consequences
 
 - Editing a dataset rebuilds only the documents that read it, and `explain` says so.
-- The lock gains a digest part, so its format version rises to `3.0.0`.
+- The lock gains a digest part, so its format version rises past `0.3.0` (D0059).
 
 ## References and Links
 
@@ -64,6 +65,7 @@ rejected by the maintainer.
   - [D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)
   - [D0044: Templated Data Fields](D0044-templated-data-fields.md)
   - [D0045: Template Helpers](D0045-template-helpers.md)
+  - [D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

@@ -7,7 +7,7 @@ result's exit code, and what text mode prints on stderr travels as the result's 
 Reading a command's input (a file, stdin) is the front end's job; the operations take data.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
@@ -24,7 +24,7 @@ from ..doctor import diagnose
 from ..errors import ConfigError, ExitCode, InputError, ProtonotaryError
 from ..hashing import data_hash
 from ..lock import Lock, read_lock
-from ..paths import confine, inside, relative, template_suffix
+from ..paths import RootOptions, confine, inside, relative, template_suffix
 from ..project import Project, config_class
 from ..rendering import render_document
 from ..results import (
@@ -47,11 +47,13 @@ from ..results import (
     RenderedRecord,
     SchemaResult,
     TransactionSettlement,
+    output_schema,
 )
 from ..write import Pipeline, lint_copy
 from ..write.journal import STATE_TEXT
 from ..write.recover import Recovery
 from ..write.recover import recover as recover_writes
+from .proposals import pending_messages
 from .tiers import check_permitted
 
 EXECUTION_NOT_ALLOWED = "execution not allowed"
@@ -184,6 +186,7 @@ def render(
         kind=rendered.kind,
         part=rendered.part,  # type: ignore[arg-type]
         id=getattr(rendered.record, "id", None),
+        uuid=getattr(rendered.record, "uuid", None),
         path=relative(project.root, document) if document is not None else None,
         markdown=rendered.text,
         data_hash=data_hash(rendered.record),
@@ -266,6 +269,8 @@ class SchemaTarget(StrEnum):
     DATA = "data"
     PROVIDER = "provider"
     LOCK = "lock"
+    OUTPUT = "output"
+    """The structured mode's envelope and every result (0.1.0:S0014)."""
 
 
 def schema(project: Project, name: str) -> SchemaResult:
@@ -287,6 +292,8 @@ def schema(project: Project, name: str) -> SchemaResult:
         found = ProviderManifest.model_json_schema(by_alias=True)
     elif name == SchemaTarget.LOCK:
         found = Lock.model_json_schema(by_alias=True)
+    elif name == SchemaTarget.OUTPUT:
+        found = output_schema()
     else:
         spec, part = project.registry.lookup(name)
         found = spec.model_for(part).model_json_schema()
@@ -303,7 +310,12 @@ def hash_records(project: Project, ids: Sequence[str] = ()) -> HashReport:
         raise ConfigError(f"Unknown record IDs: {', '.join(unknown)}")
     return HashReport(
         hashes=[
-            RecordHash(id=i, data_hash=data_hash(project.records[i][1])) for i in wanted
+            RecordHash(
+                id=i,
+                uuid=project.records[i][1].uuid,
+                data_hash=data_hash(project.records[i][1]),
+            )
+            for i in wanted
         ]
     )
 
@@ -315,11 +327,16 @@ def build(
     project: Project, *, check: bool = False, strict: bool = False
 ) -> BuildReport:
     """Render every document whose inputs changed since the lock and update the lock, through
-    one journalled write transaction; with `check`, write nothing. Drift under `check` ends
-    with exit 3, degradations under `strict` with exit 4."""
+    one journalled write transaction; with `check`, write nothing. Items without `uuid` get
+    one, written into the data in the same transaction; under `check` or `strict` they end
+    with exit 2 instead (0.1.0:D0060). Drift under `check` ends with exit 3, degradations
+    under `strict` with exit 4."""
     check_permitted("check_project" if check else "build")
     return build_report(
-        project, run_build(project, check=check), check=check, strict=strict
+        project,
+        run_build(project, check=check, strict=strict),
+        check=check,
+        strict=strict,
     )
 
 
@@ -340,7 +357,18 @@ def build_report(
             DegradationInfo(code=d.code, subject=d.subject, message=d.message)
             for d in built.degradations
         ],
+        transaction=built.transaction,
     )
+    if built.uuids:
+        result.say("info", "uuids_filled", built.uuids_text())
+    for rel in built.reformatted:
+        result.say(
+            "warning",
+            "data_reformatted",
+            f"warning: {rel} does not survive the YAML round trip unchanged; the build "
+            "rewrites more of it than the uuids. Check its diff",
+            rel,
+        )
     for rel, status in built.statuses:
         if status == "untracked" and rel not in built.kept_for_missing_data:
             result.say(
@@ -354,6 +382,8 @@ def build_report(
         result.say(
             "degradation", d.code, f"degradation: {d.code}: {d.subject}: {d.message}"
         )
+    # Proposals never expire, so a build names them and those it makes stale (A2-Q12).
+    result.messages.extend(pending_messages(project, built.changes, check=check))
     if check and built.drift:
         result.ending(ExitCode.DRIFT)
     elif strict and built.degradations:
@@ -475,14 +505,18 @@ def explain(project: Project, record_id: str) -> ExplainReport:
 
 
 def doctor(
-    data: Path | None = None, *, overrides: Mapping[str, Any] | None = None
+    data: Path | None = None,
+    *,
+    overrides: Mapping[str, Any] | None = None,
+    root: RootOptions | None = None,
+    loaded: Callable[[Project], None] | None = None,
 ) -> DoctorReport:
-    """Check the project found from `data` (as `Project.load` finds it), with the run's
-    `--set` overrides: configuration problems end with exit 1, record data problems with
+    """Check the project found from `data` and `root` (as `Project.load` finds it), with the
+    run's `--set` overrides: configuration problems end with exit 1, record data problems with
     exit 2. Unlike the other operations it loads the project itself, since a project that does
-    not load is one of its findings."""
+    not load is one of its findings; `loaded` is called with it once it has loaded."""
     check_permitted("doctor")
-    report = diagnose(data, overrides=overrides)
+    report = diagnose(data, overrides=overrides, root=root, loaded=loaded)
     result = DoctorReport(
         notes=report.notes,
         problems=report.problems,

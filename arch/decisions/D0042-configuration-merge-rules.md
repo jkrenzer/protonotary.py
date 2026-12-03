@@ -1,6 +1,7 @@
 ---
 title: Merge Consumer, Provider and Built-In Configuration
 id: D0042
+uuid: f69d4198-8003-4f8a-aa43-280ccecf0853
 addresses:
   - R0012
   - R0015
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:9de2a7b70d92244edc4024dc82dca04e543808d7867fd49967b7a5c8d126ee6c
+data_hash: c1:sha256:0fc23369d598941953042cf03fd0f81466db123f412be49bdabf0af3349bb35c
 ---
 
 ## Context

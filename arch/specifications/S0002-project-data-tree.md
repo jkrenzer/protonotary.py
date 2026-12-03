@@ -1,6 +1,7 @@
 ---
 title: Project Data Tree Layout and Merge Rules
 id: S0002
+uuid: 0df025b0-29d2-4a82-a4bb-dc3c8ed8045d
 addresses:
   - R0003
   - R0010
@@ -23,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:da93532c3f04e7dc39c2f080b053e016c77674253ff4331c336476b56a70e500
+data_hash: c1:sha256:8c2cab76949e4e9bf2e80f1d0dbb683ba63250e1948a60001a288d683e26ba15
 ---
 
 ## Context
@@ -40,7 +41,9 @@ that read them.
 ## Terms
 
 - Data file: the main file, found as `--data`, else `$PROTONOTARY_DATA`, else the nearest
-  `protonotary.yaml` upwards from the working directory.
+  `protonotary.yaml` upwards from the working directory. With a root named directly, the upward
+  search starts at the working directory when it lies inside the root, else at the root, and never
+  goes above the root (D0062).
 - Module: a tool owning one key under `_api` and one under `config`, such as `protonotary`.
 - Kind section: a top-level key holding the core document and records of one kind.
 
@@ -51,7 +54,7 @@ that read them.
 ```yaml
 _api:
   protonotary:
-    version: "2.0.0"
+    version: "0.3.0"
     kind: project_records
 config:
   protonotary:
@@ -66,7 +69,8 @@ decisions:
 - Protonotary reads its own keys `_api.protonotary`, `config.protonotary` and `meta.protonotary`
   (S0008) and the kind sections; any other top-level section belongs to another module (R0010) and
   is ignored.
-- `_api.protonotary` has `version: "2.0.0"` and `kind: project_records`.
+- `_api.protonotary` has `version: "0.3.0"` and `kind: project_records`; a data file still declaring
+  `2.0.0`, its version before 0.1.0a2, is refused with exit 1 (D0059, D0060).
 - A kind section holds `core`, the core document, and `records`, the list of records.
 - Keys under another module of `_api` or `config` are preserved and never read by protonotary.
 - A tree without the scoped layout is refused with a message showing the new shape.
@@ -108,6 +112,9 @@ decisions:
   key (D0020, S0012).
 - The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only from the main
   data file, and `--set` cannot reach them (D0042).
+- `root_discovery`: `data-file` (default) or `repository`, how the project root is found; a
+  bootstrap key read only from the main data file, which `--set` cannot reach; with `--root` and
+  `$PROTONOTARY_ROOT` it stays out of the configuration digest (D0020, D0062).
 - An unknown key is an error naming the loaded providers and the nearest valid keys.
 - Configuration loads in two phases: phase one reads `_api/protonotary` and the provider list
   against a fixed bootstrap schema; phase two validates all of `config/protonotary` against the
@@ -124,7 +131,7 @@ decisions:
 
 ### Writing data
 
-The write pipeline (S0012) is implemented; data write-back through it is planned for 0.1.0a2.
+Data write-back goes through the write pipeline (S0012); implemented for 0.1.0a2.
 
 - Protonotary writes no key another module owns; it writes a kind section only through the kind
   model's `model_save` (R0010).
@@ -134,15 +141,32 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
 - Writing keeps comments, key order and quoting where the YAML round trip can.
 - A data file keeps its newline style on write-back: a file with CRLF line endings is written with
   CRLF (maintainer, 2026-12-02).
+- `propose`, in every form, and a `build` without `--check` or `--strict` write the `uuid` of every
+  item that lacks one into the data, and only the `uuid` keys (D0058, S0012).
 
 ### Paths
 
-- The project root is the nearest folder above the data file holding `pyproject.toml` or `.git`,
-  else the data file's folder.
+- The project root is found by a hierarchy (D0061). A location named directly on the command line or
+  in the environment wins; otherwise a preference set on the command line, in the environment or in
+  protonotary's configuration decides, and by default it prefers protonotary's own data file over
+  `pyproject.toml` and `.git`. Details in D0062.
+- `--root <folder>`, else `$PROTONOTARY_ROOT`, names the root directly and wins over every
+  preference; a relative path resolves against the working directory (D0062).
+- Otherwise the setting `root_discovery` decides, taken from `--root-discovery`, else
+  `$PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery` in the main data file,
+  else the default `data-file` (D0062).
+- `data-file` makes the folder holding the data file the root, whatever the file's name;
+  `repository` is the rule of 0.1.0a1, the nearest folder above the data file holding
+  `pyproject.toml` or `.git`, else the data file's folder, with the subfolder rule below (D0062).
+- Under `data-file`, a `protonotary.yaml` in a subfolder of a repository makes the subfolder the
+  root and its configured paths relative to it (D0062).
+- A named root that is not an existing folder, an unknown `root_discovery` value, a data file
+  outside a named root and `--set root_discovery=...` exit 1 (D0062, S0005).
 - Protonotary's own location and its own `pyproject.toml` never take part in finding the root.
-- A `protonotary.yaml` in a subfolder of a repository takes the repository's root as the project
-  root unless the subfolder itself holds a `pyproject.toml` or `.git`; its configured paths are then
-  relative to the repository root, not to the subfolder.
+- Under `root_discovery: repository`, a `protonotary.yaml` in a subfolder of a repository takes the
+  repository's root as the project root unless the subfolder itself holds a `pyproject.toml` or
+  `.git`; its configured paths are then relative to the repository root, not to the subfolder
+  (D0061, D0062).
 - Every configured path is relative to the project root and must resolve inside it, symlinks
   included.
 - Paths are stored repo-relative in POSIX form.
@@ -173,6 +197,11 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
   - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
   - [D0052: No Overlapping Lock or Snapshot](../decisions/D0052-no-overlapping-lock-or-snapshot.md)
   - [D0053: Portable Documents](../decisions/D0053-portable-documents.md)
+  - [D0061: Root Discovery Hierarchy](../decisions/D0061-root-discovery-hierarchy.md)
+  - [D0062: Root Discovery Details](../decisions/D0062-root-discovery-details.md)
+- **Format version and record identity**:
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
+  - [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

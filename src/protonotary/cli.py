@@ -6,19 +6,22 @@ Command-line misuse is a configuration error (1), so it cannot be mistaken for i
 input (2).
 
 stdout carries only a command's result, as `docs/user/cli.md` documents it per command, so
-scripts can process it; progress, state, warnings and errors go to stderr.
+scripts can process it; progress, state, warnings and errors go to stderr. With `--json-output`
+a command hands its result and messages to the structured run instead, which prints them as one
+JSON envelope (0.1.0:S0014); `--json-input` reads the command line as a JSON request.
 """
 
 import json
 import logging
 import sys
 import traceback
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Any
 
 import typer
 
-from . import __version__, ops
+from . import __version__, ops, structured
 from .build import run as run_build
 from .config import parse_overrides
 from .errors import (
@@ -30,8 +33,9 @@ from .errors import (
     not_utf8,
 )
 from .ops import SchemaTarget
+from .paths import RootOptions
 from .project import Project
-from .results import Result
+from .results import BuildReport, ErrorInfo, Message, MessageLevel, Result, VersionInfo
 from .yamlio import parse as parse_yaml
 
 EPILOG = "\b\nExit codes:\n" + EXIT_CODE_HELP
@@ -59,12 +63,48 @@ DataOption = Annotated[
     ),
 ]
 
+RootOption = Annotated[
+    Path | None,
+    typer.Option(
+        "--root",
+        help="Project root, named directly; default: $PROTONOTARY_ROOT, else found by "
+        "--root-discovery.",
+        show_default=False,
+    ),
+]
+
+RootDiscoveryOption = Annotated[
+    str | None,
+    typer.Option(
+        "--root-discovery",
+        metavar="data-file|repository",
+        help="How the root is found: the data file's folder, or the nearest folder upwards "
+        "with a pyproject.toml or .git; default: $PROTONOTARY_ROOT_DISCOVERY, else "
+        "config/protonotary/root_discovery, else data-file.",
+        show_default=False,
+    ),
+]
+
 
 __all__ = ["SchemaTarget", "app", "main", "run"]
 
 
+_LOG_CODES = {
+    "protonotary.references": "historic_reference",
+    "protonotary.overrides": "override",
+}
+"""Message codes of the loggers shown without `-v`; every other logger's records are `log`."""
+
+
+def _level(number: int) -> MessageLevel:
+    if number >= logging.ERROR:
+        return "error"
+    return "warning" if number >= logging.WARNING else "info"
+
+
 class _StderrHandler(logging.StreamHandler):  # type: ignore[type-arg]
-    """Writes to whatever `sys.stderr` is when a record is emitted."""
+    """Writes to whatever `sys.stderr` is when a record is emitted; in the structured mode,
+    hands the line to the run as a message instead."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -76,6 +116,24 @@ class _StderrHandler(logging.StreamHandler):  # type: ignore[type-arg]
     @stream.setter
     def stream(self, value: Any) -> None:
         del value
+
+    def emit(self, record: logging.LogRecord) -> None:
+        active = structured.collecting()
+        if active is None:
+            super().emit(record)
+            return
+        try:
+            text = self.format(record)
+        except Exception:  # pylint: disable=broad-exception-caught
+            self.handleError(record)
+            return
+        active.messages.append(
+            Message(
+                level=_level(record.levelno),
+                code=_LOG_CODES.get(record.name, "log"),
+                text=text,
+            )
+        )
 
 
 def _show_on_stderr(name: str, level: int, form: str) -> None:
@@ -91,14 +149,21 @@ def _show_on_stderr(name: str, level: int, form: str) -> None:
 
 def _show_version(value: bool) -> None:
     if value:
-        typer.echo(__version__)
+        active = structured.collecting()
+        if active is None:
+            typer.echo(__version__)
+        else:
+            active.command = "version"
+            active.result = VersionInfo(version=__version__)
         raise typer.Exit()
 
 
 @app.callback(invoke_without_command=True)
-def main_callback(
+def main_callback(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     ctx: typer.Context,
     data: DataOption = None,
+    root: RootOption = None,
+    root_discovery: RootDiscoveryOption = None,
     settings: Annotated[
         list[str] | None,
         typer.Option(
@@ -123,22 +188,56 @@ def main_callback(
             help="Show version and exit.",
         ),
     ] = False,
+    json_output: Annotated[
+        bool,
+        typer.Option(
+            "--json-output",
+            help="Print one JSON document instead of text: the result, the messages, the "
+            "project's write state and the error; stderr stays empty. Its JSON Schema: "
+            "schema output.",
+        ),
+    ] = False,
+    json_input: Annotated[
+        str | None,
+        typer.Option(
+            "--json-input",
+            metavar="[FILE]",
+            show_default=False,
+            help="Read the command and its arguments as one JSON request from FILE, or from "
+            "stdin without FILE or for '-', instead of from the command line.",
+        ),
+    ] = None,
 ) -> None:
     """Protonotary: documents from the project data tree."""
-    del version
+    # `main` takes the structured mode's options off the command line; they are declared
+    # here for the help only.
+    del version, json_output, json_input
+    active = structured.current()
+    if active is not None and ctx.invoked_subcommand is not None:
+        active.command = ctx.invoked_subcommand
     if verbose:
         logging.basicConfig(
-            level=logging.DEBUG, stream=sys.stderr, format="%(name)s: %(message)s"
+            level=logging.DEBUG,
+            handlers=[_StderrHandler()],
+            format="%(name)s: %(message)s",
         )
     overrides = parse_overrides(settings or [])
     if overrides:
         _show_on_stderr("protonotary.overrides", logging.INFO, "%(name)s: %(message)s")
     _show_on_stderr("protonotary.references", logging.WARNING, "warning: %(message)s")
-    ctx.obj = {"data": data, "overrides": overrides}
+    ctx.obj = {
+        "data": data,
+        "overrides": overrides,
+        "root": RootOptions(root=root, discovery=root_discovery),
+    }
 
 
 def _data(ctx: typer.Context) -> Path | None:
     return (ctx.obj or {}).get("data")
+
+
+def _root(ctx: typer.Context) -> RootOptions | None:
+    return (ctx.obj or {}).get("root")
 
 
 def _load(
@@ -151,22 +250,54 @@ def _load(
         _data(ctx),
         require_data=require_data,
         overrides=(ctx.obj or {}).get("overrides"),
+        root=_root(ctx),
     )
+    _loaded(project)
     if reading:
         for message in ops.interrupted(project):
-            typer.echo(message.text, err=True)
+            _say(message)
     return project
+
+
+def _loaded(project: Project) -> None:
+    """Note the project for the structured mode's state block."""
+    active = structured.current()
+    if active is not None:
+        active.project = project
+
+
+def _say(message: Message) -> None:
+    """Print a message on stderr, or hand it to the structured run."""
+    active = structured.collecting()
+    if active is None:
+        typer.echo(message.text, err=True)
+    else:
+        active.messages.append(message)
 
 
 def _finish(result: Result) -> None:
     """Print the result's messages to stderr and end with its exit code."""
     for message in result.messages:
-        typer.echo(message.text, err=True)
+        _say(message)
     if result.exit_code:
         raise ResultCode(result.exit_code)
 
 
+def _deliver(result: Result, show: Callable[[], None]) -> None:
+    """Print a command's result with `show`, then its messages, and end with its exit code;
+    in the structured mode, hand all of it to the run instead (0.1.0:S0014)."""
+    active = structured.collecting()
+    if active is None:
+        show()
+    else:
+        active.result = result
+    _finish(result)
+
+
 def _read_input(source: Path) -> Any:
+    active = structured.current()
+    if active is not None and active.json_input is not None and str(source) == "-":
+        return active.record  # the request carries the record; stdin held the request
     name = "stdin" if str(source) == "-" else str(source)
     try:
         text = sys.stdin.read() if name == "stdin" else source.read_text("utf-8")
@@ -233,11 +364,14 @@ def render_command(
     rendered = ops.render(
         project, kind, _record_input(project, kind, source), lint=lint_document
     )
-    if rendered.lint is not None:
-        _echo_raw(rendered.lint.output, err=True)
-    if rendered.exit_code:
-        _finish(rendered)
-    typer.echo(rendered.markdown, nl=False)
+
+    def show() -> None:
+        if rendered.lint is not None:
+            _echo_raw(rendered.lint.output, err=True)
+        if not rendered.exit_code:  # the document only if it lints clean (0.1.0:D0048)
+            typer.echo(rendered.markdown, nl=False)
+
+    _deliver(rendered, show)
 
 
 @app.command(epilog=EPILOG)
@@ -301,8 +435,9 @@ def lint(
             raise ConfigError("lint takes KIND INPUT, or --files PATH...")
         project = _load(ctx, require_data=False)
         result = ops.lint_record(project, kind, _record_input(project, kind, source))
-    _echo_raw(result.lint.output, err=not result.lint.problems)
-    _finish(result)
+    _deliver(
+        result, lambda: _echo_raw(result.lint.output, err=not result.lint.problems)
+    )
 
 
 @app.command(epilog=EPILOG)
@@ -312,7 +447,8 @@ def schema(
         str,
         typer.Argument(
             help="A kind or alias, or: config (merged configuration), data (the record "
-            "sections), provider (a provider manifest), lock (the lock file)."
+            "sections), provider (a provider manifest), lock (the lock file), output (the "
+            "--json-output envelope with every result)."
         ),
     ],
 ) -> None:
@@ -323,7 +459,12 @@ def schema(
     Exit codes: 0 success, 1 configuration error or unknown name, 6 internal error.
     """
     result = ops.schema(_load(ctx, require_data=False), name)
-    typer.echo(json.dumps(result.json_schema, indent=2, ensure_ascii=False))
+    _deliver(
+        result,
+        lambda: typer.echo(
+            json.dumps(result.json_schema, indent=2, ensure_ascii=False)
+        ),
+    )
 
 
 @app.command("hash", epilog=EPILOG)
@@ -341,8 +482,12 @@ def hash_command(
     6 internal error.
     """
     result = ops.hash_records(_load(ctx), ids or ())
-    for entry in result.hashes:
-        typer.echo(f"{entry.id}\t{entry.data_hash}")
+
+    def show() -> None:
+        for entry in result.hashes:
+            typer.echo(f"{entry.id}\t{entry.data_hash}")
+
+    _deliver(result, show)
 
 
 @app.command(epilog=EPILOG)
@@ -373,20 +518,197 @@ def build(
     (`stale<TAB>path` under --check) when the lock changes. Warnings about untracked files
     and degradations go to stderr.
 
-    Exit codes: 0 success, 1 configuration error, 2 invalid input, 3 drift found by
+    Items without uuid get one, written into their data files in the same transaction;
+    --check and --strict expect complete data and exit 2 instead.
+
+    Exit codes: 0 success, 1 configuration error, 2 invalid input (also an item without
+    uuid under --check or --strict, or a uuid the lock knows otherwise), 3 drift found by
     --check, 4 degradations under --strict, 6 internal error or I/O failure while writing,
     7 write blocked (also under --check while an interrupted write awaits `recover`).
     """
     project = _load(ctx, reading=False)
     # `ops.build`, with the run looked up here so a test can replace it
-    built = run_build(project, check=check)
+    built = run_build(project, check=check, strict=strict)
     result = ops.build_report(project, built, check=check, strict=strict)
+    _deliver(result, lambda: _print_statuses(result, quiet=quiet))
+
+
+def _print_statuses(result: BuildReport, *, quiet: bool = False) -> None:
+    """`status<TAB>path` per document, then the lock's line when it changes (0.1.0:D0049)."""
     for document in result.documents:
         if not (quiet and document.status == "unchanged"):
             typer.echo(f"{document.status}\t{document.path}")
     if result.lock.status != "unchanged":
         typer.echo(f"{result.lock.status}\t{result.lock.path}")
-    _finish(result)
+
+
+@app.command(epilog=EPILOG)
+def propose(
+    ctx: typer.Context,
+    kind: Annotated[
+        str | None,
+        typer.Argument(
+            metavar="KIND",
+            show_default=False,
+            help="Kind or alias, as for render; with INPUT, propose that record.",
+        ),
+    ] = None,
+    source: Annotated[
+        Path | None,
+        typer.Argument(
+            metavar="INPUT",
+            show_default=False,
+            help="YAML mapping with the record; '-' reads stdin.",
+        ),
+    ] = None,
+    delete: Annotated[
+        str | None,
+        typer.Option(
+            "--delete",
+            metavar="ID",
+            show_default=False,
+            help="Propose removing this record, with its documents.",
+        ),
+    ] = None,
+) -> None:
+    """Stage a change as a proposal in the state tree, for review with `proposals --show`
+    and `apply`; nothing in the project is written.
+
+    Without arguments, it stages exactly what build would write. With KIND INPUT, it
+    validates one record, writes it into the data (replacing the record of its ID, or the
+    kind's core; a changed record goes back to its file, a new one to the kind's data file,
+    else the main data file) and stages the data file with the documents, core index and lock
+    it changes. With --delete ID, it stages removing the record from its data file together
+    with its documents. Proposals never expire; build warns while they are pending.
+
+    stdout carries the proposal's ID, or nothing when nothing would change.
+
+    Exit codes: 0 success, also with nothing to change, 1 configuration error or unknown ID,
+    2 invalid input (a record failing its model, a dangling reference, a record others still
+    refer to), 6 internal error or I/O failure while staging, 7 an interrupted write awaits
+    `recover`.
+    """
+    project = _load(ctx, reading=False)
+    if delete is not None:
+        if kind is not None or source is not None:
+            raise ConfigError("propose takes KIND INPUT or --delete ID, not both")
+        result = ops.propose_delete(project, delete)
+    elif kind is not None:
+        if source is None:
+            raise ConfigError("propose KIND needs INPUT, the record; '-' reads stdin")
+        result = ops.propose_record(project, kind, _record_input(project, kind, source))
+    else:
+        result = ops.propose_build(project)
+
+    def show() -> None:
+        if result.proposal is not None:
+            typer.echo(result.proposal.id)
+
+    _deliver(result, show)
+
+
+@app.command("proposals", epilog=EPILOG)
+def proposals_command(
+    ctx: typer.Context,
+    show: Annotated[
+        str | None,
+        typer.Option(
+            "--show",
+            metavar="ID",
+            show_default=False,
+            help="Print the proposal's change set as a unified diff.",
+        ),
+    ] = None,
+    discard: Annotated[
+        str | None,
+        typer.Option(
+            "--discard",
+            metavar="ID",
+            show_default=False,
+            help="Remove the proposal.",
+        ),
+    ] = None,
+    check: Annotated[
+        bool,
+        typer.Option(
+            "--check", help="With --discard: remove nothing; exit 3 if it would."
+        ),
+    ] = False,
+) -> None:
+    """List, show or discard the pending proposals.
+
+    A proposal is ready while every file it changes still has the content it was staged
+    against, and stale once one does not; apply refuses a stale proposal.
+
+    stdout carries one line per proposal, `id<TAB>created<TAB>state<TAB>summary`, oldest
+    first, where state is ready or stale; with --show, the unified diff of its files, from
+    the files now to the staged content; with --discard, `discarded<TAB>id` (also under
+    --check).
+
+    Exit codes: 0 success, 1 configuration error, unknown proposal ID or --check without
+    --discard, 3 --discard --check found the proposal, 6 internal error or I/O failure.
+    """
+    if show is not None and discard is not None:
+        raise ConfigError("proposals takes --show ID or --discard ID, not both")
+    if check and discard is None:
+        raise ConfigError("--check goes with --discard ID")
+    project = _load(ctx)
+    if discard is not None:
+        result = ops.discard_proposal(project, discard, check=check)
+        _deliver(result, lambda: typer.echo(f"discarded\t{discard}"))
+    elif show is not None:
+        detail = ops.show_proposal(project, show)
+
+        def show_diffs() -> None:
+            for diff in detail.diffs:
+                if diff.diff is None:
+                    typer.echo(f"Binary files a/{diff.path} and b/{diff.path} differ")
+                else:
+                    typer.echo(diff.diff, nl=False)
+
+        _deliver(detail, show_diffs)
+    else:
+        listed = ops.list_proposals(project)
+
+        def show_list() -> None:
+            for item in listed.proposals:
+                typer.echo(f"{item.id}\t{item.created}\t{item.state}\t{item.summary}")
+
+        _deliver(listed, show_list)
+
+
+@app.command("apply", epilog=EPILOG)
+def apply_command(
+    ctx: typer.Context,
+    proposal_id: Annotated[
+        str | None,
+        typer.Argument(
+            metavar="ID",
+            show_default=False,
+            help="The proposal; default: the only pending one.",
+        ),
+    ] = None,
+    check: Annotated[
+        bool,
+        typer.Option("--check", help="Write nothing; exit 3 if anything would change."),
+    ] = False,
+) -> None:
+    """Apply a proposal while every file it changes still has the content it was staged
+    against, as one journalled transaction, and remove it.
+
+    Without ID it applies the only pending proposal. A stale proposal is refused, never
+    merged: propose the change again.
+
+    stdout carries one line per file the proposal changes, `status<TAB>path` (new, changed,
+    removed), then `updated<TAB>path` (`stale<TAB>path` under --check) for the lock.
+
+    Exit codes: 0 success, 1 configuration error, unknown proposal ID, or no or several
+    pending proposals without ID, 3 changes found by --check, 6 internal error or I/O failure
+    while writing, 7 write blocked: the proposal is stale, another writer holds the write
+    lock, or an interrupted write awaits `recover`.
+    """
+    result = ops.apply(_load(ctx, reading=False), proposal_id, check=check)
+    _deliver(result, lambda: _print_statuses(result))
 
 
 @app.command(epilog=EPILOG)
@@ -429,12 +751,15 @@ def recover(
     another host, without --break-lock.
     """
     result = ops.recover(_load(ctx, reading=False), check=check, break_lock=break_lock)
-    if result.lock is not None:
-        typer.echo(f"unlocked\t{result.lock_path}")
-    for settlement in result.transactions:
-        for step in settlement.steps:
-            typer.echo(f"{step.action}\t{step.path}")
-    _finish(result)
+
+    def show() -> None:
+        if result.lock is not None:
+            typer.echo(f"unlocked\t{result.lock_path}")
+        for settlement in result.transactions:
+            for step in settlement.steps:
+                typer.echo(f"{step.action}\t{step.path}")
+
+    _deliver(result, show)
 
 
 @app.command(epilog=EPILOG)
@@ -447,19 +772,23 @@ def providers(ctx: typer.Context) -> None:
     Exit codes: 0 success, 1 configuration error, 2 invalid input, 6 internal error.
     """
     result = ops.providers(_load(ctx, require_data=False))
-    for p in result.providers:
-        kinds = ", ".join(p.kinds) or "-"
-        typer.echo(f"{p.name}\t{p.origin}\t{p.type}\t{p.fingerprint}\t{kinds}")
-    for o in result.model_overrides:
-        typer.echo(
-            f"model:{o.kind}\t{', '.join(o.origins)}\tcode\t{o.fingerprint}\t"
-            f"{', '.join(o.references)}"
-        )
-    if result.data_model is not None:
-        info = result.data_model
-        typer.echo(
-            f"data_model\t{info.origin}\tcode\t{info.fingerprint}\t{info.reference}"
-        )
+
+    def show() -> None:
+        for p in result.providers:
+            kinds = ", ".join(p.kinds) or "-"
+            typer.echo(f"{p.name}\t{p.origin}\t{p.type}\t{p.fingerprint}\t{kinds}")
+        for o in result.model_overrides:
+            typer.echo(
+                f"model:{o.kind}\t{', '.join(o.origins)}\tcode\t{o.fingerprint}\t"
+                f"{', '.join(o.references)}"
+            )
+        if result.data_model is not None:
+            info = result.data_model
+            typer.echo(
+                f"data_model\t{info.origin}\tcode\t{info.fingerprint}\t{info.reference}"
+            )
+
+    _deliver(result, show)
 
 
 @app.command(epilog=EPILOG)
@@ -477,8 +806,13 @@ def explain(
     Exit codes: 0 success, 1 configuration error or unknown ID, 2 invalid input,
     6 internal error.
     """
-    for line in ops.explain(_load(ctx), record_id).lines:
-        typer.echo(line)
+    result = ops.explain(_load(ctx), record_id)
+
+    def show() -> None:
+        for line in result.lines:
+            typer.echo(line)
+
+    _deliver(result, show)
 
 
 @app.command(epilog=EPILOG)
@@ -490,12 +824,20 @@ def doctor(ctx: typer.Context) -> None:
     Exit codes: 0 no problems (notes may be printed), 1 configuration problems, 2 record data
     problems (such as one-sided links) and no configuration problems, 6 internal error.
     """
-    report = ops.doctor(_data(ctx), overrides=(ctx.obj or {}).get("overrides"))
-    for note in report.notes:
-        typer.echo(f"note: {note}")
-    for problem in [*report.problems, *report.input_problems]:
-        typer.echo(f"problem: {problem}")
-    _finish(report)
+    report = ops.doctor(
+        _data(ctx),
+        overrides=(ctx.obj or {}).get("overrides"),
+        root=_root(ctx),
+        loaded=_loaded,
+    )
+
+    def show() -> None:
+        for note in report.notes:
+            typer.echo(f"note: {note}")
+        for problem in [*report.problems, *report.input_problems]:
+            typer.echo(f"problem: {problem}")
+
+    _deliver(report, show)
 
 
 USAGE_EXIT = 2
@@ -507,21 +849,77 @@ def main(argv: list[str] | None = None) -> int:
 
     Commands raise `ProtonotaryError` for expected failures and `ResultCode` for findings, never
     `SystemExit` with a code, so the parser's `USAGE_EXIT` on misuse is unambiguous.
+    `--json-output` and `--json-input` are taken off the command line here (0.1.0:S0014).
     """
+    args = list(sys.argv[1:] if argv is None else argv)
     command = typer.main.get_command(app)
+    names = set(getattr(command, "commands", {}))
+    found = structured.scan(args, names)
+    if not found.structured:
+        return _execute(command, args)
+    job = structured.Run(json_output=found.json_output, json_input=found.json_input)
+    with structured.running(job):
+        if not job.json_output:
+            return _execute(command, found, job=job, names=names)
+        with structured.captured(job):
+            code = _execute(command, found, job=job, names=names)
+        structured.write_envelope(structured.envelope(job, code))
+    return code
+
+
+def _execute(
+    command: Any,
+    args: list[str] | structured.Scan,
+    *,
+    job: structured.Run | None = None,
+    names: set[str] | None = None,
+) -> int:
+    """Run the parsed command line, or a structured job's, and map how it ends onto an exit
+    code; a structured job with `--json-output` records the error instead of printing it.
+    """
+    quiet = job is not None and job.json_output
     try:
-        command.main(args=argv, prog_name="protonotary", standalone_mode=True)
+        if isinstance(args, structured.Scan):
+            assert job is not None
+            args = structured.prepare(job, args, names or set())
+        returned = command.main(
+            args=args, prog_name="protonotary", standalone_mode=not quiet
+        )
+        return returned if quiet and isinstance(returned, int) else 0
     except SystemExit as exc:
         code = exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
         return int(ExitCode.CONFIG) if code == USAGE_EXIT else code
+    except typer.TyperException as exc:  # only without standalone mode: --json-output
+        assert job is not None
+        message = getattr(exc, "format_message", lambda: str(exc))()
+        job.error = ErrorInfo(exit=int(ExitCode.CONFIG), name="config", message=message)
+        return int(ExitCode.CONFIG)
+    except typer.Abort:
+        assert job is not None
+        job.error = ErrorInfo(
+            exit=int(ExitCode.CONFIG), name="config", message="aborted"
+        )
+        return int(ExitCode.CONFIG)
     except ProtonotaryError as exc:
-        if str(exc):
+        if quiet and not isinstance(exc, ResultCode):
+            assert job is not None
+            structured.fail(job, exc)
+        elif str(exc) and not quiet:
             typer.echo(f"error: {exc}", err=True)
         return int(exc.code)
-    except Exception:  # pylint: disable=broad-exception-caught
-        typer.echo("internal error:\n" + traceback.format_exc(), err=True)
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        trace = traceback.format_exc()
+        if quiet:
+            assert job is not None
+            job.error = ErrorInfo(
+                exit=int(ExitCode.INTERNAL),
+                name="internal",
+                message=f"internal error: {type(exc).__name__}: {exc}",
+                details={"traceback": trace},
+            )
+        else:
+            typer.echo("internal error:\n" + trace, err=True)
         return int(ExitCode.INTERNAL)
-    return int(ExitCode.SUCCESS)
 
 
 def run() -> None:

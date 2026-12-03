@@ -81,6 +81,10 @@ class RenderedRecord(Result):
         description="`records` for a record, `core_document` for a core document."
     )
     id: str | None = Field(description="The record's ID.")
+    uuid: str | None = Field(
+        default=None,
+        description="The record's stable identity; null when the input has none yet.",
+    )
     path: str | None = Field(
         description="Where the document belongs, relative to the project root, POSIX; null "
         "when the record names no valid path."
@@ -109,6 +113,10 @@ class RecordHash(BaseModel):
     """One record's data hash."""
 
     id: str
+    uuid: str | None = Field(
+        default=None,
+        description="The record's stable identity; null when it has none yet.",
+    )
     data_hash: str
 
 
@@ -153,8 +161,7 @@ class BuildReport(Result):
     degradations: list[DegradationInfo]
     transaction: str | None = Field(
         default=None,
-        description="The write transaction's ID; null when nothing was written. Not filled "
-        "yet in 0.1.0a2.",
+        description="The write transaction's ID; null when nothing was written.",
     )
 
     @property
@@ -163,6 +170,72 @@ class BuildReport(Result):
         return self.lock.status != "unchanged" or any(
             d.status not in ("unchanged", "untracked") for d in self.documents
         )
+
+
+class ProposalOperation(BaseModel):
+    """One operation of a proposal (0.1.0:S0012)."""
+
+    op: Literal["write", "delete"]
+    path: str = Field(description="The target, relative to the project root, POSIX.")
+    base: str | None = Field(
+        description="The target's digest when staged; null when it did not exist."
+    )
+    after: str | None = Field(
+        description="The target's digest once applied; null after a delete."
+    )
+
+
+class ProposalSummary(Result):
+    """A pending proposal (0.1.0:S0013)."""
+
+    id: str
+    created: str = Field(description="When it was staged, UTC.")
+    source: str = Field(description="`cli`, or `mcp:<tool>` for an agent tool.")
+    command: str = Field(description="The command that staged it.")
+    summary: str
+    stale: bool = Field(
+        description="Whether a base no longer holds: `apply` refuses it (exit 7)."
+    )
+    operations: list[ProposalOperation]
+
+    @property
+    def state(self) -> Literal["ready", "stale"]:
+        return "stale" if self.stale else "ready"
+
+
+class FileDiff(BaseModel):
+    """What applying a proposal changes in one file."""
+
+    path: str
+    diff: str | None = Field(
+        description="Unified diff from the file now to the staged bytes; null for a file "
+        "that is not UTF-8 text."
+    )
+
+
+class ProposalDetail(ProposalSummary):
+    """Result of `proposals --show`: a proposal with a unified diff per file."""
+
+    diffs: list[FileDiff]
+
+
+class ProposeReport(Result):
+    """Result of `propose`: the proposal staged, or none when nothing would change."""
+
+    proposal: ProposalSummary | None
+
+
+class ProposalList(Result):
+    """Result of `proposals`: the pending proposals, oldest first."""
+
+    proposals: list[ProposalSummary]
+
+
+class DiscardReport(Result):
+    """Result of `proposals --discard`."""
+
+    id: str
+    checked: bool = Field(description="Whether this was `--check`: nothing removed.")
 
 
 class RecoveryStep(BaseModel):
@@ -251,3 +324,135 @@ class DoctorReport(Result):
     notes: list[str]
     problems: list[str] = Field(description="Configuration problems: exit 1.")
     input_problems: list[str] = Field(description="Record data problems: exit 2.")
+
+
+class VersionInfo(Result):
+    """Result of `--version` in the structured mode (0.1.0:S0014)."""
+
+    version: str = Field(description="protonotary's version.")
+
+
+# The structured mode's envelope (0.1.0:S0014)
+
+RESULT_MODELS: tuple[type[Result], ...] = (
+    RenderedRecord,
+    LintReport,
+    SchemaResult,
+    HashReport,
+    BuildReport,
+    ProposeReport,
+    ProposalList,
+    ProposalDetail,
+    DiscardReport,
+    RecoveryReport,
+    ProvidersReport,
+    ExplainReport,
+    DoctorReport,
+    VersionInfo,
+)
+"""Every result model an envelope can carry; `schema output` describes each of them."""
+
+AnyResult = (
+    RenderedRecord
+    | LintReport
+    | SchemaResult
+    | HashReport
+    | BuildReport
+    | ProposeReport
+    | ProposalList
+    | ProposalDetail
+    | DiscardReport
+    | RecoveryReport
+    | ProvidersReport
+    | ExplainReport
+    | DoctorReport
+    | VersionInfo
+)
+"""The union of `RESULT_MODELS`, as the envelope's `result`."""
+
+
+class ErrorInfo(BaseModel):
+    """Why a call did not succeed (0.1.0:D0055): the same object in the envelope and in an
+    agent tool's error result."""
+
+    exit: int = Field(description="The exit code.")
+    name: str = Field(
+        description="The exit code's name in lower case, or the error's own name, such as "
+        "`not_permitted`."
+    )
+    message: str = Field(
+        description="What went wrong; for a finding such as drift, the exit code's meaning."
+    )
+    details: dict[str, Any] = Field(
+        default_factory=dict, description="Structured facts beyond the message."
+    )
+
+
+class TransactionInfo(BaseModel):
+    """A write transaction whose journal is not closed (0.1.0:S0012)."""
+
+    tx: str = Field(description="The transaction's ID.")
+    state: str = Field(
+        description="`open`, `committed` or `rolling_back`: where it was interrupted."
+    )
+    started: str | None = Field(
+        description="When it began, UTC; null when its journal does not say."
+    )
+
+
+class LockHolder(BaseModel):
+    """What the write lock says about the process holding it; every field is null when the
+    lock cannot be read."""
+
+    pid: int | None = None
+    host: str | None = None
+    command: str | None = None
+    tx: str | None = Field(
+        default=None, description="The transaction it runs; null outside one."
+    )
+    started: str | None = Field(default=None, description="When it took the lock, UTC.")
+
+
+class ProjectState(BaseModel):
+    """The project's write state after the command (0.1.0:S0014)."""
+
+    incomplete_transactions: list[TransactionInfo] = Field(
+        description="Interrupted writes that await `protonotary recover`, oldest first."
+    )
+    write_lock: LockHolder | None = Field(
+        description="The write lock's holder; null when no lock is held."
+    )
+    pending_proposals: int = Field(description="How many proposals are pending.")
+
+
+class Envelope(BaseModel):
+    """The one JSON document `--json-output` prints (0.1.0:S0014)."""
+
+    v: Literal[1] = Field(default=1, description="The envelope's format version.")
+    command: str | None = Field(
+        description="The command run, `version` for `--version`; null when the command "
+        "line or request named none."
+    )
+    exit: int = Field(description="The exit code, the same as without `--json-output`.")
+    name: str = Field(description="The exit code's name in lower case.")
+    result: AnyResult | None = Field(
+        description="The operation's result; null when the command failed before a result "
+        "existed."
+    )
+    messages: list[Message] = Field(
+        description="What text mode prints on stderr besides the error and the linter's "
+        "output, in order."
+    )
+    state: ProjectState | None = Field(
+        description="The project's write state after the command; null when the project "
+        "did not load."
+    )
+    error: ErrorInfo | None = Field(description="Null on success.")
+
+
+def output_schema() -> dict[str, Any]:
+    """The JSON Schema of the envelope; its `$defs` hold every result model (0.1.0:S0014)."""
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        **Envelope.model_json_schema(),
+    }

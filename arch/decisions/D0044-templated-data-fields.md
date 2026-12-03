@@ -1,6 +1,7 @@
 ---
 title: Render Model-Marked Data Fields as Jinja2 Templates
 id: D0044
+uuid: 5060b354-77c3-44ff-b1de-6bb7e407a984
 addresses:
   - R0022
 short_title: Templated Data Fields
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:186f6b2850e7454f5a9fdc081d19a1f63e23eabb73946ccd34e6a1c9c1b0bd84
+data_hash: c1:sha256:e1d0dbecf87c0c7112fd1e1f6e3d2fc34598b28bbdd2dfbe1ebcfeba55422a99
 ---
 
 ## Context

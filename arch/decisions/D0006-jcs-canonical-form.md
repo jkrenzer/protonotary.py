@@ -1,6 +1,7 @@
 ---
 title: Canonicalize With JCS and Tag Every Digest
 id: D0006
+uuid: 988d4888-50d3-4fb7-ac0e-fb694ddba8d6
 addresses:
   - R0021
   - R0007
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:cbb5d0ec40c2a141fb5ef1e6f911a01a0edef8dbcadb0a80fc9d371efbabe02f
+data_hash: c1:sha256:2069b07879ca58f6a14f26514fb85a231c2abcfea0d2da73c010afd284cc6adc
 ---
 
 ## Context

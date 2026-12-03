@@ -14,6 +14,7 @@ from pathlib import Path
 from ..errors import WriteFailed
 from ..paths import confine
 from .pipeline import ChangeSet, Operation, Pipeline
+from .proposals import Proposal, Proposals
 from .store import DiskStore, FailingStore, MemoryStore, Store
 
 
@@ -77,6 +78,8 @@ __all__ = [
     "MemoryStore",
     "Operation",
     "Pipeline",
+    "Proposal",
+    "Proposals",
     "Store",
     "lint_copy",
     "lint_copy_path",

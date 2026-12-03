@@ -1,10 +1,13 @@
 ---
 title: Paths Resolve Against the Consuming Project and Never Into Another Repository
 id: R0003
+uuid: 6556f4cc-1586-4a31-8ffe-82ae55784c75
 addressed_by:
   - S0002
   - D0051
   - D0053
+  - D0061
+  - D0062
 short_title: Project-Relative Paths
 description: >-
   Protonotary resolves paths against the consuming project and keeps them inside it, and nothing it
@@ -19,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3682762f04d78f86b7d7304b3f34ad216955878a1a0ed1919a8272799399c3fa
+data_hash: c1:sha256:015d006bb3ce0079f80d1ac8cb7355c04a625f3be92013d002e2bdcb69a88cfa
 ---
 
 ## Context
@@ -56,4 +59,5 @@ None.
 
 ## Notes
 
-None.
+D0061 (implemented for 0.1.0a2) makes protonotary's own data file the preferred root marker by
+default, so it is the nearest marker; the requirement text is unchanged.

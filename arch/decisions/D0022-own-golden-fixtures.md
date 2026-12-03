@@ -1,6 +1,7 @@
 ---
 title: Guard Output With Protonotary's Own Golden Fixtures
 id: D0022
+uuid: 82a387a9-bb4a-4fbc-8ce9-9051c9f6de37
 addresses:
   - R0016
 short_title: Own Golden Fixtures
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e5feacb303907228c2351a11d7549b1671d613f46002a8c69ceb76322750f444
+data_hash: c1:sha256:860b1c825370cde047fb3422f4c67821c9ea4450b635fc6760ef426fc99fd996
 ---
 
 ## Context

@@ -353,20 +353,21 @@ def test_linter_moves_no_digest(project_dir: Path) -> None:
     assert not build(check=True).drift
 
 
-def test_pre_semver_lock_is_read_and_migrated(project_dir: Path) -> None:
-    """A lock with `_api.version` "2" is trusted; the next build writes "2.0.0" (0.1.0:D0041)."""
+@pytest.mark.parametrize("former", ["2", "2.0.0"])
+def test_former_lock_versions_are_ignored(project_dir: Path, former: str) -> None:
+    """A lock of a format before major 0 ("2", "2.0.0") holds no uuid to check against: it is
+    ignored and the next build writes "0.3.0" (0.1.0:D0059, 0.1.0:D0060)."""
     build()
     lock_path = project_dir / "protonotary.lock"
     data = json.loads(lock_path.read_text("utf-8"))
-    assert data["_api"]["version"] == "2.0.0"
-    data["_api"]["version"] = "2"
+    assert data["_api"]["version"] == "0.3.0"
+    data["_api"]["version"] = former
     lock_path.write_text(json.dumps(data), "utf-8")
-    lock = read_lock(lock_path)
-    assert lock is not None and lock.api.version == "2.0.0"  # trusted, not ignored
+    assert read_lock(lock_path) is None
     assert build(check=True).lock_changed
     build()
     assert not build(check=True).drift
-    assert json.loads(lock_path.read_text("utf-8"))["_api"]["version"] == "2.0.0"
+    assert json.loads(lock_path.read_text("utf-8"))["_api"]["version"] == "0.3.0"
 
 
 def test_outdated_lock_still_names_orphans(project_dir: Path) -> None:

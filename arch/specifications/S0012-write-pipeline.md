@@ -1,6 +1,7 @@
 ---
 title: 'Write Pipeline: State Tree, Journal, Apply and Recover'
 id: S0012
+uuid: 6a0cc591-5ab9-42d5-9eec-4ea74367d678
 addresses:
   - R0025
 short_title: Write Pipeline
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:23cc5916791eec2ec57e129bc6178e3d538a8a13410e623dbeea90867dac7e31
+data_hash: c1:sha256:878e598c5a1ec48219931f830fa270dcb770d3331779c1192b8870f3bcdea9d3
 ---
 
 ## Context
@@ -60,7 +61,9 @@ transaction.
   after the step it confirms.
 - Fields: `v` (format version 1), `tx`, `seq`, `ts`, `event` (`begin`, `backup`, `done`, `commit`,
   `rollback`, `restored`, `end`), `op` (`write` or `delete`), `path`, `before` and `after` digests;
-  `begin` also carries the whole change set and `command`, `pid`, `host` and `version`.
+  `begin` also carries the whole change set and `command`, `pid`, `host` and `version`, and, when a
+  proposal is applied, `proposal`, its ID; `recover` finishing a committed transaction also removes
+  that proposal.
 - A transaction without a journal or ending in `end` is closed; `begin` without `commit` is open;
   `commit` without `end` is committed; `rollback` without `end` is rolling back. Every state but
   closed is an incomplete journal.
@@ -68,8 +71,6 @@ transaction.
   is appended, so a complete line that is not JSON is always damage.
 
 ### Proposals
-
-Specified for 0.1.0a2 and not implemented yet.
 
 - `propose` without arguments stages exactly what `build` would write: documents, orphan deletes,
   lock and snapshot; `build` is `propose` and `apply` in one process, with the staged bytes kept in
@@ -80,19 +81,26 @@ Specified for 0.1.0a2 and not implemented yet.
 - `propose --delete <id>` stages removing the record from its data file and its documents as one
   change set; a record other records still refer to fails like a dangling reference, with exit 2,
   before anything is staged.
+- `propose --delete` of a core document exits 1.
 - With nothing to change, `propose` stages no proposal and exits 0.
-- A proposal is `proposals/<id>/change-set.json` with the staged files beside it; the JSON holds `v`
-  (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`, `version` and
-  `operations`, each with `op`, `path`, `base`, `after` and `staged`. The ID has the transaction ID
-  format.
+- A proposal is `proposals/<id>/change-set.json` with the staged files below `proposals/<id>/files/`
+  at their project paths; the JSON holds `v` (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`),
+  `command`, `summary`, `version` and `operations`, each with `op`, `path`, `base`, `after` and
+  `staged`. The ID has the transaction ID format.
+- `change-set.json` is created exclusively and last, so it makes the proposal exist; a folder
+  without it, left by a crash while staging, is never listed, and `proposals --discard <id>` removes
+  it. An I/O failure while staging removes the folder and exits 6.
 - `propose` takes no write lock, because a proposal folder is created atomically under its own ID;
   it refuses with exit 7 while a journal is incomplete.
 - Proposals never expire; `proposals --discard <id>` removes one.
 - A proposal is `ready` while every base holds and `stale` once one does not; a stale proposal is
   listed and refused by `apply` with exit 7, never merged.
+- A `change-set.json` that does not parse, or a staged file whose digest is not its `after`, exits 1
+  naming `proposals --discard`; a read failure exits 6.
 - `apply` without an ID applies the only pending proposal; with none or several it exits 1 naming
   them.
-- `build` warns on stderr while proposals are pending and names those its change makes stale.
+- `build`, `build --check` and `apply` warn on stderr while proposals are pending and name those
+  their change makes stale, or would make stale under `--check`.
 
 ### Apply
 
@@ -183,7 +191,8 @@ Specified for 0.1.0a2 and not implemented yet.
 - 6: an I/O failure during apply, rolled back or not; the message names `recover` when needed.
 - 1: a path escapes its root (D0051) or the state tree path is misconfigured, an unknown proposal ID
   or an `apply` without one pending proposal, or `recover` kept a changed file, found damage it
-  cannot name or failed to roll back.
+  cannot name or failed to roll back. A damaged proposal and `propose --delete` of a core document
+  exit 1 as well.
 - 3: `recover --check`, `apply --check` or `proposals --discard --check` would change something.
 
 ### Data write-back
@@ -193,6 +202,13 @@ Specified for 0.1.0a2 and not implemented yet.
 - Target files and round-trip rules are those of S0002, "Writing data".
 - A new record is inserted in ID order within its kind section, its fields in model order;
   `model_save` decides the values (D0045).
+- `propose`, in every form, and a `build` without `--check` or `--strict` fill in a UUID4 for every
+  item without `uuid`; the data file joins the change set (D0058).
+- The fill-in writes only the `uuid` keys: `model_save` decides the values, and only the keys whose
+  saved value differs between the record without and with its new `uuid` are written into the
+  record's mapping; every other node stays as the file has it. A record whose data is no mapping,
+  read through its own `model_load`, is written whole. A data file the YAML round trip cannot keep
+  in its form gets a `data_reformatted` warning, as for `propose` (D0058).
 
 ### Test seams
 
@@ -213,6 +229,7 @@ Specified for 0.1.0a2 and not implemented yet.
   - [D0046: Journalled Write Transactions](../decisions/D0046-journalled-write-transactions.md)
   - [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
   - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
 - **Related specifications**:
   - [S0002: Project Data Tree](S0002-project-data-tree.md)
   - [S0005: Exit Codes](S0005-exit-codes.md)
@@ -223,5 +240,8 @@ Specified for 0.1.0a2 and not implemented yet.
 ## Notes
 
 The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented
-(0.1.0a1); proposals, `apply` from a proposal, the server rules and data write-back are specified
-for 0.1.0a2 and not built yet.
+(0.1.0a1); proposals, `apply` from a proposal and data write-back are implemented for 0.1.0a2; the
+server rules are specified for 0.1.0a2 and not built yet. Candidate for 0.1.0a3, not decided: the
+built-in `model_save` writes derived values (`short_title`, `date`) back on a record's first
+write-back and a JSON-mode date as a quoted string; derived fields could be marked so that values
+equal to their derivation are dropped and dates are written unquoted.

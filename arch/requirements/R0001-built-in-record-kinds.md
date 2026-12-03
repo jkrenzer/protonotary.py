@@ -1,6 +1,7 @@
 ---
 title: Protonotary Ships Ready-to-Use Kinds for Decision, Requirement and Specification Records
 id: R0001
+uuid: 444c6692-b621-4323-b83b-af6f424e68c5
 addressed_by:
   - D0001
   - D0013
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:3084f2959025e5c51d7e507e83506c319c660839f76faa50c510686ccbc49f1d
+data_hash: c1:sha256:9d6021c29b8805cc6567697c827b0099c6e44d93f98bd11cbc5ef61d4e2db074
 ---
 
 ## Context

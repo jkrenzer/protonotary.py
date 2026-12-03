@@ -1,6 +1,7 @@
 ---
 title: Use a Fixed Exit-Code Table With One Meaning per Code
 id: D0010
+uuid: ce67bad8-9447-4820-863a-e77bdef5df68
 addresses:
   - R0020
 short_title: Fixed Exit Codes
@@ -14,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:842001f603006b3827bbba84fdc183cfd3f97257fddb7798e14a0f46bf545c6c
+data_hash: c1:sha256:ab3c22e33d7c453940a247bfd80dfc82bfac6eedaf7fbbdbfc78e1e94b5aba1a
 ---
 
 ## Context

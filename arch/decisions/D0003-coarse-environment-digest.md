@@ -1,6 +1,7 @@
 ---
 title: Use One Coarse Digest for All of config/protonotary
 id: D0003
+uuid: 475c3026-9492-435a-ae54-b4a6c0159670
 addresses:
   - R0008
 short_title: Coarse Environment Digest
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:c8c8e63fdb8ce4ea2edbc3ecfb4ef2845cb4ae0fe830dbf525a5de34ebf8278b
+data_hash: c1:sha256:452ba9ac9f7b633a9a3fd1a877fd2f7f0706dcecd8cefb13d58b8837a1ee6ad3
 ---
 
 ## Context

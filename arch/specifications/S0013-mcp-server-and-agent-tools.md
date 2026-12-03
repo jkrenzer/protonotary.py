@@ -1,6 +1,7 @@
 ---
 title: 'MCP Server and Agent Tools: Tools, Tiers, Results and Errors'
 id: S0013
+uuid: 2ce89491-8255-4cb5-b8a4-783c854dd249
 addresses:
   - R0002
   - R0018
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:63db488b2e9105975ab79ac0ae497d229425f4484e4fc383a804de68b66c6c77
+data_hash: c1:sha256:b39b8263a59525df83cbde1224841e44b3eccc7e548d32eed2fac7e7f4a5f58b
 ---
 
 ## Context
@@ -144,11 +145,16 @@ Names and arguments kept (R0002); all `read`.
   `output_path_for`, relative to the project root, POSIX; nothing is written), `markdown`,
   `data_hash`, `exists` (a file is at `path`), `differs` (its bytes differ from `markdown`) and
   `lint`.
+- Every result that names a record carries its `uuid` next to `id`: `RenderedRecord` and the records
+  of `get_record` and `list_records` (D0058).
 - `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`; `skipped_reason` is "no
   linter set" or "execution not allowed" when `ran` is false.
-- `ProposalSummary` (proposal tools): `id`, `created`, `source` (`cli` or `mcp:<tool>`), `summary`,
-  `stale`, and `operations`, each `{op, path, base, after}`; `show_proposal` adds a unified `diff`
-  per text file.
+- `ProposalSummary`: `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`,
+  `stale`, and `operations`, each `{op, path, base, after}`; `list_proposals` returns a list of them
+  as `proposals`, and `show_proposal` adds `diffs`, each `{path, diff}` with a unified diff, null
+  for a file that is not UTF-8 text.
+- `ProposeReport` (`propose_build`, `propose_record`, `propose_delete_record`): `proposal`, the
+  `ProposalSummary` staged, or null when nothing changes and no proposal is staged.
 - `BuildReport` (`build`, `check_project`, `apply_proposal`): `documents`, each `{status, path}`
   with the statuses of D0049, `lock` `{status, path}`, `degradations` and `transaction`, its ID or
   null.
@@ -190,6 +196,7 @@ Names and arguments kept (R0002); all `read`.
   - [D0008: Formatter and Linter by Type](../decisions/D0008-formatter-and-linter-by-type.md)
   - [D0056: Tool Disclosure Modes](../decisions/D0056-tool-disclosure-modes.md)
   - [D0020: Config Digest by Protonotary](../decisions/D0020-config-digest-by-protonotary.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
 - **Related specifications**:
   - [S0005: Exit Codes](S0005-exit-codes.md)
   - [S0007: Built-in Record Kinds](S0007-built-in-record-kinds.md)
@@ -199,4 +206,5 @@ Names and arguments kept (R0002); all `read`.
 
 ## Notes
 
-Specified for 0.1.0a2 and not implemented yet.
+The descriptor table and the `uuid` of `RenderedRecord` are implemented for 0.1.0a2; the server,
+tiers, disclosure modes, tools and their results are specified for 0.1.0a2 and not implemented yet.

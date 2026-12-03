@@ -1,12 +1,14 @@
 ---
 title: Lock File and Document Input Hash
 id: S0006
+uuid: 82b5e1e7-3bd0-4425-bd33-1650993af8d2
 addresses:
   - R0006
   - R0007
   - R0008
   - R0009
   - R0023
+  - R0027
 short_title: Lock File
 description: >-
   Structure of the lock file and the digest parts of a document's `input_hash` that decide whether a
@@ -20,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0297fd17c10c172d5e195861fd2274766e9c19e2bc8d2f4d597f7f1c47830fe1
+data_hash: c1:sha256:55e41f803f8cbfd07a814aebcc47e3205e61c4dfbf8a1f09ff013905c978ceca
 ---
 
 ## Context
@@ -44,7 +46,7 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 ```json
 {
-  "_api": {"kind": "protonotary_lock", "version": "2.0.0"},
+  "_api": {"kind": "protonotary_lock", "version": "0.3.0"},
   "renderer": "0.1.0",
   "environment": {"api": "c1:sha256:…", "config": "c1:sha256:…", "providers": "c1:sha256:…",
                 "fingerprints": {"builtin.jkrenzer": "0.1.0"}},
@@ -57,7 +59,8 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 - The lock is JSON with sorted keys and two-space indentation, ending with a newline.
 - In a write transaction the lock file is written last (S0012).
-- `_api` is `{kind: protonotary_lock, version: "2.0.0"}`; the format version is SemVer (D0041).
+- `_api` is `{kind: protonotary_lock, version: "0.3.0"}`; the format version is SemVer (D0041), in
+  major 0 (D0059).
 - `renderer` is protonotary's distribution version stripped of its `.devN` and local `+<label>`
   parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the
   renderer fingerprint also carries a digest of the package source, which covers changes between
@@ -72,6 +75,22 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   `data_hash`, `input_hash`, digest `parts`, the digest of the bytes written as `output`, and its
   source data files.
 - `cli_overrides` records the settings overridden with `--set` for the build (D0034).
+
+### Record identity
+
+Decided by the maintainer on 2026-12-03 (D0057, D0058).
+
+- Each `documents` entry records the item's `uuid` next to its `id` (D0057, D0058); the entry of the
+  snapshot, which belongs to no record, has `uuid` null.
+- `uuid` is record data, so it enters the `data_hash` (D0058).
+- An ID the lock knows that carries another `uuid` in the data is a break of contract and exits 2.
+- An item the lock knows with a `uuid` and without one in the data exits 2 before any `uuid` is
+  filled in; the message names the `uuid` to restore.
+- Two items sharing a `uuid`, also across files and kinds, exit 2.
+- An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the new one is
+  written, and `explain` names the old and the new ID.
+- Without a usable lock only the format and duplicates are checked.
+- A lock with a former `_api` version is ignored and everything is rebuilt (D0060).
 
 ### Digest parts
 
@@ -110,11 +129,10 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 - A document in the lock that no record produces any more is an orphan: removed when the file is
   still what protonotary wrote, reported and kept otherwise.
 - The document paths of an unusable lock are read best effort; those still on disk are reported as
-  orphans and never deleted.
-  - Note: proposed in D0035.
+  orphans and never deleted (D0035).
 - A file in a kind's output folder named like a record of that kind and unknown to the plan and the
-  lock is untracked: `build` warns and keeps it, and `doctor` reports it as a problem.
-  - Note: proposed in D0035.
+  lock is untracked: `build` warns and keeps it, and `doctor` reports it as a problem and exits 1
+  (D0035).
 
 ## Conformance
 
@@ -132,6 +150,9 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   - [D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)
   - [D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)
   - [D0053: Portable Documents](../decisions/D0053-portable-documents.md)
+  - [D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
+  - [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

@@ -1,6 +1,7 @@
 ---
 title: Records and the Record Set Carry Versions That Keep References Unambiguous
 id: R0024
+uuid: ecf6ecb4-ca4e-4643-b528-d807355444c7
 addressed_by:
   - D0015
   - D0029
@@ -11,6 +12,8 @@ addressed_by:
   - S0008
   - S0009
   - S0010
+  - D0059
+  - D0060
 short_title: Versioned Records
 description: >-
   Every record and the record set as a whole are versioned under a decided and specified versioning
@@ -25,7 +28,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:15a290de33ef3f45674ae3a1a28b4ead12e9637b033ff847302d92131651a185
+data_hash: c1:sha256:6b9f473d0a4bed566921842ffda651236ab3a1b87a8ade33bbdcc47e432430f3
 ---
 
 ## Context

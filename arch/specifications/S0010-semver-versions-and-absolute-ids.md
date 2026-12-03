@@ -1,6 +1,7 @@
 ---
 title: SemVer 2.0.0 for Record Revisions and the Record Set
 id: S0010
+uuid: 25cbbbc7-f589-406a-85ca-384be8e774e8
 addresses:
   - R0024
 short_title: SemVer Versions and Absolute IDs
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:23db5082c04c3de9450bce91dbaa29a1f30487ee76e7fd7abe2bc5aeafae9007
+data_hash: c1:sha256:e0d5ca185f37edd11cdf0468a1a5a887bbaa92f5b56f2ac440464114f89450db
 ---
 
 ## Context

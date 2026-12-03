@@ -1,6 +1,7 @@
 ---
 title: Version the Record Set in a meta Facet With a Configurable Scheme
 id: D0036
+uuid: f0159fff-12dc-4914-8d2d-683f7b4b64e9
 addresses:
   - R0024
 short_title: Versioning Mechanism
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:3c159329c09564e16700109b7e2fb14a476db7a42e9edbc475c6f974f7403140
+data_hash: c1:sha256:6d816c8e2d3e5900efeddf833b303642a62601d9dfd65e1335f6a1d64e604f53
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Increment Versions by Their Impact on Absolute References
 id: D0038
+uuid: 0a340de8-ed44-452f-9058-b20a62c05073
 addresses:
   - R0024
 short_title: Version Increment Policy
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:eba42f27d2cb84eb84ea3496a88c96b28fb4ecb0241df2fcd326ec79beb05c1c
+data_hash: c1:sha256:5b5e0bf2f6650f4fbaf1bcf91bcc2adcd82ad7122ac53f0dbec15ef8ec3b5570
 ---
 
 ## Context

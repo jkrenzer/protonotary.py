@@ -1,6 +1,7 @@
 ---
 title: Supplied Root Models Inherit Every Field and Default From Base Classes
 id: D0030
+uuid: 6b6506a4-fa2d-42bf-8b43-57baae34539c
 addresses:
   - R0015
 short_title: Root Models by Inheritance
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:382e84e41d1f6b7284fa32ccb984bb1964c2000216bc5c0d6698cd0552a04408
+data_hash: c1:sha256:84c8e832b8a6566d5c4580a8c3c387f29655d833ebcb04a823b8e4579f46138d
 ---
 
 ## Context
