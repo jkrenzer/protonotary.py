@@ -26,6 +26,10 @@ From the repository, at a release tag; pip builds the package and needs git for 
 pip install "git+https://github.com/jkrenzer/protonotary.py.git@v0.1.0a1"
 ```
 
+The MCP server for AI agents, `protonotary serve`, needs the `[mcp]` extra; its experimental code
+mode needs `[mcp-code]` as well ({doc}`mcp-server`). Name the extra after the package, for example
+`pip install "protonotary[mcp] @ git+https://github.com/jkrenzer/protonotary.py.git@<tag>"`.
+
 To keep the `protonotary` command apart from your projects' environments, use
 [pipx](https://pipx.pypa.io/) with the same argument: `pipx install <wheel URL or git+URL>`.
 
