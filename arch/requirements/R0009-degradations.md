@@ -1,6 +1,7 @@
 ---
 title: Unreliable Fingerprints Are Recorded as Degradations
 id: R0009
+uuid: 51f61277-846d-4aa9-8ea4-885c0d71bd93
 addressed_by:
   - D0017
   - D0021
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0979be2818ecf84651b68b849727500db0415f6eb09e1240a45c13cdc8cb7370
+data_hash: c1:sha256:a6311f9c1c62b67a205b79305dca1e066299f8aab975158c5ed6004575a86f2f
 ---
 
 ## Context

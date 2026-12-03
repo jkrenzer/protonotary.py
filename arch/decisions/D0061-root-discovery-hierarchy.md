@@ -1,6 +1,7 @@
 ---
 title: Find the Project Root by a Hierarchy That Prefers Protonotary's Own Data File
 id: D0061
+uuid: 2972872e-b881-43be-9336-8e9d21b709a6
 addresses:
   - R0003
 short_title: Root Discovery Hierarchy
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:ef73a91da015fec5d3a2a92976085502145fe3463ce058aceb4ca605e0d3c2f3
+data_hash: c1:sha256:1480121984b66bc117bd51ccd063f6b15eb1b03fb76bead0142bf7e6771b0e35
 ---
 
 ## Context

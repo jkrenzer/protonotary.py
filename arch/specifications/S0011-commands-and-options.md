@@ -1,6 +1,7 @@
 ---
 title: Commands, Arguments and Options of the Console Script
 id: S0011
+uuid: ecccde14-f882-4487-a89e-fb83a1820f89
 addresses:
   - R0002
 short_title: Commands and Options
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:e6f61054e3cae798794abbd81846fb16aaeee495d49dcac116e5eb851b925b37
+data_hash: c1:sha256:7d7b62b56fe1b8b5fff0677123710f2b1eead742699a8fbb94e136c3f4a6754e
 ---
 
 ## Context

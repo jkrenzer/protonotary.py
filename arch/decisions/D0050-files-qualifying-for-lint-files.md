@@ -1,6 +1,7 @@
 ---
 title: Select the Files of lint --files by Their Documents
 id: D0050
+uuid: 221416e2-e1ae-4389-ad7c-fa54219d01e7
 addresses:
   - R0002
 short_title: Files Qualifying for lint --files
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:fb6239a284d37d71af2d425ebdb858545908ebff0f0198eb56fcf61ba940595a
+data_hash: c1:sha256:c8905a20072f6defcc65c357d1fcf3144539264491b0582de749902403c57570
 ---
 
 ## Context

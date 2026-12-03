@@ -56,7 +56,7 @@ def fixture_both(cli):
 
 
 def failing_linter(project_dir: Path) -> None:
-    head = "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
+    head = "_api:\n  version: '0.1.0'\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
     folder = add_provider(
         project_dir, head + "linters:\n  strict: models:FailingLinter\n", interfaces=[]
     )

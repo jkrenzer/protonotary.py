@@ -1,6 +1,7 @@
 ---
 title: Name the Root Options and the Root Preference and Fix Their Precedence
 id: D0062
+uuid: f2004c46-5741-4d0f-8df5-450622672177
 addresses:
   - R0003
 short_title: Root Discovery Details
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:4345098570e06209742d287e5ae1dee2e4f30b5609a97f32c8008fe74ecf6228
+data_hash: c1:sha256:f5caa36073c937c4bd7434be8b4934716bfe7aeb45241d143111fc6d99a1f48d
 ---
 
 ## Context

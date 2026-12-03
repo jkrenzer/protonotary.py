@@ -3,6 +3,7 @@
 
 import difflib
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -327,7 +328,7 @@ def test_crash_at_every_step_of_apply_then_recover(tmp_path: Path) -> None:
 
 
 KIND_FILE_CONFIG = {
-    "_api": {"protonotary": {"version": "2.0.0", "kind": "project_records"}},
+    "_api": {"protonotary": {"version": "0.3.0", "kind": "project_records"}},
     "config": {
         "protonotary": {"kinds": {"decisions": {"data": "data/decisions.yaml"}}}
     },
@@ -338,6 +339,7 @@ DECISIONS = """\
 core:
   title: Decision Core
   id: D0000
+  uuid: 2a0e6c1d-5b4f-4c3a-9e8d-7f6a5b4c3d2e
   description: The core.
   author: team
   state: accepted
@@ -353,6 +355,7 @@ records:
   # the first decision
   - title: First Decision
     id: D0001
+    uuid: 3b1f7d2e-6c5a-4d4b-8f9e-8a7b6c5d4e3f
     description: "First."  # quoted on purpose
     author: team
     state: accepted
@@ -365,6 +368,7 @@ records:
     consequences: [Fine.]
   - title: Third Decision
     id: D0003
+    uuid: 4c2a8e3f-7d6b-4e5c-9a0f-9b8c7d6e5f4a
     description: Third.
     author: team
     state: accepted
@@ -404,7 +408,10 @@ def test_new_record_goes_in_id_order(kind_project: Path, cli) -> None:
         DECISIONS.split("  - title: Third", maxsplit=1)[0]
     )  # unchanged before
     assert text.endswith(DECISIONS.split("  - title: Third Decision\n")[1])
-    assert "  - id: D0002\n    title: Second\n" in text  # model order
+    # model order; the `uuid` the proposal gave it right after the ID
+    assert re.search(
+        r"  - id: D0002\n    uuid: [0-9a-f-]{36}\n    title: Second\n", text
+    )
     assert (kind_project / "arch" / "decisions" / "D0002-second.md").is_file()
     assert cli("build", "--check")[0] == 0
 

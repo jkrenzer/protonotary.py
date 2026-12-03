@@ -1,6 +1,7 @@
 ---
 title: Every Digest Is Made From One Specified Canonical Form
 id: R0021
+uuid: bb1b18a9-8fcf-4076-a3b6-2343ebb479e5
 addressed_by:
   - D0006
   - D0011
@@ -21,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:c3290bc65bc5aca1a002a11e20bb37ce2af2844cf11bcb09470f2659e67cd8bd
+data_hash: c1:sha256:7330c5640f84768738aafdff4ba06635d257c30bb06269529a00f64738898dd3
 ---
 
 ## Context

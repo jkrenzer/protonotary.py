@@ -1,6 +1,7 @@
 ---
 title: Classify Every Operation by Its Effect on the Project
 id: D0047
+uuid: c93d6061-1690-4c94-8b9c-eb6bf2e62e9f
 addresses:
   - R0002
   - R0025
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:3cb6f2ae5290f308e6eee101c0a89343a54b2f5714a35a38f25a3fb2290448ab
+data_hash: c1:sha256:dab53825da50b3268611f3f488f8406196cb3ad3d20783c7a986aa94743550e2
 ---
 
 ## Context

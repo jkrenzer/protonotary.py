@@ -1,6 +1,7 @@
 ---
 title: Apply Every Write as a Journalled Transaction With Backups
 id: D0046
+uuid: a338a26f-8842-4808-8770-f21370576b8b
 addresses:
   - R0025
 short_title: Journalled Write Transactions
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:d0478301b1031eacda5970e7200008cab4454d71b66c2d443b91b1fc1aaefa38
+data_hash: c1:sha256:27a7a6717802bfd6ee29fcbd9739b1b48f8001677ab7635085daeefee069487e
 ---
 
 ## Context

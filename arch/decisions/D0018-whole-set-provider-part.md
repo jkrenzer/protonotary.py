@@ -1,6 +1,7 @@
 ---
 title: Rebuild Every Document After a Provider Change
 id: D0018
+uuid: f963344d-457b-4fa1-a072-8dbb29993f94
 addresses:
   - R0008
   - R0006
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:f8da8cdb6b1e8143e7a2b3113f64b99bd3a19ce2788bdd5f645e642a20661132
+data_hash: c1:sha256:1ce65ea4d7e2076aac4fc8a89fd7fdebb247f69b6c37d2973f71822b16db642e
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Keep the Runtime Dependencies Small and Free of PyYAML
 id: D0011
+uuid: 218290d0-ee62-4052-ad18-40154f13fc9d
 addresses:
   - R0018
   - R0021
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4225475d37b0fd7b561e45be2bba8b23ff62bfa77a4ff544ed276d13ffa057bf
+data_hash: c1:sha256:6e02920316205da2108487ea73a0d5f7e552780daafe65ff4fd80ab62998a7c4
 ---
 
 ## Context

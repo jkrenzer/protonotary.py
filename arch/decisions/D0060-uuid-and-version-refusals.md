@@ -1,6 +1,7 @@
 ---
 title: Fail on Missing UUIDs With Exit 2 Under Check Options and Refuse Former Formats by File
 id: D0060
+uuid: d9091560-cf2f-4ddf-8b39-36c73fcd5b58
 addresses:
   - R0024
   - R0027
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:597a79e22251310981b68ed87adf66fe2bc62aac75bdd3fcf8c32c5ba9a18d5b
+data_hash: c1:sha256:d7a6be4f03d9891963f43146f110d6673246f7a7435ac3501811673c9324dd6e
 ---
 
 ## Context

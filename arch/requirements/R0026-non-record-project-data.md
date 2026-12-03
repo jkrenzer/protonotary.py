@@ -1,6 +1,7 @@
 ---
 title: Documents Can Draw on Project Data That Is Not a Record
 id: R0026
+uuid: 8703a1c8-091a-4db9-8edf-57e036d2ddad
 addressed_by:
   - D0043
 short_title: Non-Record Project Data
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:0677ed7f092b882388194b72161d0981e5a9da89a9be79bfb78623a202ef9785
+data_hash: c1:sha256:23ed58665b09ddfd90bf3c8ba9d7a3a37b89ad67d8d60c83709f274fb4dfaaab
 ---
 
 ## Context

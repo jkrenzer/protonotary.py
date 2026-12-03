@@ -352,7 +352,7 @@ class CalVer(VersionScheme):
 
 
 def test_provider_contributes_a_version_scheme(project_dir: Path) -> None:
-    head = "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
+    head = "_api:\n  version: '0.1.0'\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
     folder = add_provider(
         project_dir,
         head + "version_schemes:\n  calver: schemes:CalVer\n",

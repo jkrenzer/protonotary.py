@@ -1,6 +1,7 @@
 ---
 title: Project Data Tree Layout and Merge Rules
 id: S0002
+uuid: 0df025b0-29d2-4a82-a4bb-dc3c8ed8045d
 addresses:
   - R0003
   - R0010
@@ -23,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2ed6fb09c512accce1f2784615dc7ddb94cde28467e27638e5b5efddfe62d624
+data_hash: c1:sha256:e24ed7826ea7af3e94503002c771bb593a15627561a6d611d642b636886d6eba
 ---
 
 ## Context

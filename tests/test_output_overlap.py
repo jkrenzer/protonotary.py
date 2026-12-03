@@ -268,7 +268,14 @@ def test_unportable_document_names_are_refused(
 ) -> None:
     add_provider(
         project_dir,
-        interfaces=[{"id": record_id, "title": "Bus", "protocol": "CAN"}],
+        interfaces=[
+            {
+                "id": record_id,
+                "uuid": "5f0c7d9e-2b1a-4e3c-9d8f-7a6b5c4d3e2f",
+                "title": "Bus",
+                "protocol": "CAN",
+            }
+        ],
     )
     for args in (["build", "--check"], ["build"]):
         code, _, err = cli(*args)

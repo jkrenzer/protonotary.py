@@ -1,6 +1,7 @@
 ---
 title: Decision Documentation Core Document
 id: D0000
+uuid: b4a49906-b39f-47ed-a68d-b5af81c5877c
 short_title: Decision Core
 description: Rules for the decision records of the sample project and their index.
 tags: []
@@ -12,7 +13,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-01'
     description: Initial record.
-data_hash: c1:sha256:05679a32ee3702ec0188c254dda75c9bdfbd55d05b7d1c43e128c44ac1fa05dd
+data_hash: c1:sha256:66d1ea025640f464c1a21c3551fb0e576d3ccee79fb5ba62f2596acd87c9aea5
 ---
 
 ## Introduction

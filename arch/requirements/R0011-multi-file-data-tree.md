@@ -1,6 +1,7 @@
 ---
 title: The Data Tree May Span Several Files Without Changing Any Digest
 id: R0011
+uuid: 39c01ad7-eea3-4330-aaef-ceb3fa2d8e97
 addressed_by:
   - D0019
   - D0020
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:727c5f2fd2b9f456b1012360bcf09c736bbc518b0315fd6f6fe31a654d511e79
+data_hash: c1:sha256:29a936fc6316beb955b5e9cc61d53d259479ade37bb156222cf6d77ac82b238e
 ---
 
 ## Context

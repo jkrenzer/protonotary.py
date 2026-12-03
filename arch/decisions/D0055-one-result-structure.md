@@ -1,6 +1,7 @@
 ---
 title: Serve Command Line, JSON Mode and Agent Tools From One Operation Layer
 id: D0055
+uuid: 7ed0ad98-c11e-4886-a656-599fa6b890ba
 addresses:
   - R0002
 short_title: One Result Structure
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:f8b9d58a690d9b9fd8d1030b1a448703f46d08e850837e88816ff7652a7d7976
+data_hash: c1:sha256:1ca48c0142cc9d2458cf26ca00a35760d2e1687b9fa2de8b2b64091efd5496b8
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Offer Template Helpers for Missing, Unset and Unmodelled Values
 id: D0045
+uuid: 8c5840ef-7256-4c7e-b7be-a29f5c125b21
 addresses:
   - R0022
 short_title: Template Helpers
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:c30d36d9a007ed6b1d3da3496408d2581121ad669e61b78a42db9f8a44cc03ea
+data_hash: c1:sha256:e4c50f1f77a7aeedd4727c6245b0b9986125a0746b8e2c8d35cf43db50799eec
 ---
 
 ## Context

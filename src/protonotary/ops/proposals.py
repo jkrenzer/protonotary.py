@@ -13,8 +13,8 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from ..api import Model
 from ..build import BuildResult, prepare
-from ..canonical import digest
 from ..datawrite import DataEdit, delete_record, write_record
 from ..errors import ConfigError, ExitCode, InputError, ProtonotaryError
 from ..paths import confine, relative
@@ -71,6 +71,8 @@ def _build_summary(built: BuildResult) -> str:
         if status in ("new", "changed", "modified", "removed"):
             counts[status] = counts.get(status, 0) + 1
     parts = [f"{n} {status}" for status, n in counts.items()]
+    if built.uuids:
+        parts.append(f"{len(built.uuids)} uuid(s) filled in")
     if built.lock_changed:
         parts.append("lock")
     return ", ".join(parts) or "nothing"
@@ -104,34 +106,27 @@ def _stage(
 def propose_build(
     project: Project, *, source: str = "cli", store: Store | None = None
 ) -> ProposeReport:
-    """Stage exactly what `build` would write (documents, orphan deletes, lock, snapshot) as
-    one proposal; none when nothing would change. Exit 7 while a journal is incomplete.
+    """Stage exactly what `build` would write (data files that get missing `uuid`s,
+    documents, orphan deletes, lock, snapshot) as one proposal; none when nothing would
+    change. Exit 7 while a journal is incomplete.
     """
     check_permitted("propose")
     proposals = _proposals(project, store)
     built = prepare(project, proposals.pipeline)
-    return _stage(
+    result = _stage(
         proposals,
         built.changes,
         source=source,
         command="propose",
         summary=f"build: {_build_summary(built)}",
     )
+    _filled(result, built)
+    return result
 
 
-def _with_data(edit: DataEdit, built: BuildResult) -> ChangeSet:
-    """The data file's change first, then the build's on that data."""
-    changes = ChangeSet()
-    if edit.changed:
-        base = digest(edit.before) if edit.before is not None else None
-        changes.write(edit.path, edit.after, base)
-    for operation in built.changes:
-        if operation.op == "write":
-            assert operation.data is not None
-            changes.write(operation.path, operation.data, operation.base)
-        else:
-            changes.delete(operation.path, operation.base)
-    return changes
+def _filled(result: ProposeReport, built: BuildResult) -> None:
+    if built.uuids and result.proposal is not None:
+        result.say("info", "uuids_filled", built.uuids_text())
 
 
 def _reformatted(result: ProposeReport, edit: DataEdit) -> None:
@@ -167,20 +162,40 @@ def propose_record(
         record = model.model_validate(model.model_load(raw))
     except ValidationError as exc:
         raise InputError.from_validation(exc, model) from exc
+    record = _keep_uuid(project, spec.name, part, record)
     edit, action = write_record(project, spec.name, part, record)
     proposed = project.reload({edit.path: edit.after.decode("utf-8")})
-    built = prepare(proposed, proposals.pipeline)
+    built = prepare(proposed, proposals.pipeline, data=[edit])
     what = "core " if part == "core_document" else ""
     result = _stage(
         proposals,
-        _with_data(edit, built),
+        built.changes,
         source=source,
         command=f"propose {spec.name}",
         summary=f"{'add' if action == 'added' else 'replace'} {what}{record.id} "
         f"({spec.name}): {_build_summary(built)}",
     )
+    _filled(result, built)
     _reformatted(result, edit)
     return result
+
+
+def _keep_uuid(project: Project, kind: str, part: str, record: Model) -> Model:
+    """`record` with the `uuid` of the item it replaces when it gives none: a replaced
+    record stays the same item (0.1.0:D0058). A record that gives another `uuid` than the
+    one it replaces is left as it is; the lock check refuses it."""
+    if record.uuid is not None:
+        return record
+    section = project.sections.get(kind)
+    if part == "core_document":
+        current = section.core if section is not None else None
+    else:
+        found = project.records.get(record.id)
+        current = found[1] if found is not None and found[0] == kind else None
+    if current is None or current.uuid is None:
+        return record
+    # TODO(jörn): a replacement without `uuid` keeps the replaced item's uuid; confirm.
+    return record.model_copy(update={"uuid": current.uuid})
 
 
 def propose_delete(
@@ -205,14 +220,15 @@ def propose_delete(
             f"{resolved} cannot be deleted: the data without it is invalid. Remove the "
             f"references to it first.\n{exc}"
         ) from exc
-    built = prepare(proposed, proposals.pipeline)
+    built = prepare(proposed, proposals.pipeline, data=[edit])
     result = _stage(
         proposals,
-        _with_data(edit, built),
+        built.changes,
         source=source,
         command=f"propose --delete {resolved}",
         summary=f"delete {resolved} ({kind}): {_build_summary(built)}",
     )
+    _filled(result, built)
     _reformatted(result, edit)
     return result
 

@@ -35,7 +35,13 @@ from .api import (
     RootModel,
 )
 from .api import Version as VersionMarker
-from .api import VersionScheme, collect_ref_links, ref_field_paths, section_types
+from .api import (
+    VersionScheme,
+    collect_ref_links,
+    is_uuid,
+    ref_field_paths,
+    section_types,
+)
 from .canonical import digest_of
 from .codeload import load_object, model_fingerprint, reset_source_digests
 from .config import (
@@ -122,6 +128,8 @@ class Project:  # pylint: disable=too-many-instance-attributes
     tree: DataTree | None = None
     sections: dict[str, Section] = field(default_factory=dict)
     records: dict[str, tuple[str, Model]] = field(default_factory=dict)
+    uuids: dict[str, str] = field(default_factory=dict)
+    """Record ID by `uuid`, for every record and core document that has one (0.1.0:D0058)."""
     root_model: RootModelInfo | None = None
     model_overrides: dict[str, ModelOverride] = field(default_factory=dict)
     code_fingerprints: dict[str, str] = field(default_factory=dict)
@@ -603,6 +611,7 @@ class Project:  # pylint: disable=too-many-instance-attributes
                     )
                     continue
                 self.records[record.id] = (name, record)
+        shared = self._index_uuids()
         for record_id, (name, record) in sorted(self.records.items()):
             for ref in record.model_index().refs:
                 kind_of = self.classify_ref(ref)
@@ -627,27 +636,48 @@ class Project:  # pylint: disable=too-many-instance-attributes
                     )
                 elif bare not in self.records:
                     problems.append(f"{where} names no record")
+        lines = ["Shared uuids:", *shared] if shared else []
         if problems:
-            raise InputError(
-                "\n".join(
-                    [
-                        "Invalid record references:",
-                        *problems,
-                        "A value shaped like a record ID must name a record. Write an external "
-                        "reference so it cannot be mistaken for one: "
-                        "<project>:<version>:<id> (other-project:1.0.0:D0001) or a URL.",
-                    ]
-                )
-            )
+            lines += [
+                "Invalid record references:",
+                *problems,
+                "A value shaped like a record ID must name a record. Write an external "
+                "reference so it cannot be mistaken for one: "
+                "<project>:<version>:<id> (other-project:1.0.0:D0001) or a URL.",
+            ]
+        if lines:
+            raise InputError("\n".join(lines))
         self._validate_versions()
+
+    def _index_uuids(self) -> list[str]:
+        """Fill `uuids`; two items sharing a `uuid`, also across files and kinds, is a
+        problem (0.1.0:D0058)."""
+        problems: list[str] = []
+        owners: dict[str, list[str]] = {}
+        for record_id, (name, record) in sorted(self.records.items()):
+            if record.uuid is not None:
+                owners.setdefault(record.uuid, []).append(f"{name}.{record_id}")
+                self.uuids.setdefault(record.uuid, record_id)
+        for uuid, items in sorted(owners.items()):
+            if len(items) > 1:
+                problems.append(
+                    f"- uuid {uuid} is shared by {', '.join(items)}; a uuid names one item. "
+                    "Remove it from the copies, so `protonotary propose` or `protonotary "
+                    "build` gives them their own"
+                )
+        return problems
 
     def id_shaped(self, value: str) -> bool:
         """Whether `value` is meant as a record ID: it names a loaded record, or it matches
         the ID pattern of a registered kind. A kind without a pattern (a declarative kind
         without `id_pattern`) is only recognised by its existing records."""
-        return value in self.records or any(
-            pattern is not None and pattern.fullmatch(value)
-            for pattern in self._id_patterns()
+        return (
+            value in self.records
+            or is_uuid(value)
+            or any(
+                pattern is not None and pattern.fullmatch(value)
+                for pattern in self._id_patterns()
+            )
         )
 
     def _id_patterns(self) -> list[re.Pattern[str] | None]:
@@ -687,12 +717,17 @@ class Project:  # pylint: disable=too-many-instance-attributes
         )
 
     def classify_ref(self, value: str) -> tuple[str, str | None, str] | None:
-        """(bare ID, version, state) of a reference value, or `None` for an external one.
+        """(bare ID, version, state) of a reference value, or `None` for an external one. A
+        `uuid` in canonical form is read as the ID of the record that carries it.
 
         State: `bare` (an ID alone, meaning the current version), `current` (an absolute ID
         of the current version), `historic` (an older version, or any other version when the
         scheme does not order versions or the record set has none), `newer`.
         """
+        if is_uuid(value):
+            # A reference by `uuid` names the record with that uuid (0.1.0:S0004); one
+            # naming no record stays as written and is dangling.
+            return self.uuids.get(value, value), None, "bare"
         scheme = self.version_scheme
         if scheme is not None:
             absolute = split_absolute(value, self.config.versioning.absolute_id, scheme)

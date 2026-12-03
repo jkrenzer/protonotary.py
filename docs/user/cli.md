@@ -43,7 +43,9 @@ Validate one record and print its document to stdout; nothing is written. `KIND`
 alias: `decisions` (`adr`), `requirements` (`arr`), `specifications` (`asr`), `adr-core`,
 `arr-core`, `asr-core`, or a kind a provider contributes. `INPUT` is a YAML file with the record, or
 `-` for stdin. Without a data file, the built-in defaults apply. A core document's index is
-generated from the project's records of that kind.
+generated from the project's records of that kind. A record without `uuid` validates and renders
+without one; `propose` gives it one when it enters the data (see
+{ref}`record identity <record-identity>`).
 
 - `--lint`: print the document only if it lints clean, as a safeguard. The configured linter checks
   the document as `lint` does. On findings, stdout stays empty, the findings go to stderr, and the
@@ -86,6 +88,8 @@ Print the data hash of records, as written into their documents; all records wit
 be bare or absolute (`0.1.0:D0017`); for an older version, protonotary warns and shows the current
 record of that ID. The same holds for `explain`.
 
+An ID may also be a record's `uuid`.
+
 **stdout:** one line per record, `ID<TAB>hash`.
 
 ### `protonotary build [--check] [--strict] [-q]`
@@ -100,6 +104,15 @@ record; a warning).
 - `--strict`: exit 4 if the build has degradations, meaning the same digest could not guarantee the
   same output.
 - `-q`, `--quiet`: list only documents that change.
+
+Every record and core document needs a `uuid` (see {ref}`record identity <record-identity>`). A
+plain `build` gives each item without one a new UUID and writes it into the item's data file, in the
+same transaction as the documents; only the `uuid` keys are added, and a data file that the YAML
+round trip cannot keep in its form is named in a `data_reformatted` warning. `--check` and
+`--strict` expect complete data: an item without `uuid` makes them exit 2, writing nothing, with a
+message naming up to ten items, their count and the commands that fill them in. Before anything is
+filled in, a `uuid` that differs from the one the lock recorded for the same ID, or one removed,
+exits 2 as well, and so do two items sharing a `uuid`.
 
 Before anything is written, also under `--check`, the build refuses with exit 1 a lock or snapshot
 path that is also a file the load reads (a data or config file, a local provider's manifest, module
@@ -128,23 +141,26 @@ Stage a change as a proposal in the state tree instead of writing it (see
 {ref}`proposals <proposals>`). Nothing in the project changes; review the proposal with
 `proposals --show` and write it with `apply`.
 
-- Without arguments: stage exactly what `build` would write, documents, orphan deletes, snapshot and
-  lock.
+- Without arguments: stage exactly what `build` would write, data files that get missing `uuid`s,
+  documents, orphan deletes, snapshot and lock.
 - `KIND INPUT`: validate one record, as `render` does, write it into the data and stage the data
   file together with the documents, core index and lock that change. A record of an existing ID
   replaces it in the file it came from; a new record goes to the kind's `kinds.<kind>.data` file
   when one is set, else to the main data file, in ID order. A core kind (`adr-core`) replaces the
-  kind's core.
+  kind's core. A record that replaces another and gives no `uuid` keeps the replaced record's.
 - `--delete ID`: stage removing the record from its data file together with its documents. A record
   that other records still refer to is refused with exit 2; remove the references first.
 
-With nothing to change, no proposal is staged and the command says so on stderr.
+Every form also gives each item without `uuid` a new one and stages its data file with the rest;
+`apply` fills in nothing, it writes what the proposal staged. With nothing to change, no proposal is
+staged and the command says so on stderr.
 
 **stdout:** the proposal's ID, or nothing.
 
 Exit codes: 0 success, also with nothing to change, 1 configuration error, an unknown ID or a core
-under `--delete`, 2 a record failing its model, a dangling reference or a record others refer to, 6
-an I/O failure while staging, 7 while an interrupted write awaits `recover`.
+under `--delete`, 2 a record failing its model, a dangling reference, a record others refer to or a
+`uuid` that breaks the identity the lock recorded, 6 an I/O failure while staging, 7 while an
+interrupted write awaits `recover`.
 
 ### `protonotary proposals [--show ID | --discard ID [--check]]`
 
@@ -223,7 +239,8 @@ overrides as `model:<kind>`, the root model as `data_model`.
 Name the digest parts of a record's documents that moved since the lock: its data, what it reads of
 other records, files, templates, the record-set version and absolute-ID format (`meta`),
 configuration (including `--set` overrides), the renderer, and the providers, naming the fingerprint
-that moved.
+that moved. A record whose ID or document name changed while it kept its `uuid` is named with the ID
+and document the lock knows it by; that document is now an orphan.
 
 **stdout:** per document, a line `path (kind, part)` followed by indented lines, one per source or
 moved part.
@@ -233,11 +250,12 @@ moved part.
 Check the project: an interrupted write or a write lock left behind, declared providers missing on
 disk, links that only one side records, records nothing references, fields without description, a
 wrap width that differs from the Markdown lint, orphans and stale documents, kinds whose data file
-does not exist, and degradations. A write lock whose process still runs on this host is a note. Its
-first note names the project root and the rule that found it; under `root_discovery: data-file`, a
-second note names a folder above the root that holds a `pyproject.toml` or `.git`, which
-`repository` would take as the root. Like every command, `doctor` applies `--set`, `--root` and
-`--root-discovery`.
+does not exist, degradations, items without `uuid` and a `uuid` that differs from the one the lock
+recorded (record-data problems, exit 2). A write lock whose process still runs on this host is a
+note. Its first note names the project root and the rule that found it; under
+`root_discovery: data-file`, a second note names a folder above the root that holds a
+`pyproject.toml` or `.git`, which `repository` would take as the root. Like every command, `doctor`
+applies `--set`, `--root` and `--root-discovery`.
 
 **stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
 problems, which set the exit code.
@@ -295,7 +313,8 @@ prints the envelope's JSON Schema; the result models are provisional until 0.1.0
 | `interrupted_write`  | warning | An interrupted write awaits `recover` (reading commands)      |
 | `staged`             | info    | `propose`: the proposal staged                                |
 | `nothing_to_propose` | info    | `propose`: nothing would change; no proposal staged           |
-| `data_reformatted`   | warning | `propose KIND INPUT`: the data file changes beyond the record |
+| `data_reformatted`   | warning | `propose`, `build`: a data file changes beyond the record(s)  |
+| `uuids_filled`       | info    | `propose`, `build`: items given a `uuid` and their data files |
 | `settled`            | info    | `recover`: a transaction settled, or to settle                |
 | `kept`               | warning | `recover`: a file changed since the transaction, kept         |
 | `settle_failed`      | error   | `recover`: a transaction could not be settled                 |
@@ -346,8 +365,9 @@ it, both directions are JSON.
 | 6    | Internal error, including an I/O failure while writing                            |
 | 7    | Write blocked, nothing written: lock held, write interrupted, or a file changed   |
 
-Each command's `--help` lists the codes it can return. `doctor` exits 1 for problems that need
-action and 2 for problems in the record data.
+Exit 2 also covers record identity: an item without `uuid` under `build --check` or
+`build --strict`, and a `uuid` changed, removed or shared. Each command's `--help` lists the codes
+it can return. `doctor` exits 1 for problems that need action and 2 for problems in the record data.
 
 Faults on the user's side are configuration errors (1), never internal errors (6), and come with a
 short message naming the file or template, without a traceback: a data file, `render` or `lint`

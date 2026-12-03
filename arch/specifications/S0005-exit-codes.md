@@ -1,6 +1,7 @@
 ---
 title: Exit Codes of Every Protonotary Command
 id: S0005
+uuid: 2063a5ff-c14d-4819-a0f4-672961e45d6c
 addresses:
   - R0018
   - R0020
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8414f591cfb5eead376bc382066990d90d3f102fc05a3d0c8c2b2611b9c8ffbb
+data_hash: c1:sha256:d2ca310a2bc9176c13c8a415f6701cb4f675215a633f2a94a302129c92dd04e2
 ---
 
 ## Context

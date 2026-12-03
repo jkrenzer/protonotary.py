@@ -414,6 +414,11 @@ def declarative_model(
             ),
         )
     for field_name, decl in fields.items():
+        if field_name == "uuid":
+            raise ConfigError(
+                f"{where}.fields.uuid: every record has `uuid`, its stable identity "
+                "(0.1.0:D0057); declare no field of that name"
+            )
         annotation, is_list = _field_type(
             decl.type, f"{where}.fields.{field_name}", decl.depends
         )

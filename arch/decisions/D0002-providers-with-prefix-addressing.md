@@ -1,6 +1,7 @@
 ---
 title: Contribute Kinds and Templates Through Providers Addressed by Prefix
 id: D0002
+uuid: e601ded3-5a58-409e-b9d1-fb17141518a8
 addresses:
   - R0004
   - R0005
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:433daf0c6ad3e62d9570fef91b303c8757c5f5812e93078706ba27798d4788ba
+data_hash: c1:sha256:9b99b39852f613f54a92af8df7f67598f5a51791861f0bc230084acd33ebe710
 ---
 
 ## Context

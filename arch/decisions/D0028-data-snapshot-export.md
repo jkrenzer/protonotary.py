@@ -1,6 +1,7 @@
 ---
 title: Export a Snapshot of the Validated Data on Request
 id: D0028
+uuid: c1af9c1c-fd6f-4276-a2ef-97a37cdede1d
 addresses:
   - R0010
 short_title: Data Snapshot Export
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:4578d0f2b98f2f51f3a234ac9306287d92ffcea458817ae5215d4a56c1ddef39
+data_hash: c1:sha256:864be8acb387f46d3fc1460fff1007c8f5b0bbfd8e20f195276d91c502b93984
 ---
 
 ## Context

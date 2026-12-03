@@ -1,6 +1,7 @@
 ---
 title: Load Additional Data Files Into the Template Context as Datasets
 id: D0043
+uuid: 30a8a336-a592-49e0-a9b6-98e2a89c87f4
 addresses:
   - R0026
 short_title: Datasets in Templates
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:98c3ece0a633c6f889e17051e2ac3bf004b5b6556a90eb14657f4870b2a0b389
+data_hash: c1:sha256:36062597483cd9682d5dc01b8b4e48bf648dc1cf373fd95f3808980b4e963b05
 ---
 
 ## Context

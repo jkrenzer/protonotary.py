@@ -1,6 +1,7 @@
 ---
 title: A Consumer May Supply Its Own Root Model
 id: R0015
+uuid: b33c6828-ea3c-4024-b082-f59421087456
 addressed_by:
   - D0030
   - D0042
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3967f6fcf58d5019c6e8be900914613094ac50691bbaf9e1ce6df7fb3fe3aade
+data_hash: c1:sha256:9b1edd2ee715a68d049b6cf140b46b3732412b9c2517bc1c7bba45a51a7ae122
 ---
 
 ## Context

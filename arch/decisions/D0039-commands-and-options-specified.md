@@ -1,6 +1,7 @@
 ---
 title: Cover Commands and Options by a Specification
 id: D0039
+uuid: 109524e3-4362-4792-86ff-725740baa4eb
 addresses:
   - R0002
 short_title: Commands and Options Specified
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:e71550ce3349b3f93d396c5de022ae69308278b98e20c50b1fc51865f521b118
+data_hash: c1:sha256:66fe4ac82cdbc1e005fbee5590b3225209c6c38d791e14ebf3fc426e7cb3b514
 ---
 
 ## Context

@@ -186,6 +186,7 @@ def render(
         kind=rendered.kind,
         part=rendered.part,  # type: ignore[arg-type]
         id=getattr(rendered.record, "id", None),
+        uuid=getattr(rendered.record, "uuid", None),
         path=relative(project.root, document) if document is not None else None,
         markdown=rendered.text,
         data_hash=data_hash(rendered.record),
@@ -309,7 +310,12 @@ def hash_records(project: Project, ids: Sequence[str] = ()) -> HashReport:
         raise ConfigError(f"Unknown record IDs: {', '.join(unknown)}")
     return HashReport(
         hashes=[
-            RecordHash(id=i, data_hash=data_hash(project.records[i][1])) for i in wanted
+            RecordHash(
+                id=i,
+                uuid=project.records[i][1].uuid,
+                data_hash=data_hash(project.records[i][1]),
+            )
+            for i in wanted
         ]
     )
 
@@ -321,11 +327,16 @@ def build(
     project: Project, *, check: bool = False, strict: bool = False
 ) -> BuildReport:
     """Render every document whose inputs changed since the lock and update the lock, through
-    one journalled write transaction; with `check`, write nothing. Drift under `check` ends
-    with exit 3, degradations under `strict` with exit 4."""
+    one journalled write transaction; with `check`, write nothing. Items without `uuid` get
+    one, written into the data in the same transaction; under `check` or `strict` they end
+    with exit 2 instead (0.1.0:D0060). Drift under `check` ends with exit 3, degradations
+    under `strict` with exit 4."""
     check_permitted("check_project" if check else "build")
     return build_report(
-        project, run_build(project, check=check), check=check, strict=strict
+        project,
+        run_build(project, check=check, strict=strict),
+        check=check,
+        strict=strict,
     )
 
 
@@ -348,6 +359,16 @@ def build_report(
         ],
         transaction=built.transaction,
     )
+    if built.uuids:
+        result.say("info", "uuids_filled", built.uuids_text())
+    for rel in built.reformatted:
+        result.say(
+            "warning",
+            "data_reformatted",
+            f"warning: {rel} does not survive the YAML round trip unchanged; the build "
+            "rewrites more of it than the uuids. Check its diff",
+            rel,
+        )
     for rel, status in built.statuses:
         if status == "untracked" and rel not in built.kept_for_missing_data:
             result.say(

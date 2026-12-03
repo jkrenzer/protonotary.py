@@ -1,6 +1,7 @@
 ---
 title: Render Documents Without Network Access
 id: D0002
+uuid: 93b13898-0463-4cf8-9129-bce6bf8fe96f
 addresses: []
 short_title: Render Documents Without Network Access
 description: >-
@@ -16,7 +17,7 @@ revisions:
     date: '2026-10-06'
     description: >-
       Draft written to try the approach before the CI runners were configured for offline builds.
-data_hash: c1:sha256:d4046cb0155bab1b05b541bf7624cc5785aa7858c66a01d25f5043eeeec4b692
+data_hash: c1:sha256:5b6e0652124a24753d78acbde1b427998cce47c7ff8ac58c37a0e84fcb8a574b
 ---
 
 ## Context

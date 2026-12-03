@@ -1,6 +1,7 @@
 ---
 title: 'Write Pipeline: State Tree, Journal, Apply and Recover'
 id: S0012
+uuid: 6a0cc591-5ab9-42d5-9eec-4ea74367d678
 addresses:
   - R0025
 short_title: Write Pipeline
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:3958719c3085d1e72a5429c0ffda0d2c68e81b951208f05f755962311ddf4265
+data_hash: c1:sha256:23e47c07bcf880b006cd0fb6370a9ec2f841aa30c6c04aba1876fd86f3abeb67
 ---
 
 ## Context

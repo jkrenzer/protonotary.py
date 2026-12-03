@@ -1,6 +1,7 @@
 ---
 title: The Lock Records the Exact Renderer Version
 id: R0023
+uuid: 2060fec4-6dd6-4a10-8208-dd026757c6d9
 addressed_by:
   - D0017
   - S0006
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:40952fb63c8acb00bec10545de2a535235675c535ecd32095a6c1c353587c883
+data_hash: c1:sha256:d2405c2ef407239fa8c484046c900f9b8da71c0ba397381de2ab52c85baceac1
 ---
 
 ## Context

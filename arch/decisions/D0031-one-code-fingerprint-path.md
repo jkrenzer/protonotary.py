@@ -1,6 +1,7 @@
 ---
 title: Fingerprint Code by Where It Comes From, Along One Path
 id: D0031
+uuid: 503f8c6f-17f5-4511-abf9-f2637e27a92d
 addresses:
   - R0006
   - R0009
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:837087c84568df37a1621784b634525a7ab228ccd19387df559ec460c14951ef
+data_hash: c1:sha256:ddb8796b3427ebab6a27d205eeb2c0224303ddf56b6bc9ad0750a42fe6fe9bdd
 ---
 
 ## Context

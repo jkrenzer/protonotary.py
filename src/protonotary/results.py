@@ -81,6 +81,10 @@ class RenderedRecord(Result):
         description="`records` for a record, `core_document` for a core document."
     )
     id: str | None = Field(description="The record's ID.")
+    uuid: str | None = Field(
+        default=None,
+        description="The record's stable identity; null when the input has none yet.",
+    )
     path: str | None = Field(
         description="Where the document belongs, relative to the project root, POSIX; null "
         "when the record names no valid path."
@@ -109,6 +113,10 @@ class RecordHash(BaseModel):
     """One record's data hash."""
 
     id: str
+    uuid: str | None = Field(
+        default=None,
+        description="The record's stable identity; null when it has none yet.",
+    )
     data_hash: str
 
 

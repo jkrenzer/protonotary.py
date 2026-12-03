@@ -1,6 +1,7 @@
 ---
 title: Gate Agent Tools by Authority Tier and a Separate Execution Switch
 id: D0054
+uuid: 9d5aabee-1fc8-461e-bd88-62fcdd9e2699
 addresses:
   - R0002
   - R0018
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:a912ca6375d18c60b08c58b8db13547a5e3cb1aa7aac92c7c7f4319bc147d397
+data_hash: c1:sha256:aea1b25768aff726899289c68b3cb4534887dd6f016e5f0707776c7f505d125c
 ---
 
 ## Context

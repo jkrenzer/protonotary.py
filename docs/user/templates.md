@@ -20,7 +20,7 @@ Put your templates into a local provider: a folder in the project with a manifes
 ```yaml
 # templates/protonotary-provider.yaml
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: local
 version: 1.0.0
@@ -69,6 +69,11 @@ no record. An absolute ID of an older version is a historic reference: it is not
 build warns about it. In `refs.<field>`, every entry carries `historic` and `version`; for a
 historic reference whose ID still exists, `current` holds that record's `id`, `file_name`, `path`
 and `absolute_id`, so a template can link to it or mark the reference as outdated.
+
+A reference may also name a record by its `uuid` (see {ref}`record identity <record-identity>`),
+which stays valid when the record's ID changes. In `refs.<field>`, such an entry has the record's
+current ID as `id` and the `uuid` as written as `ref`; a `uuid` that names no record fails the build
+like an unknown ID.
 
 A value counts as a record ID when it names an existing record of any kind, or when it matches the
 ID pattern of a kind. The built-in kinds have patterns (`D0001`, `R0001`, `S0001`). A kind a

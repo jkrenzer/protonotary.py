@@ -1,6 +1,7 @@
 ---
 title: Freeze Versions Only at Releases That Increment the Normal or Pre-release Version
 id: D0015
+uuid: 5e4f880e-b0cb-4ec9-9161-b3a68bef85c9
 addresses:
   - R0024
 short_title: Versions Freeze at Releases
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0f4f9f9e3037bc4f7a15cfb02f19e9ee769e27560ec391f50c65f7bc39fc4f53
+data_hash: c1:sha256:275aba1b9e1b049f50098b00a0d5a77c026176a1486c0436e8e29733f6810a43
 ---
 
 ## Context

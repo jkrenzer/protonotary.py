@@ -1,6 +1,7 @@
 ---
 title: Configure Formatter and Linter by Type With No Default Linter
 id: D0008
+uuid: ae75c075-abfa-4a1f-9c6a-02aef07b31fa
 addresses:
   - R0018
 short_title: Formatter and Linter by Type
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6b32ae7be5039d60e17c43a1f53bc7f1c31bbe987ece66a450c5177c1a2ecad6
+data_hash: c1:sha256:a0ec38f58d5ddcb5e25894170ef0cf9cb67024954e0b3a21f3785a4c2e73c33c
 ---
 
 ## Context

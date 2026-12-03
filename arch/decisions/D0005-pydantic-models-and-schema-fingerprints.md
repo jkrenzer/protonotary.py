@@ -1,6 +1,7 @@
 ---
 title: Define Kinds by Imported Pydantic Models Fingerprinted by Their Schema
 id: D0005
+uuid: a1aa2099-bba0-49b1-b0c1-c744400106dc
 addresses:
   - R0004
   - R0006
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:16bcea4786578f2bdaaa27510df31857079f90514a7651b89f273305fd5c08e2
+data_hash: c1:sha256:ffbeba878d16ca117d4635eadd3669190201f8380b0ab08117a4b766d3b532ca
 ---
 
 ## Context

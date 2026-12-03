@@ -1,6 +1,7 @@
 ---
 title: Refuse Lock and Snapshot Paths That Overlap Files Protonotary Reads or Writes
 id: D0052
+uuid: 74aa8550-d6a9-4b8c-b4d6-451c4f8f4fdd
 addresses:
   - R0025
 short_title: No Overlapping Lock or Snapshot
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-28'
     description: Initial record.
-data_hash: c1:sha256:c2c947d9df38bd3ba820aedd86ed3c86c6b183c17c04ef3268fc35a496bc5b95
+data_hash: c1:sha256:8fab845a49763ff6b65b189bf688833e2b7c279b77eb611388596c81a0ff8c4c
 ---
 
 ## Context

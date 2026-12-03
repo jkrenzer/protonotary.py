@@ -50,7 +50,7 @@ def test_default_loader_is_resolved_through_the_registry(project_dir: Path) -> N
 
 
 def test_provider_loader_priority_follows_declared_order(project_dir: Path) -> None:
-    head = "_api:\n  version: 1.0.0\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
+    head = "_api:\n  version: '0.1.0'\n  kind: protonotary_provider\nname: extprov\nversion: 1\n"
     folder = add_provider(
         project_dir, head + "config_loaders:\n  fixed: models:Fixed\n", interfaces=[]
     )

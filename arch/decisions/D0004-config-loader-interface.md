@@ -1,6 +1,7 @@
 ---
 title: Load Configuration Through a Loader Interface Built on pydantic-settings
 id: D0004
+uuid: c5cfc69d-44be-4bea-8a48-ab828b33c0d1
 addresses:
   - R0012
 short_title: Config Loader Interface
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4b51a3198115796919e8d6710d459edb20ca4bd5b7a4af37f25c207dac3a7202
+data_hash: c1:sha256:f825369cfadd30c460c711b7b19b2d7d8013bb32316d126ffac91eb7660b5075
 ---
 
 ## Context

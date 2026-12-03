@@ -1,6 +1,7 @@
 ---
 title: Paths Resolve Against the Consuming Project and Never Into Another Repository
 id: R0003
+uuid: 6556f4cc-1586-4a31-8ffe-82ae55784c75
 addressed_by:
   - S0002
   - D0051
@@ -21,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:52710e0a56190110a70498ddc09a33aaed069e830566a7deee37080282d775cd
+data_hash: c1:sha256:66d07b5125ab10610259ebca4839ece8bbac29ee661e2daf7dafcb54f0e7f6cd
 ---
 
 ## Context

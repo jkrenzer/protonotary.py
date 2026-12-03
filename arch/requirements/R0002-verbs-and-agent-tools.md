@@ -1,6 +1,7 @@
 ---
 title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
 id: R0002
+uuid: 9ca13215-35f8-4635-97e5-0aaa88393cc1
 addressed_by:
   - D0026
   - D0039
@@ -29,7 +30,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:42852a769318d33589a1ee3ae824e078ae4fcdb2d5ff20b818eb3ebf53f4a4b7
+data_hash: c1:sha256:857080bec11e19b5f0406e0a38f8763dd9c0d1786c1c44135259bc1d45f23dbf
 ---
 
 ## Context

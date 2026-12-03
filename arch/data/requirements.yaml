@@ -3,6 +3,7 @@
 core:
   title: Requirement Documentation Core Document
   id: R0000
+  uuid: 2147bc4b-7d57-43e3-ae75-a3632a76a374
   short_title: Requirement Core
   description: Rules for protonotary's requirement records and the index of all requirements.
   author: jkrenzer
@@ -42,6 +43,7 @@ core:
 records:
   - title: Protonotary Ships Ready-to-Use Kinds for Decision, Requirement and Specification Records
     id: R0001
+    uuid: 444c6692-b621-4323-b83b-af6f424e68c5
     addressed_by: [D0001, D0013, D0016, S0007]
     short_title: Built-In Record Kinds
     description: >-
@@ -97,6 +99,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
     id: R0002
+    uuid: 9ca13215-35f8-4635-97e5-0aaa88393cc1
     addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049, D0050, D0054, D0055, D0056, S0013, S0014]
     short_title: Verbs and Agent Tools
     description: >-
@@ -144,6 +147,7 @@ records:
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
+    uuid: 6556f4cc-1586-4a31-8ffe-82ae55784c75
     addressed_by: [S0002, D0051, D0053, D0061, D0062]
     short_title: Project-Relative Paths
     description: >-
@@ -189,6 +193,7 @@ records:
       marker by default, so it is the nearest marker; the requirement text is unchanged.
   - title: Projects Add Kinds and Templates Without Changing Protonotary
     id: R0004
+    uuid: 2ace8e58-552d-4f8b-861c-10cde21adbdb
     addressed_by: [D0002, D0005, D0013, D0025, D0032, S0001, S0004]
     short_title: Project Contributions
     description: >-
@@ -242,6 +247,7 @@ records:
       confirmed dropping it.
   - title: One Registry Resolves Every Kind and Reports What Was Loaded
     id: R0005
+    uuid: 69242d82-e3d7-433e-899d-e39fcec4dfcb
     addressed_by: [D0002, S0001]
     short_title: Single Registry
     description: >-
@@ -275,6 +281,7 @@ records:
 
   - title: Code and Declarative Contributions Carry Fingerprints
     id: R0006
+    uuid: 9b7296b4-d288-4e31-a752-f8ab5405686c
     addressed_by: [D0005, D0018, D0021, D0031, S0001, S0006]
     short_title: Contribution Fingerprints
     description: >-
@@ -314,6 +321,7 @@ records:
       (S0001, D0031), so both can move it.
   - title: A Record's Data Hash Covers Its Own Data Only
     id: R0007
+    uuid: 28865781-f3c3-465a-a82d-97f4f921d589
     addressed_by: [D0006, S0003, S0006]
     short_title: Data Hash Scope
     description: >-
@@ -344,6 +352,7 @@ records:
 
   - title: Environment Changes Rebuild Conservatively and Explain Why
     id: R0008
+    uuid: 5bd58778-a94d-433b-afd2-51c9edc6282a
     addressed_by: [D0003, D0018, D0020, D0032, D0033, S0006]
     short_title: Rebuild Scope and Explain
     description: >-
@@ -383,6 +392,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Unreliable Fingerprints Are Recorded as Degradations
     id: R0009
+    uuid: 51f61277-846d-4aa9-8ea4-885c0d71bd93
     addressed_by: [D0017, D0021, D0031, S0006]
     short_title: Degradations
     description: >-
@@ -418,6 +428,7 @@ records:
 
   - title: The Data Tree Is Split by Facet With One Owner per Module
     id: R0010
+    uuid: a1f556f4-e52f-49b4-abff-c4f8a77527bd
     addressed_by: [D0012, D0027, D0028, S0002]
     short_title: Facet Namespacing
     description: >-
@@ -457,6 +468,7 @@ records:
 
   - title: The Data Tree May Span Several Files Without Changing Any Digest
     id: R0011
+    uuid: 39c01ad7-eea3-4330-aaef-ceb3fa2d8e97
     addressed_by: [D0019, D0020, S0002]
     short_title: Multi-File Data Tree
     description: >-
@@ -489,6 +501,7 @@ records:
 
   - title: Configuration Comes From Several Sources and Is Validated as a Whole
     id: R0012
+    uuid: f6bd5a29-dd6a-4b8c-a0c9-68dfba22a270
     addressed_by: [D0004, D0020, D0034, D0042, S0002]
     short_title: Configuration Loading
     description: >-
@@ -527,6 +540,7 @@ records:
 
   - title: Data Has One Layout, and Older Layouts Are Refused
     id: R0013
+    uuid: f2dc8b78-c6c6-41e7-b059-59852f99aa87
     addressed_by: [D0012, S0002]
     short_title: One Data Layout
     description: >-
@@ -555,6 +569,7 @@ records:
 
   - title: Every Kind's Location Is Configurable With Provider Defaults
     id: R0014
+    uuid: 0e1e26af-2e3e-437c-8fb7-edd5dd8846c8
     addressed_by: [D0019, D0035, S0002]
     short_title: Configurable Kind Locations
     description: >-
@@ -591,6 +606,7 @@ records:
 
   - title: A Consumer May Supply Its Own Root Model
     id: R0015
+    uuid: b33c6828-ea3c-4024-b082-f59421087456
     addressed_by: [D0030, D0042, S0002, S0004]
     short_title: Supplied Root Model
     description: >-
@@ -625,6 +641,7 @@ records:
 
   - title: Rendered Output Changes Only Deliberately Between Versions
     id: R0016
+    uuid: 654dcd0b-4ecd-45ee-ace9-e47fccd15f09
     addressed_by: [D0022]
     short_title: Deliberate Output Changes
     description: >-
@@ -661,6 +678,7 @@ records:
 
   - title: Model Generation and Check Commands Run From Protonotary and in Hooks
     id: R0017
+    uuid: d730954a-f6a0-4573-909b-ca56fb15484c
     addressed_by: [D0007]
     short_title: Generator and Hooks
     description: >-
@@ -699,6 +717,7 @@ records:
 
   - title: Formatter and Linter Are Configured by Type
     id: R0018
+    uuid: e03244d1-0fa2-4491-ad56-b464b6434635
     addressed_by: [D0008, D0011, S0002, S0005, D0047, D0054, S0013]
     short_title: Formatter and Linter Types
     description: >-
@@ -742,6 +761,7 @@ records:
 
   - title: Consumers Extend Every Step Through Public, Documented Interfaces
     id: R0019
+    uuid: 8bc60b2d-c66e-4559-9da1-4ec94e184cc6
     addressed_by: [D0001, D0009, D0024, D0025, D0032, S0004]
     short_title: Public Extension Interfaces
     description: >-
@@ -784,6 +804,7 @@ records:
 
   - title: Every Command Returns Exit Codes From One Fixed Table
     id: R0020
+    uuid: e76b5760-4bfb-467c-bab7-20e3fcb6e1d7
     addressed_by: [D0010, D0029, S0005]
     short_title: Exit Codes
     description: >-
@@ -819,6 +840,7 @@ records:
 
   - title: Every Digest Is Made From One Specified Canonical Form
     id: R0021
+    uuid: bb1b18a9-8fcf-4076-a3b6-2343ebb479e5
     addressed_by: [D0006, D0011, D0020, S0003, S0004]
     short_title: Canonical Digests
     description: >-
@@ -854,6 +876,7 @@ records:
 
   - title: The First Release Leaves Room for Reports and Prose Documents
     id: R0022
+    uuid: 080fdd42-3842-42c1-bf00-0af2a81b5075
     addressed_by: [D0014, D0044, D0045]
     short_title: Room for Prose Documents
     description: >-
@@ -886,6 +909,7 @@ records:
 
   - title: The Lock Records the Exact Renderer Version
     id: R0023
+    uuid: 2060fec4-6dd6-4a10-8208-dd026757c6d9
     addressed_by: [D0017, S0006]
     short_title: Renderer Version in the Lock
     description: >-
@@ -918,6 +942,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Records and the Record Set Carry Versions That Keep References Unambiguous
     id: R0024
+    uuid: ecf6ecb4-ca4e-4643-b528-d807355444c7
     addressed_by: [D0015, D0029, D0036, D0037, D0038, D0041, S0008, S0009, S0010, D0059, D0060]
     short_title: Versioned Records
     description: >-
@@ -964,6 +989,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Writes Are Recoverable and Can Be Reviewed Before They Land
     id: R0025
+    uuid: 507c87e1-d4b4-4db3-a8d2-2638c7e1bfea
     addressed_by: [D0023, D0046, D0047, S0012, D0051, D0052]
     short_title: Recoverable Writes
     description: >-
@@ -1004,6 +1030,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Documents Can Draw on Project Data That Is Not a Record
     id: R0026
+    uuid: 8703a1c8-091a-4db9-8edf-57e036d2ddad
     addressed_by: [D0043]
     short_title: Non-Record Project Data
     description: >-
@@ -1034,6 +1061,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: An Item Keeps Its Identity When Document Names or the ID Format Change
     id: R0027
+    uuid: 2c1bf652-df52-45ed-8778-8c8efaa24171
     addressed_by: [D0057, D0058, S0006, S0007, D0060, S0004]
     short_title: Stable Record Identity
     description: >-

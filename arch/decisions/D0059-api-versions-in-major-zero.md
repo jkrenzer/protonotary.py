@@ -1,6 +1,7 @@
 ---
 title: Keep Every File Format Version in Major Zero Before Protonotary 1.0.0
 id: D0059
+uuid: 8a2cbcd7-b31e-4f1f-8811-7727425d36db
 addresses:
   - R0024
 short_title: API Versions in Major Zero
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:5ec08aa66ec074e5f74784959cb615c89fdb01a13dc440cebd41ce123d7b032b
+data_hash: c1:sha256:65b81b3abb3d8520e14db9e21c25c007cd7561828345fa3e80230fb73c993d40
 ---
 
 ## Context

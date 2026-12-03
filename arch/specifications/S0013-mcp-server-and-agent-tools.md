@@ -1,6 +1,7 @@
 ---
 title: 'MCP Server and Agent Tools: Tools, Tiers, Results and Errors'
 id: S0013
+uuid: 2ce89491-8255-4cb5-b8a4-783c854dd249
 addresses:
   - R0002
   - R0018
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:09c80e8328228377582bdd4245c307b607d9dc9df5ffac982a6ae069f4e856f4
+data_hash: c1:sha256:4fa726212b43b901e36c2af5ac288d3d29c8e01e992c10eb6794631fce0886b6
 ---
 
 ## Context

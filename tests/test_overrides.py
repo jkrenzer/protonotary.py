@@ -46,7 +46,7 @@ def test_file_override_adds_a_field_and_front_matter(project_dir: Path) -> None:
     project = Project.load()
     assert type(project.records["D0001"][1]).__name__ == "TracedDecision"
     header = parse(document(project, "D0001").split("---\n")[1], "front matter")
-    assert list(header)[5:8] == ["tags", "source", "author"]
+    assert list(header)[6:9] == ["tags", "source", "author"]
     assert header["source"] == ["item-57"]
 
 

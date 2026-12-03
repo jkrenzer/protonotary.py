@@ -1,6 +1,7 @@
 ---
 title: One Registry Resolves Every Kind and Reports What Was Loaded
 id: R0005
+uuid: 69242d82-e3d7-433e-899d-e39fcec4dfcb
 addressed_by:
   - D0002
   - S0001
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bb6025aa87b3412d4a9e770d1c3f0e85cc39ab0070ffc7ea28b7dcaabd65ece1
+data_hash: c1:sha256:4fd9c4de974e7b8326b2b003cb1a841397c2271633d03d4dd6bb2521e1f6b0ba
 ---
 
 ## Context

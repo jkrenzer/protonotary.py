@@ -1,6 +1,7 @@
 ---
 title: Provider Manifest protonotary-provider.yaml
 id: S0001
+uuid: ba148a1a-e970-4b45-a256-939a3d22e65d
 addresses:
   - R0004
   - R0005
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e447304cfc7676585618fd89fb8edc0a75a1635030624e60fcea37861971c8a8
+data_hash: c1:sha256:fd449c10ca45667e254993e7673b637eec2bb5ddbb32dcb9e76b81f514473d2e
 ---
 
 ## Context

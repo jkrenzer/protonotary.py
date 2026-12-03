@@ -518,13 +518,17 @@ def build(
     (`stale<TAB>path` under --check) when the lock changes. Warnings about untracked files
     and degradations go to stderr.
 
-    Exit codes: 0 success, 1 configuration error, 2 invalid input, 3 drift found by
+    Items without uuid get one, written into their data files in the same transaction;
+    --check and --strict expect complete data and exit 2 instead.
+
+    Exit codes: 0 success, 1 configuration error, 2 invalid input (also an item without
+    uuid under --check or --strict, or a uuid the lock knows otherwise), 3 drift found by
     --check, 4 degradations under --strict, 6 internal error or I/O failure while writing,
     7 write blocked (also under --check while an interrupted write awaits `recover`).
     """
     project = _load(ctx, reading=False)
     # `ops.build`, with the run looked up here so a test can replace it
-    built = run_build(project, check=check)
+    built = run_build(project, check=check, strict=strict)
     result = ops.build_report(project, built, check=check, strict=strict)
     _deliver(result, lambda: _print_statuses(result, quiet=quiet))
 

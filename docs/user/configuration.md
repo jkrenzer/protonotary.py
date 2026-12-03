@@ -159,6 +159,50 @@ documents; fix the path, or delete the documents yourself if the kind has no dat
 records between these files changes no digest. A file shared by several kinds, with a key path to
 each kind's section, is planned for a later version.
 
+The data file declares its format under `_api/protonotary`: `version: "0.3.0"`, the format this
+release reads, and `kind: project_records`. The file formats moved to major 0 with protonotary
+0.1.0a2: a data file still declaring `"2.0.0"` and a provider manifest still declaring `1.0.0` are
+refused with exit 1, naming the version to declare. A lock of an earlier format is ignored and
+rewritten by the next build.
+
+(record-identity)=
+
+## Record identity
+
+Every record and core document carries a `uuid` next to its `id`: a UUID in canonical form,
+lowercase with hyphens, 36 characters. The ID and the document's file name may change, when records
+are renumbered, a short title is reworded or the project changes its ID format; the `uuid` does not,
+so the item stays recognisable as the same one.
+
+```yaml
+decisions:
+  records:
+    - id: D0001
+      uuid: 0b7c2f4e-9d1a-4c3b-8e5f-6a7b8c9d0e1f
+      title: Keep the records as data
+```
+
+- **Filling in.** You never write a `uuid` yourself. `propose`, in every form, and a plain `build`
+  give each item without one a new UUID (version 4) and write it into the item's data file; any UUID
+  version is accepted as input. `build --check`, `build --strict` and the agent tool `check_project`
+  expect complete data and exit 2 instead, naming the commands that fill them in. `render` and
+  `lint` take a record without `uuid` and render it without one; `doctor` reports each item without
+  one.
+- **Never edit it.** The lock records each item's `uuid` next to its ID. A `uuid` that differs from
+  the one the lock recorded for the same ID, or a `uuid` removed, exits 2 with a message naming the
+  `uuid` to restore; so does a record deleted and added again under the same ID with a new `uuid`.
+  Changing an ID while keeping the `uuid` is an ordinary edit: the old document becomes an orphan
+  and the new one is written.
+- **Copying a record.** Drop the `uuid` from the copy; the next `propose` or `build` gives it its
+  own. Two items sharing a `uuid`, also across files and kinds, exit 2.
+- **Spelling.** Upper case, braces and `urn:uuid:` fail validation (exit 2); protonotary does not
+  rewrite a value into canonical form.
+- **References.** A reference field accepts a record's `uuid` besides its ID; it names the record
+  that carries that `uuid`, and a `uuid` that names no record is a dangling reference. `hash`,
+  `explain` and `propose --delete` take a `uuid` as well.
+- **Digest and front matter.** The `uuid` is record data: it enters the record's `data_hash` and the
+  document's front matter, so filling it in renders each document once more.
+
 (kinds)=
 
 ## Kinds
@@ -219,7 +263,7 @@ A local provider's folder holds its manifest, `protonotary-provider.yaml`:
 
 ```yaml
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: local
 version: 1.0.0                  # optional; without it, a degradation

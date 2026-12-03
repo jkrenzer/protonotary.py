@@ -1,6 +1,7 @@
 ---
 title: Ship Model Generation as a Plugin of the schema Extra With Hooks
 id: D0007
+uuid: 3a525b08-0b11-483e-a8e7-c8c3bd1739dc
 addresses:
   - R0017
 short_title: Generation Tooling in the schema Extra
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bec6f256d60c8e82d479ca5ce5d4a43c6ec93a6c7d62ca653a815d2b55023131
+data_hash: c1:sha256:69561a4fe77efa86a80afc816f73a464b99dee5e0efb421c2e01ba7dcb749eff
 ---
 
 ## Context

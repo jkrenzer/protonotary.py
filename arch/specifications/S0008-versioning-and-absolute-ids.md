@@ -1,6 +1,7 @@
 ---
 title: Record-Set Version, Versioning Scheme and Absolute IDs
 id: S0008
+uuid: 5966fa82-0bfb-45df-997c-714666fba2dc
 addresses:
   - R0024
 short_title: Versioning and Absolute IDs
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:724f705f5c669a2e579edc9c15f7009656da52d770bdfdebea9c08b38c14e87b
+data_hash: c1:sha256:f4f9983f80441730f9828ad79bb5077bf591ad6afdb5c5674ab2f5fa3a065b98
 ---
 
 ## Context

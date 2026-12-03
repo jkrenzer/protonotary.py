@@ -1,6 +1,7 @@
 ---
 title: Built-In Record Kinds of builtin.jkrenzer
 id: S0007
+uuid: 1db49e78-79aa-4388-b698-3c4626f6b3e4
 addresses:
   - R0001
   - R0027
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:8cc8848adf29d6c851e57014090b9470c4701a1a6f3160a41c5fe30b6f405216
+data_hash: c1:sha256:4d9999ea315e49fc5298d001aaff2f185780c6c737b94ea6793c3cb6dc436faf
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: The First Release Leaves Room for Reports and Prose Documents
 id: R0022
+uuid: 080fdd42-3842-42c1-bf00-0af2a81b5075
 addressed_by:
   - D0014
   - D0044
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0792681dd023075692ea4f84338498e89181c3b78f7c504778cc1324cf94469d
+data_hash: c1:sha256:752a235906a68c3ca3f2cca06ef7c75b60522f22c6a73c65ec4de206b98f700d
 ---
 
 ## Context

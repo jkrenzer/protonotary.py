@@ -1,6 +1,7 @@
 ---
 title: An Item Keeps Its Identity When Document Names or the ID Format Change
 id: R0027
+uuid: 2c1bf652-df52-45ed-8778-8c8efaa24171
 addressed_by:
   - D0057
   - D0058
@@ -22,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:8d106c149ac0026ddc9d40557911e08accff397fe725df02cab8bd5c05fe725f
+data_hash: c1:sha256:738d67579070d8ecca40afce287434fa7eac5bd1ce3b7028ecaa706634bac94c
 ---
 
 ## Context

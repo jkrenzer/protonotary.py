@@ -26,7 +26,12 @@ def front_matter(record: Model, data_hash: str) -> dict[str, Any]:
     if keys is None:
         return {}
     data = record.model_serialize()
-    result = {key: data[key] for key in keys if key in data}
+    # An input without `uuid` (`render`, `lint`) renders without one (0.1.0:D0060).
+    result = {
+        key: data[key]
+        for key in keys
+        if key in data and not (key == "uuid" and data[key] is None)
+    }
     result["data_hash"] = data_hash
     return result
 

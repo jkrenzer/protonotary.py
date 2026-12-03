@@ -1,6 +1,7 @@
 ---
 title: Write Every File Through One Propose-and-Apply Path
 id: D0023
+uuid: 3f43809e-79c8-444b-b408-cc0851d63e2f
 addresses:
   - R0025
 short_title: One Write Path
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:704090ad1e5d85a03ac01cf61018df40304c3d8c0184f17993a3f2000e0d3a51
+data_hash: c1:sha256:15e9e261978af796b9c829b6a2e71980707af998c78b92c8fe44307ccf29857d
 ---
 
 ## Context

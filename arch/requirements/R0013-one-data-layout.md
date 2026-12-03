@@ -1,6 +1,7 @@
 ---
 title: Data Has One Layout, and Older Layouts Are Refused
 id: R0013
+uuid: f2dc8b78-c6c6-41e7-b059-59852f99aa87
 addressed_by:
   - D0012
   - S0002
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d288d3e90c781d85a7b31fb2925d90b88ee074a6656ff7d2c92b015758cc7019
+data_hash: c1:sha256:e6eee3d4ab5e44efeda3427f4fdb9da56a0b32e512ff5228a940084f99049beb
 ---
 
 ## Context

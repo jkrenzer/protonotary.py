@@ -1,6 +1,7 @@
 ---
 title: Records and the Record Set Carry Versions That Keep References Unambiguous
 id: R0024
+uuid: ecf6ecb4-ca4e-4643-b528-d807355444c7
 addressed_by:
   - D0015
   - D0029
@@ -27,7 +28,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:84e888ab36360c189b5a97bd895349e6e00384bf9f45037636e8e5a0979d6f7b
+data_hash: c1:sha256:6b9f473d0a4bed566921842ffda651236ab3a1b87a8ade33bbdcc47e432430f3
 ---
 
 ## Context
