@@ -9,7 +9,6 @@ stderr (0.1.0:D0048).
 """
 
 import importlib.util
-import traceback
 from typing import Any
 
 import anyio.to_thread
@@ -19,11 +18,11 @@ from mcp_types import ToolAnnotations
 from pydantic import PrivateAttr
 
 from . import __version__
-from .errors import ConfigError, ExitCode, ProtonotaryError
+from .errors import ConfigError
 from .ops.table import Effect
-from .ops.tools import INSTRUCTIONS, AgentTool, Mode, Toolbox
+from .ops.tools import INSTRUCTIONS, AgentTool, Mode, Toolbox, error_object, outcome
 from .project import Project
-from .results import ErrorInfo, Result
+from .results import Result
 
 SERVER_NAME = "protonotary-records"
 
@@ -48,23 +47,6 @@ def annotations(agent_tool: AgentTool) -> ToolAnnotations:
     )
 
 
-def error_object(exc: BaseException) -> ErrorInfo:
-    """The error object of 0.1.0:D0055 for an exception a call raised."""
-    if isinstance(exc, ProtonotaryError):
-        return ErrorInfo(
-            exit=int(exc.code),
-            name=exc.name,
-            message=str(exc),
-            details=dict(exc.details),
-        )
-    return ErrorInfo(
-        exit=int(ExitCode.INTERNAL),
-        name="internal",
-        message=f"internal error: {type(exc).__name__}: {exc}",
-        details={"traceback": "".join(traceback.format_exception(exc))},
-    )
-
-
 def error_result(exc: BaseException) -> ToolResult:
     """An MCP error result (`isError`) whose structured content is the error object."""
     error = error_object(exc).model_dump(mode="json")
@@ -75,16 +57,9 @@ def tool_result(result: Result) -> ToolResult:
     """A successful call: the result model as structured content. A finding such as drift or
     lint problems is a result, not an error; its exit code and the messages the command line
     prints on stderr travel in `_meta.protonotary`."""
-    code = result.exit_code
     return ToolResult(
         structured_content=result.model_dump(mode="json"),
-        meta={
-            "protonotary": {
-                "exit": int(code),
-                "name": code.name.lower(),
-                "messages": [m.model_dump(mode="json") for m in result.messages],
-            }
-        },
+        meta={"protonotary": outcome(result)},
     )
 
 
