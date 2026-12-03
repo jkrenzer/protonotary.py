@@ -1,0 +1,253 @@
+"""Result models of the operations (0.1.0:D0055).
+
+Every operation of `protonotary.ops` returns one of these models. The command line prints it as
+text, the structured mode serialises it as the envelope's `result` (0.1.0:S0014), and the agent
+tools return it as structured content (0.1.0:S0013). The models are public and provisional until
+0.1.0: fields may still change.
+
+Besides its fields, a result carries two things no serialisation shows: the exit code the call
+ends with (a build under `--check` that finds drift is a result, not an error) and the messages a
+command line run prints to stderr, in order.
+"""
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
+
+from .errors import ExitCode
+from .linting import LintResult
+
+__all__ = [
+    "LintResult",
+]
+
+MessageLevel = Literal["info", "warning", "degradation", "error"]
+
+
+class Message(BaseModel):
+    """One message for the user; text mode prints `text` on stderr (0.1.0:S0014)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    level: MessageLevel = Field(
+        description="`info`, `warning`, `degradation` or `error`."
+    )
+    code: str = Field(description="A stable name for the kind of message.")
+    path: str | None = Field(
+        default=None, description="The file it is about, relative to the project root."
+    )
+    text: str = Field(description="The line text mode prints on stderr.")
+
+
+class Result(BaseModel):
+    """Base of every result model."""
+
+    _exit: ExitCode = PrivateAttr(default=ExitCode.SUCCESS)
+    _messages: list[Message] = PrivateAttr(default_factory=list)
+
+    @property
+    def exit_code(self) -> ExitCode:
+        """The code the call ends with; non-zero for a finding such as drift or lint problems."""
+        return self._exit
+
+    @property
+    def messages(self) -> list[Message]:
+        """Messages for stderr, in the order text mode prints them."""
+        return self._messages
+
+    def ending(self, code: ExitCode) -> "Result":
+        """Set the exit code; returns the result itself."""
+        self._exit = code
+        return self
+
+    def say(
+        self, level: MessageLevel, code: str, text: str, path: str | None = None
+    ) -> None:
+        """Add a message."""
+        self._messages.append(Message(level=level, code=code, path=path, text=text))
+
+
+class LintReport(Result):
+    """Result of `lint`: the linter's outcome over a rendered record or documents on disk."""
+
+    lint: LintResult
+
+
+class RenderedRecord(Result):
+    """One record's document, rendered in memory; nothing is written (0.1.0:S0013)."""
+
+    kind: str = Field(description="The record's kind.")
+    part: Literal["records", "core_document"] = Field(
+        description="`records` for a record, `core_document` for a core document."
+    )
+    id: str | None = Field(description="The record's ID.")
+    path: str | None = Field(
+        description="Where the document belongs, relative to the project root, POSIX; null "
+        "when the record names no valid path."
+    )
+    markdown: str = Field(description="The document.")
+    data_hash: str = Field(
+        description="The record's data hash, as written into the document."
+    )
+    exists: bool = Field(description="Whether a file is at `path`.")
+    differs: bool = Field(
+        description="Whether that file's bytes differ from `markdown`."
+    )
+    lint: LintResult | None = Field(
+        default=None, description="The lint result, when linting was asked for."
+    )
+
+
+class SchemaResult(Result):
+    """Result of `schema`: one JSON Schema."""
+
+    name: str = Field(description="The kind, alias or schema target asked for.")
+    json_schema: dict[str, Any] = Field(description="The JSON Schema.")
+
+
+class RecordHash(BaseModel):
+    """One record's data hash."""
+
+    id: str
+    data_hash: str
+
+
+class HashReport(Result):
+    """Result of `hash`: data hashes of records, as written into their documents."""
+
+    hashes: list[RecordHash]
+
+
+class DocumentStatus(BaseModel):
+    """What a build found for, or did with, one document (0.1.0:D0049)."""
+
+    status: str = Field(
+        description="new, changed, modified, unchanged, removed, orphan or untracked."
+    )
+    path: str = Field(description="Relative to the project root, POSIX.")
+
+
+class LockStatus(BaseModel):
+    """What a build did with the lock file."""
+
+    status: Literal["updated", "stale", "unchanged"] = Field(
+        description="`updated` when written, `stale` when `--check` found it would change."
+    )
+    path: str
+
+
+class DegradationInfo(BaseModel):
+    """A build input protonotary cannot fingerprint reliably."""
+
+    code: str
+    subject: str
+    message: str
+
+
+class BuildReport(Result):
+    """Result of `build` and `build --check` (0.1.0:S0013)."""
+
+    checked: bool = Field(description="Whether this was `--check`: nothing written.")
+    documents: list[DocumentStatus]
+    lock: LockStatus
+    degradations: list[DegradationInfo]
+    transaction: str | None = Field(
+        default=None,
+        description="The write transaction's ID; null when nothing was written. Not filled "
+        "yet in 0.1.0a2.",
+    )
+
+    @property
+    def drift(self) -> bool:
+        """Whether the build changes, or would change, anything; untracked files never count."""
+        return self.lock.status != "unchanged" or any(
+            d.status not in ("unchanged", "untracked") for d in self.documents
+        )
+
+
+class RecoveryStep(BaseModel):
+    """What recovery does, or did, with one file."""
+
+    action: str = Field(description="`restored`, `removed` or `kept`.")
+    path: str
+
+
+class TransactionSettlement(BaseModel):
+    """What recovery does, or did, with one incomplete transaction."""
+
+    tx: str
+    state: str
+    steps: list[RecoveryStep]
+    failed: str | None = Field(
+        default=None,
+        description="Why settling it failed; its journal stays incomplete.",
+    )
+
+
+class RecoveryReport(Result):
+    """Result of `recover` and `recover --check`."""
+
+    checked: bool = Field(description="Whether this was `--check`: nothing changed.")
+    lock: str | None = Field(
+        default=None,
+        description="The stale write lock removed, described by its holder.",
+    )
+    lock_path: str = Field(
+        description="The write lock's path, relative to the project root."
+    )
+    transactions: list[TransactionSettlement]
+
+    @property
+    def acted(self) -> bool:
+        """Whether recovery changed, or would change, anything."""
+        return self.lock is not None or bool(self.transactions)
+
+
+class ProviderInfo(BaseModel):
+    """One loaded provider."""
+
+    name: str
+    origin: str
+    type: Literal["code", "declarative"]
+    fingerprint: str
+    kinds: list[str]
+
+
+class ModelOverrideInfo(BaseModel):
+    """A model override of one kind."""
+
+    kind: str
+    origins: list[str]
+    fingerprint: str
+    references: list[str]
+
+
+class DataModelInfo(BaseModel):
+    """The project's root data model."""
+
+    origin: str
+    fingerprint: str
+    reference: str
+
+
+class ProvidersReport(Result):
+    """Result of `providers`, in load order."""
+
+    providers: list[ProviderInfo]
+    model_overrides: list[ModelOverrideInfo]
+    data_model: DataModelInfo | None = None
+
+
+class ExplainReport(Result):
+    """Result of `explain`. Provisional: the lines as text mode prints them."""
+
+    id: str
+    lines: list[str]
+
+
+class DoctorReport(Result):
+    """Result of `doctor`."""
+
+    notes: list[str]
+    problems: list[str] = Field(description="Configuration problems: exit 1.")
+    input_problems: list[str] = Field(description="Record data problems: exit 2.")

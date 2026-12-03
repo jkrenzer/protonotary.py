@@ -17,8 +17,17 @@
 
 ## Modules
 
-The command line (`cli.py`) opens a project (`project.py`) and runs a command on it.
+The command line (`cli.py`) opens a project (`project.py`) and runs an operation on it.
 
+- **Operations.** `ops/` is the one layer behind every command and, from 0.1.0a2, every agent tool
+  (`0.1.0:D0055`). `ops/core.py` holds one function per operation: it takes the loaded project and
+  plain arguments, returns a result model of `results.py`, and never prints or exits; a finding such
+  as drift sets the result's exit code, an error raises an exception of `errors.py`. `ops/table.py`
+  is the descriptor table (`0.1.0:D0047`): each operation's effect class, whether it runs the
+  configured linter, its stability, command line, agent tools and result model; tests check the
+  command line against it. `ops/tiers.py` holds the authority tiers and the check the agent front
+  ends call on every call (`0.1.0:D0054`). The command line only reads input, calls an operation and
+  prints its result as text.
 - **Finding and loading a project.** `paths.py` finds the data file and the project root and keeps
   every path inside it. `datatree.py` and `yamlio.py` read the data tree, `config.py` builds the
   configuration from its sources, `providers.py` loads the providers and `registry.py` is the one

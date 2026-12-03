@@ -6,7 +6,9 @@ calling protonotary can tell a misconfiguration from a finding.
 """
 
 import re
+from collections.abc import Mapping
 from enum import IntEnum
+from types import MappingProxyType
 
 from pydantic import BaseModel, ValidationError
 
@@ -49,9 +51,24 @@ EXIT_CODE_HELP = "\n".join(
 
 
 class ProtonotaryError(Exception):
-    """An expected failure; `code` is the exit code it maps onto."""
+    """An expected failure; `code` is the exit code it maps onto.
+
+    Front ends report it as the error object of 0.1.0:D0055, `{exit, name, message, details}`:
+    `name` is the exit code's name in lower case unless a subclass names itself, and `details`
+    holds structured facts beyond the message, empty by default.
+    """
 
     code: ExitCode = ExitCode.INTERNAL
+    error_name: str | None = None
+    """The error's name where it is not the exit code's, as for `not_permitted`."""
+
+    details: Mapping[str, object] = MappingProxyType({})
+    """Structured facts beyond the message; a subclass or an instance sets its own."""
+
+    @property
+    def name(self) -> str:
+        """The error's name in results: `error_name`, else the exit code's name in lower case."""
+        return self.error_name or self.code.name.lower()
 
 
 class ResultCode(ProtonotaryError):
@@ -85,6 +102,14 @@ class WriteFailed(ProtonotaryError):
     unchanged or names `protonotary recover` (0.1.0:S0012)."""
 
     code = ExitCode.INTERNAL
+
+
+class NotPermitted(ProtonotaryError):
+    """An agent tool call outside the server's authority tier or execution switch
+    (0.1.0:D0054). Only agent tool results carry it; the command line has no tiers."""
+
+    code = ExitCode.CONFIG
+    error_name = "not_permitted"
 
 
 class InputError(ProtonotaryError):
