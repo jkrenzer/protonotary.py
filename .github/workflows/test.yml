@@ -46,8 +46,10 @@ jobs:
       - name: Install Poetry
         run: pipx install "poetry>=2.3,<3"
 
+      # All extras, so the MCP server's tests run too; the wheel job below keeps testing the
+      # plain install, where `serve` exits with an install hint.
       - name: Install dependencies
-        run: poetry install
+        run: poetry install --all-extras
 
       - name: Run tests
         run: |
