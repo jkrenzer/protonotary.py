@@ -48,6 +48,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic.fields import FieldInfo
 from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import CoreSchema
@@ -951,19 +952,46 @@ class LintContext:
     allow_execution: bool = True
 
 
-@dataclass(frozen=True)
+@pydantic_dataclass(frozen=True)
 class LintResult:
-    """Outcome of a linter run: protonotary records it and trusts neither part."""
+    """Outcome of a linter run (0.1.0:D0055): protonotary shows it and trusts no part of it.
+
+    A linter sets `problems`, `output` and `returncode`. `ran`, `linter` and `skipped_reason`
+    describe the run itself: a linter that did not run has `ran` false, no problems and a
+    `skipped_reason` such as "no linter set" or "execution not allowed". `linter` names the
+    linter type, e.g. `builtin.shell`; unset when the linter does not say.
+    """
 
     problems: bool
     output: str = ""
     returncode: int = 0
+    ran: bool = field(default=True, kw_only=True)
+    linter: str | None = field(default=None, kw_only=True)
+    skipped_reason: str | None = field(default=None, kw_only=True)
+
+    def __post_init__(self) -> None:
+        if not self.ran and (self.problems or not self.skipped_reason):
+            raise ValueError(
+                "a lint result that did not run has no problems and a skipped_reason"
+            )
+
+    @classmethod
+    def skipped(cls, reason: str, linter: str | None = None) -> "LintResult":
+        """The result of a linter that did not run, e.g. `skipped("no linter set")`."""
+        return cls(False, ran=False, linter=linter, skipped_reason=reason)
 
 
 class Linter(BaseModel, ABC):
-    """Checks documents. Fields are the type's config arguments."""
+    """Checks documents. Fields are the type's config arguments.
+
+    `executes` is true for a type that runs a process or project code (0.1.0:D0054), such as
+    `builtin.shell` and `builtin.python`: such a linter refuses to run when the context does
+    not allow execution, and an agent tool runs it only with `--allow-exec`.
+    """
 
     model_config = ConfigDict(extra="forbid")
+
+    executes: ClassVar[bool] = False
 
     @abstractmethod
     def lint(self, paths: Sequence[Path], context: LintContext) -> LintResult:

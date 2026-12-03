@@ -8,6 +8,7 @@ formatters:
   none: protonotary.formatting:NoneFormatter
 linters:
   none: protonotary.linting:NoneLinter
+  python: protonotary.linting:PythonLinter
   shell: protonotary.linting:ShellLinter
 config_loaders:
   data_file: protonotary.config:DataTreeLoader

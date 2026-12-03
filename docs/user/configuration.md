@@ -292,6 +292,48 @@ status 0 means no findings, any other status means findings (exit 5). The comman
 stderr together are the findings. A command that cannot be started or does not finish in time is a
 configuration error (exit 1).
 
+`builtin.python` calls a Python function or class in-process instead of running a command:
+
+```yaml
+config:
+  protonotary:
+    linter:
+      type: builtin.python
+      callable: tools/lint_md.py:check   # or package.module:check
+      params: {max_line: 100}            # keyword arguments, optional
+```
+
+`callable` is written like every code reference: `path/to/file.py:name`, relative to the project
+root and confined to it, or `package.module:name` of an installed package. A function is called as
+`check(paths, context, **params)`; a class is instantiated with `params`, and the instance is called
+as `instance(paths, context)`. `paths` are the files to check, as absolute paths, the same files
+`builtin.shell` gets; `context.root` is the project root. The callable must return a
+`protonotary.api.LintResult`:
+
+```python
+from protonotary.api import LintResult
+
+
+def check(paths, context, max_line=100):
+    long = [
+        f"{path.name}:{number}: line longer than {max_line}"
+        for path in paths
+        for number, line in enumerate(path.read_text("utf-8").splitlines(), 1)
+        if len(line) > max_line
+    ]
+    return LintResult(problems=bool(long), output="".join(f"{line}\n" for line in long))
+```
+
+`problems` true means findings (exit 5), and `output` is the findings text. The code is imported
+only when a document is linted, not when the project loads, and it runs without a timeout. What it
+prints goes to stderr. A callable that cannot be imported or returns anything other than a
+`LintResult` is a configuration error naming it (exit 1); so is an exception it raises, with its
+message, and `-v` logs the traceback.
+
+`builtin.shell` and `builtin.python` both execute code. An agent tool runs either only when
+execution is allowed. Neither the linter setting nor the linter's code enters the configuration
+digest or the lock: changing the linter rebuilds no document.
+
 ## Looking into problems with the data file
 
 Protonotary reads every top-level section of the data tree. Sections it does not own, such as

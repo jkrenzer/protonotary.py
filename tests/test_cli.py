@@ -130,7 +130,10 @@ def test_unknown_linter_type_lists_available(cli, project_dir: Path) -> None:
         ),
     )
     code, _, err = cli("lint", "adr", "-", stdin=dump(INPUTS[models.Decision]))
-    assert code == ExitCode.CONFIG and "available: builtin.none, builtin.shell" in err
+    assert (
+        code == ExitCode.CONFIG
+        and "available: builtin.none, builtin.python, builtin.shell" in err
+    )
 
 
 @pytest.mark.usefixtures("project_dir")
