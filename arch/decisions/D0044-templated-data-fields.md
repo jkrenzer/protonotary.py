@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:04a5bce066db3339e1daa04bd55501e5158467cc401b0443c35b077e0f5d1d75
+data_hash: c1:sha256:186f6b2850e7454f5a9fdc081d19a1f63e23eabb73946ccd34e6a1c9c1b0bd84
 ---
 
 ## Context
@@ -63,4 +63,4 @@ generates a list or a table.
 
 ## Notes
 
-Implementation is planned for 0.1.0a2.
+Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on 2026-12-02.

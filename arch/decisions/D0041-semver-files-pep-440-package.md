@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:f6eecd78432af6e604892c2e5ff6bd6131de9106374a4b6a77f7ac857cd0aa3f
+data_hash: c1:sha256:7c6f048af8543e3b0011d70a7c9e2ec8adbda7a3db05e68f797672a3cebfecaf
 ---
 
 ## Context
@@ -76,7 +76,7 @@ conventional-pre-commit.
 
 ## Notes
 
-The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it in 0.1.0a2. The
-project was named chancellor until 2026-12-01 and renamed to protonotary before its first release,
-because its old name was taken on PyPI; the maintainer decided: "Then we take `protonotary` as new
-name."
+The maintainer accepted the after-tag lock refresh on 2026-11-28; its revisit, first planned for
+0.1.0a2, was moved to 0.1.0a3 on 2026-12-02. The project was named chancellor until 2026-12-01 and
+renamed to protonotary before its first release, because its old name was taken on PyPI; the
+maintainer decided: "Then we take `protonotary` as new name."

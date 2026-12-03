@@ -97,7 +97,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Every Existing Verb and Agent Tool Stays Available From the Installed Command
     id: R0002
-    addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049, D0050]
+    addressed_by: [D0026, D0039, D0040, D0047, D0048, S0011, D0049, D0050, D0054, D0055, D0056, S0013, S0014]
     short_title: Verbs and Agent Tools
     description: >-
       Scripts, task runners and agent configurations keep calling protonotary's verbs and
@@ -117,13 +117,16 @@ records:
       - >-
         Every verb and agent tool that scripts, task runners and agent configurations call
         stays available from the installed command, under its name and with its arguments; the
-        set to keep is the verbs and tools of S0011 and the kind names and aliases of S0007 as
-        of 0.1.0; new verbs, tools and exit codes are additions.
+        set to keep is the verbs of S0011, the agent tools of S0013 and the kind names and
+        aliases of S0007 as of 0.1.0; new verbs, tools and exit codes are additions.
       - The kind names and aliases of S0007 as of 0.1.0 stay usable.
       - >-
         An agent can render a record of any registered kind, provider kinds included, through
         one tool.
       - The user decides which agent tools an agent gets.
+      - >-
+        The user decides whether an agent sees every tool at once or discovers tools on
+        demand.
       - A user who does not use an agent framework does not need it installed.
     goals:
       - >-
@@ -134,9 +137,10 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
     notes: >-
-      `serve` and the MCP tools are not built yet; they are planned for 0.1.0a2, on fastmcp
-      (D0011). Commands and options are specified in S0011 (D0039, D0040); `hash` and
-      `schema` take the arguments recorded in D0026.
+      `serve`, the MCP tools and the structured mode are specified for 0.1.0a2 (S0013,
+      S0014) and not built yet. Commands and options are specified in S0011 (D0039, D0040);
+      `hash` and `schema` take the arguments recorded in D0026. The requirement on
+      discovering tools on demand was set by the maintainer on 2026-12-02.
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
@@ -649,7 +653,8 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
     notes: >-
-      The CI version-bump check is not built yet; it is slotted for 0.1.0a2 (D0022).
+      The CI version-bump check is not built yet; the maintainer moved it from 0.1.0a2 to
+      0.1.0a3 on 2026-12-02 (D0022).
 
   - title: Model Generation and Check Commands Run From Protonotary and in Hooks
     id: R0017
@@ -691,7 +696,7 @@ records:
 
   - title: Formatter and Linter Are Configured by Type
     id: R0018
-    addressed_by: [D0008, D0011, S0002, S0005, D0047]
+    addressed_by: [D0008, D0011, S0002, S0005, D0047, D0054, S0013]
     short_title: Formatter and Linter Types
     description: >-
       Formatting and linting of rendered documents follow the project's own workflow:
@@ -729,8 +734,8 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
     notes: >-
-      `builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` is planned
-      for 0.1.0a2.
+      `builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` (D0008) and
+      the execution switch of the agent tools (D0054) are specified for 0.1.0a2.
 
   - title: Consumers Extend Every Step Through Public, Documented Interfaces
     id: R0019

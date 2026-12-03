@@ -193,3 +193,12 @@ Following rules are to be applied to the content of a record:
 - [D0053: Portable Documents](D0053-portable-documents.md): Document paths that some platform cannot
   hold are refused while planning, and a document that differs only in CRLF or LF line endings
   counts as unchanged.
+- [D0054: Authority Tiers](D0054-authority-tiers.md): The MCP server offers its tools by four
+  authority tiers over the effect classes of D0047, `propose` by default; running a configured
+  linter needs the separate switch `--allow-exec`, and a project file can only lower either.
+- [D0055: One Result Structure](D0055-one-result-structure.md): Every operation is one function that
+  returns a result model; the command line, the JSON mode, the MCP server and the pydantic-ai
+  toolset only print, serialise or return that result and translate its errors.
+- [D0056: Tool Disclosure Modes](D0056-tool-disclosure-modes.md): `serve --mode tools|search|code`
+  lists every tool of the tier, offers fastmcp's tool search, or offers fastmcp's experimental code
+  mode; the default is `tools`.

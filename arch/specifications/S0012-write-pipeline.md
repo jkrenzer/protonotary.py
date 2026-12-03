@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:8eb5a5afecec518d842afac1c09737eff82e4175404f69bb9a5d256d54f1eff6
+data_hash: c1:sha256:23cc5916791eec2ec57e129bc6178e3d538a8a13410e623dbeea90867dac7e31
 ---
 
 ## Context
@@ -28,7 +28,7 @@ transaction.
 ## Subject
 
 - The state tree, the journal, `apply`, `recover`, the write lock and their exit codes.
-- Excluded: the MCP authority tiers and tools, which are specified with the MCP server.
+- Excluded: the MCP authority tiers and tools (S0013).
 
 ## Terms
 
@@ -67,6 +67,33 @@ transaction.
 - A journal whose last line is cut off is rewritten atomically without the fragment before anything
   is appended, so a complete line that is not JSON is always damage.
 
+### Proposals
+
+Specified for 0.1.0a2 and not implemented yet.
+
+- `propose` without arguments stages exactly what `build` would write: documents, orphan deletes,
+  lock and snapshot; `build` is `propose` and `apply` in one process, with the staged bytes kept in
+  memory (D0023).
+- `propose <kind> <INPUT>` validates one record, from a file or `-`, inserts or replaces it in the
+  data (S0002, "Writing data"), plans a build on that data and stages the data file, the documents,
+  the core index and the lock as one change set.
+- `propose --delete <id>` stages removing the record from its data file and its documents as one
+  change set; a record other records still refer to fails like a dangling reference, with exit 2,
+  before anything is staged.
+- With nothing to change, `propose` stages no proposal and exits 0.
+- A proposal is `proposals/<id>/change-set.json` with the staged files beside it; the JSON holds `v`
+  (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`, `version` and
+  `operations`, each with `op`, `path`, `base`, `after` and `staged`. The ID has the transaction ID
+  format.
+- `propose` takes no write lock, because a proposal folder is created atomically under its own ID;
+  it refuses with exit 7 while a journal is incomplete.
+- Proposals never expire; `proposals --discard <id>` removes one.
+- A proposal is `ready` while every base holds and `stale` once one does not; a stale proposal is
+  listed and refused by `apply` with exit 7, never merged.
+- `apply` without an ID applies the only pending proposal; with none or several it exits 1 naming
+  them.
+- `build` warns on stderr while proposals are pending and names those its change makes stale.
+
 ### Apply
 
 - Apply creates `write.lock` exclusively, by writing a temporary file and hard-linking it to the
@@ -98,7 +125,9 @@ transaction.
 - Each file changes atomically; the change set is all or nothing by rollback, and a reader may
   briefly see a mix of old and new files.
 - Every journal line, file, backup and folder is fsynced; there is no setting to turn it off.
-- Files are written as UTF-8 with LF; an existing file's newline style is not kept.
+- Files are written as UTF-8; documents, the lock and the snapshot with LF, so an existing
+  document's newline style is not kept (D0053); a data file keeps its own newline style (S0002,
+  "Writing data").
 - On Windows a rename onto a file held open is retried a few times, then the transaction fails and
   rolls back.
 
@@ -152,9 +181,10 @@ transaction.
 - 7: write blocked: the write lock is held, a journal is incomplete, or a base changed (S0005); a
   backup that differs from its planned base ends the transaction mid-way, rolled back, with 7 too.
 - 6: an I/O failure during apply, rolled back or not; the message names `recover` when needed.
-- 1: a path escapes its root (D0051) or the state tree path is misconfigured, or `recover` kept a
-  changed file, found damage it cannot name or failed to roll back.
-- 3: `recover --check` or `apply --check` would change something.
+- 1: a path escapes its root (D0051) or the state tree path is misconfigured, an unknown proposal ID
+  or an `apply` without one pending proposal, or `recover` kept a changed file, found damage it
+  cannot name or failed to roll back.
+- 3: `recover --check`, `apply --check` or `proposals --discard --check` would change something.
 
 ### Data write-back
 
@@ -188,10 +218,10 @@ transaction.
   - [S0005: Exit Codes](S0005-exit-codes.md)
   - [S0006: Lock File](S0006-lock-file.md)
   - [S0011: Commands and Options](S0011-commands-and-options.md)
+  - [S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)
 
 ## Notes
 
 The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented
-(0.1.0a1); apply, proposals, the server rules and data write-back for 0.1.0a2. For 0.1.0a2: the
-pipeline writes every file with LF, but write-back of data files must keep comments, order, quoting
-(S0002); decide whether data files keep their newline style or write-back normalizes to LF.
+(0.1.0a1); proposals, `apply` from a proposal, the server rules and data write-back are specified
+for 0.1.0a2 and not built yet.

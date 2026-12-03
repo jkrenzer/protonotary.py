@@ -336,7 +336,19 @@ records:
         The wrap width becomes `config/protonotary/wrap_width`; `doctor` compares it with
         `[tool.pymarkdown]`.
       - '`builtin.shell` runs its command as an argv list, without a shell.'
-      - '`builtin.python` takes an import path, a callable and parameters.'
+      - >-
+        `builtin.python` takes `callable`, a function or class named like every code reference
+        (`module:name` or `path.py:name`, confined, D0051), and `params`; a class is
+        instantiated with `params` and then called, a function is called as `check(paths,
+        context, **params)`; it runs in-process, without a timeout.
+      - >-
+        A `builtin.python` callable returns `protonotary.api.LintResult` and nothing else
+        (maintainer, 2026-12-02); an import failure or another return type exits 1 naming the
+        callable, and an exception in the callable exits 1 with its message, the traceback
+        under `-v` (D0010).
+      - >-
+        `builtin.python` executes like `builtin.shell`: an agent tool runs either only with
+        `--allow-exec` (D0054).
       - >-
         A linter returns findings only: `lint <kind> <input>` prints them to stdout when there
         are any, and the output of a clean run goes to stderr (D0048), exits 5 when there are
@@ -354,6 +366,10 @@ records:
         If `.<stem>.protonotary-lint<suffix>` already exists beside the document, protonotary leaves it untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
       - >-
         Linter findings show the document's own name, not the name of the temporary copy (accepted by the maintainer on 2026-11-27).
+      - >-
+        The agent tool `lint_record_markdown` gets text, not a record: with its optional
+        argument `path`, the temporary copy is placed beside that path; without it, in the
+        state tree (maintainer, 2026-12-02).
     alternatives:
       - >-
         A built-in pymarkdown linter: rejected, because protonotary would hard-wire one
@@ -364,11 +380,13 @@ records:
 
     notes: >-
       0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python`
-      is planned for 0.1.0a2 (R0018).
+      and `lint_record_markdown` are specified for 0.1.0a2 (R0018, S0013).
     references:
-      - designation: Related decision
+      - designation: Related records
         pointers:
           - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
+          - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
+          - '[S0013: MCP Server and Agent Tools](../specifications/S0013-mcp-server-and-agent-tools.md)'
   - title: Give Every Extension Point an Abstract Class and the Model Six Hooks
     id: D0009
     addresses: [R0019]
@@ -477,14 +495,35 @@ records:
         git extra for now".
       - >-
         The MCP server is built on fastmcp (maintainer, 2026-11-28: "For our mcp we should use
-        fastmcp then"); its dependency arrives with the server, planned for 0.1.0a2, and until
-        then no MCP package is a runtime dependency.
+        fastmcp then"), which comes with the `[mcp]` extra, not as a runtime dependency
+        (maintainer, 2026-12-02); `serve` imports it and exits 1 with an install hint without
+        it.
+      - >-
+        The pydantic-ai toolset comes with the `[pydantic-ai]` extra (maintainer, 2026-12-02);
+        pydantic-ai is never imported at module level.
+      - >-
+        Both extras are bounded by major version: `fastmcp>=4.2,<5` and
+        `pydantic-ai-slim>=2,<3`.
+      - >-
+        The runtime dependency on pydantic is `pydantic>=2.12,<3`, the floor both extras need
+        (maintainer, 2026-12-02).
     alternatives:
       - 'The `pydantic-settings[yaml]` extra: rejected, because it brings PyYAML.'
     consequences:
       - Protonotary needs its own pydantic-settings source on ruamel.yaml.
       - If mdformat ever moves to an extra, the default formatter becomes `builtin.none`.
-
+      - >-
+        An agent configuration such as `.mcp.json` installs `protonotary[mcp]`.
+    notes: >-
+      The extras and the raised pydantic floor are specified for 0.1.0a2 (S0013) and not
+      built yet; `pyproject.toml` still declares `pydantic>=2,<3`.
+    references:
+      - designation: Related records
+        pointers:
+          - '[D0055: One Result Structure](D0055-one-result-structure.md)'
+          - >-
+            [S0013: MCP Server and Agent
+            Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
   - title: Scope the Data Tree by Facet and Rename Its Kind to project_records
     id: D0012
     addresses: [R0010, R0013]
@@ -842,9 +881,20 @@ records:
       - >-
         The `linter` setting is a report-only key, excluded from the digest as well, because
         linting writes nothing into documents or the lock.
+      - >-
+        The `serve` settings (`serve/max_tier`, `serve/allow_exec`, `serve/mode`) are excluded
+        as well, because they decide what an agent may call, not what is written (maintainer,
+        2026-12-02).
     consequences:
       - Moving configuration between loaders changes no digest.
 
+    references:
+      - designation: Related records
+        pointers:
+          - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
+          - >-
+            [S0013: MCP Server and Agent
+            Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
   - title: Treat Completely Hashed Code as No Degradation
     id: D0021
     addresses: [R0009, R0006]
@@ -911,7 +961,8 @@ records:
 
     notes: >-
       The CI guard of the fourth decision is not built in 0.1.0a1, which has no earlier
-      release to compare with; the maintainer slotted it for 0.1.0a2 on 2026-11-28.
+      release to compare with; the maintainer slotted it for 0.1.0a2 on 2026-11-28 and moved
+      it to 0.1.0a3 on 2026-12-02.
   - title: Write Every File Through One Propose-and-Apply Path
     id: D0023
     addresses: [R0025]
@@ -1688,10 +1739,11 @@ records:
         A release is described in `CHANGELOG.md` and in a GitHub Release generated from the
         same commits.
     notes: >-
-      The maintainer accepted the after-tag lock refresh on 2026-11-28 and will revisit it
-      in 0.1.0a2. The project was named chancellor until 2026-12-01 and renamed to
-      protonotary before its first release, because its old name was taken on PyPI; the
-      maintainer decided: "Then we take `protonotary` as new name."
+      The maintainer accepted the after-tag lock refresh on 2026-11-28; its revisit, first
+      planned for 0.1.0a2, was moved to 0.1.0a3 on 2026-12-02. The project was named
+      chancellor until 2026-12-01 and renamed to protonotary before its first release,
+      because its old name was taken on PyPI; the maintainer decided: "Then we take
+      `protonotary` as new name."
     references:
       - designation: Related decisions
         pointers:
@@ -1807,7 +1859,8 @@ records:
           - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
           - '[D0045: Template Helpers](D0045-template-helpers.md)'
     notes: >-
-      Implementation is planned for 0.1.0a2; S0002, S0004 and S0006 are amended with it.
+      Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on
+      2026-12-02; S0002, S0004 and S0006 are amended with it.
   - title: Render Model-Marked Data Fields as Jinja2 Templates
     id: D0044
     addresses: [R0022]
@@ -1870,7 +1923,8 @@ records:
           - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
           - '[D0045: Template Helpers](D0045-template-helpers.md)'
     notes: >-
-      Implementation is planned for 0.1.0a2.
+      Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on
+      2026-12-02.
   - title: Offer Template Helpers for Missing, Unset and Unmodelled Values
     id: D0045
     addresses: [R0022]
@@ -1931,7 +1985,9 @@ records:
           - '[D0001: Model Owns Record Logic](D0001-model-owns-record-logic.md)'
           - '[D0043: Datasets in Templates](D0043-datasets-in-templates.md)'
           - '[D0044: Templated Data Fields](D0044-templated-data-fields.md)'
-    notes: Implementation is planned for 0.1.0a2.
+    notes: >-
+      Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on
+      2026-12-02.
   - title: Apply Every Write as a Journalled Transaction With Backups
     id: D0046
     addresses: [R0025]
@@ -2028,11 +2084,18 @@ records:
         Every `write` or `destructive` operation takes `--check`; `propose` is `stage` and
         takes none.
       - >-
-        One descriptor table in code declares each operation's class, `executes` and
-        stability; the command line is written by hand, and a test checks it against the
-        table.
+        One descriptor table in code declares each operation's class, `executes`, stability,
+        command line, agent tools and result model; the command line is written by hand, and a
+        test checks it against the table.
       - The command line offers `build`, `propose`, `apply`, `proposals` and `recover`.
-      - MCP authority tiers gate writes and external processes.
+      - >-
+        `propose` stages what `build` would write, one record given as input, or the deletion
+        of a record; a record proposal holds the data file and the documents, core index and
+        lock it changes, as one change set (maintainer, 2026-12-02).
+      - >-
+        Proposals never expire; `proposals --discard` removes one, and `build` warns about
+        pending proposals and names those it makes stale (maintainer, 2026-12-02).
+      - MCP authority tiers gate writes and external processes (D0054).
       - >-
         Tiers do not gate project code: opening a project imports its Python code, such as
         local providers, model overrides and loaders, in every tier, and the documentation
@@ -2044,6 +2107,8 @@ records:
         chosen.
       - 'A command line generated from the descriptor table: not chosen for 0.1.0.'
       - 'Tiers that refuse project-local code outside an execution tier: not chosen.'
+      - 'Record deletion deferred to 0.1.0a3: not chosen by the maintainer.'
+      - 'A silent `build` while proposals are pending: not chosen by the maintainer.'
     consequences:
       - The `--check` rule of D0040 becomes a test over the descriptor table.
       - >-
@@ -2054,13 +2119,18 @@ records:
         pointers:
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
           - '[S0012: Write Pipeline](../specifications/S0012-write-pipeline.md)'
+          - '[S0013: MCP Server and Agent Tools](../specifications/S0013-mcp-server-and-agent-tools.md)'
       - designation: Related decisions
         pointers:
           - '[D0023: One Write Path](D0023-one-write-path.md)'
           - '[D0040: One Check Option Name](D0040-one-check-option-name.md)'
           - '[D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)'
+          - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
+          - '[D0055: One Result Structure](D0055-one-result-structure.md)'
     notes: >-
-      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`, `proposals` and the MCP tiers for 0.1.0a2. The tiers themselves are specified with the MCP tools.
+      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`,
+      `proposals` and the MCP tiers are specified for 0.1.0a2 (S0011, S0012, S0013) and not
+      built yet.
   - title: Keep stdout for a Command's Documented Results
     id: D0048
     addresses: [R0002]
@@ -2114,7 +2184,9 @@ records:
           - '[D0008: Formatter and Linter by Type](D0008-formatter-and-linter-by-type.md)'
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
           - '[D0049: Build Output Streams](D0049-build-output-streams.md)'
-    notes: The structured mode is a backlog item whose release is not planned yet.
+          - '[S0014: Structured CLI Mode](../specifications/S0014-structured-cli-mode.md)'
+    notes: >-
+      The structured mode is specified in S0014 for 0.1.0a2 and not built yet.
   - title: Report Build Results on stdout and Degradations on stderr
     id: D0049
     addresses:
@@ -2324,3 +2396,253 @@ records:
           - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
           - '[S0006: Lock File](../specifications/S0006-lock-file.md)'
           - '[D0051: Paths Stay in Scope](D0051-paths-stay-in-scope.md)'
+  - title: Gate Agent Tools by Authority Tier and a Separate Execution Switch
+    id: D0054
+    addresses: [R0002, R0018]
+    short_title: Authority Tiers
+    description: >-
+      The MCP server offers its tools by four authority tiers over the effect classes of
+      D0047, `propose` by default; running a configured linter needs the separate switch
+      `--allow-exec`, and a project file can only lower either.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-02
+        description: Initial record.
+    context: >-
+      D0047 classifies every operation by its effect and says that MCP authority tiers gate
+      writes and external processes; D0023 makes `propose` the default tier. R0002 lets the
+      user decide which agent tools an agent gets, and R0018 lets an agent run external
+      programs only with the user's permission. The maintainer accepted the recommended tier
+      design for 0.1.0a2 on 2026-12-02.
+    decision:
+      - >-
+        Four tiers admit effect classes of D0047: `read` admits `read`; `propose` admits
+        `read` and `stage`; `apply` admits `read`, `stage` and `write`; `admin` admits all
+        four, `destructive` included.
+      - The default tier is `propose` (D0023).
+      - >-
+        An operation that `executes`, by running the configured `builtin.shell` or
+        `builtin.python` linter, is admitted only with the switch `--allow-exec`; the switch
+        is orthogonal to the tier, and without it such a call is refused in every tier.
+      - >-
+        `admin` admits discarding a proposal; `recover --break-lock` is never offered to an
+        agent, because breaking a live lock needs a human.
+      - >-
+        A tool above the tier is not registered, so the client never sees it; the shared
+        operation layer checks tier and execution again on every call, for the MCP server and
+        the pydantic-ai toolset alike, and refuses with the error `not_permitted`.
+      - >-
+        `not_permitted` exists only in agent tool results, with exit value 1; the command line
+        has no tiers, so there is no new exit code.
+      - An allow-list, `--tools NAME,...`, narrows the tools further within the tier.
+      - >-
+        The tier comes from the `serve` option, else from the environment variable
+        `PROTONOTARY_SERVE_TIER`; project configuration may only lower the tier and turn
+        execution off, never raise either, because opening an untrusted repository must not
+        grant its agent more authority.
+      - The server speaks stdio only in 0.1.0a2.
+    alternatives:
+      - >-
+        An `execute` tier above `apply`, or execution only in `apply` and `admin`: not chosen,
+        because a review agent may lint without being able to write.
+      - >-
+        No destructive tool over MCP at all, or `apply` admitting destructive tools: not
+        chosen.
+      - >-
+        Tier set only by the option, or freely by project configuration: not chosen; a
+        repository file must not raise authority.
+      - >-
+        A new exit code 8 for a tier refusal: not chosen, because the command line never
+        refuses by tier.
+      - >-
+        Streamable HTTP on 127.0.0.1 in 0.1.0a2: not chosen, because an unauthenticated local
+        port lets any local process use the tier.
+      - >-
+        fastmcp's authorization checks as the tier mechanism: rejected, because they do not
+        run over stdio.
+    consequences:
+      - >-
+        A review agent can lint documents in tier `read` with `--allow-exec` and still cannot
+        change a file.
+      - >-
+        Tiers do not gate project code (D0047): serving a project trusts its code as much as
+        running protonotary on it.
+      - >-
+        The user's client configuration, such as `.mcp.json`, is where the tier is normally
+        set.
+    references:
+      - designation: Specification
+        pointers:
+          - >-
+            [S0013: MCP Server and Agent
+            Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
+      - designation: Related decisions
+        pointers:
+          - '[D0008: Formatter and Linter by Type](D0008-formatter-and-linter-by-type.md)'
+          - '[D0023: One Write Path](D0023-one-write-path.md)'
+          - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
+          - '[D0055: One Result Structure](D0055-one-result-structure.md)'
+    notes: >-
+      Specified for 0.1.0a2 in S0013; not implemented yet.
+  - title: Serve Command Line, JSON Mode and Agent Tools From One Operation Layer
+    id: D0055
+    addresses: [R0002]
+    short_title: One Result Structure
+    description: >-
+      Every operation is one function that returns a result model; the command line, the
+      JSON mode, the MCP server and the pydantic-ai toolset only print, serialise or return
+      that result and translate its errors.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-02
+        description: Initial record.
+    context: >-
+      0.1.0a2 brings four ways to call an operation: the command line, its structured mode
+      (D0048), the MCP server and a pydantic-ai toolset. Built separately, they would drift
+      apart in names, fields and errors. The agent tools of protonotary's predecessor
+      returned `lint_findings`, a list shaped after pymarkdown, while protonotary's linters
+      report text (D0008). The maintainer chose on 2026-12-02 one core serving both agent
+      surfaces and accepted the recommended result structure.
+    decision:
+      - >-
+        Each operation is a plain function over the loaded project that returns a pydantic
+        result model; it never prints and never exits, and it raises protonotary's errors,
+        which carry an exit code.
+      - >-
+        The command line, `--json-output`, the MCP server and the pydantic-ai toolset are
+        front ends over the same functions; a front end only formats results and translates
+        errors into its framework's error result.
+      - >-
+        The result models are public in `protonotary.results` and provisional until 0.1.0.
+      - >-
+        The same result is printed as text by the command line, is the `result` of the JSON
+        envelope and is the structured content of an MCP tool result.
+      - >-
+        A lint result is `{ran, linter, problems, returncode, output, skipped_reason}`; it
+        replaces `lint_findings`, because linters report text, not structured findings.
+      - >-
+        An error is `{exit, name, message, details}`, the same object in the JSON envelope and
+        in an MCP error result; `name` is the name of the exit code in lower case.
+      - >-
+        `protonotary schema output` prints the JSON Schema of the envelope and of every
+        result.
+      - >-
+        The MCP server, on fastmcp, is the default agent surface; behind the `[pydantic-ai]`
+        extra the same functions are registered on a pydantic-ai `FunctionToolset`.
+        pydantic-ai users may instead consume the server in-process through `MCPToolset`.
+    alternatives:
+      - >-
+        Keeping `lint_findings` as a list with one text entry, or parsing findings per linter:
+        not chosen.
+      - >-
+        fastmcp only, with `MCPToolset` documented as the pydantic-ai route: not chosen by the
+        maintainer.
+      - 'The pydantic-ai toolset deferred to 0.1.0a3: not chosen by the maintainer.'
+      - >-
+        The envelope documented in prose only: not chosen, because agents and scripts validate
+        against a schema.
+    consequences:
+      - A script and an agent get the same fields for the same call.
+      - >-
+        A contract test compares tool names, input schemas and tier filtering of both agent
+        surfaces.
+      - Two fast-moving libraries are pinned to their major version (D0011).
+    references:
+      - designation: Specifications
+        pointers:
+          - >-
+            [S0013: MCP Server and Agent
+            Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
+          - '[S0014: Structured CLI Mode](../specifications/S0014-structured-cli-mode.md)'
+      - designation: Related decisions
+        pointers:
+          - '[D0008: Formatter and Linter by Type](D0008-formatter-and-linter-by-type.md)'
+          - '[D0011: Runtime Dependencies](D0011-runtime-dependencies.md)'
+          - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
+          - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
+    notes: >-
+      Specified for 0.1.0a2 in S0013 and S0014; not implemented yet.
+  - title: Let the User Select How the MCP Server Discloses Its Tools
+    id: D0056
+    addresses: [R0002]
+    short_title: Tool Disclosure Modes
+    description: >-
+      `serve --mode tools|search|code` lists every tool of the tier, offers fastmcp's tool
+      search, or offers fastmcp's experimental code mode; the default is `tools`.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-02
+        description: Initial record.
+    context: >-
+      The maintainer decided on 2026-12-02 that "FastMCP code mode (tool search for
+      progressive disclosure) shall be selectable", with the details left to research.
+      fastmcp offers two server-side transforms for this: tool search (`search_tools` and
+      `call_tool`, stable since fastmcp 3.1) and `CodeMode` (`search`, `get_schema` and
+      `execute`, which runs model-written Python in the `pydantic-monty` sandbox;
+      experimental, under `fastmcp.experimental`). In a prototype, tools hidden by a tier
+      filter applied before the transform were neither found nor callable in either mode.
+      pydantic-ai has no counterpart of code mode. The maintainer accepted the recommended
+      design on 2026-12-02.
+    decision:
+      - >-
+        `serve --mode tools|search|code` selects how tools are disclosed; the configuration
+        key `config/protonotary/serve/mode` and the environment variable
+        `PROTONOTARY_SERVE_MODE` set it as well; the default `tools` lists every tool of the
+        tier.
+      - >-
+        `search` adds fastmcp's stable search transform: the client lists `search_tools` and
+        `call_tool`.
+      - >-
+        `code` adds fastmcp's experimental `CodeMode`; `--help` and the documentation call it
+        experimental.
+      - >-
+        `--mode code` together with `--allow-exec` is refused as a usage error, exit 1, until
+        the sandbox has been reviewed (maintainer, 2026-12-02).
+      - >-
+        One `execute` makes at most 50 tool calls, fastmcp's default (maintainer, 2026-12-02).
+      - >-
+        The tier filter and `--tools` are applied before the transform, and the operation
+        layer's tier check stays, so a tool outside the tier is neither found nor callable in
+        any mode.
+      - >-
+        `code` needs its own extra, `[mcp-code]`, which adds fastmcp's `code-mode` extra and
+        the `pydantic-monty` sandbox (`>=1.1,<2`); without it `serve --mode code` exits 1 at
+        start, naming the extra.
+      - The pydantic-ai toolset offers no modes.
+    alternatives:
+      - >-
+        Code mode inside the `[mcp]` extra: not proposed, because every MCP user would install
+        the sandbox.
+      - >-
+        Deferred tool loading on the pydantic-ai toolset as a search mode: not proposed for
+        0.1.0a2.
+    consequences:
+      - >-
+        In `search` and `code` a tool outside the tier looks absent ("Unknown tool") instead
+        of being refused with `not_permitted`.
+      - >-
+        fastmcp's experimental API may move between minor releases; the tool contract test
+        runs once per mode.
+      - Model-written code can chain several tool calls in one `execute`.
+    references:
+      - designation: Specification
+        pointers:
+          - >-
+            [S0013: MCP Server and Agent
+            Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
+      - designation: Related decisions
+        pointers:
+          - '[D0011: Runtime Dependencies](D0011-runtime-dependencies.md)'
+          - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
+      - designation: fastmcp
+        pointers:
+          - '[Code mode](https://gofastmcp.com/servers/transforms/code-mode)'
+          - '[Tool search](https://gofastmcp.com/servers/transforms/tool-search)'
+    notes: >-
+      Specified for 0.1.0a2 in S0013; not implemented yet.

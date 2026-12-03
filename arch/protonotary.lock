@@ -9,9 +9,9 @@
     "arch/decisions/D0000-decision-core.md": {
       "data_hash": "c1:sha256:d0a6dcaa8064a434334c0646b169d0f25e7595f1cdaf312add0ae0e02a5c4cf5",
       "id": "D0000",
-      "input_hash": "c1:sha256:0bde0ad91d12fbc3581cd1e5e4fa6613a7b1b482b44beeacee89b6132226a255",
+      "input_hash": "c1:sha256:72d724e256a630335cf479fee7c60829add3ada0437bfb128ea9a6d198f3f152",
       "kind": "decisions",
-      "output": "c1:sha256:e78c6db23592760bef195360221bc5ea4951bae421b7bf9abe5288fe30b174ac",
+      "output": "c1:sha256:f9f6769936dc6a2b50bcbfdd18c57bb167c6f5a0af449ac8f9b51980e1030605",
       "part": "core_document",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
@@ -20,7 +20,7 @@
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
-        "refs": "c1:sha256:d166fc3eb76423ff372c7acc59a1904048367d4fb59e8d6b5ca1590c191baaf7",
+        "refs": "c1:sha256:64131a1dc188f148f08206573fe4bddb189af05023469ef32503b3aa38097dbb",
         "templates": "c1:sha256:3c2ae4b5d12698509652c30a5c03f83589d6192e5eeb902ad10245ea85be82c2"
       },
       "sources": [
@@ -175,16 +175,16 @@
       ]
     },
     "arch/decisions/D0008-formatter-and-linter-by-type.md": {
-      "data_hash": "c1:sha256:afbc5a7f8a92f0752dffafe326468838f7f3e68df3e0763c783d65cfe1a7aa35",
+      "data_hash": "c1:sha256:6b32ae7be5039d60e17c43a1f53bc7f1c31bbe987ece66a450c5177c1a2ecad6",
       "id": "D0008",
-      "input_hash": "c1:sha256:5225d4917ca536ce0bddab6b92627f809c18e6bb6d0f67cd500d4204ea291dc9",
+      "input_hash": "c1:sha256:cf7a1f7a4d5cc3cbf4039b9df030b3c37152ddfe20f20a4059730fa75384dea9",
       "kind": "decisions",
-      "output": "c1:sha256:7035e3519f33fa4f7c2d9dec3ade5c8f6e42844027c8e3d118e38732def22fda",
+      "output": "c1:sha256:5f7e125125f36b27eebf9c6ffc8a6ed61d48558f20e23badd6e9fc91564cfe9c",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:afbc5a7f8a92f0752dffafe326468838f7f3e68df3e0763c783d65cfe1a7aa35",
+        "data": "c1:sha256:6b32ae7be5039d60e17c43a1f53bc7f1c31bbe987ece66a450c5177c1a2ecad6",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -238,16 +238,16 @@
       ]
     },
     "arch/decisions/D0011-runtime-dependencies.md": {
-      "data_hash": "c1:sha256:54ee3c78705ec1418550ca6f7c41bad731db11144d556e5aba478d52399306f5",
+      "data_hash": "c1:sha256:4225475d37b0fd7b561e45be2bba8b23ff62bfa77a4ff544ed276d13ffa057bf",
       "id": "D0011",
-      "input_hash": "c1:sha256:4a36c4b227efceb829fd9b00d90ac6c87a8ac8dc4c37efaa6bd9c5b25561d45b",
+      "input_hash": "c1:sha256:5b55ba3d7b55b5c83a0f94304fe9222a1cd4daef409ed55937dc9c9e0aa09d74",
       "kind": "decisions",
-      "output": "c1:sha256:2072f85b73434b3a69a9bcd65b5c3be09c5fce18309bfa08cf134080eee5acbe",
+      "output": "c1:sha256:5d2abbf0e4f31cc6e0de905844a01a479f070f612316a11a0d3f6c68920db806",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:54ee3c78705ec1418550ca6f7c41bad731db11144d556e5aba478d52399306f5",
+        "data": "c1:sha256:4225475d37b0fd7b561e45be2bba8b23ff62bfa77a4ff544ed276d13ffa057bf",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -427,16 +427,16 @@
       ]
     },
     "arch/decisions/D0020-config-digest-by-protonotary.md": {
-      "data_hash": "c1:sha256:37c06c2e75fa45a4e124108373f2e33051d03740e0d01499bd1d01a0512df8eb",
+      "data_hash": "c1:sha256:bcb8beedc4f668fa515ae9759c8ea4d59ffae2de45198cb3db304276346dfe65",
       "id": "D0020",
-      "input_hash": "c1:sha256:289cf3cb653330ea6e9990f55125a10cc6d326cdd677622709087b81b7c43322",
+      "input_hash": "c1:sha256:16e793ef92d49b784d96330923cc3feb49b0c689a871553edc38c60336ac814a",
       "kind": "decisions",
-      "output": "c1:sha256:b5076de4785195ed96702b0c5e822ebf39f5afd2d8cef3662c4b052568244c95",
+      "output": "c1:sha256:5ff7de2566dddaa444a9244a860837098e27c8878e5ab92941d9a4181cc1caf8",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:37c06c2e75fa45a4e124108373f2e33051d03740e0d01499bd1d01a0512df8eb",
+        "data": "c1:sha256:bcb8beedc4f668fa515ae9759c8ea4d59ffae2de45198cb3db304276346dfe65",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -469,16 +469,16 @@
       ]
     },
     "arch/decisions/D0022-own-golden-fixtures.md": {
-      "data_hash": "c1:sha256:f29b5894c79e0534191defd0a70dbf949204c31e39c5b4d6e80d9fe502f13d2e",
+      "data_hash": "c1:sha256:e5feacb303907228c2351a11d7549b1671d613f46002a8c69ceb76322750f444",
       "id": "D0022",
-      "input_hash": "c1:sha256:f9b7f5a7110c0208d2557b172abe523e9b78543fe7da4afcedb39993ac0e36dd",
+      "input_hash": "c1:sha256:eaafd7b21d9a7bb1d0c62d21734ab118b344bafaa0bfab9ba31e00e49e12398a",
       "kind": "decisions",
-      "output": "c1:sha256:2235248a290aee3b4202fa729909a30f440197ed03b74ff0775ebad107784f13",
+      "output": "c1:sha256:e79c2e42d7be8c66749e21aa39cc0ff13eb88adf51f832511176f19a4f24b297",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:f29b5894c79e0534191defd0a70dbf949204c31e39c5b4d6e80d9fe502f13d2e",
+        "data": "c1:sha256:e5feacb303907228c2351a11d7549b1671d613f46002a8c69ceb76322750f444",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -868,16 +868,16 @@
       ]
     },
     "arch/decisions/D0041-semver-files-pep-440-package.md": {
-      "data_hash": "c1:sha256:f6eecd78432af6e604892c2e5ff6bd6131de9106374a4b6a77f7ac857cd0aa3f",
+      "data_hash": "c1:sha256:7c6f048af8543e3b0011d70a7c9e2ec8adbda7a3db05e68f797672a3cebfecaf",
       "id": "D0041",
-      "input_hash": "c1:sha256:d1f7d51d9cb814eea99aae8cbf56e7cf7eda42db10319d2fee4f6253314d66df",
+      "input_hash": "c1:sha256:1d2e7b6253523f7248771703cb6f78f4271d26b6a21c055eb5c109b2e7b20fb9",
       "kind": "decisions",
-      "output": "c1:sha256:4446dd18eac7cb15b050fcafd568a7695c81f3c29a3efb95293bd50972e75b84",
+      "output": "c1:sha256:0ab33b3c4937499574894f1090da9349291e3e986ffca63ca92e69dc34c99e1a",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:f6eecd78432af6e604892c2e5ff6bd6131de9106374a4b6a77f7ac857cd0aa3f",
+        "data": "c1:sha256:7c6f048af8543e3b0011d70a7c9e2ec8adbda7a3db05e68f797672a3cebfecaf",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -910,16 +910,16 @@
       ]
     },
     "arch/decisions/D0043-datasets-in-templates.md": {
-      "data_hash": "c1:sha256:eddba7694f54ce4b86a130458c84e5bf7a7a4756c374d580677c32852d37f149",
+      "data_hash": "c1:sha256:9ccc3093fb26ffbb4c95e995e23357c635de2f7ede1c24178719d4020a018dd2",
       "id": "D0043",
-      "input_hash": "c1:sha256:67e2c78f7ec4efd85d7f0dd76ebe2eafe037e68a4d242e3f34c2adfb6bb50363",
+      "input_hash": "c1:sha256:25f08d181d6baf81af37c69f439c7b0382ad9032e860f4ca43f305e85285e2df",
       "kind": "decisions",
-      "output": "c1:sha256:166daf52e4c2c4ae6d2177aa1cbb4f02ab779a13993adaaa7884f9c6294277a5",
+      "output": "c1:sha256:a90d3231e54ff3b8afbc3088d624b0662b3cc99039591ec87203044b315b9db9",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:eddba7694f54ce4b86a130458c84e5bf7a7a4756c374d580677c32852d37f149",
+        "data": "c1:sha256:9ccc3093fb26ffbb4c95e995e23357c635de2f7ede1c24178719d4020a018dd2",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -931,16 +931,16 @@
       ]
     },
     "arch/decisions/D0044-templated-data-fields.md": {
-      "data_hash": "c1:sha256:04a5bce066db3339e1daa04bd55501e5158467cc401b0443c35b077e0f5d1d75",
+      "data_hash": "c1:sha256:186f6b2850e7454f5a9fdc081d19a1f63e23eabb73946ccd34e6a1c9c1b0bd84",
       "id": "D0044",
-      "input_hash": "c1:sha256:f05f3d7115faf770d19edc041e9a1539e71c8b3eb61d3341b48ab2c84dc2dd02",
+      "input_hash": "c1:sha256:c231cc2a30a62ba4945fe0aa5a9bafd462c9034ac2238739c6580982b2535d0d",
       "kind": "decisions",
-      "output": "c1:sha256:2620cef6269cf0f4a908d23bdac79e3c7ce9852009e57cf7da3628e47b024ccf",
+      "output": "c1:sha256:e499b61272d1f8c4d369862795d748d4d1c18bafc2b41bc2da1b92602bdf0611",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:04a5bce066db3339e1daa04bd55501e5158467cc401b0443c35b077e0f5d1d75",
+        "data": "c1:sha256:186f6b2850e7454f5a9fdc081d19a1f63e23eabb73946ccd34e6a1c9c1b0bd84",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -952,16 +952,16 @@
       ]
     },
     "arch/decisions/D0045-template-helpers.md": {
-      "data_hash": "c1:sha256:7cd9363550a6e2315a214fa08e8ba8a3dd26149f6695110dbb56fe90d7c56936",
+      "data_hash": "c1:sha256:c30d36d9a007ed6b1d3da3496408d2581121ad669e61b78a42db9f8a44cc03ea",
       "id": "D0045",
-      "input_hash": "c1:sha256:ff10dc01e756e4d334a3b7c59f836d0836a58dd6717aea661fb4e97c3f6671ff",
+      "input_hash": "c1:sha256:416841de78abd5401f87c1c7c74b966805a17872d18adee9fd025f8ed9e79d5c",
       "kind": "decisions",
-      "output": "c1:sha256:2d6286b168ef086c82bc38230b6352a7e981ce626e49337cfbb7d425d59cb81f",
+      "output": "c1:sha256:84294477dfdff645f308c0470ed54ebc9d5992e22e9e8ddfd883db9c6637b084",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:7cd9363550a6e2315a214fa08e8ba8a3dd26149f6695110dbb56fe90d7c56936",
+        "data": "c1:sha256:c30d36d9a007ed6b1d3da3496408d2581121ad669e61b78a42db9f8a44cc03ea",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -994,16 +994,16 @@
       ]
     },
     "arch/decisions/D0047-operation-effect-classes.md": {
-      "data_hash": "c1:sha256:7181ce4a06c632b5c3d397b952b87e4e3ea456a00698046b266e05fa36bf0525",
+      "data_hash": "c1:sha256:34eee62baec5016f32ba84ced70bd6922f765512b77fa814175cb7a75a8c9c30",
       "id": "D0047",
-      "input_hash": "c1:sha256:5581e06ef1a3bde3c7c26c6e87f531598a86a1978e71497ae223cf66aed1e772",
+      "input_hash": "c1:sha256:77097d12225a96c8b862ff2e801fbb74cd8fae61892a1e804f479a3b60db10ad",
       "kind": "decisions",
-      "output": "c1:sha256:5fe73833265f5ca9c1ea27a827ca255a7ccc284a0a80fa0eca2bff553c4b15e5",
+      "output": "c1:sha256:a24a8d8b1b8c22122b5b028c659ce1ef3e144ec2627c551f69c387645ec4243d",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:7181ce4a06c632b5c3d397b952b87e4e3ea456a00698046b266e05fa36bf0525",
+        "data": "c1:sha256:34eee62baec5016f32ba84ced70bd6922f765512b77fa814175cb7a75a8c9c30",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -1015,16 +1015,16 @@
       ]
     },
     "arch/decisions/D0048-stdout-for-results-only.md": {
-      "data_hash": "c1:sha256:a87a287578ea14433ddbb089bdd9b886784568d6962c8b698f3c52550a31e778",
+      "data_hash": "c1:sha256:d7395b23b60d476be3f8d9ad5ecc7a8d3897b913d3b553fb76d50bf3ff803c17",
       "id": "D0048",
-      "input_hash": "c1:sha256:ba4ffaafcd7e8506e06cb8aa36a8287090e10424734d75e7645bc7c67b43867e",
+      "input_hash": "c1:sha256:c5da990e58d730b21c47ece083e3629d30d9510deea09b66a45edd64093ab4f4",
       "kind": "decisions",
-      "output": "c1:sha256:65e3284f3dff20f068bf16cc827ea0c34de7b38ae9d1622a565bcb154fc47552",
+      "output": "c1:sha256:b2bd34a249027ebb73936f1e1323255ea39603f0736147c22355b2d7b27a0a6f",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:a87a287578ea14433ddbb089bdd9b886784568d6962c8b698f3c52550a31e778",
+        "data": "c1:sha256:d7395b23b60d476be3f8d9ad5ecc7a8d3897b913d3b553fb76d50bf3ff803c17",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -1140,6 +1140,69 @@
         "arch/data/decisions.yaml"
       ]
     },
+    "arch/decisions/D0054-authority-tiers.md": {
+      "data_hash": "c1:sha256:a912ca6375d18c60b08c58b8db13547a5e3cb1aa7aac92c7c7f4319bc147d397",
+      "id": "D0054",
+      "input_hash": "c1:sha256:b48d2c071289e6f34e5b6ec1806299bd32f1117d0b8694218895e4097432ea47",
+      "kind": "decisions",
+      "output": "c1:sha256:0ce1892e8bb2b53a35d79c34dc37f1aabf09314eec69e6b13dc2cf91f1dcbbee",
+      "part": "records",
+      "parts": {
+        "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
+        "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
+        "data": "c1:sha256:a912ca6375d18c60b08c58b8db13547a5e3cb1aa7aac92c7c7f4319bc147d397",
+        "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
+        "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
+        "refs": "c1:sha256:e96058b53c6dfa0639d576cb735684d761da0327134f48096df104ff1f68ef67",
+        "templates": "c1:sha256:f547a92867a4b0fb507a73f1c9ca1ad8a8e11881d0bf50d85486268bd462f58a"
+      },
+      "sources": [
+        "arch/data/decisions.yaml"
+      ]
+    },
+    "arch/decisions/D0055-one-result-structure.md": {
+      "data_hash": "c1:sha256:0983ac4d6a25df5443eac9bb01b97b3985921c95483964e78462094e16a5b2b6",
+      "id": "D0055",
+      "input_hash": "c1:sha256:cb50af95d6c91b6fc59977c6bba918fed6591c05cb345a6abaea2cc8ec5ea0d5",
+      "kind": "decisions",
+      "output": "c1:sha256:1c85c3b412c2d525d917b2e3abb326cdd4d1620386bd2f89e52f2eb34a04dbcd",
+      "part": "records",
+      "parts": {
+        "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
+        "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
+        "data": "c1:sha256:0983ac4d6a25df5443eac9bb01b97b3985921c95483964e78462094e16a5b2b6",
+        "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
+        "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
+        "refs": "c1:sha256:8d90aa463e1e5ed6fe175bdae225a602b939b4141e55feabe90e2b2bde5e2ac2",
+        "templates": "c1:sha256:f547a92867a4b0fb507a73f1c9ca1ad8a8e11881d0bf50d85486268bd462f58a"
+      },
+      "sources": [
+        "arch/data/decisions.yaml"
+      ]
+    },
+    "arch/decisions/D0056-tool-disclosure-modes.md": {
+      "data_hash": "c1:sha256:8b7bc7184f0382a6e71ac24695e2f3f49f1eaa2e38c9d8798f9a166e5901008a",
+      "id": "D0056",
+      "input_hash": "c1:sha256:f1176e735f2f5851641b6b16155bf24023d933b89c706318ed4ea4008b55fbaa",
+      "kind": "decisions",
+      "output": "c1:sha256:2c6fa8327d759d2bee7d101eb137b52687429645d5c511b0c83eae4fc508652e",
+      "part": "records",
+      "parts": {
+        "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
+        "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
+        "data": "c1:sha256:8b7bc7184f0382a6e71ac24695e2f3f49f1eaa2e38c9d8798f9a166e5901008a",
+        "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
+        "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
+        "refs": "c1:sha256:8d90aa463e1e5ed6fe175bdae225a602b939b4141e55feabe90e2b2bde5e2ac2",
+        "templates": "c1:sha256:f547a92867a4b0fb507a73f1c9ca1ad8a8e11881d0bf50d85486268bd462f58a"
+      },
+      "sources": [
+        "arch/data/decisions.yaml"
+      ]
+    },
     "arch/requirements/R0000-requirement-core.md": {
       "data_hash": "c1:sha256:2df64f2863a51e5f52d3952304e073e9bbdc4fa0813e9fbf90e59e90a4fdae34",
       "id": "R0000",
@@ -1183,20 +1246,20 @@
       ]
     },
     "arch/requirements/R0002-verbs-and-agent-tools.md": {
-      "data_hash": "c1:sha256:78ad115ed63900d20b3e92ca450ba57234ad9661eb38bb40ce52cd60b2a2cf7d",
+      "data_hash": "c1:sha256:5bf6205298c0dddc22d22307d75e46f74cc7dd55edfd632d3ec388bae52d1e32",
       "id": "R0002",
-      "input_hash": "c1:sha256:fb9985fbaf331d0a3658be30783f38c2c8ab79c9a36a4815b2eb07467aebab3f",
+      "input_hash": "c1:sha256:b413c34e67e64bfa3fea5230a1525466221f6a6fd0f991ddf055a81c3aaf1ea7",
       "kind": "requirements",
-      "output": "c1:sha256:5c263611cf3ca91f1ca9303a618827f1bdefd5216ba4f64575ff3d972fbded97",
+      "output": "c1:sha256:c0bcf02f1ff0e1fe377865dc7f8f64a2b58219dde5284e8bb90983b20651ca13",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:78ad115ed63900d20b3e92ca450ba57234ad9661eb38bb40ce52cd60b2a2cf7d",
+        "data": "c1:sha256:5bf6205298c0dddc22d22307d75e46f74cc7dd55edfd632d3ec388bae52d1e32",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
-        "refs": "c1:sha256:d294fd2a575079ad7096a3d08b2ca07dde832afe9097693815e00013c74cdf79",
+        "refs": "c1:sha256:c21f041786ab87dfcc6b2867869d0a699195f2f7f1f1937e2949a4203d5b25d3",
         "templates": "c1:sha256:f512365b536ff29377f8b832ce15846c4513a2fe48d6aaeb06c6f0e0e8c3f2ae"
       },
       "sources": [
@@ -1477,16 +1540,16 @@
       ]
     },
     "arch/requirements/R0016-deliberate-output-changes.md": {
-      "data_hash": "c1:sha256:5323ec458b69983ea4130a52eddfd1d314429ddd051f509f0e557e142b0c9eaa",
+      "data_hash": "c1:sha256:8ee4aee05ce68c77c7a9ec4b965078e3c701d8441dacf148d2981a2e144c34e8",
       "id": "R0016",
-      "input_hash": "c1:sha256:43530ab31f602342bc1d738521dca2086fb4b21d3c8bd57032444033d23481b1",
+      "input_hash": "c1:sha256:505668264501e2a061fe7e63f6e45995f57231296e2683b882bb7e0414d6ad37",
       "kind": "requirements",
-      "output": "c1:sha256:47ae1b3b764022b2106eb9f4dedac902f9cae0eddc7f1bb3a95d288301873a84",
+      "output": "c1:sha256:ce74f1c8c8dd1a946572ab665d8481bda028cdcec45846f11c3c2f033491a2ff",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:5323ec458b69983ea4130a52eddfd1d314429ddd051f509f0e557e142b0c9eaa",
+        "data": "c1:sha256:8ee4aee05ce68c77c7a9ec4b965078e3c701d8441dacf148d2981a2e144c34e8",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -1519,20 +1582,20 @@
       ]
     },
     "arch/requirements/R0018-formatter-and-linter-types.md": {
-      "data_hash": "c1:sha256:56b7942d891310a0f7d4caf77877963b41e07892db42dd268bf81ab255de5b65",
+      "data_hash": "c1:sha256:827c0eef3b93d826292ea3b84c978cad28cde176930b8daf7cacb0a8924e974a",
       "id": "R0018",
-      "input_hash": "c1:sha256:0410c572fab8189cb3e19361f587074671332e2720889b21b50493ec203c2037",
+      "input_hash": "c1:sha256:ca99741a7cd5f3fbb6be186c42905ef7d57c619b6f7a46ffa692214b081e9005",
       "kind": "requirements",
-      "output": "c1:sha256:5eee0f6c018ea98f1cfeec52bd9448609788461d308cd14be0790b3f95ff8042",
+      "output": "c1:sha256:1c897dc5034807063a92ceec89e7c4bd91d5876e6178b7a6a2fb56b0021e4fdf",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:56b7942d891310a0f7d4caf77877963b41e07892db42dd268bf81ab255de5b65",
+        "data": "c1:sha256:827c0eef3b93d826292ea3b84c978cad28cde176930b8daf7cacb0a8924e974a",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
-        "refs": "c1:sha256:862a6e7eb18f62bffe5c01deba15e6ef4ada7fd45b17e48399f32d4ab8afe970",
+        "refs": "c1:sha256:35feadc5f3a7980ce2475e0f285707f391ba9e7b0574b4c741614216d18e7af3",
         "templates": "c1:sha256:f512365b536ff29377f8b832ce15846c4513a2fe48d6aaeb06c6f0e0e8c3f2ae"
       },
       "sources": [
@@ -1710,9 +1773,9 @@
     "arch/specifications/S0000-specification-core.md": {
       "data_hash": "c1:sha256:8b49117d9c792bc9e26910d70d5b260d384ee9d9b808fd4f8e731456ed793e09",
       "id": "S0000",
-      "input_hash": "c1:sha256:3517e84584d379b1efe06741df1d3278581d9637485b4229755bd74387cdf002",
+      "input_hash": "c1:sha256:686c030d2a44ea3ccc85b4885868c545f32abc8f53c63c75bfd827250f6b4065",
       "kind": "specifications",
-      "output": "c1:sha256:6c2493ed4d2139334ce34a524df4724965e91cf0d1a46cdaad446476a668f3b7",
+      "output": "c1:sha256:26a8ef3f34f803fd4eac2581c86a476aeb0cfc5e9b575d5c04df151d5693d7fd",
       "part": "core_document",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
@@ -1721,7 +1784,7 @@
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
-        "refs": "c1:sha256:291cd08779ee590c5b9f8e5eef56ccdb040b669c7f27f54d183057bb8c06a91d",
+        "refs": "c1:sha256:732b5737ab74a80f4eed4b71a5b61b564aaa0fff19e30836251271f5f294a9d4",
         "templates": "c1:sha256:0796f86d77563fe51aac2ac605c8fc88010abea4921880fe8ab1fd912a65c034"
       },
       "sources": [
@@ -1750,16 +1813,16 @@
       ]
     },
     "arch/specifications/S0002-project-data-tree.md": {
-      "data_hash": "c1:sha256:2fd57dab17cd83677412786d46d8bb6919064d89a8bb8f57ac42d90f576ead24",
+      "data_hash": "c1:sha256:da93532c3f04e7dc39c2f080b053e016c77674253ff4331c336476b56a70e500",
       "id": "S0002",
-      "input_hash": "c1:sha256:884872092339f8670a1c2e103309c8c31dc5c1e52b265aba132985e0148a79c3",
+      "input_hash": "c1:sha256:0b5825bc7e831513fdf13501aea884a2f596f8c3a3d8bca91e3fa77dbabd3ae1",
       "kind": "specifications",
-      "output": "c1:sha256:86dcc2dd925f37240405bedb8ee75e2992ea2e660ed2f4f0df34d934f51394b1",
+      "output": "c1:sha256:1fd49577e5cb9fa73c667301887a204ff61e89358b6519199dcc2f38055e1d9a",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:2fd57dab17cd83677412786d46d8bb6919064d89a8bb8f57ac42d90f576ead24",
+        "data": "c1:sha256:da93532c3f04e7dc39c2f080b053e016c77674253ff4331c336476b56a70e500",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -1813,16 +1876,16 @@
       ]
     },
     "arch/specifications/S0005-exit-codes.md": {
-      "data_hash": "c1:sha256:7fb925c3adf15347a2234f31b1d99454bf512a28405f7f16b14a034f9b4b4f7e",
+      "data_hash": "c1:sha256:35648689941b1547e9b00e8df4b106adef333cb28cc5d662c12f3a5d8390540e",
       "id": "S0005",
-      "input_hash": "c1:sha256:228633aab4c09e7193ec74ffe9b8f40dc1ec76fe073edf595b9e26c8e1fe8543",
+      "input_hash": "c1:sha256:b757a6c05b567e036b39e55c743a68209ccc05c86d16505d2719fce3e6ebe08f",
       "kind": "specifications",
-      "output": "c1:sha256:87cd4e2878c45dd5b1148d7d9f686f84c438cb0efd5cfc703594793e0230f0f8",
+      "output": "c1:sha256:f906f6cc54590a7d497709987adcc2b24a8ccf3fb66ee6b4b102f19a7c902dec",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:7fb925c3adf15347a2234f31b1d99454bf512a28405f7f16b14a034f9b4b4f7e",
+        "data": "c1:sha256:35648689941b1547e9b00e8df4b106adef333cb28cc5d662c12f3a5d8390540e",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -1939,16 +2002,16 @@
       ]
     },
     "arch/specifications/S0011-commands-and-options.md": {
-      "data_hash": "c1:sha256:a9b0fd8512575da83fe6e095a272c87a8fcf33b7e5b8d2146665b9a8659a8456",
+      "data_hash": "c1:sha256:f668cb477e4dbda9d942cf58e5cdddad75cf215ad78df84b362e3d6b244708af",
       "id": "S0011",
-      "input_hash": "c1:sha256:253ca8a0192fe850f3247983a0571c588e5a9ddf79d5db80dfa89d70cfe582be",
+      "input_hash": "c1:sha256:4bd9e994ab347ad61c1a78fb9a9486700f181025880cfa17a227fb6bd66c56a8",
       "kind": "specifications",
-      "output": "c1:sha256:3f5fdf1d8b0f659c2be49cc27eb7c0504c73adb651d74c81d84418d993b00ee8",
+      "output": "c1:sha256:29e80485db1248664db025272d325b99e4543eb1d0860113e7d4aa765e49a83d",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:a9b0fd8512575da83fe6e095a272c87a8fcf33b7e5b8d2146665b9a8659a8456",
+        "data": "c1:sha256:f668cb477e4dbda9d942cf58e5cdddad75cf215ad78df84b362e3d6b244708af",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
@@ -1960,20 +2023,62 @@
       ]
     },
     "arch/specifications/S0012-write-pipeline.md": {
-      "data_hash": "c1:sha256:8eb5a5afecec518d842afac1c09737eff82e4175404f69bb9a5d256d54f1eff6",
+      "data_hash": "c1:sha256:23cc5916791eec2ec57e129bc6178e3d538a8a13410e623dbeea90867dac7e31",
       "id": "S0012",
-      "input_hash": "c1:sha256:de7f05c1e2edb05dd7f7d01986feca3d425561a6daf34a463e1d0c220d5385de",
+      "input_hash": "c1:sha256:a4beb7fbcfc98c96f9a28046bca3719be9abeee80cbaed7d051ffb3388de4ff4",
       "kind": "specifications",
-      "output": "c1:sha256:e59a42c58928b1647052e44d4cc8312484c05d2c37c18f4e32770a13e630ab81",
+      "output": "c1:sha256:5e174d68fc0d8a2948cdc7320002338616795d117194edd1c34ff1356ddaa740",
       "part": "records",
       "parts": {
         "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
         "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
-        "data": "c1:sha256:8eb5a5afecec518d842afac1c09737eff82e4175404f69bb9a5d256d54f1eff6",
+        "data": "c1:sha256:23cc5916791eec2ec57e129bc6178e3d538a8a13410e623dbeea90867dac7e31",
         "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
         "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
         "refs": "c1:sha256:dd895ab48160dbebf77ec9b5af5010d13533583fb76bd8dcecd5f385e621abc1",
+        "templates": "c1:sha256:a085666bd9e591cbd7594b32d31ca2638791afdcab90822867977b9c473be332"
+      },
+      "sources": [
+        "arch/data/specifications.yaml"
+      ]
+    },
+    "arch/specifications/S0013-mcp-server-and-agent-tools.md": {
+      "data_hash": "c1:sha256:63db488b2e9105975ab79ac0ae497d229425f4484e4fc383a804de68b66c6c77",
+      "id": "S0013",
+      "input_hash": "c1:sha256:b12b9055a4056c7a45d176fb5c949963f98b52bcf384b81b23552716227f3f7c",
+      "kind": "specifications",
+      "output": "c1:sha256:e66a0a00b2f94d07c27af14741ad653ad6ec9d974e1f1fef199b0b25720ce597",
+      "part": "records",
+      "parts": {
+        "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
+        "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
+        "data": "c1:sha256:63db488b2e9105975ab79ac0ae497d229425f4484e4fc383a804de68b66c6c77",
+        "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
+        "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
+        "refs": "c1:sha256:e96058b53c6dfa0639d576cb735684d761da0327134f48096df104ff1f68ef67",
+        "templates": "c1:sha256:a085666bd9e591cbd7594b32d31ca2638791afdcab90822867977b9c473be332"
+      },
+      "sources": [
+        "arch/data/specifications.yaml"
+      ]
+    },
+    "arch/specifications/S0014-structured-cli-mode.md": {
+      "data_hash": "c1:sha256:e325e0418471a8d3b389e5db3d129c2ac7c9695951b2871c2fb3ae067f2f4e74",
+      "id": "S0014",
+      "input_hash": "c1:sha256:8d66ed8506ba9b717f1482a38adbb078160c0b5ca0c5b412bf7362f373e7821f",
+      "kind": "specifications",
+      "output": "c1:sha256:f5bcb886be7de08812d07ce1b6710a6c4cd2848cab4a1b9db22c7bc16093fbee",
+      "part": "records",
+      "parts": {
+        "api": "c1:sha256:629ad02906b704cf9d35ca13c4df58b491bbb0ff8311e5338f1d091aec6d16ec",
+        "config": "c1:sha256:35ac0471442d59fccedef65855f1b827c0f96abffe175cc8e0da1b157abcb604",
+        "data": "c1:sha256:e325e0418471a8d3b389e5db3d129c2ac7c9695951b2871c2fb3ae067f2f4e74",
+        "files": "c1:sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "meta": "c1:sha256:aa8c4a2a67d07293f5c9a0d60f0336dad9f93d357446440b643877a9a9f7fce9",
+        "providers": "c1:sha256:b808aed795c77fc00efad467caae3189a39a1b99588a220c52bcd660d8225942",
+        "refs": "c1:sha256:8d90aa463e1e5ed6fe175bdae225a602b939b4141e55feabe90e2b2bde5e2ac2",
         "templates": "c1:sha256:a085666bd9e591cbd7594b32d31ca2638791afdcab90822867977b9c473be332"
       },
       "sources": [

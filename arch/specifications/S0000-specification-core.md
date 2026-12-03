@@ -78,3 +78,9 @@ Following rules are to be applied to the links between records:
 - [S0012: Write Pipeline](S0012-write-pipeline.md): How protonotary applies a change set to the
   project as a journalled transaction with backups, how it settles an interrupted one, and how
   writers take turns.
+- [S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md): The `serve` command, the
+  agent tools it offers per authority tier with their arguments, results and errors, and the
+  pydantic-ai toolset built from the same operations.
+- [S0014: Structured CLI Mode](S0014-structured-cli-mode.md): The global options `--json-output` and
+  `--json-input`: one JSON document carrying a command's result, messages, project state and error,
+  and one JSON request in place of command-line arguments.

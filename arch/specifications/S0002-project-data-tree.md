@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2fd57dab17cd83677412786d46d8bb6919064d89a8bb8f57ac42d90f576ead24
+data_hash: c1:sha256:da93532c3f04e7dc39c2f080b053e016c77674253ff4331c336476b56a70e500
 ---
 
 ## Context
@@ -83,6 +83,8 @@ decisions:
 - `wrap_width`: positive integer, default 100.
 - `formatter` and `linter`: a type address under `type` plus the type's arguments; `linter` is a
   report-only key and stays out of the configuration digest (D0020).
+- `serve`: the MCP server's settings `max_tier`, `allow_exec` and `mode` (S0013); they stay out of
+  the configuration digest (D0020).
 - `kinds.<kind>.folder` and `kinds.<kind>.templates`: per-kind output folder and template addresses,
   defaulting to the provider's. A kind has exactly one folder; a list of folders is a later
   extension, never globs.
@@ -130,6 +132,8 @@ The write pipeline (S0012) is implemented; data write-back through it is planned
 - A new record goes to the kind's `kinds.<kind>.data` file when one is set, else to the main data
   file.
 - Writing keeps comments, key order and quoting where the YAML round trip can.
+- A data file keeps its newline style on write-back: a file with CRLF line endings is written with
+  CRLF (maintainer, 2026-12-02).
 
 ### Paths
 
