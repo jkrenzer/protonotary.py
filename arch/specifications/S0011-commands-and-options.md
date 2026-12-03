@@ -12,12 +12,16 @@ tags: []
 author: jkrenzer
 date: '2026-11-03'
 state: accepted
-version: 1.0.0
+version: 1.1.0
 revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:03925e2864b029365eae1eb20c2edcba5404f49667efbdd4046d6cf561998f50
+  - version: 1.1.0
+    date: '2026-12-03'
+    description: >-
+      `explain` of an ID only the lock knows (D0058); `-v` logs both root notes (D0062).
+data_hash: c1:sha256:f63ffbae9ccf26a051ca3d6c6d2c1056fa9e009d1656937454bc6a1033a033d5
 ---
 
 ## Context
@@ -87,7 +91,9 @@ D0039 puts them into one specification.
 - `hash [<id>...]`: prints the data hash of the named records, of all records without an ID (D0026).
 - `providers`: lists the loaded providers in load order with name, origin, type, fingerprint and
   kinds.
-- `explain <id>`: names the digest parts of a record's documents that moved since the lock.
+- `explain <id>`: names the digest parts of a record's documents that moved since the lock; for an
+  ID only the lock knows, its documents as orphans and the ID the same `uuid` has now (D0058); an ID
+  neither knows exits 1.
 - `doctor`: checks the project: declared providers, sections, wrap width, outputs and degradations;
   its report, notes and problems, is its stdout, one finding per line (D0048). A problem outside the
   record data, such as an untracked document (D0035), exits 1; a record-data problem, such as a
@@ -96,7 +102,7 @@ D0039 puts them into one specification.
 - `doctor` reports the project root and the rule that found it (`--root`, `$PROTONOTARY_ROOT`, or
   `root_discovery` with its source: option, environment, configuration or default) as a note; under
   `data-file`, when a `pyproject.toml` or `.git` lies above the root, a second note names that
-  folder and `repository`. Neither is a problem; `-v` logs the same line (D0062).
+  folder and `repository`. Neither is a problem; `-v` logs the same notes (D0062).
 - `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its
   document in memory, runs the configured linter on it and prints the findings to stdout, with the
   linter's own output unchanged and only when it reports problems; the output of a clean run goes to

@@ -123,6 +123,20 @@ class Location:
         folder = find_root(self.data_file)
         return folder if folder != self.root else None
 
+    def notes(self) -> list[str]:
+        """The root line and, under `data-file`, the note on the folder above that
+        `repository` would take; `doctor` reports them as notes and `-v` logs them
+        (0.1.0:D0062)."""
+        lines = [self.describe()]
+        above = self.repository_above()
+        if above is not None:
+            marker = "pyproject.toml" if (above / "pyproject.toml").exists() else ".git"
+            lines.append(
+                f"{above} above the project root holds {marker}; root_discovery "
+                "repository would make it the root"
+            )
+        return lines
+
 
 def _named_root(options: RootOptions) -> tuple[Path, str] | None:
     """The root named by `--root`, else `$PROTONOTARY_ROOT`, resolved; it must be a folder."""

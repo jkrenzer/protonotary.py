@@ -193,6 +193,23 @@ def test_named_root_without_data_file_is_the_defaults_root(
     assert project.data_file is None and project.root == named
 
 
+def test_without_a_data_file_the_root_is_the_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No data file and no named root (`init` in an empty folder): the working directory,
+    whatever lies above it (0.1.0:D0062)."""
+    (tmp_path / "pyproject.toml").write_text("", "utf-8")
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.chdir(empty)
+    location = locate(None, RootOptions(discovery="repository"))
+    assert (location.data_file, location.root, location.rule) == (
+        None,
+        empty,
+        "working directory",
+    )
+
+
 # Errors: exit 1, configuration (0.1.0:S0005)
 
 
@@ -384,6 +401,10 @@ def test_verbose_logs_the_root(repo: Path, caplog: pytest.LogCaptureFixture) -> 
     assert (
         f"project root: {repo / 'sample'}, found by root_discovery data-file"
         in caplog.text
+    )
+    assert (
+        f"{repo} above the project root holds pyproject.toml; root_discovery "
+        "repository would make it the root" in caplog.text
     )
 
 

@@ -13,12 +13,16 @@ tags: []
 author: jkrenzer
 date: '2026-12-03'
 state: accepted
-version: 1.0.0
+version: 1.1.0
 revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:f96254aeef3ce00ff498be4f843a1a1a1b30ddd5d58edbf5367a53e1606e69f8
+  - version: 1.1.0
+    date: '2026-12-03'
+    description: >-
+      Root without a data file, an unknown preference beside a named root, both notes under `-v`.
+data_hash: c1:sha256:339024d74dd8dfa15220910faec24de43f363e99841fb858c1df31f55889fef5
 ---
 
 ## Context
@@ -36,6 +40,8 @@ digest and what `doctor` reports.
   upwards; with a named root the search starts at the working directory when it lies inside the
   root, else at the root, and never goes above the root; a data file outside a named root exits 1
   (D0051).
+- Without a data file and without a named root, the root is the working directory, whatever lies
+  above it; `init` in an empty folder relies on this.
 - The preference is the setting `root_discovery` with the values `data-file`, the default, and
   `repository`; `data-file` makes the folder holding the data file the root, whatever the file's
   name; `repository` is the rule until 0.1.0a1, the nearest folder above the data file holding
@@ -54,9 +60,11 @@ digest and what `doctor` reports.
 - `doctor` reports, as a note, the root and the rule that found it: `--root`, `$PROTONOTARY_ROOT`,
   or the preference with its source (option, environment, configuration or default); under
   `data-file`, when a `pyproject.toml` or `.git` lies above the root, a second note names that
-  folder and the `repository` preference. Neither is a problem. `-v` logs the same line.
-- A named root that is not an existing folder, an unknown preference value, a data file outside a
-  named root and `--set root_discovery=...` exit 1, configuration.
+  folder and the `repository` preference. Neither is a problem. `-v` logs the same notes.
+- A named root that is not an existing folder, an unknown preference value, also when a named root
+  makes the preference moot, a data file outside a named root and `--set root_discovery=...` exit 1,
+  configuration; a misspelt option or variable shows at once rather than when the named root is
+  dropped.
 - Accepted as proposed by the maintainer, 2026-12-03.
 
 ## Alternatives Considered
@@ -93,4 +101,6 @@ digest and what `doctor` reports.
 ## Notes
 
 Recommended by the architecture recorder; the maintainer accepted all points as proposed on
-2026-12-03. Implemented for 0.1.0a2.
+2026-12-03. Implemented for 0.1.0a2. Revision 1.1.0 records the root without a data file, the
+unknown preference beside a named root and both notes under `-v`, as recommended and accepted by the
+maintainer on 2026-12-03.

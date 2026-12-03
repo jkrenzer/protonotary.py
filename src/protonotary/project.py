@@ -210,7 +210,8 @@ class Project:  # pylint: disable=too-many-instance-attributes
         keys = keys or ModuleKeys()
         reset_source_digests()
         location, main = _locate(data_file, root_options, start, keys)
-        logger.info("%s", location.describe())
+        for note in location.notes():
+            logger.info("%s", note)
         found = location.data_file
         if found is None:
             if require_data:

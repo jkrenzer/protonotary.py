@@ -223,6 +223,9 @@ records:
       - version: "1.0.0"
         date: 2026-10-29
         description: Initial record.
+      - version: "1.1.0"
+        date: 2026-12-03
+        description: 'The root without a data file (D0062).'
     context: |-
       One YAML file, or several, is the source of truth for records and for the configuration
       of the tools that read them.
@@ -378,6 +381,9 @@ records:
           - >-
             `--root <folder>`, else `$PROTONOTARY_ROOT`, names the root directly and wins over
             every preference; a relative path resolves against the working directory (D0062).
+          - >-
+            Without a data file and without a named root, the root is the working directory
+            (D0062).
           - >-
             Otherwise the setting `root_discovery` decides, taken from `--root-discovery`, else
             `$PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery` in the main
@@ -771,6 +777,9 @@ records:
       - version: "1.0.0"
         date: 2026-10-29
         description: Initial record.
+      - version: "1.1.0"
+        date: 2026-12-03
+        description: '`explain` of the old ID after an ID change (D0058).'
     context: |-
       The lock records what the last build saw, so the next build rebuilds exactly what changed
       and `explain` can say why.
@@ -838,7 +847,8 @@ records:
           - Two items sharing a `uuid`, also across files and kinds, exit 2.
           - >-
             An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the
-            new one is written, and `explain` names the old and the new ID.
+            new one is written, and `explain` names the old and the new ID from either side
+            (D0058).
           - Without a usable lock only the format and duplicates are checked.
           - >-
             A lock with a former `_api` version is ignored and everything is rebuilt (D0060).
@@ -1334,6 +1344,10 @@ records:
       - version: "1.0.0"
         date: 2026-11-03
         description: Initial record.
+      - version: "1.1.0"
+        date: 2026-12-03
+        description: >-
+          `explain` of an ID only the lock knows (D0058); `-v` logs both root notes (D0062).
     context: |-
       Scripts, task runners and CI call protonotary by command and option, so both are a contract
       (R0002). D0039 puts them into one specification.
@@ -1408,7 +1422,8 @@ records:
             fingerprint and kinds.
           - >-
             `explain <id>`: names the digest parts of a record's documents that moved since the
-            lock.
+            lock; for an ID only the lock knows, its documents as orphans and the ID the same
+            `uuid` has now (D0058); an ID neither knows exits 1.
           - >-
             `doctor`: checks the project: declared providers, sections, wrap width, outputs and
             degradations; its report, notes and problems, is its stdout, one finding per line
@@ -1421,7 +1436,7 @@ records:
             `$PROTONOTARY_ROOT`, or `root_discovery` with its source: option, environment,
             configuration or default) as a note; under `data-file`, when a `pyproject.toml` or
             `.git` lies above the root, a second note names that folder and `repository`. Neither
-            is a problem; `-v` logs the same line (D0062).
+            is a problem; `-v` logs the same notes (D0062).
           - >-
             `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its document in memory, runs the configured linter on it and prints the findings to stdout, with the linter's own output unchanged and only when it reports problems; the output of a clean run goes to stderr; findings exit 5, and nothing of the run enters the lock (D0048). The linter runs on a hidden temporary copy `.<name>.protonotary-lint<suffix>` in the target document's folder, created exclusively, confined (D0051) and removed afterwards, also on failure; a folder protonotary had to create is removed again. If the temporary file already exists, it is left untouched and the command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
           - '`lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no document exits 1 (D0048).'

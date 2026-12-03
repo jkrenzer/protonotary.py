@@ -19,12 +19,15 @@ tags: []
 author: jkrenzer
 date: '2026-10-29'
 state: accepted
-version: 1.0.0
+version: 1.1.0
 revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:300f65f9080cfe4f6f9ddd88ca78bae6df5df5bede9a69f2bb1c080f59ca45a2
+  - version: 1.1.0
+    date: '2026-12-03'
+    description: The root without a data file (D0062).
+data_hash: c1:sha256:2fa681365bdf58084d90112901e82c8af2de41f71b3ce9ce2b998825f5a078d2
 ---
 
 ## Context
@@ -153,6 +156,7 @@ Data write-back goes through the write pipeline (S0012); implemented for 0.1.0a2
   `pyproject.toml` and `.git`. Details in D0062.
 - `--root <folder>`, else `$PROTONOTARY_ROOT`, names the root directly and wins over every
   preference; a relative path resolves against the working directory (D0062).
+- Without a data file and without a named root, the root is the working directory (D0062).
 - Otherwise the setting `root_discovery` decides, taken from `--root-discovery`, else
   `$PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery` in the main data file,
   else the default `data-file` (D0062).

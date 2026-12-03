@@ -13,12 +13,15 @@ tags: []
 author: jkrenzer
 date: '2026-12-03'
 state: accepted
-version: 1.0.0
+version: 1.1.0
 revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:f36078b19f881c7bdce20070280ab9c6003dc7ec08f16fbb7550c463d824ab30
+  - version: 1.1.0
+    date: '2026-12-03'
+    description: '`explain` of the old ID after an ID change.'
+data_hash: c1:sha256:1d3e1adcd5b57807f97439e7fd11caf69e312c2c6869c50f916f7434e1c7ff00
 ---
 
 ## Context
@@ -74,7 +77,9 @@ opinion?"
   filled in: it exits 2, and the message names the `uuid` to restore.
 - Two items sharing a `uuid`, also across files and kinds, exit 2.
 - An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the new one is
-  written, and `explain` names the old and the new ID.
+  written, and `explain` names the old and the new ID from either side: `explain` of the old ID,
+  which only the lock knows, reports its document as an orphan and names the ID the same `uuid` has
+  now; an ID neither the data nor the lock knows exits 1.
 - A record deleted leaves the lock with the build that deletes it; added again later with a new
   `uuid` it is a new item. Deleted and added again with the same ID and a new `uuid` within one
   build, it is a change and fails.
@@ -142,4 +147,5 @@ the specific error. That recommendation is recorded as the decision; the maintai
 overrule it. Implemented for 0.1.0a2. The maintainer accepted as built, on 2026-12-03, four points
 the implementation settled: the field optional to the model, the `uuid` kept by a replacing
 `propose`, the fill-in writing only the `uuid` keys, and the front-matter position. The `uuid` in
-the agent tool results is implemented with the MCP server (S0013).
+the agent tool results is implemented with the MCP server (S0013). Revision 1.1.0, `explain` of the
+old ID, was recommended and accepted by the maintainer on 2026-12-03.

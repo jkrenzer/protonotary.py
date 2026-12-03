@@ -17,12 +17,15 @@ tags: []
 author: jkrenzer
 date: '2026-10-29'
 state: accepted
-version: 1.0.0
+version: 1.1.0
 revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:55e41f803f8cbfd07a814aebcc47e3205e61c4dfbf8a1f09ff013905c978ceca
+  - version: 1.1.0
+    date: '2026-12-03'
+    description: '`explain` of the old ID after an ID change (D0058).'
+data_hash: c1:sha256:5afe193745b4250b74d9ace237753aaca974572ba167b1d5f7f69b5f9290512e
 ---
 
 ## Context
@@ -88,7 +91,7 @@ Decided by the maintainer on 2026-12-03 (D0057, D0058).
   filled in; the message names the `uuid` to restore.
 - Two items sharing a `uuid`, also across files and kinds, exit 2.
 - An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the new one is
-  written, and `explain` names the old and the new ID.
+  written, and `explain` names the old and the new ID from either side (D0058).
 - Without a usable lock only the format and duplicates are checked.
 - A lock with a former `_api` version is ignored and everything is rebuilt (D0060).
 

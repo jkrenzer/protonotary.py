@@ -119,14 +119,7 @@ def diagnose(
 def _note_root(location: Location, report: Report) -> None:
     """The root and the rule that found it; under `data-file`, also the folder above that
     `repository` would take. Notes, never problems (0.1.0:D0062)."""
-    report.notes.append(location.describe())
-    above = location.repository_above()
-    if above is not None:
-        marker = "pyproject.toml" if (above / "pyproject.toml").exists() else ".git"
-        report.notes.append(
-            f"{above} above the project root holds {marker}; root_discovery repository "
-            "would make it the root"
-        )
+    report.notes.extend(location.notes())
 
 
 def _check_writes(project: Project, report: Report) -> None:
