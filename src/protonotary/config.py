@@ -62,9 +62,10 @@ LAYOUT_KEYS = frozenset({"include", "loaders", "snapshot", "lock", "state"})
 """Config keys about file layout; they never enter the config digest (`snapshot`, `lock`:
 0.1.0:D0028; `state`: 0.1.0:S0012)."""
 
-REPORT_ONLY_KEYS = frozenset({"linter"})
-"""Config keys that shape no written document: a linter only reports (0.1.0:D0008). They never
-enter the config digest, but refuse floats like every other setting."""
+REPORT_ONLY_KEYS = frozenset({"linter", "serve"})
+"""Config keys that shape no written document: a linter only reports (0.1.0:D0008), and the
+`serve` limits only gate agent tools (0.1.0:S0013). They never enter the config digest, but
+refuse floats like every other setting."""
 
 
 class _Strict(BaseModel):
@@ -377,8 +378,9 @@ def config_digest(settings: BaseModel) -> str:
     """Digest of the whole validated configuration, file-layout keys excluded: `include` and
     each kind's `data` path only say where data is read from (0.1.0:D0019); `snapshot` and
     `lock` only say where output goes (0.1.0:D0028), `state` where protonotary keeps its write
-    state (0.1.0:S0012). The report-only `linter` is excluded too (0.1.0:D0008), and
-    `root_discovery`, which only locates the project (0.1.0:D0062)."""
+    state (0.1.0:S0012). The report-only `linter` (0.1.0:D0008) and `serve` limits
+    (0.1.0:S0013) are excluded too, and `root_discovery`, which only locates the project
+    (0.1.0:D0062)."""
     data = settings.model_dump(
         mode="json", exclude=set(LAYOUT_KEYS | REPORT_ONLY_KEYS | LOCATION_KEYS)
     )

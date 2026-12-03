@@ -23,9 +23,11 @@ from ..config import config_model
 from ..doctor import diagnose
 from ..errors import ConfigError, ExitCode, InputError, ProtonotaryError
 from ..hashing import data_hash
+from ..linting import NoneLinter
 from ..lock import Lock, read_lock
 from ..paths import RootOptions, confine, inside, relative, template_suffix
 from ..project import Project, config_class
+from ..registry import Part
 from ..rendering import render_document
 from ..results import (
     BuildReport,
@@ -42,6 +44,10 @@ from ..results import (
     ProviderInfo,
     ProvidersReport,
     RecordHash,
+    RecordInfo,
+    RecordKind,
+    RecordKinds,
+    RecordList,
     RecoveryReport,
     RecoveryStep,
     RenderedRecord,
@@ -54,9 +60,13 @@ from ..write.journal import STATE_TEXT
 from ..write.recover import Recovery
 from ..write.recover import recover as recover_writes
 from .proposals import pending_messages
+from .table import LEGACY_PROVIDER, LEGACY_RENDER_TOOLS
 from .tiers import check_permitted
 
 EXECUTION_NOT_ALLOWED = "execution not allowed"
+NO_LINTER_SET = "no linter set"
+LINT_TEXT_NAME = "document.md"
+"""The name Markdown text linted without a path has, in the state tree."""
 
 
 def interrupted(project: Project) -> list[Message]:
@@ -107,6 +117,14 @@ def _render(project: Project, kind: str, raw: Any) -> _Rendered:
             section.records if section else [],
             suffix=template_suffix(spec.templates.records),
         )
+    return _render_validated(project, spec.name, part, record)
+
+
+def _render_validated(
+    project: Project, kind: str, part: Part, record: Any
+) -> _Rendered:
+    """Render the document of a validated record of `kind`."""
+    spec = project.registry.kinds[kind]
     text = render_document(
         record,
         spec.template(part),
@@ -154,25 +172,37 @@ def _lint_rendered(
     )
 
 
-def render(
+def render(  # pylint: disable=too-many-arguments
     project: Project,
     kind: str,
     raw: Any,
     *,
     lint: bool = False,
     allow_execution: bool = True,
+    lint_if_set: bool = False,
 ) -> RenderedRecord:
     """Validate one record of `kind` (a kind or alias) and render its document; nothing is
     written. With `lint`, the configured linter checks the document and problems end the call
     with exit 5; without `allow_execution`, a linter that executes is skipped instead
-    (0.1.0:S0013)."""
+    (0.1.0:S0013). With `lint_if_set` too, as the agent render tools call it, a project
+    without a linter skips linting with "no linter set" instead of failing."""
     check_permitted("render", allow_exec=allow_execution)
     rendered = _render(project, kind, raw)
     linted = None
     if lint and _refused(project, allow_execution):
         linted = LintResult.skipped(EXECUTION_NOT_ALLOWED, project.config.linter.type)
+    elif lint and lint_if_set and isinstance(project.linter(), NoneLinter):
+        linted = LintResult.skipped(NO_LINTER_SET, project.config.linter.type)
     elif lint:
         linted = _lint_rendered(project, rendered, allow_execution)
+    return _rendered_result(project, rendered, linted)
+
+
+def _rendered_result(
+    project: Project, rendered: _Rendered, linted: LintResult | None
+) -> RenderedRecord:
+    """The result of rendering a record: its document, where it belongs and whether the file
+    there differs."""
     try:
         document: Path | None = project.document_path(
             rendered.kind, rendered.record, rendered.part
@@ -257,6 +287,37 @@ def lint_files(
         list(unique), LintContext(root=project.root, allow_execution=allow_execution)
     )
     return _lint_report(_lint_result(project, result, result.output))
+
+
+def lint_markdown(
+    project: Project,
+    markdown: str,
+    path: str | None = None,
+    *,
+    allow_execution: bool = True,
+) -> LintReport:
+    """Run the configured linter on Markdown text (the `lint_record_markdown` tool,
+    0.1.0:S0013). The text is linted in a hidden temporary file beside `path`, relative to
+    the project root, so location-based linter configuration applies (0.1.0:D0008); without
+    `path`, in the state tree. The findings name `path`, or `document.md`. Problems end with
+    exit 5; a linter that executes is refused without `allow_execution`."""
+    check_permitted(
+        "lint", allow_exec=allow_execution, executing=_refused(project, allow_execution)
+    )
+    linter = project.linter()
+    root = project.root
+    avoid: Path | None = project.state_dir
+    if path is None:
+        document, avoid = project.state_dir / "lint" / LINT_TEXT_NAME, None
+    else:
+        document = confine(root, path, setting="path", avoid=avoid)
+    with lint_copy(root, document, markdown.encode("utf-8"), avoid=avoid) as copy:
+        result = linter.lint(
+            [copy], LintContext(root=root, allow_execution=allow_execution)
+        )
+    return _lint_report(
+        _lint_result(project, result, result.output.replace(copy.name, document.name))
+    )
 
 
 # schema and hash
@@ -494,6 +555,93 @@ def providers(project: Project) -> ProvidersReport:
             if info is not None
             else None
         ),
+    )
+
+
+def list_kinds(project: Project) -> RecordKinds:
+    """Every registered kind, provider kinds included, one entry per document part a name
+    selects, with the agent tool that renders it (0.1.0:S0013)."""
+    check_permitted("list_record_kinds")
+    legacy: dict[tuple[str, str], str] = {}
+    for tool, name in LEGACY_RENDER_TOOLS.items():
+        spec, part = project.registry.lookup(name)
+        if spec.provider == LEGACY_PROVIDER:
+            legacy[(spec.name, part)] = tool
+    kinds = []
+    for spec in sorted(project.registry.kinds.values(), key=lambda s: s.name):
+        parts: list[Part] = ["records"]
+        if spec.core_model is not None:
+            parts.append("core_document")
+        for part in parts:
+            names = [a for a, p in spec.aliases.items() if p == part]
+            if part == "records":
+                names.insert(0, spec.name)
+            if not names:
+                continue  # a core no name selects
+            kinds.append(
+                RecordKind(
+                    name=names[0],
+                    kind=spec.name,
+                    part=part,
+                    aliases=names[1:],
+                    provider=spec.provider,
+                    render_tool=legacy.get((spec.name, part), "render_record"),
+                )
+            )
+    return RecordKinds(kinds=kinds)
+
+
+def _part_of(project: Project, kind: str, record: Any) -> Part:
+    """The part a record of the project has: its kind's core document, or a record."""
+    section = project.sections.get(kind)
+    return (
+        "core_document" if section is not None and section.core is record else "records"
+    )
+
+
+def list_records(project: Project, kind: str | None = None) -> RecordList:
+    """The project's records and core documents, by kind, then ID; with `kind` (a kind or
+    alias), only those of that kind."""
+    check_permitted("list_records")
+    wanted = project.registry.lookup(kind)[0].name if kind is not None else None
+    found = []
+    for record_id, (name, record) in sorted(
+        project.records.items(), key=lambda item: (item[1][0], item[0])
+    ):
+        if wanted is not None and name != wanted:
+            continue
+        title = getattr(record, "title", None)
+        try:
+            path: str | None = relative(
+                project.root, project.document_path(name, record)
+            )
+        except ConfigError:
+            path = None  # a record whose ID names no valid file name
+        found.append(
+            RecordInfo(
+                kind=name,
+                part=_part_of(project, name, record),
+                id=record_id,
+                uuid=record.uuid,
+                title=str(title) if title is not None else None,
+                path=path,
+            )
+        )
+    return RecordList(records=found)
+
+
+def get_record(project: Project, record_id: str) -> RenderedRecord:
+    """One record or core document of the project by its ID (bare or absolute) or `uuid`,
+    with its document rendered in memory as `build` would write it; nothing is written.
+    """
+    check_permitted("get_record")
+    resolved = project.resolve_id(record_id)
+    if resolved not in project.records:
+        raise ConfigError(f"Unknown record ID {record_id}")
+    kind, record = project.records[resolved]
+    part = _part_of(project, kind, record)
+    return _rendered_result(
+        project, _render_validated(project, kind, part, record), None
     )
 
 

@@ -102,6 +102,59 @@ class RenderedRecord(Result):
     )
 
 
+class RecordKind(BaseModel):
+    """One document part of a registered kind: its records, or its core document."""
+
+    name: str = Field(
+        description="The name that selects it as `kind`: the kind's name for its records, "
+        "the core document's first alias for its core."
+    )
+    kind: str = Field(description="The kind's name.")
+    part: Literal["records", "core_document"] = Field(
+        description="`records` for the kind's records, `core_document` for its core."
+    )
+    aliases: list[str] = Field(description="Further names that select it.")
+    provider: str = Field(description="The provider that registers the kind.")
+    render_tool: str = Field(
+        description="The agent tool that renders it: the legacy tool of a built-in kind, "
+        "else `render_record`."
+    )
+
+
+class RecordKinds(Result):
+    """Result of `list_record_kinds`: every registered kind, provider kinds included."""
+
+    kinds: list[RecordKind]
+
+
+class RecordInfo(BaseModel):
+    """One record of the project."""
+
+    kind: str = Field(description="The record's kind.")
+    part: Literal["records", "core_document"] = Field(
+        description="`records` for a record, `core_document` for a core document."
+    )
+    id: str = Field(description="The record's ID.")
+    uuid: str | None = Field(
+        default=None,
+        description="The record's stable identity; null when it has none yet.",
+    )
+    title: str | None = Field(
+        default=None, description="The record's title, when its kind has one."
+    )
+    path: str | None = Field(
+        description="Its document, relative to the project root, POSIX; null when the "
+        "record names no valid path."
+    )
+
+
+class RecordList(Result):
+    """Result of `list_records`: the project's records and core documents, by kind, then
+    ID."""
+
+    records: list[RecordInfo]
+
+
 class SchemaResult(Result):
     """Result of `schema`: one JSON Schema."""
 
@@ -336,6 +389,8 @@ class VersionInfo(Result):
 
 RESULT_MODELS: tuple[type[Result], ...] = (
     RenderedRecord,
+    RecordKinds,
+    RecordList,
     LintReport,
     SchemaResult,
     HashReport,
@@ -350,10 +405,14 @@ RESULT_MODELS: tuple[type[Result], ...] = (
     DoctorReport,
     VersionInfo,
 )
-"""Every result model an envelope can carry; `schema output` describes each of them."""
+"""Every result model of an operation; `schema output` describes each of them. The agent
+tools' own results (`RecordKinds`, `RecordList`) are among them, so one schema covers every
+surface (0.1.0:D0055)."""
 
 AnyResult = (
     RenderedRecord
+    | RecordKinds
+    | RecordList
     | LintReport
     | SchemaResult
     | HashReport

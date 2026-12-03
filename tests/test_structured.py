@@ -267,7 +267,7 @@ def test_schema_output(cli) -> None:
     assert code == 0 and json.loads(out) == output_schema()
     names = set(output_schema()["$defs"])
     assert {r.__name__ for r in RESULT_MODELS} <= names
-    assert {o.result for o in ops.OPERATIONS} <= set(RESULT_MODELS)
+    assert {o.result for o in ops.OPERATIONS if o.result} <= set(RESULT_MODELS)
 
 
 # --json-input

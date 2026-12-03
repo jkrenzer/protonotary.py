@@ -574,6 +574,29 @@ class VersioningConfig(_Tree):
         return value
 
 
+class ServeConfig(_Tree):
+    """`config/protonotary/serve`: what this project allows `protonotary serve` (0.1.0:S0013).
+    It can only lower what the `serve` options and the environment grant, never raise it, so
+    opening an untrusted repository grants its agent no more authority (0.1.0:D0054). Outside
+    the configuration digest: it shapes no document."""
+
+    max_tier: Literal["read", "propose", "apply", "admin"] | None = Field(
+        default=None,
+        description="The highest authority tier the server may run at; a higher tier "
+        "granted by `--tier` or $PROTONOTARY_SERVE_TIER is lowered to it. Unset: no limit.",
+    )
+    allow_exec: bool = Field(
+        default=True,
+        description="false turns `--allow-exec` off: no agent tool runs an executing linter. "
+        "true grants nothing by itself.",
+    )
+    mode: Literal["tools", "search", "code"] | None = Field(
+        default=None,
+        description="How the tools are disclosed when neither `--mode` nor "
+        "$PROTONOTARY_SERVE_MODE says: tools, search or code (experimental).",
+    )
+
+
 class ProtonotaryConfig(_Tree):
     """`config/protonotary`: protonotary's own settings, with their defaults.
 
@@ -624,6 +647,11 @@ class ProtonotaryConfig(_Tree):
     versioning: VersioningConfig = Field(
         default_factory=VersioningConfig,
         description="Version scheme and absolute-ID format.",
+    )
+    serve: ServeConfig = Field(
+        default_factory=ServeConfig,
+        description="Limits for the MCP server (`protonotary serve`); outside the "
+        "configuration digest.",
     )
 
 

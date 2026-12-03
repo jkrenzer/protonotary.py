@@ -97,7 +97,7 @@ def test_table_rows_are_consistent() -> None:
     tools = [tool for op in ops.OPERATIONS for tool in op.tools]
     assert len(tools) == len(set(tools))
     for op in ops.OPERATIONS:
-        assert issubclass(op.result, results.Result)
+        assert op.name == "serve" or issubclass(op.result, results.Result)
         assert ops.operation(op.name) is op
 
 
@@ -136,7 +136,9 @@ def test_error_names() -> None:
     assert not ProtonotaryError("x").details
 
 
-@pytest.mark.parametrize("model", sorted({op.result for op in ops.OPERATIONS}, key=str))
+@pytest.mark.parametrize(
+    "model", sorted({op.result for op in ops.OPERATIONS if op.result}, key=str)
+)
 def test_result_schemas_hide_exit_and_messages(model: type[results.Result]) -> None:
     properties = model.model_json_schema()["properties"]
     assert not {"exit_code", "messages", "_exit", "_messages"} & set(properties)
