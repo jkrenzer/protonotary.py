@@ -4,7 +4,8 @@
 [FastMCP](https://gofastmcp.com/), so that an AI agent can read and maintain records alongside you.
 The agent's authority is tiered: by default it proposes changes, which you review and apply; writing
 the project directly and running external programs, such as a shell linter, need authority you
-grant.
+grant. An agent written with pydantic-ai can use the same tools without the server, through
+{doc}`pydantic-ai`.
 
 ## Installing
 

@@ -59,7 +59,7 @@ description = "High-level concurrency and networking framework on top of asyncio
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "extra == \"mcp\" or extra == \"mcp-code\""
+markers = "python_version >= \"3.15\" and (extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") or extra == \"pydantic-ai\" or extra == \"mcp\" or extra == \"mcp-code\""
 files = [
     {file = "anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"},
     {file = "anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb"},
@@ -1080,13 +1080,36 @@ files = [
 ]
 
 [[package]]
+name = "genai-prices"
+version = "0.2.5"
+description = "Calculate prices for calling LLM inference APIs."
+optional = true
+python-versions = ">=3.11"
+groups = ["main"]
+markers = "extra == \"pydantic-ai\""
+files = [
+    {file = "genai_prices-0.2.5-py3-none-any.whl", hash = "sha256:864883e3b52031840b8240283c0a3b4ba22315b588e7fe2876025e38194179fc"},
+    {file = "genai_prices-0.2.5.tar.gz", hash = "sha256:7e3ee897a16a39a1ac1cff328a3f9d839412f6f619028821dcb45b84338f5d3a"},
+]
+
+[package.dependencies]
+httpx2 = ">=2.0"
+pydantic = [
+    {version = ">=2.10"},
+    {version = ">=2.14", markers = "python_version >= \"3.15\""},
+]
+
+[package.extras]
+cli = ["pydantic-settings (>=2.11)", "rich (>=14.3.2)", "rich-argparse (>=1.8.0)"]
+
+[[package]]
 name = "griffelib"
 version = "2.4.1"
 description = "Signatures for entire Python programs. Extract the structure, the frame, the skeleton of your project, to generate API documentation or find breaking changes in your API."
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "extra == \"mcp\" or extra == \"mcp-code\""
+markers = "python_version >= \"3.15\" and (extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") or extra == \"pydantic-ai\" or extra == \"mcp\" or extra == \"mcp-code\""
 files = [
     {file = "griffelib-2.4.1-py3-none-any.whl", hash = "sha256:76bc562f936ad1ce198d2cf6d0731bd5c92a7d934b69ef828ef22ee0ffdb62ce"},
     {file = "griffelib-2.4.1.tar.gz", hash = "sha256:40c028dd2e623f464423f0e11e3c553158f1cf4f1368239a370534d73e1407ff"},
@@ -1103,7 +1126,7 @@ description = "A pure-Python, bring-your-own-I/O implementation of HTTP/1.1"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra == \"mcp\" or extra == \"mcp-code\""
+markers = "(extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") and (sys_platform != \"emscripten\" or extra == \"mcp\" or extra == \"mcp-code\")"
 files = [
     {file = "h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"},
     {file = "h11-0.16.0.tar.gz", hash = "sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1"},
@@ -1116,7 +1139,7 @@ description = "A minimal low-level HTTP client."
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "(extra == \"mcp\" or extra == \"mcp-code\") and sys_platform != \"emscripten\""
+markers = "(extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") and sys_platform != \"emscripten\""
 files = [
     {file = "httpcore2-2.17.1-py3-none-any.whl", hash = "sha256:b2c2d4eea12e99def2ff6df2b3c79db51a443af605ba05aff597dea495a0a5f8"},
     {file = "httpcore2-2.17.1.tar.gz", hash = "sha256:5bc23de02364943da9b1171a554a25f2ff318fca4c8812c0d1bd42890e47e8b0"},
@@ -1139,7 +1162,7 @@ description = "The next generation HTTP client."
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "extra == \"mcp\" or extra == \"mcp-code\""
+markers = "python_version >= \"3.15\" and (extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") or extra == \"pydantic-ai\" or extra == \"mcp\" or extra == \"mcp-code\""
 files = [
     {file = "httpx2-2.17.1-py3-none-any.whl", hash = "sha256:8bfe9522275b4ba60161493b4cd22d2c397ad31e52e99a594c46c91a519beae6"},
     {file = "httpx2-2.17.1.tar.gz", hash = "sha256:8d5130ce59b9fd78e1ee0c5bee4fe738ada7968897580e1037b7f68aba064dd3"},
@@ -1168,7 +1191,7 @@ description = "httpx2 transports for Emscripten/Pyodide, backed by the JavaScrip
 optional = true
 python-versions = ">=3.12"
 groups = ["main"]
-markers = "sys_platform == \"emscripten\" and (extra == \"mcp\" or extra == \"mcp-code\") and python_version >= \"3.12\""
+markers = "sys_platform == \"emscripten\" and (extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") and python_version >= \"3.12\""
 files = [
     {file = "httpx2_jsfetch-1.0-py3-none-any.whl", hash = "sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32"},
     {file = "httpx2_jsfetch-1.0.tar.gz", hash = "sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60"},
@@ -1200,7 +1223,7 @@ files = [
     {file = "idna-3.20-py3-none-any.whl", hash = "sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"},
     {file = "idna-3.20.tar.gz", hash = "sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44"},
 ]
-markers = {main = "extra == \"mcp\" or extra == \"mcp-code\""}
+markers = {main = "extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\""}
 
 [package.extras]
 all = ["coverage (>=7.10.0)", "hypothesis (>=6.141.1)", "mypy (>=1.11.2)", "pytest (>=8.3.2)", "ruff (>=0.16.0)", "ty (>=0.0.37)"]
@@ -1392,6 +1415,19 @@ markers = {main = "extra == \"mcp\" or extra == \"mcp-code\""}
 
 [package.dependencies]
 referencing = ">=0.31.0"
+
+[[package]]
+name = "logfire-api"
+version = "6.1.0"
+description = "Shim for the Logfire SDK which does nothing unless Logfire is installed"
+optional = true
+python-versions = ">=3.11"
+groups = ["main"]
+markers = "extra == \"pydantic-ai\""
+files = [
+    {file = "logfire_api-6.1.0-py3-none-any.whl", hash = "sha256:9af930e4ddb881c357f9b7202efc6f428a5d60aba44a447c58290ab50408ac7f"},
+    {file = "logfire_api-6.1.0.tar.gz", hash = "sha256:3dc393128d55fdcd8b61550a49d7046f806971ee79f76ff76d635bcb948426c8"},
+]
 
 [[package]]
 name = "markdown-it-py"
@@ -1873,7 +1909,7 @@ description = "OpenTelemetry Python API"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "extra == \"mcp\" or extra == \"mcp-code\""
+markers = "python_version >= \"3.15\" and (extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") or extra == \"pydantic-ai\" or extra == \"mcp\" or extra == \"mcp-code\""
 files = [
     {file = "opentelemetry_api-1.45.3-py3-none-any.whl", hash = "sha256:7b9fcabfdfda5167446caa86641f085915fc1eb7ea9cbd23038c861f6a3c02bf"},
     {file = "opentelemetry_api-1.45.3.tar.gz", hash = "sha256:3b8b2769fffe5118a310c93639da9c02cbbcfde488866c721b0e7bc0d67a4ab5"},
@@ -2103,6 +2139,75 @@ email = ["email-validator (>=2.0.0)"]
 timezone = ["tzdata ; platform_system == \"Windows\""]
 
 [[package]]
+name = "pydantic-ai-slim"
+version = "2.78.0"
+description = "AI Agent Framework, the Pydantic way, slim package"
+optional = true
+python-versions = ">=3.11"
+groups = ["main"]
+markers = "extra == \"pydantic-ai\""
+files = [
+    {file = "pydantic_ai_slim-2.78.0-py3-none-any.whl", hash = "sha256:74f2adb129890153e6a1214fb47dd67dbbc33d9d2e51db9eb8e35a145c71e68f"},
+    {file = "pydantic_ai_slim-2.78.0.tar.gz", hash = "sha256:e921976cab32e65fb3bb28e2e323335b87a8a5c393ed415260e599846791c32d"},
+]
+
+[package.dependencies]
+anyio = ">=4.7.0"
+genai-prices = ">=0.2.4"
+griffelib = ">=2.0"
+httpx2 = ">=2.7"
+opentelemetry-api = ">=1.28.0"
+pydantic = ">=2.12"
+pydantic-graph = "2.78.0"
+truststore = {version = ">=0.10.5", markers = "sys_platform != \"emscripten\""}
+typing-inspection = ">=0.4.0"
+
+[package.extras]
+ag-ui = ["ag-ui-protocol (>=0.1.10)", "starlette (>=0.46.2)"]
+anthropic = ["anthropic (>=1.15.0,<3)"]
+bedrock = ["boto3 (>=1.42.63,<2)"]
+bedrock-mantle = ["botocore (>=1.42.63,<2)", "openai (>=3.50.0,<4)"]
+cerebras = ["openai (>=3.50.0,<4)"]
+cli = ["argcomplete (>=3.5.0)", "prompt-toolkit (>=3)", "pyperclip (>=1.9.0)", "pyyaml (>=6.0.2)", "rich (>=13)"]
+cohere = ["cohere (>=5.20.6,<8) ; platform_system != \"Emscripten\""]
+crusoe = ["openai (>=3.50.0,<4)"]
+dbos = ["dbos (>=3.4.0)"]
+duckduckgo = ["ddgs (>=9.0.0)"]
+elevenlabs-agents-realtime = ["websockets (>=14.0)"]
+elevenlabs-realtime = ["openai (>=3.50.0,<4)", "tiktoken (>=0.12.0)", "websockets (>=14.0)"]
+evals = ["pydantic-evals (==2.78.0)"]
+exa = ["exa-py (>=2.0.0)"]
+google = ["google-genai (>=2.34.0,<3)"]
+google-realtime = ["google-genai (>=2.34.0,<3)", "websockets (>=14.0)"]
+groq = ["groq (>=0.25.0,<2)"]
+hatchet = ["hatchet-sdk (>=2.0.0,<3)"]
+huggingface = ["hf-xet (<1.5.0) ; platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\"", "huggingface-hub (>=1.3.4,<2.0.0)"]
+jsonschema = ["jsonschema (>=4.18)"]
+logfire = ["logfire[httpx] (>=4.39.0)", "opentelemetry-instrumentation-httpx (>=0.65b0)"]
+mcp = ["fastmcp-slim[client] (>=3.3.0,<4.2.6)"]
+mcp-tasks = ["fastmcp-slim[client] (>=4.0.0,<4.2.6)", "fastmcp-tasks (>=4.0.0,<4.2.6)"]
+mistral = ["mistralai (>=3.1.0,<4)"]
+openai = ["openai (>=3.50.0,<4)", "tiktoken (>=0.12.0)"]
+openai-realtime = ["openai (>=3.50.0,<4)", "tiktoken (>=0.12.0)", "websockets (>=14.0)"]
+openrouter = ["openai (>=3.50.0,<4)"]
+prefect = ["prefect (>=3.9.0)"]
+realtime = ["websockets (>=14.0)"]
+retries = ["httpx (>=0.27)", "tenacity (>=8.2.3)"]
+sentence-transformers = ["sentence-transformers (>=5.2.0) ; python_version < \"3.14\""]
+snowflake = ["openai (>=3.50.0,<4)"]
+spec = ["pydantic-handlebars (>=0.1.0)", "pyyaml (>=6.0.2)"]
+tavily = ["tavily-python (>=0.5.0)"]
+temporal = ["temporalio (>=1.27.0)"]
+typesafe = ["typesafe-sdk (>=0.6.0,<1)"]
+ui = ["starlette (>=0.46.2)"]
+voyageai = ["voyageai (>=0.3.7,<1) ; python_version < \"3.14\""]
+web = ["starlette (>=1.3.1)", "uvicorn (>=0.38.0)"]
+web-fetch = ["markdownify (>=1.2)"]
+xai = ["xai-sdk (>=1.21.0,<2)"]
+xai-realtime = ["openai (>=3.50.0,<4)", "tiktoken (>=0.12.0)", "websockets (>=14.0)", "xai-sdk (>=1.21.0,<2)"]
+zai = ["openai (>=3.50.0,<4)"]
+
+[[package]]
 name = "pydantic-core"
 version = "2.50.1"
 description = "Core functionality for Pydantic validation and serialization"
@@ -2251,6 +2356,25 @@ files = [
 
 [package.dependencies]
 typing-extensions = ">=4.16.0"
+
+[[package]]
+name = "pydantic-graph"
+version = "2.78.0"
+description = "Graph and state machine library"
+optional = true
+python-versions = ">=3.11"
+groups = ["main"]
+markers = "extra == \"pydantic-ai\""
+files = [
+    {file = "pydantic_graph-2.78.0-py3-none-any.whl", hash = "sha256:1c7c7be460c3220a0337b0ff70ba5d668afcaaca4cdde55be1791475849078ce"},
+    {file = "pydantic_graph-2.78.0.tar.gz", hash = "sha256:14744917eaba962f309bb33fe68e0ba60dfbef52e6f100b36f3b6215a009a2fd"},
+]
+
+[package.dependencies]
+anyio = ">=4.7.0"
+logfire-api = ">=3.14.1"
+pydantic = ">=2.12"
+typing-inspection = ">=0.4.0"
 
 [[package]]
 name = "pydantic-monty"
@@ -3700,7 +3824,7 @@ description = "Verify certificates using native system trust stores"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(extra == \"mcp\" or extra == \"mcp-code\") and sys_platform != \"emscripten\""
+markers = "(extra == \"mcp\" or extra == \"mcp-code\" or extra == \"pydantic-ai\") and sys_platform != \"emscripten\""
 files = [
     {file = "truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"},
     {file = "truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd"},
@@ -4218,8 +4342,9 @@ dev = ["pytest", "setuptools"]
 [extras]
 mcp = ["fastmcp"]
 mcp-code = ["fastmcp", "pydantic-monty"]
+pydantic-ai = ["pydantic-ai-slim"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<4.0"
-content-hash = "0a4dbd95291ddf0046c1e84314cd4c29621989ed44aa53b09fbef76926c0f3d4"
+content-hash = "4ec30c83ffe078b560ca7767cdf5e68467e9af815b8f296219ad90b48494fa66"

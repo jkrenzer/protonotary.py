@@ -1,7 +1,7 @@
 # User documentation
 
 These pages explain how to install protonotary, start a project, configure it, and use it from the
-command line or from an AI agent through its MCP server.
+command line or from an AI agent through its MCP server or its pydantic-ai toolset.
 
 ```{toctree}
 ---
@@ -12,5 +12,6 @@ quickstart
 configuration
 cli
 mcp-server
+pydantic-ai
 templates
 ```

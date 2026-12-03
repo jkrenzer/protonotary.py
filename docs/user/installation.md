@@ -27,7 +27,8 @@ pip install "git+https://github.com/jkrenzer/protonotary.py.git@v0.1.0a1"
 ```
 
 The MCP server for AI agents, `protonotary serve`, needs the `[mcp]` extra; its experimental code
-mode needs `[mcp-code]` as well ({doc}`mcp-server`). Name the extra after the package, for example
+mode needs `[mcp-code]` as well ({doc}`mcp-server`). The toolset for pydantic-ai agents needs the
+`[pydantic-ai]` extra ({doc}`pydantic-ai`). Name the extra after the package, for example
 `pip install "protonotary[mcp] @ git+https://github.com/jkrenzer/protonotary.py.git@<tag>"`.
 
 To keep the `protonotary` command apart from your projects' environments, use
