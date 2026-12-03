@@ -10,6 +10,7 @@ server (`protonotary.serve`) and the pydantic-ai toolset are thin adapters over 
 only translate its results and errors (0.1.0:D0055). Provisional until 0.1.0.
 """
 
+import traceback
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -18,10 +19,10 @@ from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from ..errors import ConfigError, NotPermitted, violations
+from ..errors import ConfigError, ExitCode, NotPermitted, ProtonotaryError, violations
 from ..paths import RootOptions
 from ..project import Project
-from ..results import Result
+from ..results import ErrorInfo, Result
 from . import core, proposals
 from .table import BY_NAME, LEGACY_RENDER_TOOLS, OPERATIONS, Effect, Operation
 from .tiers import DEFAULT_TIER, Tier, admitted, check_permitted
@@ -687,3 +688,36 @@ class Toolbox:
 def table_tools(tier: Tier) -> set[str]:
     """The tools the descriptor table's `tools` column gives `tier` (0.1.0:S0013)."""
     return {name for op in OPERATIONS if admitted(op, tier) for name in op.tools}
+
+
+# What the front ends translate
+
+
+def error_object(exc: BaseException) -> ErrorInfo:
+    """The error object of 0.1.0:D0055 for an exception a call raised; an unexpected one is
+    `internal`, with its traceback in `details`."""
+    if isinstance(exc, ProtonotaryError):
+        return ErrorInfo(
+            exit=int(exc.code),
+            name=exc.name,
+            message=str(exc),
+            details=dict(exc.details),
+        )
+    return ErrorInfo(
+        exit=int(ExitCode.INTERNAL),
+        name="internal",
+        message=f"internal error: {type(exc).__name__}: {exc}",
+        details={"traceback": "".join(traceback.format_exception(exc))},
+    )
+
+
+def outcome(result: Result) -> dict[str, Any]:
+    """A successful call's exit code, its name and the messages the command line prints on
+    stderr, `{exit, name, messages}`: a finding such as drift or lint problems is a result,
+    not an error (0.1.0:S0013)."""
+    code = result.exit_code
+    return {
+        "exit": int(code),
+        "name": code.name.lower(),
+        "messages": [m.model_dump(mode="json") for m in result.messages],
+    }
