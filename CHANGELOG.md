@@ -7,6 +7,44 @@ Each release's section is written by `cz bump` when the release is made: the han
 `RELEASE_NOTES.md` first, then the Conventional Commits since the previous release, grouped by type.
 See [Releasing](https://github.com/jkrenzer/protonotary.py/blob/main/docs/developer/releasing.md).
 
+## v0.1.0a2 (2026-12-03)
+
+The second alpha brings the agent surface. `protonotary serve` runs an MCP server, and
+`protonotary.agents.toolset()` offers the same tools to pydantic-ai. Both are gated by authority
+tiers. Changes are staged as proposals and applied after review. Every record now has a stable
+`uuid`, and the project root is found by a hierarchy. The command line has a structured JSON mode.
+
+**Upgrading from 0.1.0a1.** The file formats move to major version 0: the data tree and the lock are
+now `0.3.0`, provider manifests `0.1.0`. A data file or manifest that still declares an older
+version is refused with a message naming the new one; an old lock is ignored and rebuilt. Set `_api`
+in your data file to `0.3.0`, then run `protonotary propose` and `protonotary apply` (or a plain
+`protonotary build`) to give every record its `uuid`. The project root now defaults to the folder of
+the data file; `--root-discovery repository` keeps the old rule.
+
+### Features
+
+- **agents**: offer the agent tools as a pydantic-ai toolset (extra `pydantic-ai`)
+- **serve**: serve the agent tools over MCP, with authority tiers, `--allow-exec`, `--tools` and
+  `--mode tools|search|code` (extras `mcp`, `mcp-code`)
+- **proposals**: stage, review and apply changes as proposals: `propose`, `proposals`, `apply`;
+  records written back into the data with comments and formatting kept
+- **cli**: structured mode, `--json-output` and `--json-input`, and `schema output`
+- **root**: find the project root by a hierarchy: `--root`, `$PROTONOTARY_ROOT`,
+  `root_discovery: data-file|repository`
+- **records**: every record carries a stable `uuid`; the lock pairs IDs with uuids, and references
+  may use them
+- **ops**: serve every command from one operation layer
+- **linting**: add the `builtin.python` linter
+
+### Refactoring
+
+- **ops**: share the error object and call outcome between agent front ends
+
+### CI
+
+- pin the actions by SHA on their current releases, harden the workflows and keep the pins current
+  with Dependabot
+
 ## v0.1.0a1 (2026-12-01)
 
 The first alpha release. Protonotary keeps a project's records as validated data and renders them
