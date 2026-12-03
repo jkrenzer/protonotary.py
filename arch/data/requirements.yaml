@@ -140,11 +140,10 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
     notes: >-
-      The structured mode and `serve` with its MCP tools are implemented for 0.1.0a2 (S0013,
-      S0014); the pydantic-ai toolset is specified for 0.1.0a2 and not built yet. Commands
-      and options are specified in S0011 (D0039, D0040); `hash` and `schema` take the
-      arguments recorded in D0026. The requirement on discovering tools on demand was set by
-      the maintainer on 2026-12-02.
+      The structured mode, `serve` with its MCP tools and the pydantic-ai toolset are
+      implemented for 0.1.0a2 (S0013, S0014). Commands and options are specified in S0011
+      (D0039, D0040); `hash` and `schema` take the arguments recorded in D0026. The
+      requirement on discovering tools on demand was set by the maintainer on 2026-12-02.
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
