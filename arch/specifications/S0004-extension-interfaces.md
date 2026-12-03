@@ -21,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:344c7d4f252f495fc3adadea3b2cdd08e2941a2224d7c8caedc30a8952e14887
+data_hash: c1:sha256:e2237bfd3b14a5117c29a9fd1ce6254e46e1bffaebe476d4e3f17367c540acf3
 ---
 
 ## Context
@@ -80,9 +80,8 @@ The hook names are recorded in D0024.
 - A value shaped like an ID of a registered kind must resolve, except a historic absolute reference
   (S0008); any other value is external, written as `<project>:<version>:<id>` or as a URL (D0029,
   S0008).
-- Planned for 0.1.0a2: a reference field also accepts a record's `uuid` in its canonical form; it
-  resolves to the record with that `uuid`, and one that names no record is a dangling reference
-  (D0058).
+- A reference field also accepts a record's `uuid` in its canonical form; it resolves to the record
+  with that `uuid`, and one that names no record is a dangling reference (D0058).
 - A value is shaped like an ID when it names a loaded record or matches a kind's ID pattern; a
   declarative kind has a pattern only with `id_pattern` (S0001).
 - `DigestExclude` keeps a field out of `model_canonicalize`.

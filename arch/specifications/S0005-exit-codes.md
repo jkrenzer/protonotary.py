@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d2ca310a2bc9176c13c8a415f6701cb4f675215a633f2a94a302129c92dd04e2
+data_hash: c1:sha256:9f592a8f0b1689ab051eecad45cf87b5a4ee0690fc25d9eee02af157529f21f0
 ---
 
 ## Context
@@ -45,9 +45,14 @@ Scripts, hooks and CI react to protonotary by its exit code.
   than a `LintResult` or raises (D0008), an unknown proposal ID or an `apply` without one pending
   proposal (S0012), problems `doctor` finds outside the record data, such as untracked documents
   (D0035), and `recover` when a roll-back fails or keeps a changed file (S0012). A damaged proposal
-  and `propose --delete` of a core document exit 1 too (S0012).
+  and `propose --delete` of a core document exit 1 too (S0012), as do a data file or provider
+  manifest declaring a former `_api` version (D0059, D0060) and the root-discovery errors: a named
+  root (`--root`, `$PROTONOTARY_ROOT`) that is not an existing folder, an unknown `root_discovery`
+  value, a data file outside a named root, and `--set root_discovery=...` (D0062).
 - 2: record data invalid: duplicate IDs, also across files, dangling refs, one-sided links found by
-  `doctor`, a record failing its model.
+  `doctor`, a record failing its model; record identity: a changed, removed or shared `uuid`
+  (D0058), and an item without `uuid` under `build --check` or `build --strict` or found by `doctor`
+  (D0060).
 - 3: `--check` found drift, or would change files (`apply --check`, `proposals --discard --check`,
   `recover --check`).
 - 4: `--strict` found degradations.
@@ -55,17 +60,6 @@ Scripts, hooks and CI react to protonotary by its exit code.
 - 6: internal error.
 - 7: write blocked: nothing was written; another writer holds the write lock, a write was
   interrupted and awaits `recover`, or a file changed since the change was prepared (S0012).
-
-### Planned for 0.1.0a2
-
-Specified for 0.1.0a2 and not implemented yet.
-
-- 2 also covers record identity: a changed, removed or shared `uuid` (D0058), and an item without
-  `uuid` under `build --check` or `build --strict` (D0060).
-- 1 also covers a data file or provider manifest declaring a former `_api` version (D0059, D0060).
-- 1 also covers root discovery: a named root (`--root`, `$PROTONOTARY_ROOT`) that is not an existing
-  folder, an unknown `root_discovery` value, a data file outside a named root, and
-  `--set root_discovery=...` (D0062).
 
 ### Documentation
 
@@ -99,5 +93,6 @@ Specified for 0.1.0a2 and not implemented yet.
 
 ## Notes
 
-Code 7 is returned by the write pipeline (S0012) when a write is blocked. The codes added to 1 and 3
-for proposals, the structured mode and `builtin.python` are specified for 0.1.0a2.
+Code 7 is returned by the write pipeline (S0012) when a write is blocked. The codes added to 1, 2
+and 3 for proposals, the structured mode, `builtin.python`, record identity, format versions and
+root discovery are implemented for 0.1.0a2.

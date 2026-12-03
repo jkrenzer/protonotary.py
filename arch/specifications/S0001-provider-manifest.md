@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:fd449c10ca45667e254993e7673b637eec2bb5ddbb32dcb9e76b81f514473d2e
+data_hash: c1:sha256:7e56ca0b5abdf4b94d1e372e8f213ff09d16c09a6ea2f761e7696c85faf01131
 ---
 
 ## Context
@@ -50,7 +50,7 @@ document, validate and fingerprint.
 
 ```yaml
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: example
 version: "3"
@@ -67,8 +67,8 @@ kinds:
       partners: {type: "list[record_ref]", required: false}
 ```
 
-- `_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`. Planned for 0.1.0a2: `0.1.0`;
-  a manifest still declaring `1.0.0` is refused (D0059).
+- `_api.version` is `0.1.0` and `_api.kind` is `protonotary_provider`; a manifest still declaring
+  `1.0.0`, its version before 0.1.0a2, is refused with exit 1 (D0059, D0060).
 - `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour, as in
   `builtin.jkrenzer`.
 - `version` is optional; a provider without one raises an INFO message when it is hashed completely

@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:66d07b5125ab10610259ebca4839ece8bbac29ee661e2daf7dafcb54f0e7f6cd
+data_hash: c1:sha256:015d006bb3ce0079f80d1ac8cb7355c04a625f3be92013d002e2bdcb69a88cfa
 ---
 
 ## Context
@@ -59,5 +59,5 @@ None.
 
 ## Notes
 
-D0061 (planned for 0.1.0a2) makes protonotary's own data file the preferred root marker by default,
-so it is the nearest marker; the requirement text is unchanged.
+D0061 (implemented for 0.1.0a2) makes protonotary's own data file the preferred root marker by
+default, so it is the nearest marker; the requirement text is unchanged.

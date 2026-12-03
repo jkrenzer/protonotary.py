@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:65b81b3abb3d8520e14db9e21c25c007cd7561828345fa3e80230fb73c993d40
+data_hash: c1:sha256:c88e7bc8c97151412dc8e74e6221896941a16d8cc7b43c154be72b25e250f032
 ---
 
 ## Context
@@ -69,5 +69,5 @@ the package has no users. Record identity (D0057, D0058) changes the data tree a
 ## Notes
 
 The maintainer stated the principle on 2026-12-03; the coordinator read it as the version numbers
-above, and the maintainer confirmed that reading and the refusal on the same day. Planned for
-0.1.0a2; not implemented yet.
+above, and the maintainer confirmed that reading and the refusal on the same day. Implemented for
+0.1.0a2.

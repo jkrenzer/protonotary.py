@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:f5caa36073c937c4bd7434be8b4934716bfe7aeb45241d143111fc6d99a1f48d
+data_hash: c1:sha256:f96254aeef3ce00ff498be4f843a1a1a1b30ddd5d58edbf5367a53e1606e69f8
 ---
 
 ## Context
@@ -74,8 +74,7 @@ digest and what `doctor` reports.
 
 ## Consequences
 
-- S0002, S0005 and S0011 state the names, the precedence, the error cases and the `doctor` note,
-  planned for 0.1.0a2.
+- S0002, S0005 and S0011 state the names, the precedence, the error cases and the `doctor` note.
 - A project with configured paths above its data file's folder must set `root_discovery: repository`
   or name the root once 0.1.0a2 is out.
 
@@ -94,4 +93,4 @@ digest and what `doctor` reports.
 ## Notes
 
 Recommended by the architecture recorder; the maintainer accepted all points as proposed on
-2026-12-03. Planned for 0.1.0a2; not implemented yet.
+2026-12-03. Implemented for 0.1.0a2.

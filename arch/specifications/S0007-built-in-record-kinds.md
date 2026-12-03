@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:4d9999ea315e49fc5298d001aaff2f185780c6c737b94ea6793c3cb6dc436faf
+data_hash: c1:sha256:158a24fb43cd4b826692428a559f7adb7c8c4dc452ab3ea91022570b1b19f1be
 ---
 
 ## Context
@@ -66,16 +66,23 @@ source of truth for the accepted inputs; this record states them in one place.
 
 ### Record identity
 
-Planned for 0.1.0a2 (maintainer, 2026-12-03) and not implemented yet.
+Decided by the maintainer on 2026-12-03 (D0057, D0058).
 
 - Every record and core document has a mandatory `uuid` that establishes its stable identity (D0057,
   D0058).
+- The models declare `uuid` optional: a record without it validates, `render` and `lint` accept such
+  an input and render it without `uuid`, and the JSON Schema does not list it as required. The
+  project requires it: `build --check`, `build --strict` and `doctor` exit 2 on an item of the data
+  without it (D0058, D0060).
 - `uuid` is the canonical lowercase hyphenated form of 36 characters; any UUID version is accepted,
   protonotary generates version 4, and another spelling fails with exit 2.
-- `propose` and a `build` without `--check` or `--strict` fill in a UUID4 for every item without
-  `uuid` (D0058, S0012).
+- `propose`, in every form, and a `build` without `--check` or `--strict` fill in a UUID4 for every
+  item without `uuid` (D0058, S0012).
+- A record that `propose <kind> <INPUT>` replaces keeps its `uuid` when the input gives none
+  (D0058).
 - The reference fields accept a record's `uuid` besides its ID (S0004).
-- The rendered document's front matter carries `uuid`.
+- The rendered document's front matter carries `uuid` right after `id`, before a kind's link field
+  (D0058).
 - The documentation says that `uuid` is stable, never to edit it, and to drop it when copying a
   record.
 

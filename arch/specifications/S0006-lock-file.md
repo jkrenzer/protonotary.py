@@ -22,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4254127e80b7c5b3bd218f22516a860c4f1221a1a3ccd82005e06e7b73351011
+data_hash: c1:sha256:55e41f803f8cbfd07a814aebcc47e3205e61c4dfbf8a1f09ff013905c978ceca
 ---
 
 ## Context
@@ -46,7 +46,7 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 ```json
 {
-  "_api": {"kind": "protonotary_lock", "version": "2.0.0"},
+  "_api": {"kind": "protonotary_lock", "version": "0.3.0"},
   "renderer": "0.1.0",
   "environment": {"api": "c1:sha256:…", "config": "c1:sha256:…", "providers": "c1:sha256:…",
                 "fingerprints": {"builtin.jkrenzer": "0.1.0"}},
@@ -59,8 +59,8 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 - The lock is JSON with sorted keys and two-space indentation, ending with a newline.
 - In a write transaction the lock file is written last (S0012).
-- `_api` is `{kind: protonotary_lock, version: "2.0.0"}`; the format version is SemVer (D0041).
-  Planned for 0.1.0a2: `0.3.0` (D0059).
+- `_api` is `{kind: protonotary_lock, version: "0.3.0"}`; the format version is SemVer (D0041), in
+  major 0 (D0059).
 - `renderer` is protonotary's distribution version stripped of its `.devN` and local `+<label>`
   parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the
   renderer fingerprint also carries a digest of the package source, which covers changes between
@@ -78,9 +78,10 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 ### Record identity
 
-Planned for 0.1.0a2 (maintainer, 2026-12-03) and not implemented yet.
+Decided by the maintainer on 2026-12-03 (D0057, D0058).
 
-- Each `documents` entry records the item's `uuid` next to its `id` (D0057, D0058).
+- Each `documents` entry records the item's `uuid` next to its `id` (D0057, D0058); the entry of the
+  snapshot, which belongs to no record, has `uuid` null.
 - `uuid` is record data, so it enters the `data_hash` (D0058).
 - An ID the lock knows that carries another `uuid` in the data is a break of contract and exits 2.
 - An item the lock knows with a `uuid` and without one in the data exits 2 before any `uuid` is

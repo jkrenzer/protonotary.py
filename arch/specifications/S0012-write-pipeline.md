@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:23e47c07bcf880b006cd0fb6370a9ec2f841aa30c6c04aba1876fd86f3abeb67
+data_hash: c1:sha256:878e598c5a1ec48219931f830fa270dcb770d3331779c1192b8870f3bcdea9d3
 ---
 
 ## Context
@@ -202,9 +202,13 @@ transaction.
 - Target files and round-trip rules are those of S0002, "Writing data".
 - A new record is inserted in ID order within its kind section, its fields in model order;
   `model_save` decides the values (D0045).
-- Planned for 0.1.0a2: `propose` and a `build` without `--check` or `--strict` fill in a UUID4 for
-  every item without `uuid`; the data file joins the change set, written through `model_save`
-  (D0058).
+- `propose`, in every form, and a `build` without `--check` or `--strict` fill in a UUID4 for every
+  item without `uuid`; the data file joins the change set (D0058).
+- The fill-in writes only the `uuid` keys: `model_save` decides the values, and only the keys whose
+  saved value differs between the record without and with its new `uuid` are written into the
+  record's mapping; every other node stays as the file has it. A record whose data is no mapping,
+  read through its own `model_load`, is written whole. A data file the YAML round trip cannot keep
+  in its form gets a `data_reformatted` warning, as for `propose` (D0058).
 
 ### Test seams
 

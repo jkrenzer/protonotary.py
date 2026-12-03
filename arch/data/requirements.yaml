@@ -189,7 +189,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
 
     notes: >-
-      D0061 (planned for 0.1.0a2) makes protonotary's own data file the preferred root
+      D0061 (implemented for 0.1.0a2) makes protonotary's own data file the preferred root
       marker by default, so it is the nearest marker; the requirement text is unchanged.
   - title: Projects Add Kinds and Templates Without Changing Protonotary
     id: R0004
@@ -1094,3 +1094,4 @@ records:
       - Tools and agents that track records across such changes.
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
+    notes: Addressed for 0.1.0a2 by D0057, D0058 and D0060, all implemented.

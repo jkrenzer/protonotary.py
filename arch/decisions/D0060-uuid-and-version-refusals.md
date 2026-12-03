@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:d7a6be4f03d9891963f43146f110d6673246f7a7435ac3501811673c9324dd6e
+data_hash: c1:sha256:6d63d94395df4001ab3f36e3bb8958425b2e4f26d68b254be8c4f549ffa210a1
 ---
 
 ## Context
@@ -74,4 +74,4 @@ files still declaring `2.0.0`; the data tree and the lock declare `2.0.0`, a pro
 ## Notes
 
 Recommended by the architecture recorder; the maintainer accepted all points as proposed on
-2026-12-03. Planned for 0.1.0a2; not implemented yet.
+2026-12-03. Implemented for 0.1.0a2.

@@ -23,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:738d67579070d8ecca40afce287434fa7eac5bd1ce3b7028ecaa706634bac94c
+data_hash: c1:sha256:3aa8cd53b4823ba3c16b252a6615eec8d75797acb8eb024207926ad80f2bcd0c
 ---
 
 ## Context
@@ -57,4 +57,4 @@ None.
 
 ## Notes
 
-None.
+Addressed for 0.1.0a2 by D0057, D0058 and D0060, all implemented.

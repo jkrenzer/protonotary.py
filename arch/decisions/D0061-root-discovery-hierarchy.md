@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:1480121984b66bc117bd51ccd063f6b15eb1b03fb76bead0142bf7e6771b0e35
+data_hash: c1:sha256:2022bc98752d3a2881390cc34c2dc672dfda2e1219d966ea9ef676c6a5e5745a
 ---
 
 ## Context
@@ -73,4 +73,4 @@ repository as its root: data and root came from different projects (found while 
 
 ## Notes
 
-Planned for 0.1.0a2; not implemented yet.
+Implemented for 0.1.0a2.

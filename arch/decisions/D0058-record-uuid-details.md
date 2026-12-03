@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:2c4e63c0b1f9cda1ebd6d4bbd7b822d2676082d85f12748822a8d4ffb4fc774b
+data_hash: c1:sha256:51e61f0dc16c6e90cd0e6ff9f4f48fccb459999a791e789fc61a72903b67ed45
 ---
 
 ## Context
@@ -41,22 +41,30 @@ opinion?"
   stable when IDs change (maintainer, 2026-12-03); this holds for the reference fields of the
   built-in kinds and for every `RecordRef` field, and a reference by `uuid` resolves to the record
   with that `uuid` (S0004).
-- `uuid` is mandatory (maintainer, 2026-12-03).
-- Assignment: `propose` fills in missing UUIDs, UUID4, and stages the data file with them through
-  `model_save` in the same change set as the documents (S0012). `build` fills them in too and writes
-  the data file in its transaction, unless `--check`, `--strict` or a comparable option that expects
-  complete mandatory data is given; then it fails with an informative error naming the command that
-  fills in missing UUIDs (maintainer, 2026-12-03). D0060 decides which options count as comparable
-  and the exit code.
+- `uuid` is mandatory (maintainer, 2026-12-03). It is optional to the model and required by the
+  project: a record without `uuid` validates, so `render` and `lint` accept such an input (D0060)
+  and the JSON Schema does not list the field as required, while `build --check`, `build --strict`
+  and `doctor` refuse an item of the data without it (maintainer, 2026-12-03, accepted as built).
+- Assignment: `propose` fills in missing UUIDs, UUID4, and stages the data file with them in the
+  same change set as the documents (S0012). `build` fills them in too and writes the data file in
+  its transaction, unless `--check`, `--strict` or a comparable option that expects complete
+  mandatory data is given; then it fails with an informative error naming the command that fills in
+  missing UUIDs (maintainer, 2026-12-03). D0060 decides which options count as comparable and the
+  exit code.
+- The fill-in writes only the `uuid` keys into the data files: `model_save` decides the values, and
+  only the keys whose saved value differs between the record without and with its new `uuid` are
+  written, so derived defaults are not written back (maintainer, 2026-12-03, accepted as built).
+- A record that `propose <kind> <INPUT>` replaces keeps its `uuid` when the input gives none; an
+  input giving another `uuid` is a change of it (maintainer, 2026-12-03, accepted as built).
 - Reading operations, such as `render`, assign none.
 - Existing projects follow the same rule; there is no separate migration command (maintainer,
   2026-12-03). This repository's `arch/` is migrated with protonotary itself.
 - Format: the canonical lowercase hyphenated form of 36 characters; any UUID version is accepted as
   input, protonotary generates version 4; another spelling (upper case, braces, `urn:uuid:`) fails
   validation (maintainer, 2026-12-03).
-- Digest: `uuid` is record data; it enters the `data_hash` and the front matter, so assigning it
-  rebuilds the item's documents once (recommended by the coordinator, recorded as the decision; see
-  the notes).
+- Digest: `uuid` is record data; it enters the `data_hash` and the front matter, right after `id`,
+  so assigning it rebuilds the item's documents once (recommended by the coordinator, recorded as
+  the decision; see the notes; the position accepted as built by the maintainer, 2026-12-03).
 - Lock: each `documents` entry records the item's `uuid` next to its `id` (maintainer, 2026-12-03);
   the lock format version is set by D0059.
 - Change: the same ID or IDs with a changed `uuid` is an error and a break of contract; changing IDs
@@ -131,4 +139,7 @@ Decided by the maintainer on 2026-12-03, apart from the digest. On the digest th
 for an opinion; the coordinator recommended including `uuid`, because it is record data shown in the
 front matter and, being constant, costs one rebuild at migration only, while the lock check gives
 the specific error. That recommendation is recorded as the decision; the maintainer may still
-overrule it. Planned for 0.1.0a2; not implemented yet.
+overrule it. Implemented for 0.1.0a2. The maintainer accepted as built, on 2026-12-03, four points
+the implementation settled: the field optional to the model, the `uuid` kept by a replacing
+`propose`, the fill-in writing only the `uuid` keys, and the front-matter position. The `uuid` in
+the agent tool results arrives with the MCP server (S0013).

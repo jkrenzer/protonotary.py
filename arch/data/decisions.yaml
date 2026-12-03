@@ -2101,7 +2101,9 @@ records:
           - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
           - '[D0010: Fixed Exit Codes](D0010-fixed-exit-codes.md)'
     notes: >-
-      The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and exit code 7 are implemented (0.1.0a1); proposals and data write-back are planned for 0.1.0a2.
+      The state tree, journal, backups, atomic writes, rollback, write lock, `recover` and
+      exit code 7 are implemented (0.1.0a1); proposals and data write-back are implemented
+      for 0.1.0a2.
   - title: Classify Every Operation by Its Effect on the Project
     id: D0047
     uuid: c93d6061-1690-4c94-8b9c-eb6bf2e62e9f
@@ -2757,7 +2759,7 @@ records:
           - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
           - '[D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)'
     notes: >-
-      Planned for 0.1.0a2 (maintainer, 2026-12-03); not implemented yet. The details, from
+      Decided by the maintainer on 2026-12-03; implemented for 0.1.0a2. The details, from
       the scope of a leaf model to the exit code, are decided in D0058.
   - title: Fill In Record UUIDs Through Propose and Build and Check Them Against the Lock
     id: D0058
@@ -2794,15 +2796,28 @@ records:
         `uuid` stays stable when IDs change (maintainer, 2026-12-03); this holds for the
         reference fields of the built-in kinds and for every `RecordRef` field, and a
         reference by `uuid` resolves to the record with that `uuid` (S0004).
-      - '`uuid` is mandatory (maintainer, 2026-12-03).'
+      - >-
+        `uuid` is mandatory (maintainer, 2026-12-03). It is optional to the model and required
+        by the project: a record without `uuid` validates, so `render` and `lint` accept such
+        an input (D0060) and the JSON Schema does not list the field as required, while `build
+        --check`, `build --strict` and `doctor` refuse an item of the data without it
+        (maintainer, 2026-12-03, accepted as built).
       - >-
         Assignment: `propose` fills in missing UUIDs, UUID4, and stages the data file with
-        them through `model_save` in the same change set as the documents (S0012). `build`
-        fills them in too and writes the data file in its transaction, unless `--check`,
-        `--strict` or a comparable option that expects complete mandatory data is given; then
-        it fails with an informative error naming the command that fills in missing UUIDs
-        (maintainer, 2026-12-03). D0060 decides which options count as comparable and the exit
-        code.
+        them in the same change set as the documents (S0012). `build` fills them in too and
+        writes the data file in its transaction, unless `--check`, `--strict` or a comparable
+        option that expects complete mandatory data is given; then it fails with an
+        informative error naming the command that fills in missing UUIDs (maintainer,
+        2026-12-03). D0060 decides which options count as comparable and the exit code.
+      - >-
+        The fill-in writes only the `uuid` keys into the data files: `model_save` decides the
+        values, and only the keys whose saved value differs between the record without and
+        with its new `uuid` are written, so derived defaults are not written back (maintainer,
+        2026-12-03, accepted as built).
+      - >-
+        A record that `propose <kind> <INPUT>` replaces keeps its `uuid` when the input gives
+        none; an input giving another `uuid` is a change of it (maintainer, 2026-12-03,
+        accepted as built).
       - Reading operations, such as `render`, assign none.
       - >-
         Existing projects follow the same rule; there is no separate migration command
@@ -2813,9 +2828,10 @@ records:
         accepted as input, protonotary generates version 4; another spelling (upper case,
         braces, `urn:uuid:`) fails validation (maintainer, 2026-12-03).
       - >-
-        Digest: `uuid` is record data; it enters the `data_hash` and the front matter, so
-        assigning it rebuilds the item's documents once (recommended by the coordinator,
-        recorded as the decision; see the notes).
+        Digest: `uuid` is record data; it enters the `data_hash` and the front matter, right
+        after `id`, so assigning it rebuilds the item's documents once (recommended by the
+        coordinator, recorded as the decision; see the notes; the position accepted as built
+        by the maintainer, 2026-12-03).
       - >-
         Lock: each `documents` entry records the item's `uuid` next to its `id` (maintainer,
         2026-12-03); the lock format version is set by D0059.
@@ -2910,8 +2926,11 @@ records:
       maintainer asked for an opinion; the coordinator recommended including `uuid`, because
       it is record data shown in the front matter and, being constant, costs one rebuild at
       migration only, while the lock check gives the specific error. That recommendation is
-      recorded as the decision; the maintainer may still overrule it. Planned for 0.1.0a2;
-      not implemented yet.
+      recorded as the decision; the maintainer may still overrule it. Implemented for
+      0.1.0a2. The maintainer accepted as built, on 2026-12-03, four points the
+      implementation settled: the field optional to the model, the `uuid` kept by a
+      replacing `propose`, the fill-in writing only the `uuid` keys, and the front-matter
+      position. The `uuid` in the agent tool results arrives with the MCP server (S0013).
   - title: Keep Every File Format Version in Major Zero Before Protonotary 1.0.0
     id: D0059
     uuid: 8a2cbcd7-b31e-4f1f-8811-7727425d36db
@@ -2976,7 +2995,7 @@ records:
     notes: >-
       The maintainer stated the principle on 2026-12-03; the coordinator read it as the
       version numbers above, and the maintainer confirmed that reading and the refusal on
-      the same day. Planned for 0.1.0a2; not implemented yet.
+      the same day. Implemented for 0.1.0a2.
   - title: Fail on Missing UUIDs With Exit 2 Under Check Options and Refuse Former Formats by File
     id: D0060
     uuid: d9091560-cf2f-4ddf-8b39-36c73fcd5b58
@@ -3049,7 +3068,7 @@ records:
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
     notes: >-
       Recommended by the architecture recorder; the maintainer accepted all points as
-      proposed on 2026-12-03. Planned for 0.1.0a2; not implemented yet.
+      proposed on 2026-12-03. Implemented for 0.1.0a2.
   - title: Find the Project Root by a Hierarchy That Prefers Protonotary's Own Data File
     id: D0061
     uuid: 2972872e-b881-43be-9336-8e9d21b709a6
@@ -3121,7 +3140,7 @@ records:
           - '[S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)'
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
     notes: >-
-      Planned for 0.1.0a2; not implemented yet.
+      Implemented for 0.1.0a2.
   - title: Name the Root Options and the Root Preference and Fix Their Precedence
     id: D0062
     uuid: f2004c46-5741-4d0f-8df5-450622672177
@@ -3202,7 +3221,7 @@ records:
     consequences:
       - >-
         S0002, S0005 and S0011 state the names, the precedence, the error cases and the
-        `doctor` note, planned for 0.1.0a2.
+        `doctor` note.
       - >-
         A project with configured paths above its data file's folder must set `root_discovery:
         repository` or name the root once 0.1.0a2 is out.
@@ -3220,4 +3239,4 @@ records:
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
     notes: >-
       Recommended by the architecture recorder; the maintainer accepted all points as
-      proposed on 2026-12-03. Planned for 0.1.0a2; not implemented yet.
+      proposed on 2026-12-03. Implemented for 0.1.0a2.

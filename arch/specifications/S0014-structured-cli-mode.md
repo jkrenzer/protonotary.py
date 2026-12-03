@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:1d0f271d5793ca9e2de08c4c193b687bc5ddbf1727c6ac1fe52d23f0393a56c5
+data_hash: c1:sha256:794ede8fec99c0501933df99e7fab88f15ff3721121ec83afc9f433c7f70d469
 ---
 
 ## Context
@@ -49,6 +49,8 @@ state together in a documented data structure. D0055 makes its result the same a
   in lower case), `result`, `messages`, `state` and `error`.
 - `result` is the operation's result model, identical to the structured content of the matching
   agent tool (S0013); it is null when the command failed before a result existed.
+- A `result` that names a record carries its `uuid` next to `id`, null for an input without one:
+  `render`'s `RenderedRecord` and the hashes of `hash` (D0058).
 - `render --lint` that fails linting still carries the document in `result.markdown`, its lint
   result in `result.lint`, and `exit` 5 (D0048).
 
@@ -110,5 +112,3 @@ state together in a documented data structure. D0055 makes its result the same a
 ## Notes
 
 Implemented for 0.1.0a2, except the statement on `serve`, which arrives with the MCP server (S0013).
-Planned for 0.1.0a2 and not built yet: a `result` that names a record carries its `uuid`, as the
-agent tool results do (S0013, D0058).

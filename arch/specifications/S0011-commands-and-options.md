@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:7d7b62b56fe1b8b5fff0677123710f2b1eead742699a8fbb94e136c3f4a6754e
+data_hash: c1:sha256:20d88d7bf3a942f2be0ceb90a8838b3b28b17cba0a05a4be3f95c415b14c2443
 ---
 
 ## Context
@@ -61,6 +61,10 @@ D0039 puts them into one specification.
 
 - `--data <path>`: the data file; default `$PROTONOTARY_DATA`, else the nearest `protonotary.yaml`
   upwards.
+- `--root <folder>` (default `$PROTONOTARY_ROOT`): names the project root directly;
+  `--root-discovery data-file|repository` (default `$PROTONOTARY_ROOT_DISCOVERY`, else
+  `config/protonotary/root_discovery`, else `data-file`): how the root is found (D0061, D0062,
+  S0002).
 - `--set KEY=VALUE`: overrides a setting below `config/protonotary` for one run; repeatable; the
   value is plain YAML; the override enters the configuration digest (D0034).
 - `-v`, `--verbose`: logs the load steps to stderr.
@@ -87,7 +91,12 @@ D0039 puts them into one specification.
 - `doctor`: checks the project: declared providers, sections, wrap width, outputs and degradations;
   its report, notes and problems, is its stdout, one finding per line (D0048). A problem outside the
   record data, such as an untracked document (D0035), exits 1; a record-data problem, such as a
-  one-sided link, exits 2 (S0005).
+  one-sided link, exits 2 (S0005). An item without `uuid` and a `uuid` that breaks the identity the
+  lock recorded are record-data problems (D0060).
+- `doctor` reports the project root and the rule that found it (`--root`, `$PROTONOTARY_ROOT`, or
+  `root_discovery` with its source: option, environment, configuration or default) as a note; under
+  `data-file`, when a `pyproject.toml` or `.git` lies above the root, a second note names that
+  folder and `repository`. Neither is a problem; `-v` logs the same line (D0062).
 - `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its
   document in memory, runs the configured linter on it and prints the findings to stdout, with the
   linter's own output unchanged and only when it reports problems; the output of a clean run goes to
@@ -111,6 +120,10 @@ D0039 puts them into one specification.
   interrupted write awaits `recover`; it takes no input argument.
 - `build --check`: writes nothing; exits 3 if anything would change.
 - `build --strict`: exits 4 if the build has degradations; it combines with `--check`.
+- `build` without `--check` and `--strict` fills in a UUID4 for every item without `uuid` and writes
+  the data files in the same transaction; with `--check` or `--strict` it writes nothing, exits 2
+  and names the items and the commands that fill them in (D0058, D0060). `propose`, in every form,
+  fills them in as well.
 - `build --quiet`, `-q`: lists only the documents that change.
 - `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back;
   `--break-lock` removes the write lock, also one held by a live process or by another host (S0012);
@@ -138,18 +151,6 @@ Specified for 0.1.0a2 and not implemented yet.
   starts the MCP server over stdio with the tools of its tier (S0013, D0054, D0056); it needs the
   `[mcp]` extra and exits 1 naming it without; stdout is the protocol channel; it refuses
   `--json-output` and `--json-input` with exit 1.
-- `build` without `--check` and `--strict` fills in a UUID4 for every item without `uuid` and writes
-  the data file in the same transaction; with `--check` or `--strict` it writes nothing and fails
-  with an error naming the commands that fill them in (D0058); it exits 2 (D0060). `propose` fills
-  them in as well.
-- Global options `--root <folder>` (default `$PROTONOTARY_ROOT`): names the project root directly;
-  `--root-discovery data-file|repository` (default `$PROTONOTARY_ROOT_DISCOVERY`, else
-  `config/protonotary/root_discovery`, else `data-file`): how the root is found (D0061, D0062,
-  S0002).
-- `doctor` reports the project root and the rule that found it (`--root`, `$PROTONOTARY_ROOT`, or
-  `root_discovery` with its source: option, environment, configuration or default) as a note; under
-  `data-file`, when a `pyproject.toml` or `.git` lies above the root, a second note names that
-  folder and `repository`. Neither is a problem; `-v` logs the same line (D0062).
 
 ### Planned commands
 

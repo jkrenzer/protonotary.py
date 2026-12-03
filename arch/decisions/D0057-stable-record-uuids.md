@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:f8a6eb4003afc573544cc195359327fecdea5fbd5f19037dcdde335a40158c24
+data_hash: c1:sha256:bf864346a4e65f29acc84802b7cd5abf17baabd7017aff916248f32c75197f37
 ---
 
 ## Context
@@ -56,5 +56,5 @@ decided on 2026-12-03.
 
 ## Notes
 
-Planned for 0.1.0a2 (maintainer, 2026-12-03); not implemented yet. The details, from the scope of a
+Decided by the maintainer on 2026-12-03; implemented for 0.1.0a2. The details, from the scope of a
 leaf model to the exit code, are decided in D0058.
