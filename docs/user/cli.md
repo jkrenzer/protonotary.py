@@ -7,9 +7,9 @@ to stdout, and the exit codes they return.
 
 stdout carries only a command's result, in the format given under **stdout** for each command, so
 scripts can process it. Messages about progress, state, warnings and errors go to stderr; their
-wording may change. A structured mode, with `--json-output` and `--json-input` options that deliver
-results and messages in one documented data structure, is planned but not implemented. `--help`
-prints the help to stdout.
+wording may change. The structured mode, `--json-output` and `--json-input`, delivers results,
+messages and the project's write state together in one documented JSON document; see
+[Structured mode](#structured-mode). `--help` prints the help to stdout.
 
 ## Global options
 
@@ -25,6 +25,9 @@ Global options come before the subcommand: `protonotary [OPTIONS] COMMAND [ARGS]
 - `-v`, `--verbose`: log the load steps to stderr, including every top-level section of the data
   tree and the configuration sources.
 - `--version`: print the installed version and exit. **stdout:** the version, one line.
+- `--json-output`: print one JSON envelope instead of text; see [Structured mode](#structured-mode).
+- `--json-input [FILE]`: read the command and its arguments as one JSON request from `FILE`, or from
+  stdin without `FILE` or for `-`; see [Structured mode](#structured-mode).
 
 ## Commands
 
@@ -66,7 +69,8 @@ of a clean run goes to stderr.
 
 Print a JSON Schema, field descriptions included. `NAME` is a kind or alias, or `config` (the merged
 configuration for the loaded providers), `data` (the root model), `provider` (a provider manifest)
-or `lock` (the lock file).
+or `lock` (the lock file), or `output` (the envelope of `--json-output`, with every result model in
+its `$defs`).
 
 **stdout:** the schema, as indented JSON.
 
@@ -228,6 +232,97 @@ every command, `doctor` applies `--set`.
 
 **stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
 problems, which set the exit code.
+
+(structured-mode)=
+
+## Structured mode
+
+The global options `--json-output` and `--json-input` serve scripts and agents. They come before the
+command, like every global option. `serve` takes neither; it exits 1.
+
+### Output envelope
+
+With `--json-output`, stdout carries exactly one JSON document, UTF-8, on one line, followed by a
+line feed. stderr stays empty, except for output before the options are parsed or a crash of the
+Python interpreter. The exit code is the same as without the option. `protonotary schema output`
+prints the envelope's JSON Schema; the result models are provisional until 0.1.0.
+
+```json
+{"v": 1, "command": "build", "exit": 3, "name": "drift",
+ "result": {"checked": true, "documents": [{"status": "changed", "path": "arch/decisions/D0001-x.md"}],
+            "lock": {"status": "stale", "path": "protonotary.lock"}, "degradations": [],
+            "transaction": null},
+ "messages": [],
+ "state": {"incomplete_transactions": [], "write_lock": null, "pending_proposals": 0},
+ "error": {"exit": 3, "name": "drift", "message": "`--check` found drift", "details": {}}}
+```
+
+- `v`: the format version, 1.
+- `command`: the command run, `version` for `--version`; null when none was named.
+- `exit`, `name`: the exit code and its name in lower case (`success`, `config`, `input`, `drift`,
+  `degraded`, `lint`, `internal`, `blocked`).
+- `result`: the command's result, the same structure an agent tool returns; null when the command
+  failed before it had one. `render --lint` that fails linting still carries the document in
+  `result.markdown` and the linter's outcome in `result.lint`, and exits 5.
+- `messages`: what text mode prints on stderr, in order, each `{level, code, path, text}`: `level`
+  is `info`, `warning`, `degradation` or `error`; `code` is one of the codes below; `path` names the
+  file a message is about, or is null; `text` is the line text mode prints. Two things text mode
+  prints on stderr have fields of their own instead: the error line is `error`, and the linter's
+  output is `result.lint.output`.
+- `state`: the project's write state after the command: `incomplete_transactions` (each
+  `{tx, state, started}`), `write_lock` (`{pid, host, command, tx, started}` of its holder, or null)
+  and `pending_proposals` (a count). Null when the project did not load.
+- `error`: null with exit 0. Otherwise `{exit, name, message, details}`: for a failure, its message
+  (an internal error has the traceback in `details.traceback`); for a finding such as drift or lint
+  problems, where `result` is set, the exit code's meaning.
+
+### Message codes
+
+| Code                 | Level   | Meaning                                                       |
+| -------------------- | ------- | ------------------------------------------------------------- |
+| `untracked`          | warning | `build`: a document-like file that no record produces         |
+| `pending_proposals`  | warning | `build`, `apply`: proposals are pending                       |
+| `made_stale`         | warning | `build`, `apply`: a proposal made, or to be made, stale       |
+| `interrupted_write`  | warning | An interrupted write awaits `recover` (reading commands)      |
+| `staged`             | info    | `propose`: the proposal staged                                |
+| `nothing_to_propose` | info    | `propose`: nothing would change; no proposal staged           |
+| `data_reformatted`   | warning | `propose KIND INPUT`: the data file changes beyond the record |
+| `settled`            | info    | `recover`: a transaction settled, or to settle                |
+| `kept`               | warning | `recover`: a file changed since the transaction, kept         |
+| `settle_failed`      | error   | `recover`: a transaction could not be settled                 |
+| `stale_lock`         | info    | `recover`: the stale write lock removed, or to remove         |
+| `nothing_to_recover` | info    | `recover`: nothing to do                                      |
+| `historic_reference` | warning | A reference to an earlier version of the record set           |
+| `override`           | info    | A `--set` value applied                                       |
+| `log`                | info    | A log line of `--verbose`                                     |
+| `stdout`             | info    | Other text that reached stdout, such as `--help`              |
+| `stderr`             | info    | Other text that reached stderr, such as a linter's print      |
+
+A `degradation` message has the degradation's own code, such as `editable-install`, as `build` lists
+it on stderr.
+
+### Input request
+
+With `--json-input`, the command comes from a JSON request instead of the command line; giving a
+command or arguments on the command line as well is a usage error. Global options such as `--data`
+may still precede `--json-input`, but `--data` and `options.data` together are a usage error.
+
+```json
+{"v": 1, "command": "propose", "args": {"kind": "adr", "record": {"id": "D0054", "title": "..."}},
+ "options": {"data": "protonotary.yaml", "set": {"wrap_width": 100}, "verbose": false}}
+```
+
+- `command`: a command name as on the command line, or `version`.
+- `args`: the command's arguments and options by the names of the agent tools: `kind`, `record` (the
+  record inline, instead of an INPUT file), `lint` and `files` for `render` and `lint`; `name` for
+  `schema`; `ids` for `hash`; `check`, `strict` and `quiet` for `build`; `delete` for `propose`;
+  `show`, `discard` and `check` for `proposals`; `id` and `check` for `apply`; `id` for `explain`;
+  `check` and `break_lock` for `recover`. Flags are booleans, `ids` and `files` lists of strings.
+- `options`: `data`, `set` (one entry per setting: a dotted key and a plain value) and `verbose`.
+
+An invalid request, an unknown command or argument, or a value of the wrong type exits 1.
+`--json-input` says nothing about the output: without `--json-output` the command prints text; with
+it, both directions are JSON.
 
 ## Exit codes
 

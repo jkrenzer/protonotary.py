@@ -4,7 +4,7 @@ Problems make `doctor` exit 1; notes are informational.
 """
 
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, get_args
@@ -42,9 +42,11 @@ def diagnose(
     data_file: Path | None,
     keys: ModuleKeys | None = None,
     overrides: Mapping[str, Any] | None = None,
+    loaded: Callable[[Project], None] | None = None,
 ) -> Report:
     """Run every check; load errors become problems instead of exceptions. `overrides` are
-    the run's `--set` values, applied as for every other command."""
+    the run's `--set` values, applied as for every other command; `loaded` is called with the
+    project once it has loaded."""
     keys = keys or ModuleKeys()
     report = Report()
     found = find_data_file(data_file)
@@ -65,6 +67,8 @@ def diagnose(
     except ProtonotaryError as exc:
         report.problems.append(str(exc))
         return report
+    if loaded is not None:
+        loaded(project)
     _check_writes(project, report)
     _check_sections(project, report)
     _check_links(project, report)

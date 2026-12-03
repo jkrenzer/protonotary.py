@@ -7,7 +7,7 @@ result's exit code, and what text mode prints on stderr travels as the result's 
 Reading a command's input (a file, stdin) is the front end's job; the operations take data.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
@@ -47,6 +47,7 @@ from ..results import (
     RenderedRecord,
     SchemaResult,
     TransactionSettlement,
+    output_schema,
 )
 from ..write import Pipeline, lint_copy
 from ..write.journal import STATE_TEXT
@@ -267,6 +268,8 @@ class SchemaTarget(StrEnum):
     DATA = "data"
     PROVIDER = "provider"
     LOCK = "lock"
+    OUTPUT = "output"
+    """The structured mode's envelope and every result (0.1.0:S0014)."""
 
 
 def schema(project: Project, name: str) -> SchemaResult:
@@ -288,6 +291,8 @@ def schema(project: Project, name: str) -> SchemaResult:
         found = ProviderManifest.model_json_schema(by_alias=True)
     elif name == SchemaTarget.LOCK:
         found = Lock.model_json_schema(by_alias=True)
+    elif name == SchemaTarget.OUTPUT:
+        found = output_schema()
     else:
         spec, part = project.registry.lookup(name)
         found = spec.model_for(part).model_json_schema()
@@ -479,14 +484,17 @@ def explain(project: Project, record_id: str) -> ExplainReport:
 
 
 def doctor(
-    data: Path | None = None, *, overrides: Mapping[str, Any] | None = None
+    data: Path | None = None,
+    *,
+    overrides: Mapping[str, Any] | None = None,
+    loaded: Callable[[Project], None] | None = None,
 ) -> DoctorReport:
     """Check the project found from `data` (as `Project.load` finds it), with the run's
     `--set` overrides: configuration problems end with exit 1, record data problems with
     exit 2. Unlike the other operations it loads the project itself, since a project that does
-    not load is one of its findings."""
+    not load is one of its findings; `loaded` is called with it once it has loaded."""
     check_permitted("doctor")
-    report = diagnose(data, overrides=overrides)
+    report = diagnose(data, overrides=overrides, loaded=loaded)
     result = DoctorReport(
         notes=report.notes,
         problems=report.problems,
