@@ -65,12 +65,13 @@ which takes a while. Pyright's Node.js needs `libatomic.so.1`, which slim Linux 
 
 ## Routine tasks
 
-| Task                | Purpose                                                            |
-| ------------------- | ------------------------------------------------------------------ |
-| `poetry do format`  | Format Python and Markdown files.                                  |
-| `poetry do lint`    | Check formatting, run pylint, and lint Markdown.                   |
-| `poetry do test`    | Run the test suite.                                                |
-| `poetry do docs`    | Build this documentation as HTML into `docs/_build/html`.          |
-| `poetry do docs-md` | Build this documentation as Markdown into `docs/_build/markdown`.  |
-| `poetry do prek`    | Run all pre-commit hooks on the whole tree.                        |
-| `poetry do serena`  | Start the Serena MCP server on stdio; `--context` picks the agent. |
+| Task                    | Purpose                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `poetry do format`      | Format Python and Markdown files.                                  |
+| `poetry do lint`        | Check formatting, run pylint, and lint Markdown.                   |
+| `poetry do test`        | Run the test suite on all cores (pytest-xdist).                    |
+| `poetry do test-serial` | Run the test suite in one process.                                 |
+| `poetry do docs`        | Build this documentation as HTML into `docs/_build/html`.          |
+| `poetry do docs-md`     | Build this documentation as Markdown into `docs/_build/markdown`.  |
+| `poetry do prek`        | Run all pre-commit hooks on the whole tree.                        |
+| `poetry do serena`      | Start the Serena MCP server on stdio; `--context` picks the agent. |
