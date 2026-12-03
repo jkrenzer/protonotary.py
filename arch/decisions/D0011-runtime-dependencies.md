@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:6e02920316205da2108487ea73a0d5f7e552780daafe65ff4fd80ab62998a7c4
+data_hash: c1:sha256:731acef1a682cf5093ed4007172b52bb4883f8b6409fe6f85c559fd404323d56
 ---
 
 ## Context
@@ -54,6 +54,8 @@ shapes the bytes protonotary writes and must stay.
 - Protonotary needs its own pydantic-settings source on ruamel.yaml.
 - If mdformat ever moves to an extra, the default formatter becomes `builtin.none`.
 - An agent configuration such as `.mcp.json` installs `protonotary[mcp]`.
+- CI's test matrix installs all extras, so the server's tests run; the wheel job tests the plain
+  install (maintainer, 2026-12-03).
 
 ## References and Links
 
@@ -63,5 +65,6 @@ shapes the bytes protonotary writes and must stay.
 
 ## Notes
 
-The extras and the raised pydantic floor are specified for 0.1.0a2 (S0013) and not built yet;
-`pyproject.toml` still declares `pydantic>=2,<3`.
+The `[mcp]` and `[mcp-code]` extras and the raised pydantic floor are implemented for 0.1.0a2; the
+`[pydantic-ai]` extra arrives with the pydantic-ai toolset, specified for 0.1.0a2 (S0013) and not
+implemented yet.

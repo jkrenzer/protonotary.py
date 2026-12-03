@@ -30,7 +30,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:857080bec11e19b5f0406e0a38f8763dd9c0d1786c1c44135259bc1d45f23dbf
+data_hash: c1:sha256:f758c34a489fc02309aa05a110c8d1f0912530ed589da7206c4f01ef40c9c2bd
 ---
 
 ## Context
@@ -69,7 +69,7 @@ None.
 
 ## Notes
 
-The structured mode is implemented for 0.1.0a2 (S0014); `serve` and the MCP tools are specified for
-0.1.0a2 (S0013) and not built yet. Commands and options are specified in S0011 (D0039, D0040);
-`hash` and `schema` take the arguments recorded in D0026. The requirement on discovering tools on
-demand was set by the maintainer on 2026-12-02.
+The structured mode and `serve` with its MCP tools are implemented for 0.1.0a2 (S0013, S0014); the
+pydantic-ai toolset is specified for 0.1.0a2 and not built yet. Commands and options are specified
+in S0011 (D0039, D0040); `hash` and `schema` take the arguments recorded in D0026. The requirement
+on discovering tools on demand was set by the maintainer on 2026-12-02.

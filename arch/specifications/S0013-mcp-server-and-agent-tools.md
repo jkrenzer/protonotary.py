@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:b39b8263a59525df83cbde1224841e44b3eccc7e548d32eed2fac7e7f4a5f58b
+data_hash: c1:sha256:4a90d0ed8c6033eb061648231641a3479c50ccc3542d5f3561d101acde2d7e53
 ---
 
 ## Context
@@ -48,7 +48,10 @@ structure.
   `executes` (`never`, or `linter` when the configured linter is `builtin.shell` or
   `builtin.python`); `stability` (`stable`, or `provisional` when it may change before 0.1.0);
   `cli`, the command line or none; `tools`, the MCP tool names it backs; and `result`, its result
-  model.
+  model or none.
+- `serve` has a row of its own: effect `read`, because the row backs no tool and every tool the
+  server offers is gated by its own row; executes `never`; `provisional`; no tools; no result,
+  because `serve` speaks MCP (D0047; maintainer, 2026-12-03, accepted as built).
 - Tests check that every `write` or `destructive` command takes `--check` (D0040), that the
   hand-written command line matches the `cli` column, and that the tools served per tier match the
   `tools` column.
@@ -62,12 +65,23 @@ structure.
 - stdout is the protocol channel; logs go to stderr (D0048).
 - Data, configuration and lock are loaded again for every call; the pipeline object belongs to the
   server, and there are no module globals (S0012).
+- A project that does not load at start does not stop the server: it starts with a warning on
+  stderr, so that the `doctor` tool can report why; the tools are registered by the granted tier,
+  every call fails until the project loads, and the configuration limits apply on every call once it
+  does. The legacy render tools then advertise a plain-object `record` schema (maintainer,
+  2026-12-03, accepted as built).
 - The server instructions tell an agent to propose instead of writing files, to review a change with
   `show_proposal`, and to keep `addresses` and `addressed_by` reciprocal.
-- Tool annotations follow the descriptor: `readOnlyHint` and `idempotentHint` for `read`,
-  `destructiveHint` for `destructive`; they are advisory only.
-- The `serve` settings below `config/protonotary/serve` (`max_tier`, `allow_exec`, `mode`) stay out
-  of the configuration digest, like `linter` (D0020).
+- Tool annotations follow the descriptor: `readOnlyHint` and `idempotentHint` for `read`;
+  `readOnlyHint` false and `destructiveHint` false, stated explicitly because MCP assumes a tool
+  that is not read-only to be destructive, for `stage` and `write`; `destructiveHint` true for
+  `destructive`; no `openWorldHint`. They are advisory only (maintainer, 2026-12-03, accepted as
+  built).
+- The `serve` settings below `config/protonotary/serve` are `max_tier` (unset: no limit),
+  `allow_exec` (default true, which grants nothing by itself) and `mode` (unset: the default); they
+  stay out of the configuration digest, like `linter` (D0020), and refuse floats like every other
+  setting. The environment variable `PROTONOTARY_SERVE__MAX_TIER` reaches the same key and, like it,
+  can only lower the tier (maintainer, 2026-12-03, accepted as built).
 
 ### Tiers
 
@@ -79,10 +93,14 @@ structure.
 - A tool outside the tier, or outside `--tools`, is not registered; a call that reaches the
   operation layer outside the tier or execution switch is refused with `not_permitted`, naming the
   `serve` option that would admit it.
+- `--tools` with an unknown tool name exits 1; a known name above the tier is not offered, with a
+  note on stderr, and is not an error (maintainer, 2026-12-03, accepted as built).
 - Without `--tier`, `PROTONOTARY_SERVE_TIER` sets the tier.
 - `config/protonotary/serve/max_tier` lowers the tier to at most the given one, and
   `config/protonotary/serve/allow_exec: false` turns execution off; neither can raise what the
   option or the environment granted.
+- A tier lowered, or `--allow-exec` turned off, by the configuration is named in a note on stderr at
+  start.
 - `recover --break-lock` has no tool.
 
 ### Disclosure modes
@@ -94,8 +112,10 @@ structure.
   the documentation call it experimental.
 - `code` needs the `[mcp-code]` extra (fastmcp's `code-mode` extra and `pydantic-monty>=1.1,<2`);
   without it `serve --mode code` exits 1 at start, naming the extra.
-- `--mode code` together with `--allow-exec`, from any source, exits 1 as a usage error until the
-  sandbox has been reviewed.
+- `--mode code` together with `--allow-exec` exits 1 as a usage error until the sandbox has been
+  reviewed: whenever `--allow-exec` is given and the mode resolves to `code` from any source, also
+  when the project configuration would turn execution off (maintainer, 2026-12-03, accepted as
+  built).
 - One `execute` makes at most 50 tool calls.
 - The tier filter and `--tools` are applied before the transform, and the operation layer's tier
   check stays; a tool outside the tier is neither found nor callable in any mode, and looks absent
@@ -106,8 +126,11 @@ structure.
 
 Names and arguments kept (R0002); all `read`.
 
-- `list_record_kinds()`: every registered kind, provider kinds included, each with `render_tool`,
-  its legacy render tool for the six built-in kinds, else `render_record`.
+- `list_record_kinds()`: one entry per selectable document part,
+  `{name, kind, part, aliases, provider, render_tool}`, provider kinds included. `name` is the kind
+  name for records and the first core alias for a core document, such as `adr-core`; a core that no
+  alias selects is left out. `render_tool` is the part's legacy render tool for the kinds of
+  `builtin.jkrenzer`, else `render_record` (maintainer, 2026-12-03, accepted as built).
 - `get_record_schema(kind)`: the JSON Schema of a kind, as `schema <kind>`; `kind` accepts every
   kind name and alias of S0007 and provider kinds.
 - `render_decision(record)`, `render_requirement(record)`, `render_specification(record)`: render
@@ -116,8 +139,11 @@ Names and arguments kept (R0002); all `read`.
 - `render_decision_core(record)`, `render_requirement_core(record)`,
   `render_specification_core(record)`: render a core document; its `records` index is generated from
   the project's records, as `build` does, and giving it as input is an error (S0007).
-- `lint_record_markdown(markdown, path=None)`: lints Markdown text with the configured linter; with
-  `path`, the temporary copy is placed beside that path (D0008), without it in the state tree.
+- `lint_record_markdown(markdown, path=None)`: lints Markdown text with the configured linter. With
+  `path`, relative to the project root, confined to it and not in the state tree, the temporary copy
+  is placed beside that path (D0008); without it, the copy is `<state>/lint/document.md` and the
+  findings name `document.md`. With `builtin.none` it is a configuration error, exit 1, as for
+  `protonotary lint` (maintainer, 2026-12-03, accepted as built).
 
 ### Tools added in 0.1.0a2
 
@@ -125,22 +151,36 @@ Names and arguments kept (R0002); all `read`.
   included; the six built-in render tools are this tool with `kind` fixed.
 - `list_records`, `get_record`, `check_project` (as `build --check`), `doctor`, `explain`,
   `list_proposals`, `show_proposal` (`read`).
+- `list_records(kind=None)` and `get_record(id)` include core documents, marked by the `part` field;
+  `get_record` takes a bare or absolute ID or a `uuid` and does not lint (maintainer, 2026-12-03,
+  accepted as built).
 - `propose_build`, `propose_record`, `propose_delete_record` (`stage`), as `propose`,
   `propose <kind> <INPUT>` and `propose --delete <id>` (S0011).
 - `apply_proposal`, `build`, `recover` without breaking the lock (`write`).
 - `discard_proposal` (`destructive`).
-- Their arguments carry the names of the command-line arguments (S0011).
+- Their arguments carry the names of the command-line arguments (S0011):
+  `build(check=False, strict=False)`, `check_project(strict=False)`,
+  `apply_proposal(id=None, check=False)`, `recover(check=False)`,
+  `discard_proposal(id, check=False)`, `propose_delete_record(id)` for `propose --delete ID`,
+  `show_proposal(id)` and `explain(id)` (maintainer, 2026-12-03, accepted as built).
 
 ### Linting in tools
 
-- The render tools lint their result only when execution is admitted; otherwise they return the
-  document with `lint.ran` false and `skipped_reason` "execution not allowed", and succeed.
+- The render tools, `render_record` included, lint their result whenever a linter is set and, for a
+  linter that executes, execution is admitted. Without admitted execution they return the document
+  with `lint.ran` false and `skipped_reason` "execution not allowed"; with `builtin.none` with
+  `lint.ran` false and `skipped_reason` "no linter set"; both succeed (maintainer, 2026-12-03,
+  accepted as built).
 - `lint_record_markdown` with a linter that executes and without `--allow-exec` returns the error
   `not_permitted`.
 
 ### Results
 
 - Every tool returns its operation's result model as structured content (D0055).
+- A finding is a successful result, not an error: drift (`check_project`, exit 3) and lint problems
+  (exit 5) return the result model as structured content, and the exit code, its name and the
+  messages the command line prints on stderr travel in `_meta.protonotary` as
+  `{exit, name, messages}` (maintainer, 2026-12-03, accepted as built).
 - `RenderedRecord` (render tools, `render_record`, `get_record`): `kind`, `id`, `path` (from
   `output_path_for`, relative to the project root, POSIX; nothing is written), `markdown`,
   `data_hash`, `exists` (a file is at `path`), `differs` (its bytes differ from `markdown`) and
@@ -158,12 +198,15 @@ Names and arguments kept (R0002); all `read`.
 - `BuildReport` (`build`, `check_project`, `apply_proposal`): `documents`, each `{status, path}`
   with the statuses of D0049, `lock` `{status, path}`, `degradations` and `transaction`, its ID or
   null.
+- `RecordKinds` (`list_record_kinds`) and `RecordList` (`list_records`) belong to the result models
+  and to the envelope's result union, so `schema output` covers every operation's result (S0014;
+  maintainer, 2026-12-03, accepted as built).
 
 ### Errors
 
-- A failing call returns an MCP error result (`isError` true) whose structured content is
-  `{exit, name, message, details}`, the error object of S0014; `name` is the exit code's name in
-  lower case, such as `blocked`.
+- Only a raised error makes a call fail: it returns an MCP error result (`isError` true) whose
+  structured content is `{exit, name, message, details}`, the error object of S0014; `name` is the
+  exit code's name in lower case, such as `blocked`.
 - A tier or execution refusal is `not_permitted` with `exit` 1 (D0054).
 - A held write lock is `blocked`, naming the holder (S0012).
 
@@ -185,6 +228,8 @@ Names and arguments kept (R0002); all `read`.
 - The descriptor table tests of the first section.
 - The tier tests and the tool contract test run once per mode; denied tools are absent from `search`
   and `get_schema` and fail in `execute`.
+- CI's test matrix installs all extras, so the server's tests run; the wheel job tests the plain
+  install (maintainer, 2026-12-03).
 
 ## References and Links
 
@@ -206,5 +251,10 @@ Names and arguments kept (R0002); all `read`.
 
 ## Notes
 
-The descriptor table and the `uuid` of `RenderedRecord` are implemented for 0.1.0a2; the server,
-tiers, disclosure modes, tools and their results are specified for 0.1.0a2 and not implemented yet.
+The descriptor table, the server, tiers, disclosure modes, tools and their results are implemented
+for 0.1.0a2; the pydantic-ai toolset is specified for 0.1.0a2 and not implemented yet. The
+maintainer accepted as built, on 2026-12-03, the points the implementation settled: the `serve` row,
+findings as results with `_meta.protonotary`, the shape of `list_record_kinds`, core documents in
+`list_records` and `get_record`, the tool arguments, the annotations, `--tools` above the tier, a
+project that does not load at start, `--mode code` with `--allow-exec`, `lint_record_markdown`
+without `path`, linting with no linter set, the new result models and the `serve` configuration key.

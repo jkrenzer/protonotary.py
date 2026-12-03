@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a0ec38f58d5ddcb5e25894170ef0cf9cb67024954e0b3a21f3785a4c2e73c33c
+data_hash: c1:sha256:0f3423a44317afac1f7e865ea4fa260cbf07777eff1e983c903d21004c914668
 ---
 
 ## Context
@@ -85,4 +85,4 @@ emit HTML, pipe the output through pandoc or check it with something else.
 ## Notes
 
 0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python` and
-`lint_record_markdown` are specified for 0.1.0a2 (R0018, S0013).
+`lint_record_markdown` are implemented for 0.1.0a2 (R0018, S0013).

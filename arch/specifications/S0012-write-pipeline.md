@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:878e598c5a1ec48219931f830fa270dcb770d3331779c1192b8870f3bcdea9d3
+data_hash: c1:sha256:7f8477d2208b8f5ff5773de6b3c6eb274616cb40472c854356cd19486dda6ed2
 ---
 
 ## Context
@@ -241,7 +241,7 @@ transaction.
 
 The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented
 (0.1.0a1); proposals, `apply` from a proposal and data write-back are implemented for 0.1.0a2; the
-server rules are specified for 0.1.0a2 and not built yet. Candidate for 0.1.0a3, not decided: the
-built-in `model_save` writes derived values (`short_title`, `date`) back on a record's first
-write-back and a JSON-mode date as a quoted string; derived fields could be marked so that values
-equal to their derivation are dropped and dates are written unquoted.
+server rules are implemented for 0.1.0a2 (S0013). Candidate for 0.1.0a3, not decided: the built-in
+`model_save` writes derived values (`short_title`, `date`) back on a record's first write-back and a
+JSON-mode date as a quoted string; derived fields could be marked so that values equal to their
+derivation are dropped and dates are written unquoted.

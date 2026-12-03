@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:794ede8fec99c0501933df99e7fab88f15ff3721121ec83afc9f433c7f70d469
+data_hash: c1:sha256:a52d6948b7bfc84919f06ac34c579f53677ae5d73c98465d691560aff605ea8b
 ---
 
 ## Context
@@ -111,4 +111,4 @@ state together in a documented data structure. D0055 makes its result the same a
 
 ## Notes
 
-Implemented for 0.1.0a2, except the statement on `serve`, which arrives with the MCP server (S0013).
+Implemented for 0.1.0a2.

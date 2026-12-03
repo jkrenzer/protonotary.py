@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:aea1b25768aff726899289c68b3cb4534887dd6f016e5f0707776c7f505d125c
+data_hash: c1:sha256:635aeaa1fc82f9c85c237ca288742ca538d74609510f5b614944f866a0c4b190
 ---
 
 ## Context
@@ -85,4 +85,5 @@ The maintainer accepted the recommended tier design for 0.1.0a2 on 2026-12-02.
 
 ## Notes
 
-Specified for 0.1.0a2 in S0013; not implemented yet.
+Implemented for 0.1.0a2 in the MCP server (S0013); the pydantic-ai toolset, which applies the same
+tiers, is specified for 0.1.0a2 and not implemented yet.

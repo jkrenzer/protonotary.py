@@ -20,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:747805ecd5d735ddfc509fb2ffbd3a491a79383118078bda932a6508965e3d34
+data_hash: c1:sha256:c261306e1d7be9abd9d219f86389d2b4d958857d66a1f329223c976bdae2fd53
 ---
 
 ## Context
@@ -55,4 +55,6 @@ form, and an omitted default would digest differently from a written one.
 
 ## Notes
 
-None.
+The `serve` key is implemented for 0.1.0a2 as a report-only key next to `linter`: outside the
+digest, but floats are refused there as in every other setting (maintainer, 2026-12-03, accepted as
+built).

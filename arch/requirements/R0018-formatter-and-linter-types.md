@@ -24,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:63e25ca3d0efaafd4c4ff24d4fec4f1a90cb9990f1d5107c257d78a678ba224c
+data_hash: c1:sha256:a486ab1a175b8abf8bc78666edef9df23a441170cb082cee767ff117ac88d525
 ---
 
 ## Context
@@ -64,4 +64,4 @@ None.
 ## Notes
 
 `builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` (D0008) and the execution
-switch of the agent tools (D0054) are specified for 0.1.0a2.
+switch of the agent tools (D0054) are implemented for 0.1.0a2.

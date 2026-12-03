@@ -389,7 +389,7 @@ records:
 
     notes: >-
       0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python`
-      and `lint_record_markdown` are specified for 0.1.0a2 (R0018, S0013).
+      and `lint_record_markdown` are implemented for 0.1.0a2 (R0018, S0013).
     references:
       - designation: Related records
         pointers:
@@ -526,9 +526,13 @@ records:
       - If mdformat ever moves to an extra, the default formatter becomes `builtin.none`.
       - >-
         An agent configuration such as `.mcp.json` installs `protonotary[mcp]`.
+      - >-
+        CI's test matrix installs all extras, so the server's tests run; the wheel job tests
+        the plain install (maintainer, 2026-12-03).
     notes: >-
-      The extras and the raised pydantic floor are specified for 0.1.0a2 (S0013) and not
-      built yet; `pyproject.toml` still declares `pydantic>=2,<3`.
+      The `[mcp]` and `[mcp-code]` extras and the raised pydantic floor are implemented for
+      0.1.0a2; the `[pydantic-ai]` extra arrives with the pydantic-ai toolset, specified for
+      0.1.0a2 (S0013) and not implemented yet.
     references:
       - designation: Related records
         pointers:
@@ -916,6 +920,10 @@ records:
           - >-
             [S0013: MCP Server and Agent
             Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
+    notes: >-
+      The `serve` key is implemented for 0.1.0a2 as a report-only key next to `linter`:
+      outside the digest, but floats are refused there as in every other setting
+      (maintainer, 2026-12-03, accepted as built).
   - title: Treat Completely Hashed Code as No Degradation
     id: D0021
     uuid: 8cfe90f5-36cc-496e-aae4-8a73c7d05e2b
@@ -2139,6 +2147,11 @@ records:
         One descriptor table in code declares each operation's class, `executes`, stability,
         command line, agent tools and result model; the command line is written by hand, and a
         test checks it against the table.
+      - >-
+        `serve` has a row of its own with effect `read`, because the row backs no tool and
+        every tool the server offers is gated by its own row; it executes `never`, is
+        provisional, and has no tools and no result model (maintainer, 2026-12-03, accepted as
+        built).
       - The command line offers `build`, `propose`, `apply`, `proposals` and `recover`.
       - >-
         `propose` stages what `build` would write, one record given as input, or the deletion
@@ -2184,9 +2197,8 @@ records:
           - '[D0055: One Result Structure](D0055-one-result-structure.md)'
           - '[D0058: Record UUID Details](D0058-record-uuid-details.md)'
     notes: >-
-      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply` and
-      `proposals` are implemented for 0.1.0a2 (S0011, S0012); the MCP tiers are specified
-      for 0.1.0a2 (S0013) and not built yet.
+      `recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`,
+      `proposals` and the MCP tiers are implemented for 0.1.0a2 (S0011, S0012, S0013).
   - title: Keep stdout for a Command's Documented Results
     id: D0048
     uuid: 8ad0da11-6475-4b49-b1c5-f535ca4bea24
@@ -2548,7 +2560,8 @@ records:
           - '[D0047: Operation Effect Classes](D0047-operation-effect-classes.md)'
           - '[D0055: One Result Structure](D0055-one-result-structure.md)'
     notes: >-
-      Specified for 0.1.0a2 in S0013; not implemented yet.
+      Implemented for 0.1.0a2 in the MCP server (S0013); the pydantic-ai toolset, which
+      applies the same tiers, is specified for 0.1.0a2 and not implemented yet.
   - title: Serve Command Line, JSON Mode and Agent Tools From One Operation Layer
     id: D0055
     uuid: 7ed0ad98-c11e-4886-a656-599fa6b890ba
@@ -2629,9 +2642,9 @@ records:
           - '[D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)'
           - '[D0054: Authority Tiers](D0054-authority-tiers.md)'
     notes: >-
-      The operation layer, the result models in `protonotary.results`, the JSON envelope and
-      `schema output` are implemented for 0.1.0a2 (S0014); the MCP server and the
-      pydantic-ai toolset are specified for 0.1.0a2 in S0013 and not implemented yet.
+      The operation layer, the result models in `protonotary.results`, the JSON envelope,
+      `schema output` and the MCP server are implemented for 0.1.0a2 (S0013, S0014); the
+      pydantic-ai toolset is specified for 0.1.0a2 in S0013 and not implemented yet.
   - title: Let the User Select How the MCP Server Discloses Its Tools
     id: D0056
     uuid: 953877d1-8e99-49a1-8730-ef5c05bb87b0
@@ -2712,7 +2725,7 @@ records:
           - '[Code mode](https://gofastmcp.com/servers/transforms/code-mode)'
           - '[Tool search](https://gofastmcp.com/servers/transforms/tool-search)'
     notes: >-
-      Specified for 0.1.0a2 in S0013; not implemented yet.
+      Implemented for 0.1.0a2 (S0013).
   - title: Give Every Leaf Model a Stable UUID That the Lock Guards
     id: D0057
     uuid: 61ebf80a-8fc1-4f47-805b-3ab1513bdbd0
@@ -2930,7 +2943,8 @@ records:
       0.1.0a2. The maintainer accepted as built, on 2026-12-03, four points the
       implementation settled: the field optional to the model, the `uuid` kept by a
       replacing `propose`, the fill-in writing only the `uuid` keys, and the front-matter
-      position. The `uuid` in the agent tool results arrives with the MCP server (S0013).
+      position. The `uuid` in the agent tool results is implemented with the MCP server
+      (S0013).
   - title: Keep Every File Format Version in Major Zero Before Protonotary 1.0.0
     id: D0059
     uuid: 8a2cbcd7-b31e-4f1f-8811-7727425d36db

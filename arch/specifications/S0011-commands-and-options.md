@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:20d88d7bf3a942f2be0ceb90a8838b3b28b17cba0a05a4be3f95c415b14c2443
+data_hash: c1:sha256:03925e2864b029365eae1eb20c2edcba5404f49667efbdd4046d6cf561998f50
 ---
 
 ## Context
@@ -143,9 +143,7 @@ D0039 puts them into one specification.
   changes, data files included: `removed` for a delete, `new` for a file without a base, `changed`
   otherwise, and the lock line; a stale proposal exits 7.
 
-### Commands and options planned for 0.1.0a2
-
-Specified for 0.1.0a2 and not implemented yet.
+### Agent server
 
 - `serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...] [--mode tools|search|code]`:
   starts the MCP server over stdio with the tools of its tier (S0013, D0054, D0056); it needs the
