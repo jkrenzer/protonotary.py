@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:635aeaa1fc82f9c85c237ca288742ca538d74609510f5b614944f866a0c4b190
+data_hash: c1:sha256:2b1113d7b8e60c9337131c096b8716adff581a431098bdddf87f1a8e11c02116
 ---
 
 ## Context
@@ -85,5 +85,6 @@ The maintainer accepted the recommended tier design for 0.1.0a2 on 2026-12-02.
 
 ## Notes
 
-Implemented for 0.1.0a2 in the MCP server (S0013); the pydantic-ai toolset, which applies the same
-tiers, is specified for 0.1.0a2 and not implemented yet.
+Implemented for 0.1.0a2 in the MCP server and the pydantic-ai toolset (S0013). The toolset takes its
+tier and execution switch from the calling program, not from the environment, and the project's
+settings only lower them (maintainer, 2026-12-03, accepted as built).

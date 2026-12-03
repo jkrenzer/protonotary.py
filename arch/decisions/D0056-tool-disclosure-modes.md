@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:6c1a77ddbe166a1bcfabeecd8bd0e38de985502ad595b6d98aa97a83986a593e
+data_hash: c1:sha256:8745a4c528ea4c2f08515ed939ad9065611cb6f34afc4313c8a6fa6a0cdc5b11
 ---
 
 ## Context
@@ -76,4 +76,4 @@ pydantic-ai has no counterpart of code mode. The maintainer accepted the recomme
 
 ## Notes
 
-Implemented for 0.1.0a2 (S0013).
+Implemented for 0.1.0a2 (S0013); the pydantic-ai toolset, also built for 0.1.0a2, offers no modes.

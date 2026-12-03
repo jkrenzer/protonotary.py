@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:7f8477d2208b8f5ff5773de6b3c6eb274616cb40472c854356cd19486dda6ed2
+data_hash: c1:sha256:7a9bc9ff313e74ec950dcb15382d1f2f4c7594c4b5726bd8ecc52b180ba618b5
 ---
 
 ## Context
@@ -84,9 +84,9 @@ transaction.
 - `propose --delete` of a core document exits 1.
 - With nothing to change, `propose` stages no proposal and exits 0.
 - A proposal is `proposals/<id>/change-set.json` with the staged files below `proposals/<id>/files/`
-  at their project paths; the JSON holds `v` (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`),
-  `command`, `summary`, `version` and `operations`, each with `op`, `path`, `base`, `after` and
-  `staged`. The ID has the transaction ID format.
+  at their project paths; the JSON holds `v` (1), `id`, `created`, `source` (`cli`, `mcp:<tool>` or
+  `pydantic-ai:<tool>`), `command`, `summary`, `version` and `operations`, each with `op`, `path`,
+  `base`, `after` and `staged`. The ID has the transaction ID format.
 - `change-set.json` is created exclusively and last, so it makes the proposal exist; a folder
   without it, left by a crash while staging, is never listed, and `proposals --discard <id>` removes
   it. An I/O failure while staging removes the folder and exits 6.

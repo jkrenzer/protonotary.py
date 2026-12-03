@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:4a90d0ed8c6033eb061648231641a3479c50ccc3542d5f3561d101acde2d7e53
+data_hash: c1:sha256:b3f450d679453fb148506655933b8c99a90606a51b3dfe3b6a0f4c1f64971ad8
 ---
 
 ## Context
@@ -189,10 +189,10 @@ Names and arguments kept (R0002); all `read`.
   of `get_record` and `list_records` (D0058).
 - `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`; `skipped_reason` is "no
   linter set" or "execution not allowed" when `ran` is false.
-- `ProposalSummary`: `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`,
-  `stale`, and `operations`, each `{op, path, base, after}`; `list_proposals` returns a list of them
-  as `proposals`, and `show_proposal` adds `diffs`, each `{path, diff}` with a unified diff, null
-  for a file that is not UTF-8 text.
+- `ProposalSummary`: `id`, `created`, `source` (`cli`, `mcp:<tool>` or `pydantic-ai:<tool>`),
+  `command`, `summary`, `stale`, and `operations`, each `{op, path, base, after}`; `list_proposals`
+  returns a list of them as `proposals`, and `show_proposal` adds `diffs`, each `{path, diff}` with
+  a unified diff, null for a file that is not UTF-8 text.
 - `ProposeReport` (`propose_build`, `propose_record`, `propose_delete_record`): `proposal`, the
   `ProposalSummary` staged, or null when nothing changes and no proposal is staged.
 - `BuildReport` (`build`, `check_project`, `apply_proposal`): `documents`, each `{status, path}`
@@ -212,12 +212,39 @@ Names and arguments kept (R0002); all `read`.
 
 ### pydantic-ai toolset
 
-- Behind the `[pydantic-ai]` extra, a factory returns a pydantic-ai `FunctionToolset` with the same
-  tool names, arguments, descriptions and result models as the MCP server, filtered by the same
-  `tier`, `allow_exec` and `tools` arguments.
-- pydantic-ai is never imported at module level; without the extra the factory raises an error
-  naming `protonotary[pydantic-ai]`.
-- Errors of the operation layer become pydantic-ai tool failures; they do not abort the agent run.
+- Behind the `[pydantic-ai]` extra, the factory
+  `protonotary.agents.toolset(root=None, *, data=None, tier="propose", allow_exec=False, tools=None)`
+  returns a pydantic-ai `FunctionToolset` with the id `protonotary` and the same tool names,
+  arguments, descriptions and result models as the MCP server, filtered by the same tier, execution
+  switch and allow-list (maintainer, 2026-12-03, accepted as built).
+- `root` and `data` name the project as `--root` and `--data` do; without them the project is found
+  from the working directory. `tools` is a list of tool names or a comma-separated string. The
+  factory takes no configuration overrides and reads no environment variable: the calling program
+  sets tier and execution; the project's `serve` settings only lower the tier and turn execution
+  off, when the toolset is built and again on every call (maintainer, 2026-12-03, accepted as
+  built).
+- pydantic-ai is never imported at module level; without the extra the factory raises a
+  configuration error (exit 1) naming `protonotary[pydantic-ai]`, as it does for an unknown tier or
+  tool name.
+- Every error of protonotary, `not_permitted` included, becomes a pydantic-ai `ToolFailed` whose
+  message is the error object `{exit, name, message, details}` of S0014 as JSON; the agent run goes
+  on. Any other exception is a defect and ends the run, with its traceback (maintainer, 2026-12-03,
+  accepted as built).
+- A call returns a pydantic-ai `ToolReturn` whose return value is the tool's result model and whose
+  `metadata` holds `protonotary`: `{exit, name, messages}`, the counterpart of the server's
+  `_meta.protonotary`. Each tool's return schema is its result model's JSON schema, and the toolset
+  carries the server instructions (maintainer, 2026-12-03, accepted as built).
+- The staging, writing and destructive tools are sequential: pydantic-ai runs each alone, so calls
+  do not race for the write lock and run in a fixed order; reading tools may run in parallel
+  (maintainer, 2026-12-03, accepted as built).
+- A project that does not load still gets its toolset, as on the server: a warning goes to the
+  `protonotary.agents` logger, every call fails until the project loads, and the `doctor` tool says
+  why; notes on a lowered tier go to that logger too (maintainer, 2026-12-03, accepted as built).
+- A staging tool records the proposal source `pydantic-ai:<tool>` (maintainer, 2026-12-03, accepted
+  as built).
+- The toolset offers no disclosure modes (D0056).
+- The MCP server and the toolset translate errors and call outcomes with the same helpers of the
+  operation layer (D0055; maintainer, 2026-12-03, accepted as built).
 
 ## Conformance
 
@@ -251,10 +278,13 @@ Names and arguments kept (R0002); all `read`.
 
 ## Notes
 
-The descriptor table, the server, tiers, disclosure modes, tools and their results are implemented
-for 0.1.0a2; the pydantic-ai toolset is specified for 0.1.0a2 and not implemented yet. The
-maintainer accepted as built, on 2026-12-03, the points the implementation settled: the `serve` row,
-findings as results with `_meta.protonotary`, the shape of `list_record_kinds`, core documents in
-`list_records` and `get_record`, the tool arguments, the annotations, `--tools` above the tier, a
-project that does not load at start, `--mode code` with `--allow-exec`, `lint_record_markdown`
-without `path`, linting with no linter set, the new result models and the `serve` configuration key.
+The descriptor table, the server, tiers, disclosure modes, tools and their results, and the
+pydantic-ai toolset are implemented for 0.1.0a2. The maintainer accepted as built, on 2026-12-03,
+the points the implementation settled: the `serve` row, findings as results with
+`_meta.protonotary`, the shape of `list_record_kinds`, core documents in `list_records` and
+`get_record`, the tool arguments, the annotations, `--tools` above the tier, a project that does not
+load at start, `--mode code` with `--allow-exec`, `lint_record_markdown` without `path`, linting
+with no linter set, the new result models and the `serve` configuration key. For the pydantic-ai
+toolset the maintainer accepted as built, on 2026-12-03, the factory and its arguments, errors as
+tool failures, the proposal source `pydantic-ai:<tool>`, sequential writing tools, a project that
+does not load, results with metadata and the shared translation helpers.

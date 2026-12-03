@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:731acef1a682cf5093ed4007172b52bb4883f8b6409fe6f85c559fd404323d56
+data_hash: c1:sha256:0ed00fb247d2c5cd17395bfbc331074568af8a4a3f27f21a95aa1bad824c81e5
 ---
 
 ## Context
@@ -65,6 +65,5 @@ shapes the bytes protonotary writes and must stay.
 
 ## Notes
 
-The `[mcp]` and `[mcp-code]` extras and the raised pydantic floor are implemented for 0.1.0a2; the
-`[pydantic-ai]` extra arrives with the pydantic-ai toolset, specified for 0.1.0a2 (S0013) and not
-implemented yet.
+The `[mcp]`, `[mcp-code]` and `[pydantic-ai]` extras and the raised pydantic floor are implemented
+for 0.1.0a2; `[pydantic-ai]` is `pydantic-ai-slim>=2,<3` (S0013).
