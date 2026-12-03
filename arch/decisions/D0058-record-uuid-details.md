@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:51e61f0dc16c6e90cd0e6ff9f4f48fccb459999a791e789fc61a72903b67ed45
+data_hash: c1:sha256:f36078b19f881c7bdce20070280ab9c6003dc7ec08f16fbb7550c463d824ab30
 ---
 
 ## Context
@@ -142,4 +142,4 @@ the specific error. That recommendation is recorded as the decision; the maintai
 overrule it. Implemented for 0.1.0a2. The maintainer accepted as built, on 2026-12-03, four points
 the implementation settled: the field optional to the model, the `uuid` kept by a replacing
 `propose`, the fill-in writing only the `uuid` keys, and the front-matter position. The `uuid` in
-the agent tool results arrives with the MCP server (S0013).
+the agent tool results is implemented with the MCP server (S0013).

@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:dab53825da50b3268611f3f488f8406196cb3ad3d20783c7a986aa94743550e2
+data_hash: c1:sha256:cdb3976c6fdec92d207f03a3c7a46713574f3c2c6b882f703a24d6f789266a5c
 ---
 
 ## Context
@@ -39,6 +39,9 @@ processes all follow from what it can do to the project. Stating this per comman
 - One descriptor table in code declares each operation's class, `executes`, stability, command line,
   agent tools and result model; the command line is written by hand, and a test checks it against
   the table.
+- `serve` has a row of its own with effect `read`, because the row backs no tool and every tool the
+  server offers is gated by its own row; it executes `never`, is provisional, and has no tools and
+  no result model (maintainer, 2026-12-03, accepted as built).
 - The command line offers `build`, `propose`, `apply`, `proposals` and `recover`.
 - `propose` stages what `build` would write, one record given as input, or the deletion of a record;
   a record proposal holds the data file and the documents, core index and lock it changes, as one
@@ -81,6 +84,5 @@ processes all follow from what it can do to the project. Stating this per comman
 
 ## Notes
 
-`recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply` and `proposals` are
-implemented for 0.1.0a2 (S0011, S0012); the MCP tiers are specified for 0.1.0a2 (S0013) and not
-built yet.
+`recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`, `proposals` and the
+MCP tiers are implemented for 0.1.0a2 (S0011, S0012, S0013).

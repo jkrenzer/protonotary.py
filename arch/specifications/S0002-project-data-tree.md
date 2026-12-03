@@ -24,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8c2cab76949e4e9bf2e80f1d0dbb683ba63250e1948a60001a288d683e26ba15
+data_hash: c1:sha256:300f65f9080cfe4f6f9ddd88ca78bae6df5df5bede9a69f2bb1c080f59ca45a2
 ---
 
 ## Context
@@ -87,8 +87,9 @@ decisions:
 - `wrap_width`: positive integer, default 100.
 - `formatter` and `linter`: a type address under `type` plus the type's arguments; `linter` is a
   report-only key and stays out of the configuration digest (D0020).
-- `serve`: the MCP server's settings `max_tier`, `allow_exec` and `mode` (S0013); they stay out of
-  the configuration digest (D0020).
+- `serve`: the MCP server's settings `max_tier` (unset: no limit), `allow_exec` (default true, which
+  grants nothing by itself) and `mode` (S0013); they can only lower what the `serve` options and the
+  environment grant, and stay out of the configuration digest (D0020).
 - `kinds.<kind>.folder` and `kinds.<kind>.templates`: per-kind output folder and template addresses,
   defaulting to the provider's. A kind has exactly one folder; a list of folders is a later
   extension, never globs.
