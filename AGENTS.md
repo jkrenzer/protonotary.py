@@ -11,7 +11,8 @@ truth; vendor-specific files should only point here.
   `Dockerfile`, for local use and Codespaces. Project settings in `config.env`; tie-in points for
   new environments, agent CLIs and MCP servers at the top of `lib.sh`. See
   `docs/developer/environments.md`.
-- `.github/`: tool-prescribed. CI workflows and the Copilot pointer file.
+- `.github/`: tool-prescribed. CI workflows, `dependabot.yml` (keeps the SHA-pinned actions current)
+  and the Copilot pointer file.
 - `.vscode/`: tool-prescribed. Recommended editor extensions; `mcp.json` registers the GitHub and
   Serena MCP servers for VS Code.
 - `arch/`: protonotary's own architecture records (decisions, requirements, specifications), managed
@@ -24,8 +25,8 @@ truth; vendor-specific files should only point here.
 - `tmp/`: gitignored. Temporary files that are not agent context: generated code, downloads, build
   or test artefacts. Use a subfolder per task.
 - `.mcp.json`: registers the `serena` MCP server (`poetry do serena`, needs
-  `poetry install --with agents`) and the `protonotary-records` MCP server. `protonotary-records`
-  only works once the source migration has landed; until then `protonotary serve` does not exist.
+  `poetry install --with agents`) and the `protonotary-records` MCP server (`protonotary serve` on
+  `arch/`, needs the `mcp` extra: `poetry install --all-extras`).
 - `.git_archival.json`: `git archive` fills in its `$Format:` placeholders so archive downloads know
   their version (see `docs/developer/releasing.md`). Leave the placeholders as they are.
 - `.poetry/`: gitignored. Poetry installs the poetry-dynamic-versioning plugin here.
