@@ -527,6 +527,14 @@ class ProtonotaryConfig(_Tree):
     data_model: str | None = Field(
         default=None, description="Root model as path/to/file.py:Class or module:Class."
     )
+    root_discovery: Literal["data-file", "repository"] = Field(
+        default="data-file",
+        description=(
+            "How the project root is found: data-file takes the data file's folder, "
+            "repository the nearest folder upwards with a pyproject.toml or .git. Read from "
+            "the main data file only; --root-discovery and $PROTONOTARY_ROOT_DISCOVERY win."
+        ),
+    )
     loaders: list[str | dict[str, Any]] = Field(
         default_factory=lambda: ["builtin.data_file"],
         description=(

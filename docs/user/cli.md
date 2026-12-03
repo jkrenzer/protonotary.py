@@ -16,12 +16,18 @@ prints the help to stdout.
 Global options come before the subcommand: `protonotary [OPTIONS] COMMAND [ARGS]`.
 
 - `--data PATH`: the data file. Without it, protonotary uses `$PROTONOTARY_DATA`, else the nearest
-  `protonotary.yaml` in the working directory or above.
+  `protonotary.yaml` in the working directory or above, never above a named root.
+- `--root FOLDER`: the project root, named directly; it wins over `--root-discovery`. Without it,
+  protonotary uses `$PROTONOTARY_ROOT`. A data file outside the named root is an error (exit 1).
+- `--root-discovery data-file|repository`: how the project root is found when none is named: the
+  data file's folder, or the nearest folder upwards holding a `pyproject.toml` or `.git`. Without
+  it, protonotary uses `$PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery`, else
+  `data-file`. See {ref}`project-root`.
 - `--set KEY=VALUE`: override a setting below `config/protonotary` for this run, for example
   `--set wrap_width=80` or `--set kinds.decisions.folder=out`. Repeatable. The value is plain YAML,
-  without tags or anchors. `providers`, `include`, `loaders` and `data_model` cannot be set this
-  way. Overrides enter the configuration digest, so a build with `--set` is reproduced only with the
-  same `--set`.
+  without tags or anchors. `providers`, `include`, `loaders`, `data_model` and `root_discovery`
+  cannot be set this way. Overrides enter the configuration digest, so a build with `--set` is
+  reproduced only with the same `--set`.
 - `-v`, `--verbose`: log the load steps to stderr, including every top-level section of the data
   tree and the configuration sources.
 - `--version`: print the installed version and exit. **stdout:** the version, one line.
@@ -223,8 +229,11 @@ moved part.
 Check the project: an interrupted write or a write lock left behind, declared providers missing on
 disk, links that only one side records, records nothing references, fields without description, a
 wrap width that differs from the Markdown lint, orphans and stale documents, kinds whose data file
-does not exist, and degradations. A write lock whose process still runs on this host is a note. Like
-every command, `doctor` applies `--set`.
+does not exist, and degradations. A write lock whose process still runs on this host is a note. Its
+first note names the project root and the rule that found it; under `root_discovery: data-file`, a
+second note names a folder above the root that holds a `pyproject.toml` or `.git`, which
+`repository` would take as the root. Like every command, `doctor` applies `--set`, `--root` and
+`--root-discovery`.
 
 **stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
 problems, which set the exit code.

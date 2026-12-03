@@ -17,17 +17,34 @@ default and its description, for the providers the project loads.
 ## The project root
 
 Protonotary first finds the data file: the path given with `--data`, else the one in the environment
-variable `PROTONOTARY_DATA`, else the nearest `protonotary.yaml` from the current folder upwards.
-The project root is then the nearest folder, from the data file's folder upwards, that holds a
-`pyproject.toml` or a `.git`; when there is none, it is the data file's own folder. The nearest one
-wins, so a `pyproject.toml` above the repository does not take the root out of it.
+variable `PROTONOTARY_DATA`, else the nearest `protonotary.yaml` from the current folder upwards. It
+then finds the project root by a hierarchy:
+
+1. A root named directly wins: `--root FOLDER`, else the environment variable `PROTONOTARY_ROOT`. A
+   relative path resolves against the current folder. The search for the data file then starts at
+   the current folder when it lies inside the root, else at the root, and never goes above the root;
+   a data file outside the root is a configuration error (exit 1).
+2. Otherwise the preference `root_discovery` decides. It is taken from `--root-discovery`, else the
+   environment variable `PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery` in
+   the main data file, else the default `data-file`:
+   - `data-file`: the folder that holds the data file, whatever its name.
+   - `repository`: the nearest folder, from the data file's folder upwards, that holds a
+     `pyproject.toml` or a `.git`; when there is none, the data file's own folder. The nearest one
+     wins, so a `pyproject.toml` above the repository does not take the root out of it.
+
+A named root that is not an existing folder and an unknown `root_discovery` value are configuration
+errors (exit 1). `root_discovery` is read from the main data file only, and `--set` cannot reach it,
+because the root decides where everything else is read from; use `--root-discovery` for a single
+run. Neither the preference nor a named root enters the configuration digest. `protonotary doctor`
+names the root and the rule that found it.
 
 Every path in the configuration is relative to the project root, and so are the documents, the lock,
-the snapshot and the state tree. A `protonotary.yaml` in a subfolder of a repository therefore reads
-and writes relative to the repository root: with `kinds.decisions.folder` left at its default, a
-`records/protonotary.yaml` writes its documents to `arch/decisions/` at the repository root, not
-below `records/`, and its lock to `protonotary.lock` there. To keep a project in a subfolder, give
-that folder a `pyproject.toml` of its own, or set the folders, `lock` and `state` to paths below it.
+the snapshot and the state tree, and every one must stay inside it. By default a `protonotary.yaml`
+in a subfolder of a repository therefore reads and writes relative to that subfolder: with
+`kinds.decisions.folder` left at its default, a `records/protonotary.yaml` writes its documents to
+`records/arch/decisions/` and its lock to `records/protonotary.lock`. To read and write relative to
+the repository root instead, set `root_discovery: repository` or name the root with `--root`;
+`doctor` points out a `pyproject.toml` or `.git` above a `data-file` root.
 
 (project-code-runs)=
 
@@ -47,6 +64,8 @@ protonotary only on projects whose code you trust, as you would run their tests.
   `[builtin.data_file]`.
 - `data_model`: the project's own root model, `path/to/file.py:Class` or `module:Class`
   ({ref}`root-model`). Default: none.
+- `root_discovery`: how the project root is found, `data-file` or `repository`
+  ({ref}`project-root`). Default: `data-file`.
 - `kinds.<kind>`: per kind, its output folder, data file, templates and models ({ref}`kinds`).
   Default: the provider's.
 - `wrap_width`: the width that rendered prose wraps at. Default: `100`.
@@ -91,14 +110,15 @@ Settings below `config/protonotary` arrive from several sources; a higher one wi
 4. A supplied root model's configuration defaults (see below), then the providers' and protonotary's
    own defaults.
 
-`providers`, `include`, `loaders` and `data_model` are read first, from the main data file only.
-Under `kinds`, each kind's settings merge field by field: a source that sets only
+`providers`, `include`, `loaders`, `data_model` and `root_discovery` are read first, from the main
+data file only. Under `kinds`, each kind's settings merge field by field: a source that sets only
 `kinds.decisions.folder` keeps that kind's other settings from the levels below. Every other nested
 value (`formatter`, `linter`, `loaders`, `providers`, `include`) is replaced as a whole by the
 highest source that sets it. Every setting enters the configuration digest, `--set` values too,
 except the file-layout keys `include`, `loaders`, `snapshot`, `lock`, `state` and each kind's
 `data`, which only say where data is read from, output goes or protonotary keeps its write state,
-and `linter`, which only reports: changing them rebuilds nothing.
+`linter`, which only reports, and `root_discovery`, which only locates the project: changing them
+rebuilds nothing.
 
 Every path protonotary takes from the configuration, the data, the lock, its journal, a command-line
 argument or a local provider is resolved, symlinks followed and `..` collapsed, and must stay inside

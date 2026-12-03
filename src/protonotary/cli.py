@@ -30,6 +30,7 @@ from .errors import (
     not_utf8,
 )
 from .ops import SchemaTarget
+from .paths import RootOptions
 from .project import Project
 from .results import BuildReport, Result
 from .yamlio import parse as parse_yaml
@@ -55,6 +56,28 @@ DataOption = Annotated[
     typer.Option(
         "--data",
         help="Data file; default: $PROTONOTARY_DATA, else the nearest protonotary.yaml upwards.",
+        show_default=False,
+    ),
+]
+
+RootOption = Annotated[
+    Path | None,
+    typer.Option(
+        "--root",
+        help="Project root, named directly; default: $PROTONOTARY_ROOT, else found by "
+        "--root-discovery.",
+        show_default=False,
+    ),
+]
+
+RootDiscoveryOption = Annotated[
+    str | None,
+    typer.Option(
+        "--root-discovery",
+        metavar="data-file|repository",
+        help="How the root is found: the data file's folder, or the nearest folder upwards "
+        "with a pyproject.toml or .git; default: $PROTONOTARY_ROOT_DISCOVERY, else "
+        "config/protonotary/root_discovery, else data-file.",
         show_default=False,
     ),
 ]
@@ -96,9 +119,11 @@ def _show_version(value: bool) -> None:
 
 
 @app.callback(invoke_without_command=True)
-def main_callback(
+def main_callback(  # pylint: disable=too-many-positional-arguments
     ctx: typer.Context,
     data: DataOption = None,
+    root: RootOption = None,
+    root_discovery: RootDiscoveryOption = None,
     settings: Annotated[
         list[str] | None,
         typer.Option(
@@ -134,11 +159,19 @@ def main_callback(
     if overrides:
         _show_on_stderr("protonotary.overrides", logging.INFO, "%(name)s: %(message)s")
     _show_on_stderr("protonotary.references", logging.WARNING, "warning: %(message)s")
-    ctx.obj = {"data": data, "overrides": overrides}
+    ctx.obj = {
+        "data": data,
+        "overrides": overrides,
+        "root": RootOptions(root=root, discovery=root_discovery),
+    }
 
 
 def _data(ctx: typer.Context) -> Path | None:
     return (ctx.obj or {}).get("data")
+
+
+def _root(ctx: typer.Context) -> RootOptions | None:
+    return (ctx.obj or {}).get("root")
 
 
 def _load(
@@ -151,6 +184,7 @@ def _load(
         _data(ctx),
         require_data=require_data,
         overrides=(ctx.obj or {}).get("overrides"),
+        root=_root(ctx),
     )
     if reading:
         for message in ops.interrupted(project):
@@ -657,7 +691,9 @@ def doctor(ctx: typer.Context) -> None:
     Exit codes: 0 no problems (notes may be printed), 1 configuration problems, 2 record data
     problems (such as one-sided links) and no configuration problems, 6 internal error.
     """
-    report = ops.doctor(_data(ctx), overrides=(ctx.obj or {}).get("overrides"))
+    report = ops.doctor(
+        _data(ctx), overrides=(ctx.obj or {}).get("overrides"), root=_root(ctx)
+    )
     for note in report.notes:
         typer.echo(f"note: {note}")
     for problem in [*report.problems, *report.input_problems]:

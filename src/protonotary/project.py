@@ -52,9 +52,10 @@ from .errors import ConfigError, InputError, ProtonotaryError, location_text
 from .keys import ModuleKeys
 from .paths import (
     ROOT_MARKERS,
+    Location,
+    RootOptions,
     confine,
-    find_data_file,
-    find_root,
+    locate,
     output_path_for,
     relative,
     template_suffix,
@@ -109,7 +110,7 @@ class ModelOverride:
 
 
 @dataclass
-class Project:
+class Project:  # pylint: disable=too-many-instance-attributes
     """Everything a command needs about the project."""
 
     root: Path
@@ -136,6 +137,9 @@ class Project:
     read_files: set[Path] = field(default_factory=set)
     """Every file the load read, resolved (`protonotary.reads`)."""
     degradations: list[Degradation] = field(default_factory=list)
+    location: Location | None = None
+    """How the data file and the root were found, with the run's `--root` and
+    `--root-discovery`, which `reload` reuses (0.1.0:D0062)."""
     _patterns: tuple[Registry, list[re.Pattern[str] | None]] | None = field(
         default=None, repr=False
     )
@@ -149,9 +153,11 @@ class Project:
         keys: ModuleKeys | None = None,
         require_data: bool = True,
         overrides: Mapping[str, Any] | None = None,
+        root: RootOptions | None = None,
     ) -> "Project":
         """Load the project; without a data file, built-in defaults apply unless required.
-        Every file the load reads is recorded in `read_files`."""
+        `root` holds the run's `--root` and `--root-discovery` (0.1.0:D0062). Every file the
+        load reads is recorded in `read_files`."""
         reads: set[Path] = set()
         with recording_reads(reads):
             project = cls._load(
@@ -160,6 +166,7 @@ class Project:
                 keys=keys,
                 require_data=require_data,
                 overrides=overrides,
+                root_options=root or RootOptions(),
             )
         project.read_files = reads
         return project
@@ -174,6 +181,7 @@ class Project:
                 keys=self.keys,
                 require_data=self.data_file is not None,
                 overrides=unflatten(self.cli_overrides),
+                root=self.location.options if self.location else None,
             )
 
     def reading(self) -> AbstractContextManager[set[Path]]:
@@ -189,25 +197,30 @@ class Project:
         keys: ModuleKeys | None,
         require_data: bool,
         overrides: Mapping[str, Any] | None,
+        root_options: RootOptions,
     ) -> "Project":
         keys = keys or ModuleKeys()
         reset_source_digests()
-        found = find_data_file(data_file, start)
+        location, main = _locate(data_file, root_options, start, keys)
+        logger.info("%s", location.describe())
+        found = location.data_file
         if found is None:
             if require_data:
                 raise ConfigError(
                     "No protonotary.yaml found in this folder or above; pass --data or set "
                     "PROTONOTARY_DATA"
                 )
-            return cls._defaults(start or Path.cwd(), keys, overrides)
-        root = find_root(found)
+            project = cls._defaults(location.root, keys, overrides)
+            project.location = location
+            return project
+        root = location.root
         for marker in ROOT_MARKERS:
             # The files that make the root the root count as inputs: writing the lock over
             # one would move the project (0.1.0:D0052). A `.git` folder is no file to write.
             if (root / marker).is_file():
                 note_read(root / marker)
         where = relative(root, found)
-        main = check_scoped(load_yaml(found, error=ConfigError), where, keys)
+        main = check_scoped(main, where, keys)
         boot = bootstrap(main, keys, where)
         providers = [*builtin_providers(), *plugin_providers()]
         providers += local_providers([p.model_dump() for p in boot.providers], root)
@@ -229,6 +242,7 @@ class Project:
             data_file=found,
             tree=tree,
             root_model=root_model,
+            location=location,
         )
         project.record_set_version = _record_set_version(tree, keys)
         project.code_degradations.extend(root_degradations)
@@ -1059,6 +1073,36 @@ def _class_in(annotation: Any, base: type) -> Any:
     return None
 
 
+def _locate(
+    data_file: Path | None, options: RootOptions, start: Path | None, keys: ModuleKeys
+) -> tuple[Location, Any]:
+    """The data file and the root (`paths.locate`), and the main data file's tree, read once
+    whether or not finding the root needed it; `None` without a data file."""
+    parsed: dict[Path, Any] = {}
+
+    def configured(found: Path) -> tuple[str, Any]:
+        parsed[found] = load_yaml(found, error=ConfigError)
+        return configured_root_discovery(parsed[found], keys)
+
+    location = locate(data_file, options, start=start, configured=configured)
+    found = location.data_file
+    if found is None:
+        return location, None
+    return location, (
+        parsed[found] if found in parsed else load_yaml(found, error=ConfigError)
+    )
+
+
+def configured_root_discovery(main: Any, keys: ModuleKeys) -> tuple[str, Any]:
+    """`config/<key>/root_discovery` in the main data file's tree `main`, with the setting's
+    name; `None` when unset. A bootstrap key: read before the root is known (0.1.0:D0062).
+    """
+    setting = f"config.{keys.config}.root_discovery"
+    config = main.get("config") if isinstance(main, dict) else None
+    module = config.get(keys.config) if isinstance(config, dict) else None
+    return setting, module.get("root_discovery") if isinstance(module, dict) else None
+
+
 def _check_bootstrap_unchanged(
     tree: DataTree, boot: Bootstrap, keys: ModuleKeys
 ) -> None:
@@ -1072,7 +1116,8 @@ def _check_bootstrap_unchanged(
         return value if isinstance(value, dict) else {}
 
     sites = [(keys.providers, "providers")] + [
-        (keys.config, name) for name in ("include", "loaders", "data_model")
+        (keys.config, name)
+        for name in ("include", "loaders", "data_model", "root_discovery")
     ]
     moved = [
         f"config.{key}.{name}"
