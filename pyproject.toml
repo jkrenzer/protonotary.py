@@ -54,6 +54,8 @@ dependencies = [
 mcp = ["fastmcp>=4.2,<5"]
 # `serve --mode code` (experimental): fastmcp's code-mode sandbox (0.1.0:D0056).
 mcp-code = ["fastmcp[code-mode]>=4.2,<5", "pydantic-monty>=1.1,<2"]
+# The pydantic-ai toolset, `protonotary.agents.toolset()` (0.1.0:D0011, 0.1.0:S0013).
+pydantic-ai = ["pydantic-ai-slim>=2,<3"]
 
 [project.scripts]
 protonotary = "protonotary.cli:run"
