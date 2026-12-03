@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:54ee3c78705ec1418550ca6f7c41bad731db11144d556e5aba478d52399306f5
+data_hash: c1:sha256:4225475d37b0fd7b561e45be2bba8b23ff62bfa77a4ff544ed276d13ffa057bf
 ---
 
 ## Context
@@ -36,8 +36,13 @@ shapes the bytes protonotary writes and must stay.
 - No optional `git` extra ships for now; the maintainer chose on 2026-11-28: "Drop the git extra for
   now".
 - The MCP server is built on fastmcp (maintainer, 2026-11-28: "For our mcp we should use fastmcp
-  then"); its dependency arrives with the server, planned for 0.1.0a2, and until then no MCP package
-  is a runtime dependency.
+  then"), which comes with the `[mcp]` extra, not as a runtime dependency (maintainer, 2026-12-02);
+  `serve` imports it and exits 1 with an install hint without it.
+- The pydantic-ai toolset comes with the `[pydantic-ai]` extra (maintainer, 2026-12-02); pydantic-ai
+  is never imported at module level.
+- Both extras are bounded by major version: `fastmcp>=4.2,<5` and `pydantic-ai-slim>=2,<3`.
+- The runtime dependency on pydantic is `pydantic>=2.12,<3`, the floor both extras need (maintainer,
+  2026-12-02).
 
 ## Alternatives Considered
 
@@ -47,11 +52,15 @@ shapes the bytes protonotary writes and must stay.
 
 - Protonotary needs its own pydantic-settings source on ruamel.yaml.
 - If mdformat ever moves to an extra, the default formatter becomes `builtin.none`.
+- An agent configuration such as `.mcp.json` installs `protonotary[mcp]`.
 
 ## References and Links
 
-None.
+- **Related records**:
+  - [D0055: One Result Structure](D0055-one-result-structure.md)
+  - [S0013: MCP Server and Agent Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
 
 ## Notes
 
-None.
+The extras and the raised pydantic floor are specified for 0.1.0a2 (S0013) and not built yet;
+`pyproject.toml` still declares `pydantic>=2,<3`.

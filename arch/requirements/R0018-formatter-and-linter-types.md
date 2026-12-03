@@ -7,6 +7,8 @@ addressed_by:
   - S0002
   - S0005
   - D0047
+  - D0054
+  - S0013
 short_title: Formatter and Linter Types
 description: >-
   Formatting and linting of rendered documents follow the project's own workflow: protonotary
@@ -21,7 +23,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:56b7942d891310a0f7d4caf77877963b41e07892db42dd268bf81ab255de5b65
+data_hash: c1:sha256:827c0eef3b93d826292ea3b84c978cad28cde176930b8daf7cacb0a8924e974a
 ---
 
 ## Context
@@ -60,4 +62,5 @@ None.
 
 ## Notes
 
-`builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` is planned for 0.1.0a2.
+`builtin.shell` and `render --lint` exist since 0.1.0a1; `builtin.python` (D0008) and the execution
+switch of the agent tools (D0054) are specified for 0.1.0a2.

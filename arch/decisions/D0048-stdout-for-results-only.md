@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:a87a287578ea14433ddbb089bdd9b886784568d6962c8b698f3c52550a31e778
+data_hash: c1:sha256:d7395b23b60d476be3f8d9ad5ecc7a8d3897b913d3b553fb76d50bf3ff803c17
 ---
 
 ## Context
@@ -59,7 +59,8 @@ document.
   - [D0008: Formatter and Linter by Type](D0008-formatter-and-linter-by-type.md)
   - [S0011: Commands and Options](../specifications/S0011-commands-and-options.md)
   - [D0049: Build Output Streams](D0049-build-output-streams.md)
+  - [S0014: Structured CLI Mode](../specifications/S0014-structured-cli-mode.md)
 
 ## Notes
 
-The structured mode is a backlog item whose release is not planned yet.
+The structured mode is specified in S0014 for 0.1.0a2 and not built yet.

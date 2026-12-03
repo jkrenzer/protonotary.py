@@ -10,6 +10,11 @@ addressed_by:
   - S0011
   - D0049
   - D0050
+  - D0054
+  - D0055
+  - D0056
+  - S0013
+  - S0014
 short_title: Verbs and Agent Tools
 description: >-
   Scripts, task runners and agent configurations keep calling protonotary's verbs and agent tools by
@@ -24,7 +29,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:78ad115ed63900d20b3e92ca450ba57234ad9661eb38bb40ce52cd60b2a2cf7d
+data_hash: c1:sha256:5bf6205298c0dddc22d22307d75e46f74cc7dd55edfd632d3ec388bae52d1e32
 ---
 
 ## Context
@@ -35,12 +40,13 @@ name, so those names are a contract.
 ## Requirement
 
 - Every verb and agent tool that scripts, task runners and agent configurations call stays available
-  from the installed command, under its name and with its arguments; the set to keep is the verbs
-  and tools of S0011 and the kind names and aliases of S0007 as of 0.1.0; new verbs, tools and exit
-  codes are additions.
+  from the installed command, under its name and with its arguments; the set to keep is the verbs of
+  S0011, the agent tools of S0013 and the kind names and aliases of S0007 as of 0.1.0; new verbs,
+  tools and exit codes are additions.
 - The kind names and aliases of S0007 as of 0.1.0 stay usable.
 - An agent can render a record of any registered kind, provider kinds included, through one tool.
 - The user decides which agent tools an agent gets.
+- The user decides whether an agent sees every tool at once or discovers tools on demand.
 - A user who does not use an agent framework does not need it installed.
 
 ## Goals
@@ -62,6 +68,7 @@ None.
 
 ## Notes
 
-`serve` and the MCP tools are not built yet; they are planned for 0.1.0a2, on fastmcp (D0011).
-Commands and options are specified in S0011 (D0039, D0040); `hash` and `schema` take the arguments
-recorded in D0026.
+`serve`, the MCP tools and the structured mode are specified for 0.1.0a2 (S0013, S0014) and not
+built yet. Commands and options are specified in S0011 (D0039, D0040); `hash` and `schema` take the
+arguments recorded in D0026. The requirement on discovering tools on demand was set by the
+maintainer on 2026-12-02.

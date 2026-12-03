@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:a9b0fd8512575da83fe6e095a272c87a8fcf33b7e5b8d2146665b9a8659a8456
+data_hash: c1:sha256:f668cb477e4dbda9d942cf58e5cdddad75cf215ad78df84b362e3d6b244708af
 ---
 
 ## Context
@@ -27,7 +27,8 @@ D0039 puts them into one specification.
 ## Subject
 
 - The commands, arguments and options of the `protonotary` console script.
-- Excluded: exit codes (S0005), the MCP tools and messages on stderr.
+- Excluded: exit codes (S0005), the MCP tools (S0013), the structured mode's data structures (S0014)
+  and messages on stderr.
 
 ## Terms
 
@@ -106,23 +107,38 @@ D0039 puts them into one specification.
   `--break-lock` removes the write lock, also one held by a live process or by another host (S0012);
   `--check` reports what recovery would do and exits 3 if it would do anything.
 
+### Commands and options planned for 0.1.0a2
+
+Specified for 0.1.0a2 and not implemented yet.
+
+- `serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...] [--mode tools|search|code]`:
+  starts the MCP server over stdio with the tools of its tier (S0013, D0054, D0056); it needs the
+  `[mcp]` extra and exits 1 naming it without; stdout is the protocol channel; it refuses
+  `--json-output` and `--json-input` with exit 1.
+- `propose`: stages what `build` would write as one proposal and prints its ID; with nothing to
+  change it stages nothing, prints nothing to stdout, says so on stderr and exits 0 (S0012). Effect
+  class `stage`, no `--check`.
+- `propose <kind> <INPUT>`: takes the arguments of `render`, validates one record, writes it into
+  the data and stages the data file with the documents, core index and lock it changes as one
+  proposal; prints its ID; a record failing its model or a dangling reference exits 2 (S0012).
+- `propose --delete <id>`: stages removing a record from its data file together with its documents;
+  prints the proposal ID (S0012).
+- `proposals`: lists the pending proposals, one per line, `id<TAB>created<TAB>state<TAB>summary`,
+  where `state` is `ready` or `stale`.
+- `proposals --show <id>`: prints the proposal's change set as a unified diff.
+- `proposals --discard <id> [--check]`: removes a proposal and prints `discarded<TAB><id>`; effect
+  class `destructive`.
+- `apply [<id>] [--check]`: applies a proposal while its bases hold, without an ID the only pending
+  one; prints `status<TAB>path` lines as `build` does (D0049); a stale proposal exits 7.
+- `schema output`: prints the JSON Schema of the structured mode's envelope and of every result
+  (S0014).
+- Global options `--json-output` and `--json-input [FILE]`: the structured mode (S0014).
+
 ### Planned commands
 
 Not implemented yet; their arguments and options are not specified until they are designed.
 
-- `serve`: starts the MCP server, built on fastmcp (D0011) and planned for 0.1.0a2, from the
-  installed command with the nine agent tools under their existing names and arguments and a generic
-  `render_record` tool for any registered kind; authority flags decide which tools appear; the
-  pydantic-ai toolset sits behind an optional extra and is never imported at module level (R0002).
-- `propose`: stages a change set in the state tree and writes no project file; effect class `stage`,
-  no `--check`. Planned for 0.1.0a2.
-- `apply [<id>] [--check]`: applies a staged proposal while its bases hold. Planned for 0.1.0a2.
-- `proposals [--discard <id> [--check]]`: lists staged proposals, or discards one; discarding is
-  `destructive`. Planned for 0.1.0a2.
 - `model generate`: generates record models, in the `[schema]` extra (R0017, D0007).
-- A structured mode, with options such as `--json-output` and `--json-input`, delivers results,
-  messages and state in one documented data structure, rendered documents with their findings
-  included (D0048); its release is not planned yet.
 - A planned command that writes follows the general rules, `--check` included.
 
 ## Conformance
@@ -141,8 +157,11 @@ Not implemented yet; their arguments and options are not specified until they ar
   - [D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)
   - [D0049: Build Output Streams](../decisions/D0049-build-output-streams.md)
   - [D0050: Files Qualifying for lint --files](../decisions/D0050-files-qualifying-for-lint-files.md)
-- **Exit codes**:
+  - [D0054: Authority Tiers](../decisions/D0054-authority-tiers.md)
+- **Exit codes, agent tools and structured mode**:
   - [S0005: Exit Codes](S0005-exit-codes.md)
+  - [S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)
+  - [S0014: Structured CLI Mode](S0014-structured-cli-mode.md)
 - **Write pipeline**:
   - [S0012: Write Pipeline](S0012-write-pipeline.md)
 

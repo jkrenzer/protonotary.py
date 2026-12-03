@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:afbc5a7f8a92f0752dffafe326468838f7f3e68df3e0763c783d65cfe1a7aa35
+data_hash: c1:sha256:6b32ae7be5039d60e17c43a1f53bc7f1c31bbe987ece66a450c5177c1a2ecad6
 ---
 
 ## Context
@@ -34,7 +34,15 @@ emit HTML, pipe the output through pandoc or check it with something else.
 - The wrap width becomes `config/protonotary/wrap_width`; `doctor` compares it with
   `[tool.pymarkdown]`.
 - `builtin.shell` runs its command as an argv list, without a shell.
-- `builtin.python` takes an import path, a callable and parameters.
+- `builtin.python` takes `callable`, a function or class named like every code reference
+  (`module:name` or `path.py:name`, confined, D0051), and `params`; a class is instantiated with
+  `params` and then called, a function is called as `check(paths, context, **params)`; it runs
+  in-process, without a timeout.
+- A `builtin.python` callable returns `protonotary.api.LintResult` and nothing else (maintainer,
+  2026-12-02); an import failure or another return type exits 1 naming the callable, and an
+  exception in the callable exits 1 with its message, the traceback under `-v` (D0010).
+- `builtin.python` executes like `builtin.shell`: an agent tool runs either only with `--allow-exec`
+  (D0054).
 - A linter returns findings only: `lint <kind> <input>` prints them to stdout when there are any,
   and the output of a clean run goes to stderr (D0048), exits 5 when there are findings, and nothing
   of its run enters the lock.
@@ -52,6 +60,9 @@ emit HTML, pipe the output through pandoc or check it with something else.
   untouched and exits 6 naming it (accepted by the maintainer on 2026-11-27).
 - Linter findings show the document's own name, not the name of the temporary copy (accepted by the
   maintainer on 2026-11-27).
+- The agent tool `lint_record_markdown` gets text, not a record: with its optional argument `path`,
+  the temporary copy is placed beside that path; without it, in the state tree (maintainer,
+  2026-12-02).
 
 ## Alternatives Considered
 
@@ -65,10 +76,12 @@ emit HTML, pipe the output through pandoc or check it with something else.
 
 ## References and Links
 
-- **Related decision**:
+- **Related records**:
   - [D0048: Stdout for Results Only](D0048-stdout-for-results-only.md)
+  - [D0054: Authority Tiers](D0054-authority-tiers.md)
+  - [S0013: MCP Server and Agent Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
 
 ## Notes
 
-0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python` is planned
-for 0.1.0a2 (R0018).
+0.1.0a1 ships `builtin.mdformat`, `builtin.shell` and `builtin.none`; `builtin.python` and
+`lint_record_markdown` are specified for 0.1.0a2 (R0018, S0013).

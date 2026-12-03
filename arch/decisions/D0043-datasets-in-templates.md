@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:eddba7694f54ce4b86a130458c84e5bf7a7a4756c374d580677c32852d37f149
+data_hash: c1:sha256:9ccc3093fb26ffbb4c95e995e23357c635de2f7ede1c24178719d4020a018dd2
 ---
 
 ## Context
@@ -67,4 +67,5 @@ rejected by the maintainer.
 
 ## Notes
 
-Implementation is planned for 0.1.0a2; S0002, S0004 and S0006 are amended with it.
+Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on 2026-12-02; S0002,
+S0004 and S0006 are amended with it.

@@ -19,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:37c06c2e75fa45a4e124108373f2e33051d03740e0d01499bd1d01a0512df8eb
+data_hash: c1:sha256:bcb8beedc4f668fa515ae9759c8ea4d59ffae2de45198cb3db304276346dfe65
 ---
 
 ## Context
@@ -35,6 +35,8 @@ form, and an omitted default would digest differently from a written one.
   excluded from the digest.
 - The `linter` setting is a report-only key, excluded from the digest as well, because linting
   writes nothing into documents or the lock.
+- The `serve` settings (`serve/max_tier`, `serve/allow_exec`, `serve/mode`) are excluded as well,
+  because they decide what an agent may call, not what is written (maintainer, 2026-12-02).
 
 ## Alternatives Considered
 
@@ -46,7 +48,9 @@ form, and an omitted default would digest differently from a written one.
 
 ## References and Links
 
-None.
+- **Related records**:
+  - [S0002: Project Data Tree](../specifications/S0002-project-data-tree.md)
+  - [S0013: MCP Server and Agent Tools](../specifications/S0013-mcp-server-and-agent-tools.md)
 
 ## Notes
 

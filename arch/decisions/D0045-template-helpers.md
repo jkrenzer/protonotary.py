@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:7cd9363550a6e2315a214fa08e8ba8a3dd26149f6695110dbb56fe90d7c56936
+data_hash: c1:sha256:c30d36d9a007ed6b1d3da3496408d2581121ad669e61b78a42db9f8a44cc03ea
 ---
 
 ## Context
@@ -65,4 +65,4 @@ strict undefined, `a.b.c | default("d")` fails at `a.b` before the filter runs, 
 
 ## Notes
 
-Implementation is planned for 0.1.0a2.
+Implementation is planned for 0.1.0a3, moved from 0.1.0a2 by the maintainer on 2026-12-02.

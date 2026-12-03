@@ -276,6 +276,9 @@ records:
             `formatter` and `linter`: a type address under `type` plus the type's arguments;
             `linter` is a report-only key and stays out of the configuration digest (D0020).
           - >-
+            `serve`: the MCP server's settings `max_tier`, `allow_exec` and `mode` (S0013); they
+            stay out of the configuration digest (D0020).
+          - >-
             `kinds.<kind>.folder` and `kinds.<kind>.templates`: per-kind output folder and
             template addresses, defaulting to the provider's. A kind has exactly one folder; a
             list of folders is a later extension, never globs.
@@ -336,6 +339,9 @@ records:
             A new record goes to the kind's `kinds.<kind>.data` file when one is set, else to the
             main data file.
           - Writing keeps comments, key order and quoting where the YAML round trip can.
+          - >-
+            A data file keeps its newline style on write-back: a file with CRLF line endings is
+            written with CRLF (maintainer, 2026-12-02).
       - designation: Paths
         statements:
           - >-
@@ -612,15 +618,20 @@ records:
           - '0: success, including `recover` after a successful roll-back (S0012).'
           - >-
             1: configuration error, including `builtin.none` under `lint`, command-line misuse
-            (D0029), a template that fails while rendering, an input file that is not valid UTF-8
-            (data file, `render` or `lint` INPUT), a `module:Class` reference whose module fails
-            to import (D0010), problems `doctor` finds outside the record data, such as untracked
-            documents (D0035), and `recover` when a roll-back fails or keeps a changed file
-            (S0012).
+            (D0029) and an invalid `--json-input` request (S0014), a template that fails while
+            rendering, an input file that is not valid UTF-8 (data file, `render` or `lint`
+            INPUT), a `module:Class` reference whose module fails to import (D0010), a
+            `builtin.python` linter that fails to import, returns something other than a
+            `LintResult` or raises (D0008), an unknown proposal ID or an `apply` without one
+            pending proposal (S0012), problems `doctor` finds outside the record data, such as
+            untracked documents (D0035), and `recover` when a roll-back fails or keeps a changed
+            file (S0012).
           - >-
             2: record data invalid: duplicate IDs, also across files, dangling refs, one-sided
             links found by `doctor`, a record failing its model.
-          - '3: `--check` found drift.'
+          - >-
+            3: `--check` found drift, or would change files (`apply --check`, `proposals --discard
+            --check`, `recover --check`).
           - '4: `--strict` found degradations.'
           - '5: the linter reported problems.'
           - '6: internal error.'
@@ -633,6 +644,12 @@ records:
           - >-
             The table appears in the CLI help, and each command's help names the codes it can
             return.
+          - >-
+            In the structured mode (S0014) and in agent tool results (S0013) a code appears as
+            `exit` together with `name`, the code's name in lower case (`success`, `config`,
+            `input`, `drift`, `degraded`, `lint`, `internal`, `blocked`); agent tool results also
+            use `not_permitted` with `exit` 1 for a tier refusal, which is never a process exit
+            code (D0054).
     conformance:
       - >-
         `tests/test_cli.py` asserts codes 0 to 6; code 7 is asserted in
@@ -651,7 +668,14 @@ records:
           - >-
             [D0046: Journalled Write
             Transactions](../decisions/D0046-journalled-write-transactions.md)
-    notes: Code 7 is returned by the write pipeline (S0012) when a write is blocked.
+      - designation: Related specifications
+        pointers:
+          - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
+          - '[S0014: Structured CLI Mode](S0014-structured-cli-mode.md)'
+    notes: >-
+      Code 7 is returned by the write pipeline (S0012) when a write is blocked. The codes
+      added to 1 and 3 for proposals, the structured mode and `builtin.python` are specified
+      for 0.1.0a2.
   - title: Lock File and Document Input Hash
     id: S0006
     addresses: [R0006, R0007, R0008, R0009, R0023]
@@ -1172,7 +1196,9 @@ records:
       (R0002). D0039 puts them into one specification.
     subject:
       - The commands, arguments and options of the `protonotary` console script.
-      - 'Excluded: exit codes (S0005), the MCP tools and messages on stderr.'
+      - >-
+        Excluded: exit codes (S0005), the MCP tools (S0013), the structured mode's data
+        structures (S0014) and messages on stderr.
     terms:
       - >-
         Writing command: a command that creates, changes or deletes files of the project.
@@ -1251,32 +1277,51 @@ records:
             them back; `--break-lock` removes the write lock, also one held by a live process or
             by another host (S0012); `--check` reports what recovery would do and exits 3 if it
             would do anything.
+      - designation: Commands and options planned for 0.1.0a2
+        description: >-
+          Specified for 0.1.0a2 and not implemented yet.
+        statements:
+          - >-
+            `serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...] [--mode
+            tools|search|code]`: starts the MCP server over stdio with the tools of its tier
+            (S0013, D0054, D0056); it needs the `[mcp]` extra and exits 1 naming it without;
+            stdout is the protocol channel; it refuses `--json-output` and `--json-input` with
+            exit 1.
+          - >-
+            `propose`: stages what `build` would write as one proposal and prints its ID; with
+            nothing to change it stages nothing, prints nothing to stdout, says so on stderr and
+            exits 0 (S0012). Effect class `stage`, no `--check`.
+          - >-
+            `propose <kind> <INPUT>`: takes the arguments of `render`, validates one record,
+            writes it into the data and stages the data file with the documents, core index and
+            lock it changes as one proposal; prints its ID; a record failing its model or a
+            dangling reference exits 2 (S0012).
+          - >-
+            `propose --delete <id>`: stages removing a record from its data file together with its
+            documents; prints the proposal ID (S0012).
+          - >-
+            `proposals`: lists the pending proposals, one per line,
+            `id<TAB>created<TAB>state<TAB>summary`, where `state` is `ready` or `stale`.
+          - "`proposals --show <id>`: prints the proposal's change set as a unified diff."
+          - >-
+            `proposals --discard <id> [--check]`: removes a proposal and prints
+            `discarded<TAB><id>`; effect class `destructive`.
+          - >-
+            `apply [<id>] [--check]`: applies a proposal while its bases hold, without an ID the
+            only pending one; prints `status<TAB>path` lines as `build` does (D0049); a stale
+            proposal exits 7.
+          - >-
+            `schema output`: prints the JSON Schema of the structured mode's envelope and of every
+            result (S0014).
+          - >-
+            Global options `--json-output` and `--json-input [FILE]`: the structured mode (S0014).
       - designation: Planned commands
         description: >-
           Not implemented yet; their arguments and options are not specified until they are
           designed.
         statements:
           - >-
-            `serve`: starts the MCP server, built on fastmcp (D0011) and planned for 0.1.0a2, from
-            the installed command with the nine agent tools under their existing names and
-            arguments and a generic `render_record` tool for any registered kind; authority flags
-            decide which tools appear; the pydantic-ai toolset sits behind an optional extra and
-            is never imported at module level (R0002).
-          - >-
-            `propose`: stages a change set in the state tree and writes no project file; effect
-            class `stage`, no `--check`. Planned for 0.1.0a2.
-          - >-
-            `apply [<id>] [--check]`: applies a staged proposal while its bases hold. Planned for
-            0.1.0a2.
-          - >-
-            `proposals [--discard <id> [--check]]`: lists staged proposals, or discards one;
-            discarding is `destructive`. Planned for 0.1.0a2.
-          - >-
             `model generate`: generates record models, in the `[schema]` extra (R0017, D0007).
-          - >-
-            A structured mode, with options such as `--json-output` and `--json-input`, delivers
-            results, messages and state in one documented data structure, rendered documents with
-            their findings included (D0048); its release is not planned yet.
           - A planned command that writes follows the general rules, `--check` included.
     conformance:
       - >-
@@ -1297,9 +1342,12 @@ records:
           - '[D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)'
           - '[D0049: Build Output Streams](../decisions/D0049-build-output-streams.md)'
           - '[D0050: Files Qualifying for lint --files](../decisions/D0050-files-qualifying-for-lint-files.md)'
-      - designation: Exit codes
+          - '[D0054: Authority Tiers](../decisions/D0054-authority-tiers.md)'
+      - designation: Exit codes, agent tools and structured mode
         pointers:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'
+          - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
+          - '[S0014: Structured CLI Mode](S0014-structured-cli-mode.md)'
       - designation: Write pipeline
         pointers:
           - '[S0012: Write Pipeline](S0012-write-pipeline.md)'
@@ -1324,7 +1372,7 @@ records:
       - >-
         The state tree, the journal, `apply`, `recover`, the write lock and their exit codes.
       - >-
-        Excluded: the MCP authority tiers and tools, which are specified with the MCP server.
+        Excluded: the MCP authority tiers and tools (S0013).
     terms:
       - >-
         Change set: the ordered operations of one write, `write <path> <bytes>` or `delete
@@ -1368,6 +1416,41 @@ records:
             back. Every state but closed is an incomplete journal.
           - >-
             A journal whose last line is cut off is rewritten atomically without the fragment before anything is appended, so a complete line that is not JSON is always damage.
+      - designation: Proposals
+        description: >-
+          Specified for 0.1.0a2 and not implemented yet.
+        statements:
+          - >-
+            `propose` without arguments stages exactly what `build` would write: documents, orphan
+            deletes, lock and snapshot; `build` is `propose` and `apply` in one process, with the
+            staged bytes kept in memory (D0023).
+          - >-
+            `propose <kind> <INPUT>` validates one record, from a file or `-`, inserts or replaces
+            it in the data (S0002, "Writing data"), plans a build on that data and stages the data
+            file, the documents, the core index and the lock as one change set.
+          - >-
+            `propose --delete <id>` stages removing the record from its data file and its
+            documents as one change set; a record other records still refer to fails like a
+            dangling reference, with exit 2, before anything is staged.
+          - With nothing to change, `propose` stages no proposal and exits 0.
+          - >-
+            A proposal is `proposals/<id>/change-set.json` with the staged files beside it; the
+            JSON holds `v` (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`,
+            `summary`, `version` and `operations`, each with `op`, `path`, `base`, `after` and
+            `staged`. The ID has the transaction ID format.
+          - >-
+            `propose` takes no write lock, because a proposal folder is created atomically under
+            its own ID; it refuses with exit 7 while a journal is incomplete.
+          - Proposals never expire; `proposals --discard <id>` removes one.
+          - >-
+            A proposal is `ready` while every base holds and `stale` once one does not; a stale
+            proposal is listed and refused by `apply` with exit 7, never merged.
+          - >-
+            `apply` without an ID applies the only pending proposal; with none or several it exits
+            1 naming them.
+          - >-
+            `build` warns on stderr while proposals are pending and names those its change makes
+            stale.
       - designation: Apply
         statements:
           - >-
@@ -1403,7 +1486,9 @@ records:
           - >-
             Every journal line, file, backup and folder is fsynced; there is no setting to turn it off.
           - >-
-            Files are written as UTF-8 with LF; an existing file's newline style is not kept.
+            Files are written as UTF-8; documents, the lock and the snapshot with LF, so an
+            existing document's newline style is not kept (D0053); a data file keeps its own
+            newline style (S0002, "Writing data").
           - >-
             On Windows a rename onto a file held open is retried a few times, then the transaction
             fails and rolls back.
@@ -1459,8 +1544,12 @@ records:
             6: an I/O failure during apply, rolled back or not; the message names `recover` when
             needed.
           - >-
-            1: a path escapes its root (D0051) or the state tree path is misconfigured, or `recover` kept a changed file, found damage it cannot name or failed to roll back.
-          - '3: `recover --check` or `apply --check` would change something.'
+            1: a path escapes its root (D0051) or the state tree path is misconfigured, an unknown
+            proposal ID or an `apply` without one pending proposal, or `recover` kept a changed
+            file, found damage it cannot name or failed to roll back.
+          - >-
+            3: `recover --check`, `apply --check` or `proposals --discard --check` would change
+            something.
       - designation: Data write-back
         statements:
           - >-
@@ -1499,5 +1588,340 @@ records:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'
           - '[S0006: Lock File](S0006-lock-file.md)'
           - '[S0011: Commands and Options](S0011-commands-and-options.md)'
+          - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
     notes: >-
-      The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented (0.1.0a1); apply, proposals, the server rules and data write-back for 0.1.0a2. For 0.1.0a2: the pipeline writes every file with LF, but write-back of data files must keep comments, order, quoting (S0002); decide whether data files keep their newline style or write-back normalizes to LF.
+      The state tree, journal, backups, atomic writes, roll-back, write lock and `recover`
+      are implemented (0.1.0a1); proposals, `apply` from a proposal, the server rules and
+      data write-back are specified for 0.1.0a2 and not built yet.
+  - title: 'MCP Server and Agent Tools: Tools, Tiers, Results and Errors'
+    id: S0013
+    addresses: [R0002, R0018]
+    short_title: MCP Server and Agent Tools
+    description: >-
+      The `serve` command, the agent tools it offers per authority tier with their
+      arguments, results and errors, and the pydantic-ai toolset built from the same
+      operations.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-02
+        description: Initial record.
+    context: >-
+      R0002 keeps the nine agent tools under their names and arguments and asks for one tool
+      that renders any kind. D0054 gates the tools by authority tier and D0055 gives every
+      surface one result structure.
+    subject:
+      - >-
+        The MCP server started by `protonotary serve`, its tools, tiers, results and errors,
+        and the pydantic-ai toolset.
+      - >-
+        Excluded: the command line (S0011) and the structured CLI mode (S0014).
+    terms:
+      - >-
+        Operation: a function of protonotary's operation layer, the one implementation behind
+        a command and its tools (D0055).
+      - >-
+        Tier: the authority a server instance grants, `read`, `propose`, `apply` or `admin`
+        (D0054).
+      - >-
+        Descriptor table: the table in code that declares every operation's properties
+        (D0047).
+    specification:
+      - designation: Descriptor table
+        statements:
+          - >-
+            One row per operation with `name`; `effect` (`read`, `stage`, `write` or
+            `destructive`); `executes` (`never`, or `linter` when the configured linter is
+            `builtin.shell` or `builtin.python`); `stability` (`stable`, or `provisional` when it
+            may change before 0.1.0); `cli`, the command line or none; `tools`, the MCP tool names
+            it backs; and `result`, its result model.
+          - >-
+            Tests check that every `write` or `destructive` command takes `--check` (D0040), that
+            the hand-written command line matches the `cli` column, and that the tools served per
+            tier match the `tools` column.
+      - designation: Server
+        statements:
+          - >-
+            `protonotary serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...]
+            [--mode tools|search|code]` starts an MCP server on fastmcp over stdio (D0011, D0054,
+            D0056).
+          - >-
+            fastmcp is imported only inside `serve`; without the `[mcp]` extra, `serve` exits 1
+            naming `protonotary[mcp]`.
+          - stdout is the protocol channel; logs go to stderr (D0048).
+          - >-
+            Data, configuration and lock are loaded again for every call; the pipeline object
+            belongs to the server, and there are no module globals (S0012).
+          - >-
+            The server instructions tell an agent to propose instead of writing files, to review a
+            change with `show_proposal`, and to keep `addresses` and `addressed_by` reciprocal.
+          - >-
+            Tool annotations follow the descriptor: `readOnlyHint` and `idempotentHint` for
+            `read`, `destructiveHint` for `destructive`; they are advisory only.
+          - >-
+            The `serve` settings below `config/protonotary/serve` (`max_tier`, `allow_exec`,
+            `mode`) stay out of the configuration digest, like `linter` (D0020).
+      - designation: Tiers
+        statements:
+          - >-
+            `read` offers the `read` tools; `propose` adds the `stage` tools; `apply` adds the
+            `write` tools; `admin` adds `discard_proposal`. The default is `propose`.
+          - >-
+            Without `--allow-exec` no call runs the configured `builtin.shell` or `builtin.python`
+            linter, in any tier; `LintContext.allow_execution` follows `--allow-exec` on every MCP
+            call and is always true on the command line.
+          - >-
+            A tool outside the tier, or outside `--tools`, is not registered; a call that reaches
+            the operation layer outside the tier or execution switch is refused with
+            `not_permitted`, naming the `serve` option that would admit it.
+          - Without `--tier`, `PROTONOTARY_SERVE_TIER` sets the tier.
+          - >-
+            `config/protonotary/serve/max_tier` lowers the tier to at most the given one, and
+            `config/protonotary/serve/allow_exec: false` turns execution off; neither can raise
+            what the option or the environment granted.
+          - '`recover --break-lock` has no tool.'
+      - designation: Disclosure modes
+        statements:
+          - >-
+            `--mode`, else `PROTONOTARY_SERVE_MODE`, else `config/protonotary/serve/mode` selects
+            how tools are disclosed; the default `tools` lists every tool of the tier (D0056).
+          - >-
+            `search` adds fastmcp's stable search transform: the client lists `search_tools` and
+            `call_tool`.
+          - >-
+            `code` adds fastmcp's experimental `CodeMode` (`search`, `get_schema`, `execute`);
+            `--help` and the documentation call it experimental.
+          - >-
+            `code` needs the `[mcp-code]` extra (fastmcp's `code-mode` extra and
+            `pydantic-monty>=1.1,<2`); without it `serve --mode code` exits 1 at start, naming the
+            extra.
+          - >-
+            `--mode code` together with `--allow-exec`, from any source, exits 1 as a usage error
+            until the sandbox has been reviewed.
+          - One `execute` makes at most 50 tool calls.
+          - >-
+            The tier filter and `--tools` are applied before the transform, and the operation
+            layer's tier check stays; a tool outside the tier is neither found nor callable in any
+            mode, and looks absent ("Unknown tool") rather than refused with `not_permitted`.
+          - The pydantic-ai toolset offers no modes.
+      - designation: Tools kept from the predecessor
+        description: Names and arguments kept (R0002); all `read`.
+        statements:
+          - >-
+            `list_record_kinds()`: every registered kind, provider kinds included, each with
+            `render_tool`, its legacy render tool for the six built-in kinds, else
+            `render_record`.
+          - >-
+            `get_record_schema(kind)`: the JSON Schema of a kind, as `schema <kind>`; `kind`
+            accepts every kind name and alias of S0007 and provider kinds.
+          - >-
+            `render_decision(record)`, `render_requirement(record)`,
+            `render_specification(record)`: render one record as `render adr -`, `render arr -`
+            and `render asr -` do; each tool's input schema is the kind model's JSON Schema.
+          - >-
+            `render_decision_core(record)`, `render_requirement_core(record)`,
+            `render_specification_core(record)`: render a core document; its `records` index is
+            generated from the project's records, as `build` does, and giving it as input is an
+            error (S0007).
+          - >-
+            `lint_record_markdown(markdown, path=None)`: lints Markdown text with the configured
+            linter; with `path`, the temporary copy is placed beside that path (D0008), without it
+            in the state tree.
+      - designation: Tools added in 0.1.0a2
+        statements:
+          - >-
+            `render_record(kind, record)` (`read`): renders a record of any registered kind,
+            provider kinds included; the six built-in render tools are this tool with `kind`
+            fixed.
+          - >-
+            `list_records`, `get_record`, `check_project` (as `build --check`), `doctor`,
+            `explain`, `list_proposals`, `show_proposal` (`read`).
+          - >-
+            `propose_build`, `propose_record`, `propose_delete_record` (`stage`), as `propose`,
+            `propose <kind> <INPUT>` and `propose --delete <id>` (S0011).
+          - '`apply_proposal`, `build`, `recover` without breaking the lock (`write`).'
+          - '`discard_proposal` (`destructive`).'
+          - Their arguments carry the names of the command-line arguments (S0011).
+      - designation: Linting in tools
+        statements:
+          - >-
+            The render tools lint their result only when execution is admitted; otherwise they
+            return the document with `lint.ran` false and `skipped_reason` "execution not
+            allowed", and succeed.
+          - >-
+            `lint_record_markdown` with a linter that executes and without `--allow-exec` returns
+            the error `not_permitted`.
+      - designation: Results
+        statements:
+          - Every tool returns its operation's result model as structured content (D0055).
+          - >-
+            `RenderedRecord` (render tools, `render_record`, `get_record`): `kind`, `id`, `path`
+            (from `output_path_for`, relative to the project root, POSIX; nothing is written),
+            `markdown`, `data_hash`, `exists` (a file is at `path`), `differs` (its bytes differ
+            from `markdown`) and `lint`.
+          - >-
+            `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`;
+            `skipped_reason` is "no linter set" or "execution not allowed" when `ran` is false.
+          - >-
+            `ProposalSummary` (proposal tools): `id`, `created`, `source` (`cli` or `mcp:<tool>`),
+            `summary`, `stale`, and `operations`, each `{op, path, base, after}`; `show_proposal`
+            adds a unified `diff` per text file.
+          - >-
+            `BuildReport` (`build`, `check_project`, `apply_proposal`): `documents`, each
+            `{status, path}` with the statuses of D0049, `lock` `{status, path}`, `degradations`
+            and `transaction`, its ID or null.
+      - designation: Errors
+        statements:
+          - >-
+            A failing call returns an MCP error result (`isError` true) whose structured content
+            is `{exit, name, message, details}`, the error object of S0014; `name` is the exit
+            code's name in lower case, such as `blocked`.
+          - A tier or execution refusal is `not_permitted` with `exit` 1 (D0054).
+          - A held write lock is `blocked`, naming the holder (S0012).
+      - designation: pydantic-ai toolset
+        statements:
+          - >-
+            Behind the `[pydantic-ai]` extra, a factory returns a pydantic-ai `FunctionToolset`
+            with the same tool names, arguments, descriptions and result models as the MCP server,
+            filtered by the same `tier`, `allow_exec` and `tools` arguments.
+          - >-
+            pydantic-ai is never imported at module level; without the extra the factory raises an
+            error naming `protonotary[pydantic-ai]`.
+          - >-
+            Errors of the operation layer become pydantic-ai tool failures; they do not abort the
+            agent run.
+    conformance:
+      - >-
+        Tests with fastmcp's in-memory client per tier list the tools and assert that a call
+        outside the tier or without `--allow-exec` is refused.
+      - >-
+        A contract test compares the tool names, input schemas and tier filtering of the MCP
+        server and the pydantic-ai toolset; it is skipped without the extra.
+      - The descriptor table tests of the first section.
+      - >-
+        The tier tests and the tool contract test run once per mode; denied tools are absent
+        from `search` and `get_schema` and fail in `execute`.
+    references:
+      - designation: Governing decisions
+        pointers:
+          - '[D0054: Authority Tiers](../decisions/D0054-authority-tiers.md)'
+          - '[D0055: One Result Structure](../decisions/D0055-one-result-structure.md)'
+          - >-
+            [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
+          - '[D0011: Runtime Dependencies](../decisions/D0011-runtime-dependencies.md)'
+          - >-
+            [D0008: Formatter and Linter by
+            Type](../decisions/D0008-formatter-and-linter-by-type.md)
+          - '[D0056: Tool Disclosure Modes](../decisions/D0056-tool-disclosure-modes.md)'
+          - >-
+            [D0020: Config Digest by
+            Protonotary](../decisions/D0020-config-digest-by-protonotary.md)
+      - designation: Related specifications
+        pointers:
+          - '[S0005: Exit Codes](S0005-exit-codes.md)'
+          - '[S0007: Built-in Record Kinds](S0007-built-in-record-kinds.md)'
+          - '[S0011: Commands and Options](S0011-commands-and-options.md)'
+          - '[S0012: Write Pipeline](S0012-write-pipeline.md)'
+          - '[S0014: Structured CLI Mode](S0014-structured-cli-mode.md)'
+    notes: >-
+      Specified for 0.1.0a2 and not implemented yet.
+  - title: 'Structured CLI Mode: JSON Envelope for Results, Messages and State'
+    id: S0014
+    addresses: [R0002]
+    short_title: Structured CLI Mode
+    description: >-
+      The global options `--json-output` and `--json-input`: one JSON document carrying a
+      command's result, messages, project state and error, and one JSON request in place of
+      command-line arguments.
+    author: jkrenzer
+    state: accepted
+    revisions:
+      - version: 1.0.0
+        date: 2026-12-02
+        description: Initial record.
+    context: >-
+      D0048 keeps stdout for results and promises a structured mode that delivers results,
+      messages and state together in a documented data structure. D0055 makes its result the
+      same as an agent tool's.
+    subject:
+      - The options `--json-output` and `--json-input` of every command except `serve`.
+      - 'Excluded: the text output of commands (S0011) and the MCP server (S0013).'
+    terms:
+      - 'Envelope: the JSON document `--json-output` prints.'
+      - 'Request: the JSON document `--json-input` reads.'
+    specification:
+      - designation: Output envelope
+        statements:
+          - >-
+            With `--json-output`, stdout carries exactly one JSON document, UTF-8, on one line,
+            followed by LF, and nothing else.
+          - >-
+            stderr stays empty, except for output produced before the options are parsed or by a
+            crash of the interpreter.
+          - The exit code is the same as without the option.
+          - >-
+            The envelope's fields are `v` (format version 1), `command`, `exit`, `name` (the exit
+            code's name in lower case), `result`, `messages`, `state` and `error`.
+          - >-
+            `result` is the operation's result model, identical to the structured content of the
+            matching agent tool (S0013); it is null when the command failed before a result
+            existed.
+          - >-
+            `render --lint` that fails linting still carries the document in `result.markdown`,
+            its lint result in `result.lint`, and `exit` 5 (D0048).
+      - designation: Messages and state
+        statements:
+          - >-
+            `messages` holds everything that goes to stderr in text mode, each `{level, code,
+            path, text}`: `level` is `info`, `warning`, `degradation` or `error`, `code` a stable
+            name, `path` optional.
+          - >-
+            `state` describes the project after the command: `incomplete_transactions`,
+            `write_lock` (its holder or null) and `pending_proposals`; it is null when the project
+            did not load.
+      - designation: Errors
+        statements:
+          - >-
+            `error` is null on success, else `{exit, name, message, details}`, the same object as
+            an MCP error result (S0013).
+      - designation: Input request
+        statements:
+          - '`--json-input` reads one JSON request from stdin, or from `--json-input FILE`.'
+          - >-
+            A request has `v` (1), `command`, `args` and `options`; `args` use the argument names
+            of the agent tools; `options` hold global options such as `data` and `set`.
+          - A record argument carries the record inline instead of an INPUT file.
+          - Command-line arguments given together with a request are a usage error.
+          - An invalid request, or one naming an unknown command, exits 1 (D0029).
+          - >-
+            `--json-input` implies nothing about the output; combined with `--json-output` both
+            directions are JSON.
+      - designation: Special commands
+        statements:
+          - '`serve` refuses both options with exit 1, because it speaks MCP.'
+          - >-
+            `--version` with `--json-output` prints an envelope with `command` `version` and
+            `result` `{version}`.
+          - >-
+            `protonotary schema output` prints the JSON Schema of the envelope and of every result
+            (D0055).
+    conformance:
+      - >-
+        Tests run every command with `--json-output`, assert the same exit code as in text
+        mode, an empty stderr, and an envelope that validates against `schema output`.
+    references:
+      - designation: Governing decisions
+        pointers:
+          - '[D0048: Stdout for Results Only](../decisions/D0048-stdout-for-results-only.md)'
+          - '[D0055: One Result Structure](../decisions/D0055-one-result-structure.md)'
+          - >-
+            [D0029: Usage Errors and Ref
+            Resolution](../decisions/D0029-usage-errors-and-ref-resolution.md)
+      - designation: Related specifications
+        pointers:
+          - '[S0005: Exit Codes](S0005-exit-codes.md)'
+          - '[S0011: Commands and Options](S0011-commands-and-options.md)'
+          - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
+    notes: >-
+      Specified for 0.1.0a2 and not implemented yet.
