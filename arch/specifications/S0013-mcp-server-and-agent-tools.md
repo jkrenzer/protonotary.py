@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:63db488b2e9105975ab79ac0ae497d229425f4484e4fc383a804de68b66c6c77
+data_hash: c1:sha256:e5700ed0c883c2971ac2a8ee46d31920e1f5541c3d1a8da4f861470f3f370cec
 ---
 
 ## Context
@@ -146,9 +146,12 @@ Names and arguments kept (R0002); all `read`.
   `lint`.
 - `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`; `skipped_reason` is "no
   linter set" or "execution not allowed" when `ran` is false.
-- `ProposalSummary` (proposal tools): `id`, `created`, `source` (`cli` or `mcp:<tool>`), `summary`,
-  `stale`, and `operations`, each `{op, path, base, after}`; `show_proposal` adds a unified `diff`
-  per text file.
+- `ProposalSummary`: `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`,
+  `stale`, and `operations`, each `{op, path, base, after}`; `list_proposals` returns a list of them
+  as `proposals`, and `show_proposal` adds `diffs`, each `{path, diff}` with a unified diff, null
+  for a file that is not UTF-8 text.
+- `ProposeReport` (`propose_build`, `propose_record`, `propose_delete_record`): `proposal`, the
+  `ProposalSummary` staged, or null when nothing changes and no proposal is staged.
 - `BuildReport` (`build`, `check_project`, `apply_proposal`): `documents`, each `{status, path}`
   with the statuses of D0049, `lock` `{status, path}`, `degradations` and `transaction`, its ID or
   null.

@@ -137,3 +137,6 @@ Following rules are to be applied to the content of a record:
   data that is not a record, such as a list kept in a data file, without that data becoming a record
   kind.
   - Tags: `area: rendering`
+- [R0027: Stable Record Identity](R0027-stable-record-identity.md): Every record keeps one identity
+  that survives changes of its ID, of its document's name and of the ID format.
+  - Tags: `area: data`

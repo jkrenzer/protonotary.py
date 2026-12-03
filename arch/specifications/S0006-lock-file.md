@@ -7,6 +7,7 @@ addresses:
   - R0008
   - R0009
   - R0023
+  - R0027
 short_title: Lock File
 description: >-
   Structure of the lock file and the digest parts of a document's `input_hash` that decide whether a
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:0297fd17c10c172d5e195861fd2274766e9c19e2bc8d2f4d597f7f1c47830fe1
+data_hash: c1:sha256:e95bc38accd2114f8a34851419e3fb38d2f6206d601efb6e1a6d3a1c807119ee
 ---
 
 ## Context
@@ -72,6 +73,14 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   `data_hash`, `input_hash`, digest `parts`, the digest of the bytes written as `output`, and its
   source data files.
 - `cli_overrides` records the settings overridden with `--set` for the build (D0034).
+
+### Record identity
+
+Planned and not implemented yet; the target release is open (D0057). The details D0058 proposes
+enter here once the maintainer accepts them.
+
+- The lock records the `uuid` of every record and core document (D0057).
+- A change of an item's `uuid` against the lock is an error.
 
 ### Digest parts
 
@@ -132,6 +141,7 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
   - [D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)
   - [D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)
   - [D0053: Portable Documents](../decisions/D0053-portable-documents.md)
+  - [D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)
 
 ## Notes
 

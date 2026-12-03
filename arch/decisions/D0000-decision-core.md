@@ -202,3 +202,9 @@ Following rules are to be applied to the content of a record:
 - [D0056: Tool Disclosure Modes](D0056-tool-disclosure-modes.md): `serve --mode tools|search|code`
   lists every tool of the tier, offers fastmcp's tool search, or offers fastmcp's experimental code
   mode; the default is `tools`.
+- [D0057: Stable Record UUIDs](D0057-stable-record-uuids.md): Every leaf model has a `uuid` field
+  for stable identity; a new item without one gets a UUID4, and the lock records it so that a change
+  is an error.
+- [D0058: Record UUID Details](D0058-record-uuid-details.md): Proposed: records and core documents
+  carry a lowercase `uuid`; `propose` and `build` assign missing ones and write them into the data;
+  the lock pairs each ID with its `uuid`, and a changed, removed or duplicate `uuid` exits 2.

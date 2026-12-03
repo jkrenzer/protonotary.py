@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:23cc5916791eec2ec57e129bc6178e3d538a8a13410e623dbeea90867dac7e31
+data_hash: c1:sha256:d14a6f0c7b50eae2736ea7a4c160cf87c56b748a2139246ab3ce331f17b874af
 ---
 
 ## Context
@@ -60,7 +60,9 @@ transaction.
   after the step it confirms.
 - Fields: `v` (format version 1), `tx`, `seq`, `ts`, `event` (`begin`, `backup`, `done`, `commit`,
   `rollback`, `restored`, `end`), `op` (`write` or `delete`), `path`, `before` and `after` digests;
-  `begin` also carries the whole change set and `command`, `pid`, `host` and `version`.
+  `begin` also carries the whole change set and `command`, `pid`, `host` and `version`, and, when a
+  proposal is applied, `proposal`, its ID; `recover` finishing a committed transaction also removes
+  that proposal.
 - A transaction without a journal or ending in `end` is closed; `begin` without `commit` is open;
   `commit` without `end` is committed; `rollback` without `end` is rolling back. Every state but
   closed is an incomplete journal.
@@ -81,10 +83,13 @@ Specified for 0.1.0a2 and not implemented yet.
   change set; a record other records still refer to fails like a dangling reference, with exit 2,
   before anything is staged.
 - With nothing to change, `propose` stages no proposal and exits 0.
-- A proposal is `proposals/<id>/change-set.json` with the staged files beside it; the JSON holds `v`
-  (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`, `version` and
-  `operations`, each with `op`, `path`, `base`, `after` and `staged`. The ID has the transaction ID
-  format.
+- A proposal is `proposals/<id>/change-set.json` with the staged files below `proposals/<id>/files/`
+  at their project paths; the JSON holds `v` (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`),
+  `command`, `summary`, `version` and `operations`, each with `op`, `path`, `base`, `after` and
+  `staged`. The ID has the transaction ID format.
+- `change-set.json` is created exclusively and last, so it makes the proposal exist; a folder
+  without it, left by a crash while staging, is never listed, and `proposals --discard <id>` removes
+  it. An I/O failure while staging removes the folder and exits 6.
 - `propose` takes no write lock, because a proposal folder is created atomically under its own ID;
   it refuses with exit 7 while a journal is incomplete.
 - Proposals never expire; `proposals --discard <id>` removes one.
@@ -224,4 +229,7 @@ Specified for 0.1.0a2 and not implemented yet.
 
 The state tree, journal, backups, atomic writes, roll-back, write lock and `recover` are implemented
 (0.1.0a1); proposals, `apply` from a proposal, the server rules and data write-back are specified
-for 0.1.0a2 and not built yet.
+for 0.1.0a2 and not built yet. Candidate for 0.1.0a3, not decided: the built-in `model_save` writes
+derived values (`short_title`, `date`) back on a record's first write-back and a JSON-mode date as a
+quoted string; derived fields could be marked so that values equal to their derivation are dropped
+and dates are written unquoted.

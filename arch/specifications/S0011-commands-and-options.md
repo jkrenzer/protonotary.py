@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:f668cb477e4dbda9d942cf58e5cdddad75cf215ad78df84b362e3d6b244708af
+data_hash: c1:sha256:b7580a73649768cba7af9ea52d4ea3c873da5c5ab9eab4686ef4c55a25da5a54
 ---
 
 ## Context
@@ -129,7 +129,9 @@ Specified for 0.1.0a2 and not implemented yet.
 - `proposals --discard <id> [--check]`: removes a proposal and prints `discarded<TAB><id>`; effect
   class `destructive`.
 - `apply [<id>] [--check]`: applies a proposal while its bases hold, without an ID the only pending
-  one; prints `status<TAB>path` lines as `build` does (D0049); a stale proposal exits 7.
+  one; prints `status<TAB>path` lines as `build` does (D0049), one line per file the proposal
+  changes, data files included: `removed` for a delete, `new` for a file without a base, `changed`
+  otherwise, and the lock line; a stale proposal exits 7.
 - `schema output`: prints the JSON Schema of the structured mode's envelope and of every result
   (S0014).
 - Global options `--json-output` and `--json-input [FILE]`: the structured mode (S0014).

@@ -678,7 +678,7 @@ records:
       for 0.1.0a2.
   - title: Lock File and Document Input Hash
     id: S0006
-    addresses: [R0006, R0007, R0008, R0009, R0023]
+    addresses: [R0006, R0007, R0008, R0009, R0023, R0027]
     short_title: Lock File
     description: >-
       Structure of the lock file and the digest parts of a document's `input_hash` that decide
@@ -739,6 +739,13 @@ records:
             written as `output`, and its source data files.
           - >-
             `cli_overrides` records the settings overridden with `--set` for the build (D0034).
+      - designation: Record identity
+        description: >-
+          Planned and not implemented yet; the target release is open (D0057). The details D0058
+          proposes enter here once the maintainer accepts them.
+        statements:
+          - The lock records the `uuid` of every record and core document (D0057).
+          - A change of an item's `uuid` against the lock is an error.
       - designation: Digest parts
         statements:
           - "`data`: the record's own `data_hash`."
@@ -812,11 +819,12 @@ records:
           - '[D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)'
           - '[D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)'
           - '[D0053: Portable Documents](../decisions/D0053-portable-documents.md)'
+          - '[D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)'
     notes: >-
       The `files` part digests an empty list until a marker for hashed file refs exists.
   - title: Built-In Record Kinds of builtin.jkrenzer
     id: S0007
-    addresses: [R0001]
+    addresses: [R0001, R0027]
     short_title: Built-In Record Kinds
     description: >-
       Fields, validation rules, core documents and rendering of the decision, requirement
@@ -875,6 +883,16 @@ records:
             Text must contain non-whitespace characters; an unknown field name fails; every
             violation is reported, and the command exits 2.
           - Every model field carries a description written for human authors and AI agents.
+      - designation: Record identity
+        description: >-
+          Planned and not implemented yet; the target release is open (D0057). The details D0058
+          proposes enter here once the maintainer accepts them.
+        statements:
+          - >-
+            Every record and core document has a `uuid` that establishes its stable identity
+            (D0057).
+          - A new record or core document without `uuid` is assigned a UUID4.
+          - '`uuid` is stable, and the documentation says so.'
       - designation: Record fields
         statements:
           - >-
@@ -929,6 +947,7 @@ records:
         pointers:
           - '[D0001: Model Owns Record Logic](../decisions/D0001-model-owns-record-logic.md)'
           - '[D0013: Built-In Flavours](../decisions/D0013-built-in-flavours.md)'
+          - '[D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)'
   - title: Record-Set Version, Versioning Scheme and Absolute IDs
     id: S0008
     addresses: [R0024]
@@ -950,6 +969,9 @@ records:
         The `meta` facet of the data tree, `config.<key>.versioning`, the validation of
         versions, and absolute IDs.
       - "Excluded: a project's choice of scheme and increment policy."
+      - >-
+        Excluded: record identity, which is the `uuid` of D0057, not the ID or the absolute
+        ID.
     terms:
       - >-
         Record-set version: `meta.<key>.version`, the version of the record set as a whole.
@@ -1308,8 +1330,9 @@ records:
             `discarded<TAB><id>`; effect class `destructive`.
           - >-
             `apply [<id>] [--check]`: applies a proposal while its bases hold, without an ID the
-            only pending one; prints `status<TAB>path` lines as `build` does (D0049); a stale
-            proposal exits 7.
+            only pending one; prints `status<TAB>path` lines as `build` does (D0049), one line per
+            file the proposal changes, data files included: `removed` for a delete, `new` for a
+            file without a base, `changed` otherwise, and the lock line; a stale proposal exits 7.
           - >-
             `schema output`: prints the JSON Schema of the structured mode's envelope and of every
             result (S0014).
@@ -1409,7 +1432,8 @@ records:
             Fields: `v` (format version 1), `tx`, `seq`, `ts`, `event` (`begin`, `backup`, `done`,
             `commit`, `rollback`, `restored`, `end`), `op` (`write` or `delete`), `path`, `before`
             and `after` digests; `begin` also carries the whole change set and `command`, `pid`,
-            `host` and `version`.
+            `host` and `version`, and, when a proposal is applied, `proposal`, its ID; `recover`
+            finishing a committed transaction also removes that proposal.
           - >-
             A transaction without a journal or ending in `end` is closed; `begin` without `commit`
             is open; `commit` without `end` is committed; `rollback` without `end` is rolling
@@ -1434,10 +1458,16 @@ records:
             dangling reference, with exit 2, before anything is staged.
           - With nothing to change, `propose` stages no proposal and exits 0.
           - >-
-            A proposal is `proposals/<id>/change-set.json` with the staged files beside it; the
-            JSON holds `v` (1), `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`,
-            `summary`, `version` and `operations`, each with `op`, `path`, `base`, `after` and
-            `staged`. The ID has the transaction ID format.
+            A proposal is `proposals/<id>/change-set.json` with the staged files below
+            `proposals/<id>/files/` at their project paths; the JSON holds `v` (1), `id`,
+            `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`, `version` and
+            `operations`, each with `op`, `path`, `base`, `after` and `staged`. The ID has the
+            transaction ID format.
+          - >-
+            `change-set.json` is created exclusively and last, so it makes the proposal exist; a
+            folder without it, left by a crash while staging, is never listed, and `proposals
+            --discard <id>` removes it. An I/O failure while staging removes the folder and exits
+            6.
           - >-
             `propose` takes no write lock, because a proposal folder is created atomically under
             its own ID; it refuses with exit 7 while a journal is incomplete.
@@ -1592,7 +1622,11 @@ records:
     notes: >-
       The state tree, journal, backups, atomic writes, roll-back, write lock and `recover`
       are implemented (0.1.0a1); proposals, `apply` from a proposal, the server rules and
-      data write-back are specified for 0.1.0a2 and not built yet.
+      data write-back are specified for 0.1.0a2 and not built yet. Candidate for 0.1.0a3,
+      not decided: the built-in `model_save` writes derived values (`short_title`, `date`)
+      back on a record's first write-back and a JSON-mode date as a quoted string; derived
+      fields could be marked so that values equal to their derivation are dropped and dates
+      are written unquoted.
   - title: 'MCP Server and Agent Tools: Tools, Tiers, Results and Errors'
     id: S0013
     addresses: [R0002, R0018]
@@ -1764,9 +1798,14 @@ records:
             `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`;
             `skipped_reason` is "no linter set" or "execution not allowed" when `ran` is false.
           - >-
-            `ProposalSummary` (proposal tools): `id`, `created`, `source` (`cli` or `mcp:<tool>`),
-            `summary`, `stale`, and `operations`, each `{op, path, base, after}`; `show_proposal`
-            adds a unified `diff` per text file.
+            `ProposalSummary`: `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`,
+            `summary`, `stale`, and `operations`, each `{op, path, base, after}`; `list_proposals`
+            returns a list of them as `proposals`, and `show_proposal` adds `diffs`, each `{path,
+            diff}` with a unified diff, null for a file that is not UTF-8 text.
+          - >-
+            `ProposeReport` (`propose_build`, `propose_record`, `propose_delete_record`):
+            `proposal`, the `ProposalSummary` staged, or null when nothing changes and no proposal
+            is staged.
           - >-
             `BuildReport` (`build`, `check_project`, `apply_proposal`): `documents`, each
             `{status, path}` with the statuses of D0049, `lock` `{status, path}`, `degradations`

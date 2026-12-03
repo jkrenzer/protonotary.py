@@ -3,6 +3,7 @@ title: Built-In Record Kinds of builtin.jkrenzer
 id: S0007
 addresses:
   - R0001
+  - R0027
 short_title: Built-In Record Kinds
 description: >-
   Fields, validation rules, core documents and rendering of the decision, requirement and
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:52aa58aaecbcbd1af6f72bba4bdde572c6a3fedf04a9807897ffe9d06774bd68
+data_hash: c1:sha256:7b6c4d4acbabd36a7b34aebdba30886ea6e6fbdfd61b452d68bd9ab489ddc73f
 ---
 
 ## Context
@@ -62,6 +63,15 @@ source of truth for the accepted inputs; this record states them in one place.
   reported, and the command exits 2.
 - Every model field carries a description written for human authors and AI agents.
 
+### Record identity
+
+Planned and not implemented yet; the target release is open (D0057). The details D0058 proposes
+enter here once the maintainer accepts them.
+
+- Every record and core document has a `uuid` that establishes its stable identity (D0057).
+- A new record or core document without `uuid` is assigned a UUID4.
+- `uuid` is stable, and the documentation says so.
+
 ### Record fields
 
 - Every record has `context`; `references` and `notes` are optional. A reference has a
@@ -106,6 +116,7 @@ source of truth for the accepted inputs; this record states them in one place.
 - **Governing decision**:
   - [D0001: Model Owns Record Logic](../decisions/D0001-model-owns-record-logic.md)
   - [D0013: Built-In Flavours](../decisions/D0013-built-in-flavours.md)
+  - [D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)
 
 ## Notes
 
