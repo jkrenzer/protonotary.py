@@ -260,6 +260,21 @@ applies `--set`, `--root` and `--root-discovery`.
 **stdout:** the report, one line per finding: `note: ...` for information, `problem: ...` for
 problems, which set the exit code.
 
+### `protonotary serve [--tier TIER] [--allow-exec] [--tools NAME,...] [--mode MODE]`
+
+Start the MCP server `protonotary-records` over stdio, with the agent tools of its authority tier
+(`read`, `propose`, `apply` or `admin`; default `propose`); it runs until the client closes the
+connection. It needs the `[mcp]` extra and exits 1 naming it without. `--allow-exec` lets tools run
+a linter that executes a program; `--tools` offers only the named tools, within the tier; `--mode`
+selects how tools are disclosed: `tools`, `search`, or the experimental `code`, which needs the
+`[mcp-code]` extra and cannot be combined with `--allow-exec`. Without `--tier` and `--mode`,
+`PROTONOTARY_SERVE_TIER` and `PROTONOTARY_SERVE_MODE` apply; `config/protonotary/serve` can only
+lower what they grant. The page {doc}`mcp-server` describes the tiers, the tools and their results.
+
+**stdout:** the MCP protocol channel; logs and warnings go to stderr. Exit codes: 0 when the client
+closes the connection, 1 for a missing extra, an invalid option or environment value, an unknown
+tool name, or `--mode code` with `--allow-exec`.
+
 (structured-mode)=
 
 ## Structured mode

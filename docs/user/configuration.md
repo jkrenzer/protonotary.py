@@ -79,6 +79,12 @@ protonotary only on projects whose code you trust, as you would run their tests.
 - `snapshot`: a file that each build writes the validated data to, as JSON. Default: none.
 - `state`: the state tree, for the write lock, journals and backups ({ref}`how-protonotary-writes`).
   Default: `.protonotary`.
+- `serve.max_tier`, `serve.allow_exec`, `serve.mode`: limits for the MCP server
+  ({ref}`authority-tiers`). `max_tier` lowers the tier `serve` runs at to at most `read`, `propose`,
+  `apply` or `admin`; `allow_exec: false` turns `--allow-exec` off; neither can raise what `serve`'s
+  options grant. `mode` is the disclosure mode when neither `--mode` nor `PROTONOTARY_SERVE_MODE`
+  sets one. Default: no limit, execution not turned off, no mode. Like `linter`, these settings stay
+  out of the configuration digest.
 
 `formatter` and `linter` take a mapping with `type` and the type's own settings, also when there are
 none: `formatter: {type: builtin.none}`, not `formatter: builtin.none`. `loaders` takes either form.

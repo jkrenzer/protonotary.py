@@ -40,6 +40,9 @@ poetry run pre-commit install
   which the first `poetry install` installs into `.poetry/`. That first install still records the
   placeholder version `0.0.0`; the second one records the version from git.
 - **Dependency groups.** `poetry install` installs the `dev` and `docs` groups.
+- **Extras.** The MCP server needs the `mcp` extra, its code mode the `mcp-code` extra:
+  `poetry install --all-extras` installs both, as the container image does. Without them the tests
+  of `protonotary serve` are skipped.
 - **Commit hooks.** `pre-commit install` installs the hooks of `.pre-commit-config.yaml`, also the
   commit-msg hook that checks each commit message with `cz check` (Conventional Commits).
 
