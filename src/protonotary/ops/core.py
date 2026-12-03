@@ -24,7 +24,7 @@ from ..doctor import diagnose
 from ..errors import ConfigError, ExitCode, InputError, ProtonotaryError
 from ..hashing import data_hash
 from ..lock import Lock, read_lock
-from ..paths import confine, inside, relative, template_suffix
+from ..paths import RootOptions, confine, inside, relative, template_suffix
 from ..project import Project, config_class
 from ..rendering import render_document
 from ..results import (
@@ -487,14 +487,15 @@ def doctor(
     data: Path | None = None,
     *,
     overrides: Mapping[str, Any] | None = None,
+    root: RootOptions | None = None,
     loaded: Callable[[Project], None] | None = None,
 ) -> DoctorReport:
-    """Check the project found from `data` (as `Project.load` finds it), with the run's
-    `--set` overrides: configuration problems end with exit 1, record data problems with
+    """Check the project found from `data` and `root` (as `Project.load` finds it), with the
+    run's `--set` overrides: configuration problems end with exit 1, record data problems with
     exit 2. Unlike the other operations it loads the project itself, since a project that does
     not load is one of its findings; `loaded` is called with it once it has loaded."""
     check_permitted("doctor")
-    report = diagnose(data, overrides=overrides, loaded=loaded)
+    report = diagnose(data, overrides=overrides, root=root, loaded=loaded)
     result = DoctorReport(
         notes=report.notes,
         problems=report.problems,

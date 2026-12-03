@@ -1,16 +1,21 @@
 """Locating the project and building paths inside it.
 
-The project root is found by walking up from the data file: the nearest folder holding a
-`pyproject.toml` or a `.git`, else the data file's own folder. Protonotary's
-own location never takes part. Every configured path resolves against the root, must stay
-inside it — symlinks included — and is stored repo-relative in POSIX form.
+The project root is found by a hierarchy (0.1.0:D0061, 0.1.0:D0062): a root named with `--root`
+or `$PROTONOTARY_ROOT` wins; otherwise the preference `root_discovery` decides: `data-file`, the
+default, takes the data file's own folder; `repository` the nearest folder upwards holding a
+`pyproject.toml` or a `.git`, else the data file's folder. Protonotary's own location never takes
+part. Every configured path resolves against the root, must stay inside it — symlinks included —
+and is stored repo-relative in POSIX form.
 
 `output_path_for` is the only place a document's output path is constructed. Paths are never
 parsed back into records.
 """
 
 import os
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from .api import Model
 from .errors import ConfigError
@@ -20,25 +25,50 @@ DATA_FILE = "protonotary.yaml"
 
 DATA_FILE_ENV = "PROTONOTARY_DATA"
 
+ROOT_ENV = "PROTONOTARY_ROOT"
+"""Names the project root directly, below `--root` (0.1.0:D0062)."""
+
+ROOT_DISCOVERY_ENV = "PROTONOTARY_ROOT_DISCOVERY"
+"""The root preference, below `--root-discovery` and above the configuration (0.1.0:D0062)."""
+
+ROOT_DISCOVERY = ("data-file", "repository")
+"""Values of `root_discovery`, the default first (0.1.0:D0062)."""
+
 ROOT_MARKERS = ("pyproject.toml", DATA_FILE, ".git")
 """Files that find the project: the root markers and the data file. `.git` is a file in a
 worktree or a submodule."""
 
 
 def find_data_file(
-    explicit: Path | None = None, start: Path | None = None
+    explicit: Path | None = None,
+    start: Path | None = None,
+    *,
+    within: Path | None = None,
 ) -> Path | None:
-    """The data file: `explicit`, else `$PROTONOTARY_DATA`, else the nearest `protonotary.yaml`."""
+    """The data file: `explicit`, else `$PROTONOTARY_DATA`, else the nearest `protonotary.yaml`.
+
+    With `within`, a named root, the search starts at `start` (the working directory) only when
+    that lies inside the root, else at the root, and never goes above it; a data file outside the
+    root exits 1 (0.1.0:D0062)."""
     if explicit is None and os.environ.get(DATA_FILE_ENV):
         explicit = Path(os.environ[DATA_FILE_ENV])
     if explicit is not None:
         if not explicit.is_file():
             raise ConfigError(f"Data file not found: {explicit}")
-        return explicit.resolve()
+        found = explicit.resolve()
+        if within is not None and not found.is_relative_to(within):
+            raise ConfigError(
+                f"Data file {found} lies outside the named project root {within}"
+            )
+        return found
     folder = (start or Path.cwd()).resolve()
+    if within is not None and not folder.is_relative_to(within):
+        folder = within
     for candidate in (folder, *folder.parents):
         if (candidate / DATA_FILE).is_file():
             return candidate / DATA_FILE
+        if candidate == within:
+            break
     return None
 
 
@@ -51,6 +81,116 @@ def find_root(data_file: Path) -> Path:
         if (folder / "pyproject.toml").exists() or (folder / ".git").exists():
             return folder
     return start
+
+
+@dataclass(frozen=True)
+class RootOptions:
+    """What the run says about the root: `--root` and `--root-discovery`. Left out, each falls
+    back to its environment variable (0.1.0:D0062)."""
+
+    root: Path | None = None
+    discovery: str | None = None
+
+
+@dataclass(frozen=True)
+class Location:
+    """The data file and the project root, and the rule that found the root."""
+
+    data_file: Path | None
+    root: Path
+    rule: str
+    """`--root`, `$PROTONOTARY_ROOT`, a `root_discovery` value, or `working directory` when
+    there is no data file and no named root."""
+    source: str = ""
+    """Where a `root_discovery` value came from: option, environment, configuration or
+    default."""
+    options: RootOptions = RootOptions()
+    """The run's `--root` and `--root-discovery`, for loading the project again."""
+
+    def describe(self) -> str:
+        """The root and the rule that found it, as `doctor` and `-v` print it."""
+        if self.rule in ROOT_DISCOVERY:
+            how = f"root_discovery {self.rule} ({self.source})"
+        else:
+            how = self.rule
+        return f"project root: {self.root}, found by {how}"
+
+    def repository_above(self) -> Path | None:
+        """Under `data-file`: the folder `repository` would take as the root when it lies above
+        this root, else `None`."""
+        if self.rule != "data-file" or self.data_file is None:
+            return None
+        folder = find_root(self.data_file)
+        return folder if folder != self.root else None
+
+
+def _named_root(options: RootOptions) -> tuple[Path, str] | None:
+    """The root named by `--root`, else `$PROTONOTARY_ROOT`, resolved; it must be a folder."""
+    if options.root is not None:
+        named, rule = options.root, "--root"
+    elif os.environ.get(ROOT_ENV):
+        named, rule = Path(os.environ[ROOT_ENV]), f"${ROOT_ENV}"
+    else:
+        return None
+    if not named.is_dir():
+        raise ConfigError(f"{rule}: {named} is not an existing folder")
+    return named.resolve(), rule
+
+
+def check_root_discovery(value: Any, setting: str) -> str:
+    """`value` when it is a `root_discovery` value, else exit 1 naming `setting`."""
+    if value not in ROOT_DISCOVERY:
+        raise ConfigError(
+            f"{setting}: unknown root discovery {value!r}; expected "
+            f"{' or '.join(ROOT_DISCOVERY)}"
+        )
+    return str(value)
+
+
+def locate(
+    explicit: Path | None = None,
+    options: RootOptions | None = None,
+    *,
+    start: Path | None = None,
+    configured: Callable[[Path], tuple[str, Any]] | None = None,
+) -> Location:
+    """Find the data file and the project root by the hierarchy (0.1.0:D0061, 0.1.0:D0062).
+
+    A named root wins. Otherwise `root_discovery` comes from `--root-discovery`, else
+    `$PROTONOTARY_ROOT_DISCOVERY`, else `configured(data_file)` (the setting's name and its
+    value in the main data file, `None` when unset), else the default `data-file`. Without a
+    data file the root is the named root, else the working directory (`start`). An unknown
+    preference value exits 1 also when a named root makes it moot."""
+    options = options or RootOptions()
+    value: Any = None
+    source = ""
+    if options.discovery is not None:
+        source = "option"
+        value = check_root_discovery(options.discovery, "--root-discovery")
+    elif os.environ.get(ROOT_DISCOVERY_ENV):
+        source = "environment"
+        value = check_root_discovery(
+            os.environ[ROOT_DISCOVERY_ENV], f"${ROOT_DISCOVERY_ENV}"
+        )
+    named = _named_root(options)
+    if named is not None:
+        root, rule = named
+        return Location(
+            find_data_file(explicit, start, within=root), root, rule, options=options
+        )
+    found = find_data_file(explicit, start)
+    if found is None:
+        return Location(
+            None, (start or Path.cwd()).resolve(), "working directory", options=options
+        )
+    if value is None:
+        setting, value = configured(found) if configured else ("", None)
+        source = "configuration" if value is not None else "default"
+        value = check_root_discovery(
+            ROOT_DISCOVERY[0] if value is None else value, setting
+        )
+    root = found.resolve().parent if value == "data-file" else find_root(found)
+    return Location(found, root, value, source, options)
 
 
 def confine(

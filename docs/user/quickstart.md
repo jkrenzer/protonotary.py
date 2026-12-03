@@ -6,9 +6,10 @@ protonotary is installed ({doc}`installation`).
 ## Where the project lives
 
 Protonotary works on a project: a data file, `protonotary.yaml`, and the documents it renders. The
-project root is the nearest folder, from the data file upwards, that holds a `pyproject.toml` or a
-`.git`; usually that is the repository root. Put `protonotary.yaml` there. Every path protonotary
-reads or writes is relative to the root and stays inside it ({ref}`project-root`).
+project root is the folder that holds the data file, unless you name another one or choose the
+nearest folder upwards with a `pyproject.toml` or a `.git`. Put `protonotary.yaml` at the repository
+root. Every path protonotary reads or writes is relative to the root and stays inside it
+({ref}`project-root`).
 
 Protonotary runs the Python code the project names, such as local providers and models, whenever it
 opens the project, also for commands that only read ({ref}`project-code-runs`).
