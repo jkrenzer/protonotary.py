@@ -1,6 +1,7 @@
 ---
 title: Canonical Form and Digest Format
 id: S0003
+uuid: 44cc86ac-9901-45f2-90a0-2123fe56b561
 addresses:
   - R0007
   - R0021
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:12ad2baf27333a96b1d91f0fbb1400e675b3d116374bc4fa2b952594e1408c6c
+data_hash: c1:sha256:4e3cdf7aca2f57deba75816df95c0ffddac2300f70efe30982a53055d32e0d8d
 ---
 
 ## Context

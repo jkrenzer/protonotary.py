@@ -1,6 +1,7 @@
 ---
 title: Let a Project Subclass a Provider's Kind Model in Configuration
 id: D0025
+uuid: 681429f8-0dc1-4918-989e-e71072b2a4a7
 addresses:
   - R0004
   - R0019
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:37e2136079d976130c876c102b8182bac07de4499c7a68f25962ffacb9124715
+data_hash: c1:sha256:36c36c670d360f0f94b1422639a352bd0aad595b7f1502c99495e7562dfb57ee
 ---
 
 ## Context

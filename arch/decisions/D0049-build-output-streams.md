@@ -1,6 +1,7 @@
 ---
 title: Report Build Results on stdout and Degradations on stderr
 id: D0049
+uuid: 6d3dc0d5-bb89-4969-b39f-9a64bcdfdb0e
 addresses:
   - R0002
 short_title: Build Output Streams
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:14e84faf2d763c08e834a10f969bde9bb50e972e4a28fb9438ea08d92c19e759
+data_hash: c1:sha256:81cf5cc82e97a5bdb79fcde1d17ae46308c4648e925ce36ef6ab395cdd3e602d
 ---
 
 ## Context

@@ -3,6 +3,7 @@
 core:
   title: Specification Documentation Core Document
   id: S0000
+  uuid: 346e9c94-bc4e-418d-bc8b-88b8a8629781
   short_title: Specification Core
   description: Rules for protonotary's specification records and the index of all specifications.
   author: jkrenzer
@@ -46,6 +47,7 @@ core:
 records:
   - title: Provider Manifest protonotary-provider.yaml
     id: S0001
+    uuid: ba148a1a-e970-4b45-a256-939a3d22e65d
     addresses: [R0004, R0005, R0006]
     short_title: Provider Manifest
     description: >-
@@ -209,6 +211,7 @@ records:
             [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
   - title: Project Data Tree Layout and Merge Rules
     id: S0002
+    uuid: 0df025b0-29d2-4a82-a4bb-dc3c8ed8045d
     addresses: [R0003, R0010, R0011, R0012, R0013, R0014, R0015, R0018]
     short_title: Project Data Tree
     description: >-
@@ -450,6 +453,7 @@ records:
             [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
   - title: Canonical Form and Digest Format
     id: S0003
+    uuid: 44cc86ac-9901-45f2-90a0-2123fe56b561
     addresses: [R0007, R0021]
     short_title: Canonical Form and Digests
     description: >-
@@ -504,6 +508,7 @@ records:
 
   - title: Extension Interfaces of protonotary.api
     id: S0004
+    uuid: ce376e3e-61d9-41f2-b354-c04adb21b942
     addresses: [R0004, R0015, R0019, R0021, R0027]
     short_title: Extension Interfaces
     description: >-
@@ -658,6 +663,7 @@ records:
       `formatter` key. Until then the template helpers are built in only (D0045).
   - title: Exit Codes of Every Protonotary Command
     id: S0005
+    uuid: 2063a5ff-c14d-4819-a0f4-672961e45d6c
     addresses: [R0018, R0020]
     short_title: Exit Codes
     description: The exit codes every protonotary command returns and what each means.
@@ -766,6 +772,7 @@ records:
       for 0.1.0a2.
   - title: Lock File and Document Input Hash
     id: S0006
+    uuid: 82b5e1e7-3bd0-4425-bd33-1650993af8d2
     addresses: [R0006, R0007, R0008, R0009, R0023, R0027]
     short_title: Lock File
     description: >-
@@ -926,6 +933,7 @@ records:
       The `files` part digests an empty list until a marker for hashed file refs exists.
   - title: Built-In Record Kinds of builtin.jkrenzer
     id: S0007
+    uuid: 1db49e78-79aa-4388-b698-3c4626f6b3e4
     addresses: [R0001, R0027]
     short_title: Built-In Record Kinds
     description: >-
@@ -1061,6 +1069,7 @@ records:
           - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
   - title: Record-Set Version, Versioning Scheme and Absolute IDs
     id: S0008
+    uuid: 5966fa82-0bfb-45df-997c-714666fba2dc
     addresses: [R0024]
     short_title: Versioning and Absolute IDs
     description: >-
@@ -1163,6 +1172,7 @@ records:
             Resolution](../decisions/D0029-usage-errors-and-ref-resolution.md)
   - title: Increment Policy for Record Revisions and the Record Set
     id: S0009
+    uuid: 9bbb977f-3e7d-46be-be8d-5fcce93b4d2e
     addresses: [R0024]
     short_title: Version Increment Policy
     description: >-
@@ -1270,6 +1280,7 @@ records:
           - '[D0015: Versions Freeze at Releases](../decisions/D0015-versions-freeze-at-releases.md)'
   - title: SemVer 2.0.0 for Record Revisions and the Record Set
     id: S0010
+    uuid: 25cbbbc7-f589-406a-85ca-384be8e774e8
     addresses: [R0024]
     short_title: SemVer Versions and Absolute IDs
     description: >-
@@ -1313,6 +1324,7 @@ records:
           - '[D0037: SemVer for Records](../decisions/D0037-semver-for-records.md)'
   - title: Commands, Arguments and Options of the Console Script
     id: S0011
+    uuid: ecccde14-f882-4487-a89e-fb83a1820f89
     addresses: [R0002]
     short_title: Commands and Options
     description: >-
@@ -1509,6 +1521,7 @@ records:
           - '[S0012: Write Pipeline](S0012-write-pipeline.md)'
   - title: 'Write Pipeline: State Tree, Journal, Apply and Recover'
     id: S0012
+    uuid: 6a0cc591-5ab9-42d5-9eec-4ea74367d678
     addresses: [R0025]
     short_title: Write Pipeline
     description: >-
@@ -1770,6 +1783,7 @@ records:
       are dropped and dates are written unquoted.
   - title: 'MCP Server and Agent Tools: Tools, Tiers, Results and Errors'
     id: S0013
+    uuid: 2ce89491-8255-4cb5-b8a4-783c854dd249
     addresses: [R0002, R0018]
     short_title: MCP Server and Agent Tools
     description: >-
@@ -2013,6 +2027,7 @@ records:
       tools and their results are specified for 0.1.0a2 and not implemented yet.
   - title: 'Structured CLI Mode: JSON Envelope for Results, Messages and State'
     id: S0014
+    uuid: c7b4d43f-9e29-47cc-bc5f-24c3923f9629
     addresses: [R0002]
     short_title: Structured CLI Mode
     description: >-

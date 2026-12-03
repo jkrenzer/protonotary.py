@@ -1,6 +1,7 @@
 ---
 title: Fill In Record UUIDs Through Propose and Build and Check Them Against the Lock
 id: D0058
+uuid: ee9d6079-86b0-4594-a2f6-5c2d9729874e
 addresses:
   - R0027
 short_title: Record UUID Details
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:726bfb7dd3a47b8544152d18ef36d55bc8757027ea49e4dbcd0c65fd751fb81a
+data_hash: c1:sha256:2c4e63c0b1f9cda1ebd6d4bbd7b822d2676082d85f12748822a8d4ffb4fc774b
 ---
 
 ## Context

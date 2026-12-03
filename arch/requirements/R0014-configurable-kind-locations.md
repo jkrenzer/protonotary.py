@@ -1,6 +1,7 @@
 ---
 title: Every Kind's Location Is Configurable With Provider Defaults
 id: R0014
+uuid: 0e1e26af-2e3e-437c-8fb7-edd5dd8846c8
 addressed_by:
   - D0019
   - D0035
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:32653cede6a1ecfbe25034a41cd68b211259d8ccd4072fd9f4ec9839444d5178
+data_hash: c1:sha256:d1176df72cef6d91580b0a255c401b294c006502b8778e1672b8ff958e845a2e
 ---
 
 ## Context

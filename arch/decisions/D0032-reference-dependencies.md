@@ -1,6 +1,7 @@
 ---
 title: Declare on Each Reference What Flows Over It
 id: D0032
+uuid: edb0c42f-8edb-4300-aa4f-4c0b76cd44e4
 addresses:
   - R0004
   - R0008
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:1f2a3e890f3f15279e87dc041f3a2c4ec26d885e6d5cb1462cb7a3986ebf54c2
+data_hash: c1:sha256:72682a6e632e5269f48d2431d7cd0cebbd2daed5a363900108b1572d3c9a2e3b
 ---
 
 ## Context

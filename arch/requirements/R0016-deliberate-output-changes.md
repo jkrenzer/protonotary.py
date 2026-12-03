@@ -1,6 +1,7 @@
 ---
 title: Rendered Output Changes Only Deliberately Between Versions
 id: R0016
+uuid: 654dcd0b-4ecd-45ee-ace9-e47fccd15f09
 addressed_by:
   - D0022
 short_title: Deliberate Output Changes
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8ee4aee05ce68c77c7a9ec4b965078e3c701d8441dacf148d2981a2e144c34e8
+data_hash: c1:sha256:34d46efaa25918e820783818245bcb2dcc04f0fe9babfe27eb81bb9fd3a80e41
 ---
 
 ## Context

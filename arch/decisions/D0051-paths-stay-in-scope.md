@@ -1,6 +1,7 @@
 ---
 title: Paths Stay in Scope
 id: D0051
+uuid: c7795067-3e8e-43c8-beee-515bd38738fb
 addresses:
   - R0003
   - R0025
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-27'
     description: Initial record.
-data_hash: c1:sha256:0b1e44af7f9609260d71afa122c6ee929f994642f11e0866f94b59f44c399040
+data_hash: c1:sha256:61db4f4151d09eb61022c3c488bab112c53925e8c40ea23e754f4d0ca93645d4
 ---
 
 ## Context

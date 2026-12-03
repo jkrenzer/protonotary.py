@@ -1,6 +1,7 @@
 ---
 title: Keep and Report Documents Protonotary Cannot Vouch For
 id: D0035
+uuid: 71023711-e13d-4c92-9865-9718115d66f6
 addresses:
   - R0014
 short_title: Unvouched Documents Kept
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:888be3f9104bba29426f450b608a5fc60bb26e3ddd9c5d119f00fe69549ad48d
+data_hash: c1:sha256:bca0f9b076f5df867e9002bfd41cd9d20d1f7d3799827c82cfdec53a8119a454
 ---
 
 ## Context

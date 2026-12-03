@@ -1,6 +1,7 @@
 ---
 title: Model Generation and Check Commands Run From Protonotary and in Hooks
 id: R0017
+uuid: d730954a-f6a0-4573-909b-ca56fb15484c
 addressed_by:
   - D0007
 short_title: Generator and Hooks
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:25e0d062047f36d705971d430abfca4f4b56ae6971ac20c350b3ccc99c66c0be
+data_hash: c1:sha256:4806a20cb7df1e21593f46fe539788cc7dc32db959ca1b9bf633170ae00a7539
 ---
 
 ## Context

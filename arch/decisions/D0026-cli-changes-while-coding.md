@@ -1,6 +1,7 @@
 ---
 title: Command-Line Changes Taken While Coding
 id: D0026
+uuid: 3ff16aac-47a6-45af-ad13-205a8c70121b
 addresses:
   - R0002
 short_title: CLI Changes While Coding
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:394a16a3497466905c2e4c26674da672f6382079a926193188680eda04b5e0ae
+data_hash: c1:sha256:116f87526259a02156cd28fd1301cf4897bc8f11f7dd9aa222856cd1a086e623
 ---
 
 ## Context

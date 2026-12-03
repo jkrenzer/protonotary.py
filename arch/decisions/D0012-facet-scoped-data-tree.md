@@ -1,6 +1,7 @@
 ---
 title: Scope the Data Tree by Facet and Rename Its Kind to project_records
 id: D0012
+uuid: e32385b3-54dd-415b-b6f7-5a90e160730c
 addresses:
   - R0010
   - R0013
@@ -18,7 +19,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d5a6959c6817f0b2abfb55e22b9701708da20649df2cb204895d9430b63a3025
+data_hash: c1:sha256:f5cdc669e7d7825322040b4d0c903c6ca2d157872b39d30a79e8d052ccb616e0
 ---
 
 ## Context

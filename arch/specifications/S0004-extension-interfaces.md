@@ -1,6 +1,7 @@
 ---
 title: Extension Interfaces of protonotary.api
 id: S0004
+uuid: ce376e3e-61d9-41f2-b354-c04adb21b942
 addresses:
   - R0004
   - R0015
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3882151a36b247f99fabb1b9fb0cb36ed78c43ea6b7c7b6d9576e88ca8cc664d
+data_hash: c1:sha256:344c7d4f252f495fc3adadea3b2cdd08e2941a2224d7c8caedc30a8952e14887
 ---
 
 ## Context

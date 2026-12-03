@@ -1,6 +1,7 @@
 ---
 title: 'Structured CLI Mode: JSON Envelope for Results, Messages and State'
 id: S0014
+uuid: c7b4d43f-9e29-47cc-bc5f-24c3923f9629
 addresses:
   - R0002
 short_title: Structured CLI Mode
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:97fb5df12f0c009c80df995c63ccb08b37e0c9288542d454a7bb79750c726f22
+data_hash: c1:sha256:1d0f271d5793ca9e2de08c4c193b687bc5ddbf1727c6ac1fe52d23f0393a56c5
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Treat Completely Hashed Code as No Degradation
 id: D0021
+uuid: 8cfe90f5-36cc-496e-aae4-8a73c7d05e2b
 addresses:
   - R0009
   - R0006
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e6ca6b7c2879a61cadfe9679565d0585f9c8388e52bef458b9f32a27a90fcb6c
+data_hash: c1:sha256:9f7b02c12cae2a5138ba958a97fad1889d5709bc6431509985e38c879a9c44d1
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Specification Documentation Core Document
 id: S0000
+uuid: 346e9c94-bc4e-418d-bc8b-88b8a8629781
 short_title: Specification Core
 description: Rules for protonotary's specification records and the index of all specifications.
 tags: []
@@ -12,7 +13,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:8b49117d9c792bc9e26910d70d5b260d384ee9d9b808fd4f8e731456ed793e09
+data_hash: c1:sha256:3e92836864bb845cdf261fed621206d5d6c52edc0c64ccd4423cbcd086cb1540
 ---
 
 ## Introduction

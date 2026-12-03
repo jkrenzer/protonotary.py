@@ -1,6 +1,7 @@
 ---
 title: Defer Reports and Prose Documents but Keep Room for Them
 id: D0014
+uuid: 43f0ca02-ab1e-4bc5-8a29-aef4747a729e
 addresses:
   - R0022
 short_title: Defer Prose Documents
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:786e7fe9879ff10746832b8be8196d0faf5d2716047814720e8f1bdcea4652bc
+data_hash: c1:sha256:e73b34b071730d3859555a0c6ac2f357be4079a5edc7972cbd88c4449cc193db
 ---
 
 ## Context

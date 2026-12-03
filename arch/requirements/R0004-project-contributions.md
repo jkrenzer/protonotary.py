@@ -1,6 +1,7 @@
 ---
 title: Projects Add Kinds and Templates Without Changing Protonotary
 id: R0004
+uuid: 2ace8e58-552d-4f8b-861c-10cde21adbdb
 addressed_by:
   - D0002
   - D0005
@@ -23,7 +24,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:d7da51cac05a2948506cce7879a011eb4beb7c747d38da1d905b48dec8c76378
+data_hash: c1:sha256:4cc722ab88bbd9b449d6dae2ab9c97a4e52b2ce801f4134311a79385207c57b0
 ---
 
 ## Context

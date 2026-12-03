@@ -1,6 +1,7 @@
 ---
 title: Expose Only One Hop of References to a Template
 id: D0033
+uuid: 7eb8745f-07be-43fb-a671-e0031299792c
 addresses:
   - R0008
 short_title: One-Hop References
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:174f9654a0e5aea3c333c76c8f9885f51ce1dddde9a63844ed341f86c2ebbf94
+data_hash: c1:sha256:8cca835baf05d8d4c0c61d1571e5c9c2f45addd71ea89bd63ded9721ea10d3a3
 ---
 
 ## Context

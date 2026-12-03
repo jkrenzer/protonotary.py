@@ -1,6 +1,7 @@
 ---
 title: Give Every Leaf Model a Stable UUID That the Lock Guards
 id: D0057
+uuid: 61ebf80a-8fc1-4f47-805b-3ab1513bdbd0
 addresses:
   - R0027
 short_title: Stable Record UUIDs
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:7b8cf52f6a95a779cb56933a726ffde2d4a21e44ba1e89c306fce8a34bc5f406
+data_hash: c1:sha256:f8a6eb4003afc573544cc195359327fecdea5fbd5f19037dcdde335a40158c24
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Configuration Comes From Several Sources and Is Validated as a Whole
 id: R0012
+uuid: f6bd5a29-dd6a-4b8c-a0c9-68dfba22a270
 addressed_by:
   - D0004
   - D0020
@@ -21,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:ccfa799dae39c3625024257be98a63b91222e2728ff21e917e4f5c94478052ba
+data_hash: c1:sha256:cfe0b93de47159eb40531817db9f606fd7de3232345de5c24a8e69b76350f466
 ---
 
 ## Context

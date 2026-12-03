@@ -1,6 +1,7 @@
 ---
 title: Use SemVer 2.0.0 for Record Revisions and the Record Set
 id: D0037
+uuid: da40c9a9-6eb3-44cf-865c-46e217830800
 addresses:
   - R0024
 short_title: SemVer for Records
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:161bf4a963fcbc7ddc29f32d5dae0ec0df2eebf4e422fff610bfe16bce0ca277
+data_hash: c1:sha256:7c8c4dc848462c6060d4aa17ccdcde8c7ab92b077568383b94c4b0b86669abf4
 ---
 
 ## Context

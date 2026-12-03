@@ -1,6 +1,7 @@
 ---
 title: Usage Errors and Ref Resolution Taken While Coding
 id: D0029
+uuid: 0b8827e1-b32e-49a2-9d27-036cab30ef6e
 addresses:
   - R0020
   - R0024
@@ -17,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:562982eff44d15e88145e1be6703c31dba643e30034d5dbb55770ee76c608063
+data_hash: c1:sha256:0ce5d2e2051f7d84ab3290702c50e8bee6f329fa35464b1c1b4a48d16616687d
 ---
 
 ## Context

@@ -1,6 +1,7 @@
 ---
 title: Lock File and Document Input Hash
 id: S0006
+uuid: 82b5e1e7-3bd0-4425-bd33-1650993af8d2
 addresses:
   - R0006
   - R0007
@@ -21,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:2026bafe3737b13df7cb92d7cf2928e3cf282ba0af780ef45aad3e41f27118c7
+data_hash: c1:sha256:4254127e80b7c5b3bd218f22516a860c4f1221a1a3ccd82005e06e7b73351011
 ---
 
 ## Context

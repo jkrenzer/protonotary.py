@@ -1,6 +1,7 @@
 ---
 title: Name the Check Option of Every Writing Command --check
 id: D0040
+uuid: e4e4c091-954a-40a1-aa39-8499f0f81b46
 addresses:
   - R0002
 short_title: One Check Option Name
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:8e0942810b3f1eadc82b60f8561eb164f4fa20fc34b448da01bb175d71de1995
+data_hash: c1:sha256:3bba7a37bb94d98f2c16894afcdf242d7b35424bd33779a997afa7087c54f7ae
 ---
 
 ## Context

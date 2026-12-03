@@ -1,6 +1,7 @@
 ---
 title: Digest the Validated Configuration in Protonotary, Not in the Loader
 id: D0020
+uuid: 28fdf3cf-c7a6-4991-b7fe-15578c2cef31
 addresses:
   - R0008
   - R0011
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:bcb8beedc4f668fa515ae9759c8ea4d59ffae2de45198cb3db304276346dfe65
+data_hash: c1:sha256:747805ecd5d735ddfc509fb2ffbd3a491a79383118078bda932a6508965e3d34
 ---
 
 ## Context

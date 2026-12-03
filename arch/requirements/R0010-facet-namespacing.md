@@ -1,6 +1,7 @@
 ---
 title: The Data Tree Is Split by Facet With One Owner per Module
 id: R0010
+uuid: a1f556f4-e52f-49b4-abff-c4f8a77527bd
 addressed_by:
   - D0012
   - D0027
@@ -20,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:4989c1311b9002157bf9b18cbbf3d052c227df77f2686151c99822e1836638c3
+data_hash: c1:sha256:da1f642f330dac96d999d46761bbdb885746e0f85997daac28e6d5c7b0493b21
 ---
 
 ## Context

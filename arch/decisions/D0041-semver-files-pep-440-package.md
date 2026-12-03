@@ -1,6 +1,7 @@
 ---
 title: Use SemVer in Protonotary's Files and PEP 440 for the Python Package
 id: D0041
+uuid: 269a045b-6cce-44ce-865c-e0aafecceba4
 addresses:
   - R0024
 short_title: SemVer Files, PEP 440 Package
@@ -16,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:470ab701ac774daf5b67368392e3e548e4e0775b8a6334174e27dfff99113124
+data_hash: c1:sha256:36f0185435555d41cd76fc053759a791f8916de5977f6919680172bc4c618355
 ---
 
 ## Context
