@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import jsonschema
 import pytest
 
 from protonotary import ops
@@ -23,21 +24,14 @@ DOCS = Path(__file__).parents[1] / "docs" / "user" / "cli.md"
 STATE = ".protonotary"
 DECISION = INPUTS[models.Decision]
 
-try:
-    import jsonschema
-except (
-    ImportError
-):  # pragma: no cover - only with the [mcp] extra or a dev install of it
-    jsonschema = None
-
 
 def envelope(out: str) -> dict[str, Any]:
-    """The one envelope on stdout, checked against `schema output` (0.1.0:S0014)."""
+    """The one envelope on stdout, checked against the model and the published `schema output`
+    (0.1.0:S0014)."""
     assert out.endswith("\n") and out.count("\n") == 1, out
     document = json.loads(out)
     Envelope.model_validate(document)
-    if jsonschema is not None:
-        jsonschema.validate(document, output_schema())
+    jsonschema.validate(document, output_schema())
     return document
 
 

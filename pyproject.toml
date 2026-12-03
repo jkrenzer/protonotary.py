@@ -71,6 +71,8 @@ dev = [
   "pre-commit>=4.7.0,<5",
   # Checks commit messages, bumps the version, tags and writes CHANGELOG.md (releasing.md).
   "commitizen>=4.20.1,<5",
+  # Tests validate structured-mode envelopes against the published `schema output`.
+  "jsonschema>=4.26.0,<5",
 ]
 docs = [
   "sphinx>=8.2,<9",
