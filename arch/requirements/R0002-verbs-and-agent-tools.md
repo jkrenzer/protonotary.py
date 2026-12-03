@@ -29,7 +29,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:5bf6205298c0dddc22d22307d75e46f74cc7dd55edfd632d3ec388bae52d1e32
+data_hash: c1:sha256:42852a769318d33589a1ee3ae824e078ae4fcdb2d5ff20b818eb3ebf53f4a4b7
 ---
 
 ## Context
@@ -68,7 +68,7 @@ None.
 
 ## Notes
 
-`serve`, the MCP tools and the structured mode are specified for 0.1.0a2 (S0013, S0014) and not
-built yet. Commands and options are specified in S0011 (D0039, D0040); `hash` and `schema` take the
-arguments recorded in D0026. The requirement on discovering tools on demand was set by the
-maintainer on 2026-12-02.
+The structured mode is implemented for 0.1.0a2 (S0014); `serve` and the MCP tools are specified for
+0.1.0a2 (S0013) and not built yet. Commands and options are specified in S0011 (D0039, D0040);
+`hash` and `schema` take the arguments recorded in D0026. The requirement on discovering tools on
+demand was set by the maintainer on 2026-12-02.

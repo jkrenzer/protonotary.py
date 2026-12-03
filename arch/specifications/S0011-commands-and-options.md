@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-03'
     description: Initial record.
-data_hash: c1:sha256:b7580a73649768cba7af9ea52d4ea3c873da5c5ab9eab4686ef4c55a25da5a54
+data_hash: c1:sha256:e6f61054e3cae798794abbd81846fb16aaeee495d49dcac116e5eb851b925b37
 ---
 
 ## Context
@@ -64,6 +64,7 @@ D0039 puts them into one specification.
   value is plain YAML; the override enters the configuration digest (D0034).
 - `-v`, `--verbose`: logs the load steps to stderr.
 - `--version`: prints protonotary's version and exits.
+- `--json-output`, `--json-input [FILE]`: the structured mode (S0014).
 
 ### Commands that write nothing
 
@@ -76,12 +77,16 @@ D0039 puts them into one specification.
   exits 6 naming it; findings show the document's own name, not the copy's (D0008).
 - `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`, `provider` or
   `lock` (D0026).
+- `schema output`: prints the JSON Schema of the structured mode's envelope and of every result
+  (S0014).
 - `hash [<id>...]`: prints the data hash of the named records, of all records without an ID (D0026).
 - `providers`: lists the loaded providers in load order with name, origin, type, fingerprint and
   kinds.
 - `explain <id>`: names the digest parts of a record's documents that moved since the lock.
 - `doctor`: checks the project: declared providers, sections, wrap width, outputs and degradations;
-  its report, notes and problems, is its stdout, one finding per line (D0048).
+  its report, notes and problems, is its stdout, one finding per line (D0048). A problem outside the
+  record data, such as an untracked document (D0035), exits 1; a record-data problem, such as a
+  one-sided link, exits 2 (S0005).
 - `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its
   document in memory, runs the configured linter on it and prints the findings to stdout, with the
   linter's own output unchanged and only when it reports problems; the output of a clean run goes to
@@ -93,6 +98,9 @@ D0039 puts them into one specification.
 - `lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or
   `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no
   document exits 1 (D0048).
+- `proposals`: lists the pending proposals, one per line, `id<TAB>created<TAB>state<TAB>summary`,
+  where `state` is `ready` or `stale`.
+- `proposals --show <id>`: prints the proposal's change set as a unified diff.
 
 ### Commands that write
 
@@ -106,6 +114,20 @@ D0039 puts them into one specification.
 - `recover [--check] [--break-lock]`: settles interrupted write transactions by rolling them back;
   `--break-lock` removes the write lock, also one held by a live process or by another host (S0012);
   `--check` reports what recovery would do and exits 3 if it would do anything.
+- `propose`: stages what `build` would write as one proposal and prints its ID; with nothing to
+  change it stages nothing, prints nothing to stdout, says so on stderr and exits 0 (S0012). Effect
+  class `stage`, no `--check`.
+- `propose <kind> <INPUT>`: takes the arguments of `render`, validates one record, writes it into
+  the data and stages the data file with the documents, core index and lock it changes as one
+  proposal; prints its ID; a record failing its model or a dangling reference exits 2 (S0012).
+- `propose --delete <id>`: stages removing a record from its data file together with its documents;
+  prints the proposal ID (S0012).
+- `proposals --discard <id> [--check]`: removes a proposal and prints `discarded<TAB><id>`; effect
+  class `destructive`.
+- `apply [<id>] [--check]`: applies a proposal while its bases hold, without an ID the only pending
+  one; prints `status<TAB>path` lines as `build` does (D0049), one line per file the proposal
+  changes, data files included: `removed` for a delete, `new` for a file without a base, `changed`
+  otherwise, and the lock line; a stale proposal exits 7.
 
 ### Commands and options planned for 0.1.0a2
 
@@ -115,26 +137,18 @@ Specified for 0.1.0a2 and not implemented yet.
   starts the MCP server over stdio with the tools of its tier (S0013, D0054, D0056); it needs the
   `[mcp]` extra and exits 1 naming it without; stdout is the protocol channel; it refuses
   `--json-output` and `--json-input` with exit 1.
-- `propose`: stages what `build` would write as one proposal and prints its ID; with nothing to
-  change it stages nothing, prints nothing to stdout, says so on stderr and exits 0 (S0012). Effect
-  class `stage`, no `--check`.
-- `propose <kind> <INPUT>`: takes the arguments of `render`, validates one record, writes it into
-  the data and stages the data file with the documents, core index and lock it changes as one
-  proposal; prints its ID; a record failing its model or a dangling reference exits 2 (S0012).
-- `propose --delete <id>`: stages removing a record from its data file together with its documents;
-  prints the proposal ID (S0012).
-- `proposals`: lists the pending proposals, one per line, `id<TAB>created<TAB>state<TAB>summary`,
-  where `state` is `ready` or `stale`.
-- `proposals --show <id>`: prints the proposal's change set as a unified diff.
-- `proposals --discard <id> [--check]`: removes a proposal and prints `discarded<TAB><id>`; effect
-  class `destructive`.
-- `apply [<id>] [--check]`: applies a proposal while its bases hold, without an ID the only pending
-  one; prints `status<TAB>path` lines as `build` does (D0049), one line per file the proposal
-  changes, data files included: `removed` for a delete, `new` for a file without a base, `changed`
-  otherwise, and the lock line; a stale proposal exits 7.
-- `schema output`: prints the JSON Schema of the structured mode's envelope and of every result
-  (S0014).
-- Global options `--json-output` and `--json-input [FILE]`: the structured mode (S0014).
+- `build` without `--check` and `--strict` fills in a UUID4 for every item without `uuid` and writes
+  the data file in the same transaction; with `--check` or `--strict` it writes nothing and fails
+  with an error naming the commands that fill them in (D0058); it exits 2 (D0060). `propose` fills
+  them in as well.
+- Global options `--root <folder>` (default `$PROTONOTARY_ROOT`): names the project root directly;
+  `--root-discovery data-file|repository` (default `$PROTONOTARY_ROOT_DISCOVERY`, else
+  `config/protonotary/root_discovery`, else `data-file`): how the root is found (D0061, D0062,
+  S0002).
+- `doctor` reports the project root and the rule that found it (`--root`, `$PROTONOTARY_ROOT`, or
+  `root_discovery` with its source: option, environment, configuration or default) as a note; under
+  `data-file`, when a `pyproject.toml` or `.git` lies above the root, a second note names that
+  folder and `repository`. Neither is a problem; `-v` logs the same line (D0062).
 
 ### Planned commands
 
@@ -160,6 +174,10 @@ Not implemented yet; their arguments and options are not specified until they ar
   - [D0049: Build Output Streams](../decisions/D0049-build-output-streams.md)
   - [D0050: Files Qualifying for lint --files](../decisions/D0050-files-qualifying-for-lint-files.md)
   - [D0054: Authority Tiers](../decisions/D0054-authority-tiers.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
+  - [D0061: Root Discovery Hierarchy](../decisions/D0061-root-discovery-hierarchy.md)
+  - [D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)
+  - [D0062: Root Discovery Details](../decisions/D0062-root-discovery-details.md)
 - **Exit codes, agent tools and structured mode**:
   - [S0005: Exit Codes](S0005-exit-codes.md)
   - [S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)

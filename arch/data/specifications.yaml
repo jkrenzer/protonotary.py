@@ -99,7 +99,9 @@ records:
                 partners: {type: "list[record_ref]", required: false}
           ```
         statements:
-          - '`_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`.'
+          - >-
+            `_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`. Planned for
+            0.1.0a2: `0.1.0`; a manifest still declaring `1.0.0` is refused (D0059).
           - >-
             `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour,
             as in `builtin.jkrenzer`.
@@ -201,6 +203,10 @@ records:
       - designation: Governing decisions
         pointers:
           - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
+      - designation: Format version
+        pointers:
+          - >-
+            [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
   - title: Project Data Tree Layout and Merge Rules
     id: S0002
     addresses: [R0003, R0010, R0011, R0012, R0013, R0014, R0015, R0018]
@@ -223,8 +229,10 @@ records:
       - 'Excluded: the fields of individual record kinds, which their models define.'
     terms:
       - >-
-        Data file: the main file, found as `--data`, else `$PROTONOTARY_DATA`, else the nearest
-        `protonotary.yaml` upwards from the working directory.
+        Data file: the main file, found as `--data`, else `$PROTONOTARY_DATA`, else the
+        nearest `protonotary.yaml` upwards from the working directory. Planned for 0.1.0a2:
+        with a root named directly, the upward search starts at the working directory when it
+        lies inside the root, else at the root, and never goes above the root (D0062).
       - >-
         Module: a tool owning one key under `_api` and one under `config`, such as
         `protonotary`.
@@ -251,7 +259,9 @@ records:
             Protonotary reads its own keys `_api.protonotary`, `config.protonotary` and
             `meta.protonotary` (S0008) and the kind sections; any other top-level section belongs
             to another module (R0010) and is ignored.
-          - '`_api.protonotary` has `version: "2.0.0"` and `kind: project_records`.'
+          - >-
+            `_api.protonotary` has `version: "2.0.0"` and `kind: project_records`. Planned for
+            0.1.0a2: `0.3.0`; a data file still declaring `2.0.0` is refused (D0059).
           - >-
             A kind section holds `core`, the core document, and `records`, the list of records.
           - >-
@@ -311,6 +321,11 @@ records:
           - >-
             The bootstrap keys `providers`, `include`, `loaders` and `data_model` are read only
             from the main data file, and `--set` cannot reach them (D0042).
+          - >-
+            Planned for 0.1.0a2: `root_discovery`: `data-file` (default) or `repository`, how the
+            project root is found; a bootstrap key read only from the main data file, which
+            `--set` cannot reach; with `--root` and `$PROTONOTARY_ROOT` it stays out of the
+            configuration digest (D0020, D0062).
           - An unknown key is an error naming the loaded providers and the nearest valid keys.
           - >-
             Configuration loads in two phases: phase one reads `_api/protonotary` and the provider
@@ -329,7 +344,7 @@ records:
             lock.
       - designation: Writing data
         description: >-
-          The write pipeline (S0012) is implemented; data write-back through it is planned for 0.1.0a2.
+          Data write-back goes through the write pipeline (S0012); implemented for 0.1.0a2.
         statements:
           - >-
             Protonotary writes no key another module owns; it writes a kind section only through
@@ -342,11 +357,43 @@ records:
           - >-
             A data file keeps its newline style on write-back: a file with CRLF line endings is
             written with CRLF (maintainer, 2026-12-02).
+          - >-
+            Planned for 0.1.0a2: `propose` and a `build` without `--check` or `--strict` write the
+            `uuid` of every item that lacks one into the data (D0058).
       - designation: Paths
         statements:
           - >-
             The project root is the nearest folder above the data file holding `pyproject.toml` or
-            `.git`, else the data file's folder.
+            `.git`, else the data file's folder. Planned for 0.1.0a2: this rule becomes the
+            preference `repository`, and by default protonotary's own data file is preferred
+            (D0061).
+          - >-
+            Planned for 0.1.0a2: the project root is found by a hierarchy (D0061). A location
+            named directly on the command line or in the environment wins; otherwise a preference
+            set on the command line, in the environment or in protonotary's configuration decides,
+            and by default it prefers protonotary's own data file over `pyproject.toml` and
+            `.git`. Details in D0062.
+          - >-
+            Planned for 0.1.0a2: `--root <folder>`, else `$PROTONOTARY_ROOT`, names the root
+            directly and wins over every preference; a relative path resolves against the working
+            directory (D0062).
+          - >-
+            Planned for 0.1.0a2: otherwise the setting `root_discovery` decides, taken from
+            `--root-discovery`, else `$PROTONOTARY_ROOT_DISCOVERY`, else
+            `config/protonotary/root_discovery` in the main data file, else the default
+            `data-file` (D0062).
+          - >-
+            Planned for 0.1.0a2: `data-file` makes the folder holding the data file the root,
+            whatever the file's name; `repository` is the rule above, the nearest folder holding
+            `pyproject.toml` or `.git`, with the subfolder rule below (D0062).
+          - >-
+            Planned for 0.1.0a2: under `data-file`, a `protonotary.yaml` in a subfolder of a
+            repository makes the subfolder the root and its configured paths relative to it
+            (D0062).
+          - >-
+            Planned for 0.1.0a2: a named root that is not an existing folder, an unknown
+            `root_discovery` value, a data file outside a named root and `--set
+            root_discovery=...` exit 1 (D0062, S0005).
           - >-
             Protonotary's own location and its own `pyproject.toml` never take part in finding the
             root.
@@ -354,6 +401,8 @@ records:
             A `protonotary.yaml` in a subfolder of a repository takes the repository's root as the
             project root unless the subfolder itself holds a `pyproject.toml` or `.git`; its
             configured paths are then relative to the repository root, not to the subfolder.
+            Planned for 0.1.0a2: this holds only under `root_discovery: repository` (D0061,
+            D0062).
           - >-
             Every configured path is relative to the project root and must resolve inside it,
             symlinks included.
@@ -391,6 +440,14 @@ records:
           - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
           - '[D0052: No Overlapping Lock or Snapshot](../decisions/D0052-no-overlapping-lock-or-snapshot.md)'
           - '[D0053: Portable Documents](../decisions/D0053-portable-documents.md)'
+          - >-
+            [D0061: Root Discovery Hierarchy](../decisions/D0061-root-discovery-hierarchy.md)
+          - '[D0062: Root Discovery Details](../decisions/D0062-root-discovery-details.md)'
+      - designation: Format version and record identity
+        pointers:
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
+          - >-
+            [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
   - title: Canonical Form and Digest Format
     id: S0003
     addresses: [R0007, R0021]
@@ -447,7 +504,7 @@ records:
 
   - title: Extension Interfaces of protonotary.api
     id: S0004
-    addresses: [R0004, R0015, R0019, R0021]
+    addresses: [R0004, R0015, R0019, R0021, R0027]
     short_title: Extension Interfaces
     description: >-
       The abstract classes, the six model hooks, the field markers and the root-model protocol
@@ -529,6 +586,10 @@ records:
             absolute reference (S0008); any other value is external, written as
             `<project>:<version>:<id>` or as a URL (D0029, S0008).
           - >-
+            Planned for 0.1.0a2: a reference field also accepts a record's `uuid` in its canonical
+            form; it resolves to the record with that `uuid`, and one that names no record is a
+            dangling reference (D0058).
+          - >-
             A value is shaped like an ID when it names a loaded record or matches a kind's ID
             pattern; a declarative kind has a pattern only with `id_pattern` (S0001).
           - '`DigestExclude` keeps a field out of `model_canonicalize`.'
@@ -589,6 +650,9 @@ records:
             Resolution](../decisions/D0029-usage-errors-and-ref-resolution.md)
 
 
+      - designation: Record identity
+        pointers:
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
     notes: >-
       Planned additions: an extension point for template filters and tests, and a per-kind
       `formatter` key. Until then the template helpers are built in only (D0045).
@@ -625,7 +689,8 @@ records:
             `LintResult` or raises (D0008), an unknown proposal ID or an `apply` without one
             pending proposal (S0012), problems `doctor` finds outside the record data, such as
             untracked documents (D0035), and `recover` when a roll-back fails or keeps a changed
-            file (S0012).
+            file (S0012). A damaged proposal and `propose --delete` of a core document exit 1 too
+            (S0012).
           - >-
             2: record data invalid: duplicate IDs, also across files, dangling refs, one-sided
             links found by `doctor`, a record failing its model.
@@ -639,6 +704,19 @@ records:
             7: write blocked: nothing was written; another writer holds the write lock, a write
             was interrupted and awaits `recover`, or a file changed since the change was prepared
             (S0012).
+      - designation: Planned for 0.1.0a2
+        description: Specified for 0.1.0a2 and not implemented yet.
+        statements:
+          - >-
+            2 also covers record identity: a changed, removed or shared `uuid` (D0058), and an
+            item without `uuid` under `build --check` or `build --strict` (D0060).
+          - >-
+            1 also covers a data file or provider manifest declaring a former `_api` version
+            (D0059, D0060).
+          - >-
+            1 also covers root discovery: a named root (`--root`, `$PROTONOTARY_ROOT`) that is not
+            an existing folder, an unknown `root_discovery` value, a data file outside a named
+            root, and `--set root_discovery=...` (D0062).
       - designation: Documentation
         statements:
           - >-
@@ -672,6 +750,16 @@ records:
         pointers:
           - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
           - '[S0014: Structured CLI Mode](S0014-structured-cli-mode.md)'
+      - designation: Record identity and format versions
+        pointers:
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
+          - >-
+            [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
+          - >-
+            [D0060: UUID and Version Refusals](../decisions/D0060-uuid-and-version-refusals.md)
+      - designation: Root discovery
+        pointers:
+          - '[D0062: Root Discovery Details](../decisions/D0062-root-discovery-details.md)'
     notes: >-
       Code 7 is returned by the write pipeline (S0012) when a write is blocked. The codes
       added to 1 and 3 for proposals, the structured mode and `builtin.python` are specified
@@ -721,7 +809,7 @@ records:
           - In a write transaction the lock file is written last (S0012).
           - >-
             `_api` is `{kind: protonotary_lock, version: "2.0.0"}`; the format version is SemVer
-            (D0041).
+            (D0041). Planned for 0.1.0a2: `0.3.0` (D0059).
           - >-
             `renderer` is protonotary's distribution version stripped of its `.devN` and local `+<label>` parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the renderer fingerprint also carries a digest of the package source, which covers changes between releases (D0015, D0017, D0031).
           - >-
@@ -741,11 +829,24 @@ records:
             `cli_overrides` records the settings overridden with `--set` for the build (D0034).
       - designation: Record identity
         description: >-
-          Planned and not implemented yet; the target release is open (D0057). The details D0058
-          proposes enter here once the maintainer accepts them.
+          Planned for 0.1.0a2 (maintainer, 2026-12-03) and not implemented yet.
         statements:
-          - The lock records the `uuid` of every record and core document (D0057).
-          - A change of an item's `uuid` against the lock is an error.
+          - >-
+            Each `documents` entry records the item's `uuid` next to its `id` (D0057, D0058).
+          - '`uuid` is record data, so it enters the `data_hash` (D0058).'
+          - >-
+            An ID the lock knows that carries another `uuid` in the data is a break of contract
+            and exits 2.
+          - >-
+            An item the lock knows with a `uuid` and without one in the data exits 2 before any
+            `uuid` is filled in; the message names the `uuid` to restore.
+          - Two items sharing a `uuid`, also across files and kinds, exit 2.
+          - >-
+            An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the
+            new one is written, and `explain` names the old and the new ID.
+          - Without a usable lock only the format and duplicates are checked.
+          - >-
+            A lock with a former `_api` version is ignored and everything is rebuilt (D0060).
       - designation: Digest parts
         statements:
           - "`data`: the record's own `data_hash`."
@@ -791,15 +892,13 @@ records:
           - >-
             A document in the lock that no record produces any more is an orphan: removed when the
             file is still what protonotary wrote, reported and kept otherwise.
-          - |-
+          - >-
             The document paths of an unusable lock are read best effort; those still on disk are
-            reported as orphans and never deleted.
-            - Note: proposed in D0035.
-          - |-
+            reported as orphans and never deleted (D0035).
+          - >-
             A file in a kind's output folder named like a record of that kind and unknown to the
-            plan and the lock is untracked: `build` warns and keeps it, and `doctor` reports it as a
-            problem.
-            - Note: proposed in D0035.
+            plan and the lock is untracked: `build` warns and keeps it, and `doctor` reports it as
+            a problem and exits 1 (D0035).
     conformance:
       - '`tests/test_build.py` covers cold and incremental builds, `explain` and degradations.'
       - >-
@@ -820,6 +919,9 @@ records:
           - '[D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)'
           - '[D0053: Portable Documents](../decisions/D0053-portable-documents.md)'
           - '[D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)'
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
+          - >-
+            [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
     notes: >-
       The `files` part digests an empty list until a marker for hashed file refs exists.
   - title: Built-In Record Kinds of builtin.jkrenzer
@@ -885,14 +987,22 @@ records:
           - Every model field carries a description written for human authors and AI agents.
       - designation: Record identity
         description: >-
-          Planned and not implemented yet; the target release is open (D0057). The details D0058
-          proposes enter here once the maintainer accepts them.
+          Planned for 0.1.0a2 (maintainer, 2026-12-03) and not implemented yet.
         statements:
           - >-
-            Every record and core document has a `uuid` that establishes its stable identity
-            (D0057).
-          - A new record or core document without `uuid` is assigned a UUID4.
-          - '`uuid` is stable, and the documentation says so.'
+            Every record and core document has a mandatory `uuid` that establishes its stable
+            identity (D0057, D0058).
+          - >-
+            `uuid` is the canonical lowercase hyphenated form of 36 characters; any UUID version
+            is accepted, protonotary generates version 4, and another spelling fails with exit 2.
+          - >-
+            `propose` and a `build` without `--check` or `--strict` fill in a UUID4 for every item
+            without `uuid` (D0058, S0012).
+          - The reference fields accept a record's `uuid` besides its ID (S0004).
+          - The rendered document's front matter carries `uuid`.
+          - >-
+            The documentation says that `uuid` is stable, never to edit it, and to drop it when
+            copying a record.
       - designation: Record fields
         statements:
           - >-
@@ -948,6 +1058,7 @@ records:
           - '[D0001: Model Owns Record Logic](../decisions/D0001-model-owns-record-logic.md)'
           - '[D0013: Built-In Flavours](../decisions/D0013-built-in-flavours.md)'
           - '[D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)'
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
   - title: Record-Set Version, Versioning Scheme and Absolute IDs
     id: S0008
     addresses: [R0024]
@@ -1263,6 +1374,7 @@ records:
             (D0034).
           - '`-v`, `--verbose`: logs the load steps to stderr.'
           - "`--version`: prints protonotary's version and exits."
+          - '`--json-output`, `--json-input [FILE]`: the structured mode (S0014).'
       - designation: Commands that write nothing
         statements:
           - >-
@@ -1270,6 +1382,9 @@ records:
           - >-
             `schema <name>`: prints a JSON Schema for a kind or alias, or for `config`, `data`,
             `provider` or `lock` (D0026).
+          - >-
+            `schema output`: prints the JSON Schema of the structured mode's envelope and of every
+            result (S0014).
           - >-
             `hash [<id>...]`: prints the data hash of the named records, of all records without an
             ID (D0026).
@@ -1282,10 +1397,15 @@ records:
           - >-
             `doctor`: checks the project: declared providers, sections, wrap width, outputs and
             degradations; its report, notes and problems, is its stdout, one finding per line
-            (D0048).
+            (D0048). A problem outside the record data, such as an untracked document (D0035),
+            exits 1; a record-data problem, such as a one-sided link, exits 2 (S0005).
           - >-
             `lint <kind> <INPUT>`: takes the arguments of `render`, validates one record and renders its document in memory, runs the configured linter on it and prints the findings to stdout, with the linter's own output unchanged and only when it reports problems; the output of a clean run goes to stderr; findings exit 5, and nothing of the run enters the lock (D0048). The linter runs on a hidden temporary copy `.<name>.protonotary-lint<suffix>` in the target document's folder, created exclusively, confined (D0051) and removed afterwards, also on failure; a folder protonotary had to create is removed again. If the temporary file already exists, it is left untouched and the command exits 6 naming it; findings show the document's own name, not the copy's (D0008).
           - '`lint --files <path>...`: lints files on disk with the configured linter; it takes no `<kind>` or `<INPUT>`; findings go to stdout, exit 5, and nothing enters the lock; a path that belongs to no document exits 1 (D0048).'
+          - >-
+            `proposals`: lists the pending proposals, one per line,
+            `id<TAB>created<TAB>state<TAB>summary`, where `state` is `ready` or `stale`.
+          - "`proposals --show <id>`: prints the proposal's change set as a unified diff."
       - designation: Commands that write
         statements:
           - >-
@@ -1299,16 +1419,6 @@ records:
             them back; `--break-lock` removes the write lock, also one held by a live process or
             by another host (S0012); `--check` reports what recovery would do and exits 3 if it
             would do anything.
-      - designation: Commands and options planned for 0.1.0a2
-        description: >-
-          Specified for 0.1.0a2 and not implemented yet.
-        statements:
-          - >-
-            `serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...] [--mode
-            tools|search|code]`: starts the MCP server over stdio with the tools of its tier
-            (S0013, D0054, D0056); it needs the `[mcp]` extra and exits 1 naming it without;
-            stdout is the protocol channel; it refuses `--json-output` and `--json-input` with
-            exit 1.
           - >-
             `propose`: stages what `build` would write as one proposal and prints its ID; with
             nothing to change it stages nothing, prints nothing to stdout, says so on stderr and
@@ -1322,10 +1432,6 @@ records:
             `propose --delete <id>`: stages removing a record from its data file together with its
             documents; prints the proposal ID (S0012).
           - >-
-            `proposals`: lists the pending proposals, one per line,
-            `id<TAB>created<TAB>state<TAB>summary`, where `state` is `ready` or `stale`.
-          - "`proposals --show <id>`: prints the proposal's change set as a unified diff."
-          - >-
             `proposals --discard <id> [--check]`: removes a proposal and prints
             `discarded<TAB><id>`; effect class `destructive`.
           - >-
@@ -1333,11 +1439,32 @@ records:
             only pending one; prints `status<TAB>path` lines as `build` does (D0049), one line per
             file the proposal changes, data files included: `removed` for a delete, `new` for a
             file without a base, `changed` otherwise, and the lock line; a stale proposal exits 7.
+      - designation: Commands and options planned for 0.1.0a2
+        description: >-
+          Specified for 0.1.0a2 and not implemented yet.
+        statements:
           - >-
-            `schema output`: prints the JSON Schema of the structured mode's envelope and of every
-            result (S0014).
+            `serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...] [--mode
+            tools|search|code]`: starts the MCP server over stdio with the tools of its tier
+            (S0013, D0054, D0056); it needs the `[mcp]` extra and exits 1 naming it without;
+            stdout is the protocol channel; it refuses `--json-output` and `--json-input` with
+            exit 1.
           - >-
-            Global options `--json-output` and `--json-input [FILE]`: the structured mode (S0014).
+            `build` without `--check` and `--strict` fills in a UUID4 for every item without
+            `uuid` and writes the data file in the same transaction; with `--check` or `--strict`
+            it writes nothing and fails with an error naming the commands that fill them in
+            (D0058); it exits 2 (D0060). `propose` fills them in as well.
+          - >-
+            Global options `--root <folder>` (default `$PROTONOTARY_ROOT`): names the project root
+            directly; `--root-discovery data-file|repository` (default
+            `$PROTONOTARY_ROOT_DISCOVERY`, else `config/protonotary/root_discovery`, else
+            `data-file`): how the root is found (D0061, D0062, S0002).
+          - >-
+            `doctor` reports the project root and the rule that found it (`--root`,
+            `$PROTONOTARY_ROOT`, or `root_discovery` with its source: option, environment,
+            configuration or default) as a note; under `data-file`, when a `pyproject.toml` or
+            `.git` lies above the root, a second note names that folder and `repository`. Neither
+            is a problem; `-v` logs the same line (D0062).
       - designation: Planned commands
         description: >-
           Not implemented yet; their arguments and options are not specified until they are
@@ -1366,6 +1493,12 @@ records:
           - '[D0049: Build Output Streams](../decisions/D0049-build-output-streams.md)'
           - '[D0050: Files Qualifying for lint --files](../decisions/D0050-files-qualifying-for-lint-files.md)'
           - '[D0054: Authority Tiers](../decisions/D0054-authority-tiers.md)'
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
+          - >-
+            [D0061: Root Discovery Hierarchy](../decisions/D0061-root-discovery-hierarchy.md)
+          - >-
+            [D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)
+          - '[D0062: Root Discovery Details](../decisions/D0062-root-discovery-details.md)'
       - designation: Exit codes, agent tools and structured mode
         pointers:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'
@@ -1441,8 +1574,6 @@ records:
           - >-
             A journal whose last line is cut off is rewritten atomically without the fragment before anything is appended, so a complete line that is not JSON is always damage.
       - designation: Proposals
-        description: >-
-          Specified for 0.1.0a2 and not implemented yet.
         statements:
           - >-
             `propose` without arguments stages exactly what `build` would write: documents, orphan
@@ -1456,6 +1587,7 @@ records:
             `propose --delete <id>` stages removing the record from its data file and its
             documents as one change set; a record other records still refer to fails like a
             dangling reference, with exit 2, before anything is staged.
+          - '`propose --delete` of a core document exits 1.'
           - With nothing to change, `propose` stages no proposal and exits 0.
           - >-
             A proposal is `proposals/<id>/change-set.json` with the staged files below
@@ -1476,11 +1608,14 @@ records:
             A proposal is `ready` while every base holds and `stale` once one does not; a stale
             proposal is listed and refused by `apply` with exit 7, never merged.
           - >-
+            A `change-set.json` that does not parse, or a staged file whose digest is not its
+            `after`, exits 1 naming `proposals --discard`; a read failure exits 6.
+          - >-
             `apply` without an ID applies the only pending proposal; with none or several it exits
             1 naming them.
           - >-
-            `build` warns on stderr while proposals are pending and names those its change makes
-            stale.
+            `build`, `build --check` and `apply` warn on stderr while proposals are pending and
+            name those their change makes stale, or would make stale under `--check`.
       - designation: Apply
         statements:
           - >-
@@ -1576,7 +1711,8 @@ records:
           - >-
             1: a path escapes its root (D0051) or the state tree path is misconfigured, an unknown
             proposal ID or an `apply` without one pending proposal, or `recover` kept a changed
-            file, found damage it cannot name or failed to roll back.
+            file, found damage it cannot name or failed to roll back. A damaged proposal and
+            `propose --delete` of a core document exit 1 as well.
           - >-
             3: `recover --check`, `apply --check` or `proposals --discard --check` would change
             something.
@@ -1589,6 +1725,10 @@ records:
           - >-
             A new record is inserted in ID order within its kind section, its fields in model
             order; `model_save` decides the values (D0045).
+          - >-
+            Planned for 0.1.0a2: `propose` and a `build` without `--check` or `--strict` fill in a
+            UUID4 for every item without `uuid`; the data file joins the change set, written
+            through `model_save` (D0058).
       - designation: Test seams
         statements:
           - >-
@@ -1612,6 +1752,7 @@ records:
           - >-
             [D0047: Operation Effect Classes](../decisions/D0047-operation-effect-classes.md)
           - '[D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)'
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
       - designation: Related specifications
         pointers:
           - '[S0002: Project Data Tree](S0002-project-data-tree.md)'
@@ -1621,12 +1762,12 @@ records:
           - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
     notes: >-
       The state tree, journal, backups, atomic writes, roll-back, write lock and `recover`
-      are implemented (0.1.0a1); proposals, `apply` from a proposal, the server rules and
-      data write-back are specified for 0.1.0a2 and not built yet. Candidate for 0.1.0a3,
-      not decided: the built-in `model_save` writes derived values (`short_title`, `date`)
-      back on a record's first write-back and a JSON-mode date as a quoted string; derived
-      fields could be marked so that values equal to their derivation are dropped and dates
-      are written unquoted.
+      are implemented (0.1.0a1); proposals, `apply` from a proposal and data write-back are
+      implemented for 0.1.0a2; the server rules are specified for 0.1.0a2 and not built yet.
+      Candidate for 0.1.0a3, not decided: the built-in `model_save` writes derived values
+      (`short_title`, `date`) back on a record's first write-back and a JSON-mode date as a
+      quoted string; derived fields could be marked so that values equal to their derivation
+      are dropped and dates are written unquoted.
   - title: 'MCP Server and Agent Tools: Tools, Tiers, Results and Errors'
     id: S0013
     addresses: [R0002, R0018]
@@ -1795,6 +1936,9 @@ records:
             `markdown`, `data_hash`, `exists` (a file is at `path`), `differs` (its bytes differ
             from `markdown`) and `lint`.
           - >-
+            Planned for 0.1.0a2: every result that names a record carries its `uuid` next to `id`:
+            `RenderedRecord` and the records of `get_record` and `list_records` (D0058).
+          - >-
             `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`;
             `skipped_reason` is "no linter set" or "execution not allowed" when `ran` is false.
           - >-
@@ -1856,6 +2000,7 @@ records:
           - >-
             [D0020: Config Digest by
             Protonotary](../decisions/D0020-config-digest-by-protonotary.md)
+          - '[D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)'
       - designation: Related specifications
         pointers:
           - '[S0005: Exit Codes](S0005-exit-codes.md)'
@@ -1864,7 +2009,8 @@ records:
           - '[S0012: Write Pipeline](S0012-write-pipeline.md)'
           - '[S0014: Structured CLI Mode](S0014-structured-cli-mode.md)'
     notes: >-
-      Specified for 0.1.0a2 and not implemented yet.
+      The descriptor table is implemented for 0.1.0a2; the server, tiers, disclosure modes,
+      tools and their results are specified for 0.1.0a2 and not implemented yet.
   - title: 'Structured CLI Mode: JSON Envelope for Results, Messages and State'
     id: S0014
     addresses: [R0002]
@@ -1914,7 +2060,8 @@ records:
           - >-
             `messages` holds everything that goes to stderr in text mode, each `{level, code,
             path, text}`: `level` is `info`, `warning`, `degradation` or `error`, `code` a stable
-            name, `path` optional.
+            name, `path` optional. The error line and the linter's output are not repeated there,
+            because they have their own fields: `error.message` and `result.lint.output`.
           - >-
             `state` describes the project after the command: `incomplete_transactions`,
             `write_lock` (its holder or null) and `pending_proposals`; it is null when the project
@@ -1922,15 +2069,25 @@ records:
       - designation: Errors
         statements:
           - >-
-            `error` is null on success, else `{exit, name, message, details}`, the same object as
-            an MCP error result (S0013).
+            `error` is null when `exit` is 0, else `{exit, name, message, details}`, the same
+            object as an MCP error result (S0013).
+          - >-
+            `error` is set also for a finding that ends with a result and a non-zero exit, such as
+            drift (3), degradations (4) or lint findings (5): `result` stays set and, unless the
+            command raised an error of its own, `message` is the exit code's meaning (S0005). A
+            script can test `error` alone.
       - designation: Input request
         statements:
           - '`--json-input` reads one JSON request from stdin, or from `--json-input FILE`.'
           - >-
-            A request has `v` (1), `command`, `args` and `options`; `args` use the argument names
-            of the agent tools; `options` hold global options such as `data` and `set`.
+            A request has `v` (1), `command`, `args` and `options`; `command` is the command's
+            name as on the command line, or `version`; `args` carry the command's arguments and
+            options by their command-line names, `--break-lock` as `break_lock`, which the agent
+            tools reuse (S0013); `options` hold global options such as `data` and `set`.
           - A record argument carries the record inline instead of an INPUT file.
+          - >-
+            An argument name the command does not have, or a value of the wrong type, makes the
+            request invalid.
           - Command-line arguments given together with a request are a usage error.
           - An invalid request, or one naming an unknown command, exits 1 (D0029).
           - >-
@@ -1963,4 +2120,6 @@ records:
           - '[S0011: Commands and Options](S0011-commands-and-options.md)'
           - '[S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)'
     notes: >-
-      Specified for 0.1.0a2 and not implemented yet.
+      Implemented for 0.1.0a2, except the statement on `serve`, which arrives with the MCP
+      server (S0013). Planned for 0.1.0a2 and not built yet: a `result` that names a record
+      carries its `uuid`, as the agent tool results do (S0013, D0058).

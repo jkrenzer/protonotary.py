@@ -137,14 +137,14 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
     notes: >-
-      `serve`, the MCP tools and the structured mode are specified for 0.1.0a2 (S0013,
-      S0014) and not built yet. Commands and options are specified in S0011 (D0039, D0040);
-      `hash` and `schema` take the arguments recorded in D0026. The requirement on
-      discovering tools on demand was set by the maintainer on 2026-12-02.
+      The structured mode is implemented for 0.1.0a2 (S0014); `serve` and the MCP tools are
+      specified for 0.1.0a2 (S0013) and not built yet. Commands and options are specified in
+      S0011 (D0039, D0040); `hash` and `schema` take the arguments recorded in D0026. The
+      requirement on discovering tools on demand was set by the maintainer on 2026-12-02.
 
   - title: Paths Resolve Against the Consuming Project and Never Into Another Repository
     id: R0003
-    addressed_by: [S0002, D0051, D0053]
+    addressed_by: [S0002, D0051, D0053, D0061, D0062]
     short_title: Project-Relative Paths
     description: >-
       Protonotary resolves paths against the consuming project and keeps them inside it, and
@@ -184,6 +184,9 @@ records:
     responsibility:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
 
+    notes: >-
+      D0061 (planned for 0.1.0a2) makes protonotary's own data file the preferred root
+      marker by default, so it is the nearest marker; the requirement text is unchanged.
   - title: Projects Add Kinds and Templates Without Changing Protonotary
     id: R0004
     addressed_by: [D0002, D0005, D0013, D0025, D0032, S0001, S0004]
@@ -915,7 +918,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: Records and the Record Set Carry Versions That Keep References Unambiguous
     id: R0024
-    addressed_by: [D0015, D0029, D0036, D0037, D0038, D0041, S0008, S0009, S0010]
+    addressed_by: [D0015, D0029, D0036, D0037, D0038, D0041, S0008, S0009, S0010, D0059, D0060]
     short_title: Versioned Records
     description: >-
       Every record and the record set as a whole are versioned under a decided and specified
@@ -1031,7 +1034,7 @@ records:
       - Jörn Krenzer (jkrenzer), protonotary maintainer.
   - title: An Item Keeps Its Identity When Document Names or the ID Format Change
     id: R0027
-    addressed_by: [D0057, D0058, S0006, S0007]
+    addressed_by: [D0057, D0058, S0006, S0007, D0060, S0004]
     short_title: Stable Record Identity
     description: >-
       Every record keeps one identity that survives changes of its ID, of its document's

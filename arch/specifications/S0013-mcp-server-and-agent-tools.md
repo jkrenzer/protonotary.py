@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:e5700ed0c883c2971ac2a8ee46d31920e1f5541c3d1a8da4f861470f3f370cec
+data_hash: c1:sha256:09c80e8328228377582bdd4245c307b607d9dc9df5ffac982a6ae069f4e856f4
 ---
 
 ## Context
@@ -144,6 +144,8 @@ Names and arguments kept (R0002); all `read`.
   `output_path_for`, relative to the project root, POSIX; nothing is written), `markdown`,
   `data_hash`, `exists` (a file is at `path`), `differs` (its bytes differ from `markdown`) and
   `lint`.
+- Planned for 0.1.0a2: every result that names a record carries its `uuid` next to `id`:
+  `RenderedRecord` and the records of `get_record` and `list_records` (D0058).
 - `lint`: `{ran, linter, problems, returncode, output, skipped_reason}`; `skipped_reason` is "no
   linter set" or "execution not allowed" when `ran` is false.
 - `ProposalSummary`: `id`, `created`, `source` (`cli` or `mcp:<tool>`), `command`, `summary`,
@@ -193,6 +195,7 @@ Names and arguments kept (R0002); all `read`.
   - [D0008: Formatter and Linter by Type](../decisions/D0008-formatter-and-linter-by-type.md)
   - [D0056: Tool Disclosure Modes](../decisions/D0056-tool-disclosure-modes.md)
   - [D0020: Config Digest by Protonotary](../decisions/D0020-config-digest-by-protonotary.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
 - **Related specifications**:
   - [S0005: Exit Codes](S0005-exit-codes.md)
   - [S0007: Built-in Record Kinds](S0007-built-in-record-kinds.md)
@@ -202,4 +205,5 @@ Names and arguments kept (R0002); all `read`.
 
 ## Notes
 
-Specified for 0.1.0a2 and not implemented yet.
+The descriptor table is implemented for 0.1.0a2; the server, tiers, disclosure modes, tools and
+their results are specified for 0.1.0a2 and not implemented yet.

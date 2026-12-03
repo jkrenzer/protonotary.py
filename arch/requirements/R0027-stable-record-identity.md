@@ -6,6 +6,8 @@ addressed_by:
   - D0058
   - S0006
   - S0007
+  - D0060
+  - S0004
 short_title: Stable Record Identity
 description: >-
   Every record keeps one identity that survives changes of its ID, of its document's name and of the
@@ -20,7 +22,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:4ad085cede001b5f452368b727cecb166cd73dfb5e5efa37f8ee76cba53cd191
+data_hash: c1:sha256:8d106c149ac0026ddc9d40557911e08accff397fe725df02cab8bd5c05fe725f
 ---
 
 ## Context

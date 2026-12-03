@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:34eee62baec5016f32ba84ced70bd6922f765512b77fa814175cb7a75a8c9c30
+data_hash: c1:sha256:3cb6f2ae5290f308e6eee101c0a89343a54b2f5714a35a38f25a3fb2290448ab
 ---
 
 ## Context
@@ -44,6 +44,8 @@ processes all follow from what it can do to the project. Stating this per comman
   change set (maintainer, 2026-12-02).
 - Proposals never expire; `proposals --discard` removes one, and `build` warns about pending
   proposals and names those it makes stale (maintainer, 2026-12-02).
+- From 0.1.0a2, `build` also writes data files and `propose` also stages them when items lack `uuid`
+  (D0058); the effect classes stay as they are.
 - MCP authority tiers gate writes and external processes (D0054).
 - Tiers do not gate project code: opening a project imports its Python code, such as local
   providers, model overrides and loaders, in every tier, and the documentation says so.
@@ -74,8 +76,10 @@ processes all follow from what it can do to the project. Stating this per comman
   - [D0046: Journalled Write Transactions](D0046-journalled-write-transactions.md)
   - [D0054: Authority Tiers](D0054-authority-tiers.md)
   - [D0055: One Result Structure](D0055-one-result-structure.md)
+  - [D0058: Record UUID Details](D0058-record-uuid-details.md)
 
 ## Notes
 
-`recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply`, `proposals` and the
-MCP tiers are specified for 0.1.0a2 (S0011, S0012, S0013) and not built yet.
+`recover` is implemented (0.1.0a1); the descriptor table, `propose`, `apply` and `proposals` are
+implemented for 0.1.0a2 (S0011, S0012); the MCP tiers are specified for 0.1.0a2 (S0013) and not
+built yet.

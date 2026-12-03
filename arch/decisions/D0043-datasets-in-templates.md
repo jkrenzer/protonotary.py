@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-25'
     description: Initial record.
-data_hash: c1:sha256:9ccc3093fb26ffbb4c95e995e23357c635de2f7ede1c24178719d4020a018dd2
+data_hash: c1:sha256:98c3ece0a633c6f889e17051e2ac3bf004b5b6556a90eb14657f4870b2a0b389
 ---
 
 ## Context
@@ -55,7 +55,7 @@ rejected by the maintainer.
 ## Consequences
 
 - Editing a dataset rebuilds only the documents that read it, and `explain` says so.
-- The lock gains a digest part, so its format version rises to `3.0.0`.
+- The lock gains a digest part, so its format version rises past `0.3.0` (D0059).
 
 ## References and Links
 
@@ -64,6 +64,7 @@ rejected by the maintainer.
   - [D0019: Per-Kind Data Files](D0019-per-kind-data-files.md)
   - [D0044: Templated Data Fields](D0044-templated-data-fields.md)
   - [D0045: Template Helpers](D0045-template-helpers.md)
+  - [D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

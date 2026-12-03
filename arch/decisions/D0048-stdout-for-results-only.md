@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-26'
     description: Initial record.
-data_hash: c1:sha256:d7395b23b60d476be3f8d9ad5ecc7a8d3897b913d3b553fb76d50bf3ff803c17
+data_hash: c1:sha256:bfceac3b820c2e9ab4e4a6ef16c565fde25eee6dc7aaa2e05aafb391f7da21e3
 ---
 
 ## Context
@@ -63,4 +63,4 @@ document.
 
 ## Notes
 
-The structured mode is specified in S0014 for 0.1.0a2 and not built yet.
+The structured mode (S0014) is implemented for 0.1.0a2.

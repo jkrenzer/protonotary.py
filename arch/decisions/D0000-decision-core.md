@@ -205,6 +205,21 @@ Following rules are to be applied to the content of a record:
 - [D0057: Stable Record UUIDs](D0057-stable-record-uuids.md): Every leaf model has a `uuid` field
   for stable identity; a new item without one gets a UUID4, and the lock records it so that a change
   is an error.
-- [D0058: Record UUID Details](D0058-record-uuid-details.md): Proposed: records and core documents
-  carry a lowercase `uuid`; `propose` and `build` assign missing ones and write them into the data;
-  the lock pairs each ID with its `uuid`, and a changed, removed or duplicate `uuid` exits 2.
+- [D0058: Record UUID Details](D0058-record-uuid-details.md): Every record and core document carries
+  a mandatory lowercase `uuid`; `propose` and a plain `build` fill in missing ones, the lock pairs
+  each ID with its `uuid`, and a changed `uuid` is an error; a reference may name a record by its
+  `uuid`.
+- [D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md): Every `_api` version
+  moves to major 0: data tree and lock to `0.2.0`, provider manifest to `0.1.0`; record identity is
+  the step to `0.3.0`, and files declaring a former version are refused.
+- [D0060: UUID and Version Refusals](D0060-uuid-and-version-refusals.md): `build --check`,
+  `build --strict` and `check_project` exit 2 on an item without `uuid`, naming `propose` and
+  `build`; a data file or provider manifest with a former `_api` version exits 1, a former lock is
+  ignored.
+- [D0061: Root Discovery Hierarchy](D0061-root-discovery-hierarchy.md): The project root is found by
+  a hierarchy: a location named directly wins; otherwise a preference decides, which by default is
+  protonotary's own data file and can be changed in its configuration, the environment or on the
+  command line.
+- [D0062: Root Discovery Details](D0062-root-discovery-details.md): `--root` and `$PROTONOTARY_ROOT`
+  name the root; the preference `root_discovery` (`data-file` by default, or `repository`) is set by
+  `--root-discovery`, `$PROTONOTARY_ROOT_DISCOVERY` or the configuration, in that order.

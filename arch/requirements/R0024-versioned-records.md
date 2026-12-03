@@ -11,6 +11,8 @@ addressed_by:
   - S0008
   - S0009
   - S0010
+  - D0059
+  - D0060
 short_title: Versioned Records
 description: >-
   Every record and the record set as a whole are versioned under a decided and specified versioning
@@ -25,7 +27,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:15a290de33ef3f45674ae3a1a28b4ead12e9637b033ff847302d92131651a185
+data_hash: c1:sha256:84e888ab36360c189b5a97bd895349e6e00384bf9f45037636e8e5a0979d6f7b
 ---
 
 ## Context

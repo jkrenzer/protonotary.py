@@ -5,6 +5,8 @@ addressed_by:
   - S0002
   - D0051
   - D0053
+  - D0061
+  - D0062
 short_title: Project-Relative Paths
 description: >-
   Protonotary resolves paths against the consuming project and keeps them inside it, and nothing it
@@ -19,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:3682762f04d78f86b7d7304b3f34ad216955878a1a0ed1919a8272799399c3fa
+data_hash: c1:sha256:52710e0a56190110a70498ddc09a33aaed069e830566a7deee37080282d775cd
 ---
 
 ## Context
@@ -56,4 +58,5 @@ None.
 
 ## Notes
 
-None.
+D0061 (planned for 0.1.0a2) makes protonotary's own data file the preferred root marker by default,
+so it is the nearest marker; the requirement text is unchanged.

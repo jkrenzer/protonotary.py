@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-11-04'
     description: Initial record.
-data_hash: c1:sha256:7c6f048af8543e3b0011d70a7c9e2ec8adbda7a3db05e68f797672a3cebfecaf
+data_hash: c1:sha256:470ab701ac774daf5b67368392e3e548e4e0775b8a6334174e27dfff99113124
 ---
 
 ## Context
@@ -34,7 +34,7 @@ conventional-pre-commit.
 
 - All of protonotary's files and records use SemVer 2.0.0 for their versions.
 - File format versions are SemVer as well: the lock's `_api.version` is `2.0.0`, like the data
-  tree's.
+  tree's. From 0.1.0a2 every file format version is in major 0 (D0059).
 - The Python package uses PEP 440, for compatibility with Python packaging tools.
 - The two map one to one: PEP 440 `aN`, `bN` and `rcN` are SemVer `-alpha.N`, `-beta.N` and `-rc.N`,
   so `0.1.0rc1` is `0.1.0-rc.1`; a local label such as `+g1a2b3c` is build metadata.
@@ -68,6 +68,7 @@ conventional-pre-commit.
 - **Related decisions**:
   - [D0015: Versions Freeze at Releases](D0015-versions-freeze-at-releases.md)
   - [D0037: SemVer for Records](D0037-semver-for-records.md)
+  - [D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)
 - **Version specifications**:
   - [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
   - [PEP 440](https://peps.python.org/pep-0440/)

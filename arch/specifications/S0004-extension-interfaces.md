@@ -6,6 +6,7 @@ addresses:
   - R0015
   - R0019
   - R0021
+  - R0027
 short_title: Extension Interfaces
 description: >-
   The abstract classes, the six model hooks, the field markers and the root-model protocol that make
@@ -19,7 +20,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:a698fcc82f33d081c674fd9d3d5de864bec230fff996628c5520ba239c8934c2
+data_hash: c1:sha256:3882151a36b247f99fabb1b9fb0cb36ed78c43ea6b7c7b6d9576e88ca8cc664d
 ---
 
 ## Context
@@ -78,6 +79,9 @@ The hook names are recorded in D0024.
 - A value shaped like an ID of a registered kind must resolve, except a historic absolute reference
   (S0008); any other value is external, written as `<project>:<version>:<id>` or as a URL (D0029,
   S0008).
+- Planned for 0.1.0a2: a reference field also accepts a record's `uuid` in its canonical form; it
+  resolves to the record with that `uuid`, and one that names no record is a dangling reference
+  (D0058).
 - A value is shaped like an ID when it names a loaded record or matches a kind's ID pattern; a
   declarative kind has a pattern only with `id_pattern` (S0001).
 - `DigestExclude` keeps a field out of `model_canonicalize`.
@@ -124,6 +128,8 @@ The hook names are recorded in D0024.
   - [D0025: Model Override in Configuration](../decisions/D0025-model-override-in-configuration.md)
   - [D0032: Reference Dependencies](../decisions/D0032-reference-dependencies.md)
   - [D0029: Usage Errors and Ref Resolution](../decisions/D0029-usage-errors-and-ref-resolution.md)
+- **Record identity**:
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
 
 ## Notes
 

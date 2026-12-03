@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-30'
     description: Initial record.
-data_hash: c1:sha256:7b6c4d4acbabd36a7b34aebdba30886ea6e6fbdfd61b452d68bd9ab489ddc73f
+data_hash: c1:sha256:8cc8848adf29d6c851e57014090b9470c4701a1a6f3160a41c5fe30b6f405216
 ---
 
 ## Context
@@ -65,12 +65,18 @@ source of truth for the accepted inputs; this record states them in one place.
 
 ### Record identity
 
-Planned and not implemented yet; the target release is open (D0057). The details D0058 proposes
-enter here once the maintainer accepts them.
+Planned for 0.1.0a2 (maintainer, 2026-12-03) and not implemented yet.
 
-- Every record and core document has a `uuid` that establishes its stable identity (D0057).
-- A new record or core document without `uuid` is assigned a UUID4.
-- `uuid` is stable, and the documentation says so.
+- Every record and core document has a mandatory `uuid` that establishes its stable identity (D0057,
+  D0058).
+- `uuid` is the canonical lowercase hyphenated form of 36 characters; any UUID version is accepted,
+  protonotary generates version 4, and another spelling fails with exit 2.
+- `propose` and a `build` without `--check` or `--strict` fill in a UUID4 for every item without
+  `uuid` (D0058, S0012).
+- The reference fields accept a record's `uuid` besides its ID (S0004).
+- The rendered document's front matter carries `uuid`.
+- The documentation says that `uuid` is stable, never to edit it, and to drop it when copying a
+  record.
 
 ### Record fields
 
@@ -117,6 +123,7 @@ enter here once the maintainer accepts them.
   - [D0001: Model Owns Record Logic](../decisions/D0001-model-owns-record-logic.md)
   - [D0013: Built-In Flavours](../decisions/D0013-built-in-flavours.md)
   - [D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
 
 ## Notes
 

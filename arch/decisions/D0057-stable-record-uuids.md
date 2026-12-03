@@ -16,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-03'
     description: Initial record.
-data_hash: c1:sha256:bac8b139f9e4aaf843bc4947d0a2605e230d8a239b04a312f658748274882498
+data_hash: c1:sha256:7b8cf52f6a95a779cb56933a726ffde2d4a21e44ba1e89c306fce8a34bc5f406
 ---
 
 ## Context
@@ -49,11 +49,11 @@ decided on 2026-12-03.
 - **Specifications**:
   - [S0006: Lock File](../specifications/S0006-lock-file.md)
   - [S0007: Built-In Record Kinds](../specifications/S0007-built-in-record-kinds.md)
-- **Proposed details**:
+- **Details**:
   - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
+  - [D0059: API Versions in Major Zero](D0059-api-versions-in-major-zero.md)
 
 ## Notes
 
-Planned; not implemented yet. The target release is open. What the decision leaves open (scope of a
-leaf model, assignment and write-back, digest, migration, what counts as a change, format, exit
-code) is proposed in D0058.
+Planned for 0.1.0a2 (maintainer, 2026-12-03); not implemented yet. The details, from the scope of a
+leaf model to the exit code, are decided in D0058.

@@ -17,7 +17,7 @@ revisions:
   - version: 1.0.0
     date: '2026-12-02'
     description: Initial record.
-data_hash: c1:sha256:0983ac4d6a25df5443eac9bb01b97b3985921c95483964e78462094e16a5b2b6
+data_hash: c1:sha256:f8b9d58a690d9b9fd8d1030b1a448703f46d08e850837e88816ff7652a7d7976
 ---
 
 ## Context
@@ -74,4 +74,6 @@ core serving both agent surfaces and accepted the recommended result structure.
 
 ## Notes
 
-Specified for 0.1.0a2 in S0013 and S0014; not implemented yet.
+The operation layer, the result models in `protonotary.results`, the JSON envelope and
+`schema output` are implemented for 0.1.0a2 (S0014); the MCP server and the pydantic-ai toolset are
+specified for 0.1.0a2 in S0013 and not implemented yet.

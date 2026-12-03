@@ -18,7 +18,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:827d1ef027a9cd024e467f49171db82e08ad6742907a2d185aad33c03797ced5
+data_hash: c1:sha256:e447304cfc7676585618fd89fb8edc0a75a1635030624e60fcea37861971c8a8
 ---
 
 ## Context
@@ -66,7 +66,8 @@ kinds:
       partners: {type: "list[record_ref]", required: false}
 ```
 
-- `_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`.
+- `_api.version` is `1.0.0` and `_api.kind` is `protonotary_provider`. Planned for 0.1.0a2: `0.1.0`;
+  a manifest still declaring `1.0.0` is refused (D0059).
 - `name` matches `^[a-z][a-z0-9_-]*(\.[a-z][a-z0-9_-]*)*$`; a dot separates a flavour, as in
   `builtin.jkrenzer`.
 - `version` is optional; a provider without one raises an INFO message when it is hashed completely
@@ -138,6 +139,8 @@ kinds:
   - [D0005: Pydantic Models and Schema Fingerprints](../decisions/D0005-pydantic-models-and-schema-fingerprints.md)
 - **Governing decisions**:
   - [D0051: Paths Stay in Scope](../decisions/D0051-paths-stay-in-scope.md)
+- **Format version**:
+  - [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

@@ -21,7 +21,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:e95bc38accd2114f8a34851419e3fb38d2f6206d601efb6e1a6d3a1c807119ee
+data_hash: c1:sha256:2026bafe3737b13df7cb92d7cf2928e3cf282ba0af780ef45aad3e41f27118c7
 ---
 
 ## Context
@@ -59,6 +59,7 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 - The lock is JSON with sorted keys and two-space indentation, ending with a newline.
 - In a write transaction the lock file is written last (S0012).
 - `_api` is `{kind: protonotary_lock, version: "2.0.0"}`; the format version is SemVer (D0041).
+  Planned for 0.1.0a2: `0.3.0` (D0059).
 - `renderer` is protonotary's distribution version stripped of its `.devN` and local `+<label>`
   parts, which is the release the build leads to (`0.1.0a3.dev2` is recorded as `0.1.0a3`); the
   renderer fingerprint also carries a digest of the package source, which covers changes between
@@ -76,11 +77,18 @@ The lock records what the last build saw, so the next build rebuilds exactly wha
 
 ### Record identity
 
-Planned and not implemented yet; the target release is open (D0057). The details D0058 proposes
-enter here once the maintainer accepts them.
+Planned for 0.1.0a2 (maintainer, 2026-12-03) and not implemented yet.
 
-- The lock records the `uuid` of every record and core document (D0057).
-- A change of an item's `uuid` against the lock is an error.
+- Each `documents` entry records the item's `uuid` next to its `id` (D0057, D0058).
+- `uuid` is record data, so it enters the `data_hash` (D0058).
+- An ID the lock knows that carries another `uuid` in the data is a break of contract and exits 2.
+- An item the lock knows with a `uuid` and without one in the data exits 2 before any `uuid` is
+  filled in; the message names the `uuid` to restore.
+- Two items sharing a `uuid`, also across files and kinds, exit 2.
+- An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the new one is
+  written, and `explain` names the old and the new ID.
+- Without a usable lock only the format and duplicates are checked.
+- A lock with a former `_api` version is ignored and everything is rebuilt (D0060).
 
 ### Digest parts
 
@@ -119,11 +127,10 @@ enter here once the maintainer accepts them.
 - A document in the lock that no record produces any more is an orphan: removed when the file is
   still what protonotary wrote, reported and kept otherwise.
 - The document paths of an unusable lock are read best effort; those still on disk are reported as
-  orphans and never deleted.
-  - Note: proposed in D0035.
+  orphans and never deleted (D0035).
 - A file in a kind's output folder named like a record of that kind and unknown to the plan and the
-  lock is untracked: `build` warns and keeps it, and `doctor` reports it as a problem.
-  - Note: proposed in D0035.
+  lock is untracked: `build` warns and keeps it, and `doctor` reports it as a problem and exits 1
+  (D0035).
 
 ## Conformance
 
@@ -142,6 +149,8 @@ enter here once the maintainer accepts them.
   - [D0035: Unvouched Documents Kept](../decisions/D0035-unvouched-documents-kept.md)
   - [D0053: Portable Documents](../decisions/D0053-portable-documents.md)
   - [D0057: Stable Record UUIDs](../decisions/D0057-stable-record-uuids.md)
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
+  - [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
 
 ## Notes
 

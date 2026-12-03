@@ -15,7 +15,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-29'
     description: Initial record.
-data_hash: c1:sha256:35648689941b1547e9b00e8df4b106adef333cb28cc5d662c12f3a5d8390540e
+data_hash: c1:sha256:8414f591cfb5eead376bc382066990d90d3f102fc05a3d0c8c2b2611b9c8ffbb
 ---
 
 ## Context
@@ -43,7 +43,8 @@ Scripts, hooks and CI react to protonotary by its exit code.
   fails to import (D0010), a `builtin.python` linter that fails to import, returns something other
   than a `LintResult` or raises (D0008), an unknown proposal ID or an `apply` without one pending
   proposal (S0012), problems `doctor` finds outside the record data, such as untracked documents
-  (D0035), and `recover` when a roll-back fails or keeps a changed file (S0012).
+  (D0035), and `recover` when a roll-back fails or keeps a changed file (S0012). A damaged proposal
+  and `propose --delete` of a core document exit 1 too (S0012).
 - 2: record data invalid: duplicate IDs, also across files, dangling refs, one-sided links found by
   `doctor`, a record failing its model.
 - 3: `--check` found drift, or would change files (`apply --check`, `proposals --discard --check`,
@@ -53,6 +54,17 @@ Scripts, hooks and CI react to protonotary by its exit code.
 - 6: internal error.
 - 7: write blocked: nothing was written; another writer holds the write lock, a write was
   interrupted and awaits `recover`, or a file changed since the change was prepared (S0012).
+
+### Planned for 0.1.0a2
+
+Specified for 0.1.0a2 and not implemented yet.
+
+- 2 also covers record identity: a changed, removed or shared `uuid` (D0058), and an item without
+  `uuid` under `build --check` or `build --strict` (D0060).
+- 1 also covers a data file or provider manifest declaring a former `_api` version (D0059, D0060).
+- 1 also covers root discovery: a named root (`--root`, `$PROTONOTARY_ROOT`) that is not an existing
+  folder, an unknown `root_discovery` value, a data file outside a named root, and
+  `--set root_discovery=...` (D0062).
 
 ### Documentation
 
@@ -77,6 +89,12 @@ Scripts, hooks and CI react to protonotary by its exit code.
 - **Related specifications**:
   - [S0013: MCP Server and Agent Tools](S0013-mcp-server-and-agent-tools.md)
   - [S0014: Structured CLI Mode](S0014-structured-cli-mode.md)
+- **Record identity and format versions**:
+  - [D0058: Record UUID Details](../decisions/D0058-record-uuid-details.md)
+  - [D0059: API Versions in Major Zero](../decisions/D0059-api-versions-in-major-zero.md)
+  - [D0060: UUID and Version Refusals](../decisions/D0060-uuid-and-version-refusals.md)
+- **Root discovery**:
+  - [D0062: Root Discovery Details](../decisions/D0062-root-discovery-details.md)
 
 ## Notes
 
