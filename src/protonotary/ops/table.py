@@ -1,0 +1,184 @@
+"""The descriptor table: one row per operation (0.1.0:D0047, 0.1.0:S0013).
+
+Each row declares what an operation can do to the project (its effect class), whether it may run
+an external process, how stable it is, the command line that serves it, the agent tools it backs
+and its result model. The command line is written by hand; tests check it against this table, and
+every `write` or `destructive` command must take `--check` (0.1.0:D0040).
+"""
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from ..results import (
+    BuildReport,
+    DoctorReport,
+    ExplainReport,
+    HashReport,
+    LintReport,
+    ProvidersReport,
+    RecoveryReport,
+    RenderedRecord,
+    Result,
+    SchemaResult,
+)
+
+
+class Effect(StrEnum):
+    """The most an operation can do to the project; not what one call does."""
+
+    READ = "read"
+    """Writes nothing."""
+    STAGE = "stage"
+    """Writes into the state tree only."""
+    WRITE = "write"
+    """Changes project files, each change backed up."""
+    DESTRUCTIVE = "destructive"
+    """Removes what protonotary cannot restore."""
+
+
+class Executes(StrEnum):
+    """Whether an operation may run an external process."""
+
+    NEVER = "never"
+    LINTER = "linter"
+    """When the configured linter is `builtin.shell` or `builtin.python`."""
+
+
+class Stability(StrEnum):
+    STABLE = "stable"
+    PROVISIONAL = "provisional"
+    """May change before 0.1.0."""
+
+
+@dataclass(frozen=True)
+class Operation:
+    """One row of the descriptor table."""
+
+    name: str
+    effect: Effect
+    executes: Executes
+    stability: Stability
+    cli: str | None
+    """The command line: the command, its arguments by metavar and its options; none when the
+    operation has no command."""
+    tools: tuple[str, ...]
+    """The agent tools it backs (0.1.0:S0013)."""
+    result: type[Result]
+
+    @property
+    def command(self) -> str | None:
+        """The command's name, the first word of `cli`."""
+        return self.cli.split()[0] if self.cli else None
+
+
+OPERATIONS: tuple[Operation, ...] = (
+    Operation(
+        name="render",
+        effect=Effect.READ,
+        executes=Executes.LINTER,
+        stability=Stability.STABLE,
+        cli="render KIND INPUT [--lint]",
+        tools=(
+            "render_decision",
+            "render_requirement",
+            "render_specification",
+            "render_decision_core",
+            "render_requirement_core",
+            "render_specification_core",
+            "render_record",
+        ),
+        result=RenderedRecord,
+    ),
+    Operation(
+        name="lint",
+        effect=Effect.READ,
+        executes=Executes.LINTER,
+        stability=Stability.STABLE,
+        cli="lint KIND INPUT | lint --files PATH...",
+        tools=("lint_record_markdown",),
+        result=LintReport,
+    ),
+    Operation(
+        name="schema",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli="schema NAME",
+        tools=("get_record_schema",),
+        result=SchemaResult,
+    ),
+    Operation(
+        name="hash",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli="hash [IDS...]",
+        tools=(),
+        result=HashReport,
+    ),
+    Operation(
+        name="build",
+        effect=Effect.WRITE,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli="build [--check] [--strict] [--quiet]",
+        tools=("build",),
+        result=BuildReport,
+    ),
+    Operation(
+        name="check_project",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli=None,  # `build --check`
+        tools=("check_project",),
+        result=BuildReport,
+    ),
+    Operation(
+        # `--break-lock` is never offered to an agent (0.1.0:D0054); the `recover` tool
+        # cannot break a lock.
+        name="recover",
+        effect=Effect.WRITE,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli="recover [--check] [--break-lock]",
+        tools=("recover",),
+        result=RecoveryReport,
+    ),
+    Operation(
+        name="providers",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli="providers",
+        tools=(),
+        result=ProvidersReport,
+    ),
+    Operation(
+        name="explain",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="explain ID",
+        tools=("explain",),
+        result=ExplainReport,
+    ),
+    Operation(
+        name="doctor",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli="doctor",
+        tools=("doctor",),
+        result=DoctorReport,
+    ),
+)
+"""Every operation. Rows for operations of 0.1.0a2 that are not built yet (proposals, serve) are
+added by the lanes that build them."""
+
+BY_NAME: dict[str, Operation] = {op.name: op for op in OPERATIONS}
+
+
+def operation(name: str) -> Operation:
+    """The row of the operation `name`; a `KeyError` names an unknown one."""
+    return BY_NAME[name]

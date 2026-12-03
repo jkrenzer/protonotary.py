@@ -13,38 +13,25 @@ import json
 import logging
 import sys
 import traceback
-from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
 import typer
-from pydantic import ValidationError
 
-from . import __version__
-from .api import LintContext, Linter, LintResult, ProviderManifest
-from .build import explain as explain_record
+from . import __version__, ops
 from .build import run as run_build
-from .config import config_model, parse_overrides
-from .doctor import diagnose
+from .config import parse_overrides
 from .errors import (
     EXIT_CODE_HELP,
     ConfigError,
     ExitCode,
-    InputError,
     ProtonotaryError,
     ResultCode,
     not_utf8,
 )
-from .hashing import data_hash
-from .lock import Lock, read_lock
-from .paths import confine, inside, relative, template_suffix
-from .project import Project, config_class
-from .rendering import render_document
-from .write import Pipeline, lint_copy
-from .write.journal import STATE_TEXT
-from .write.recover import Recovery
-from .write.recover import recover as recover_writes
+from .ops import SchemaTarget
+from .project import Project
+from .results import Result
 from .yamlio import parse as parse_yaml
 
 EPILOG = "\b\nExit codes:\n" + EXIT_CODE_HELP
@@ -73,13 +60,7 @@ DataOption = Annotated[
 ]
 
 
-class SchemaTarget(StrEnum):
-    """Schemas besides the record kinds."""
-
-    CONFIG = "config"
-    DATA = "data"
-    PROVIDER = "provider"
-    LOCK = "lock"
+__all__ = ["SchemaTarget", "app", "main", "run"]
 
 
 class _StderrHandler(logging.StreamHandler):  # type: ignore[type-arg]
@@ -172,21 +153,17 @@ def _load(
         overrides=(ctx.obj or {}).get("overrides"),
     )
     if reading:
-        _warn_if_interrupted(project)
+        for message in ops.interrupted(project):
+            typer.echo(message.text, err=True)
     return project
 
 
-def _warn_if_interrupted(project: Project) -> None:
-    try:
-        incomplete = Pipeline(project.root, project.state_dir).incomplete()
-    except (OSError, ProtonotaryError):
-        return  # a warning only; `doctor` and the writing commands report the cause
-    for item in incomplete:
-        typer.echo(
-            f"warning: transaction {item.tx} is {STATE_TEXT[item.state]}; documents may "
-            "mix old and new content. Run `protonotary recover`",
-            err=True,
-        )
+def _finish(result: Result) -> None:
+    """Print the result's messages to stderr and end with its exit code."""
+    for message in result.messages:
+        typer.echo(message.text, err=True)
+    if result.exit_code:
+        raise ResultCode(result.exit_code)
 
 
 def _read_input(source: Path) -> Any:
@@ -198,6 +175,13 @@ def _read_input(source: Path) -> Any:
     except UnicodeDecodeError as exc:
         raise ConfigError(not_utf8(name, exc)) from exc
     return parse_yaml(text, name)
+
+
+def _record_input(project: Project, kind: str, source: Path) -> Any:
+    """The record data for `kind` from `source`; an unknown kind fails before the input is
+    read."""
+    project.registry.lookup(kind)
+    return _read_input(source)
 
 
 KindArgument = Annotated[
@@ -213,60 +197,6 @@ InputArgument = Annotated[
         metavar="INPUT", help="YAML mapping with the record; '-' reads stdin."
     ),
 ]
-
-
-@dataclass(frozen=True)
-class _Rendered:
-    """One record's document, rendered in memory."""
-
-    project: Project
-    kind: str
-    part: str
-    record: Any
-    text: str
-
-    def lint(self) -> LintResult:
-        """Run the configured linter on the document in a hidden temporary file beside the
-        document's own path, so location-based linter configuration applies (0.1.0:R0018);
-        the findings name the document, not the temporary file."""
-        linter = _linter(self.project)
-        root = self.project.root
-        document = self.project.document_path(self.kind, self.record, self.part)
-        with lint_copy(
-            root, document, self.text.encode("utf-8"), avoid=self.project.state_dir
-        ) as path:
-            result = linter.lint([path], LintContext(root=root))
-        output = result.output.replace(path.name, document.name)
-        return LintResult(result.problems, output, result.returncode)
-
-
-def _render(ctx: typer.Context, kind: str, source: Path) -> _Rendered:
-    """Validate one record from `source` and render its document; nothing is written."""
-    project = _load(ctx, require_data=False)
-    spec, part = project.registry.lookup(kind)
-    model = spec.model_for(part)
-    raw = model.model_load(_read_input(source))
-    try:
-        record = model.model_validate(raw)
-    except ValidationError as exc:
-        raise InputError.from_validation(exc, model) from exc
-    if part == "core_document":
-        section = project.sections.get(spec.name)
-        record = record.index_records(  # type: ignore[attr-defined]
-            section.records if section else [],
-            suffix=template_suffix(spec.templates.records),
-        )
-    text = render_document(
-        record,
-        spec.template(part),
-        registry=project.registry,
-        formatter=project.formatter(),
-        context=project.format_context(),
-        data_hash=data_hash(record),
-        refs=project.ref_context(record),
-        extras=project.template_extras(record),
-    )
-    return _Rendered(project, spec.name, part, record, text)
 
 
 def _echo_raw(text: str, *, err: bool = False) -> None:
@@ -299,13 +229,15 @@ def render_command(
     Exit codes: 0 success, 1 configuration error (including no linter set under --lint),
     2 invalid input, 5 the linter reported problems, 6 internal error.
     """
-    rendered = _render(ctx, kind, source)
-    if lint_document:
-        result = rendered.lint()
-        _echo_raw(result.output, err=True)
-        if result.problems:
-            raise ResultCode(ExitCode.LINT)
-    typer.echo(rendered.text, nl=False)
+    project = _load(ctx, require_data=False)
+    rendered = ops.render(
+        project, kind, _record_input(project, kind, source), lint=lint_document
+    )
+    if rendered.lint is not None:
+        _echo_raw(rendered.lint.output, err=True)
+    if rendered.exit_code:
+        _finish(rendered)
+    typer.echo(rendered.markdown, nl=False)
 
 
 @app.command(epilog=EPILOG)
@@ -363,47 +295,14 @@ def lint(
             raise ConfigError("lint takes KIND INPUT or --files PATH..., not both")
         # Click options take one value each, so further paths arrive as the positionals.
         rest = [Path(a) for a in (kind, source) if a is not None]
-        result = _lint_files(project, [*files, *rest, *(more or [])])
+        result = ops.lint_files(project, [*files, *rest, *(more or [])])
     else:
         if kind is None or source is None or more:
             raise ConfigError("lint takes KIND INPUT, or --files PATH...")
-        result = _render(ctx, kind, source).lint()
-    _echo_raw(result.output, err=not result.problems)
-    if result.problems:
-        raise ResultCode(ExitCode.LINT)
-
-
-def _document_kinds(project: Project) -> dict[Path, str]:
-    """The kind of every document path the project knows, by its records, else by its lock."""
-    found: dict[Path, str] = {}
-    lock = read_lock(confine(project.root, project.config.lock, setting="lock"))
-    if lock is not None:
-        for rel, entry in lock.documents.items():
-            path = inside(project.root, Path(rel))
-            if path is not None:  # a damaged lock names nothing outside
-                found[path] = entry.kind
-    for kind, section in project.sections.items():
-        for part, record in section.documents():
-            found[project.document_path(kind, record, part).resolve()] = kind
-    return found
-
-
-def _lint_files(project: Project, paths: list[Path]) -> LintResult:
-    """Run the configured linter on documents on disk (0.1.0:S0011); each path must be a
-    document of a kind and a file. Nothing is written, nothing enters the lock."""
-    kinds = _document_kinds(project)
-    unknown = [str(p) for p in paths if p.resolve() not in kinds]
-    if unknown:
-        raise ConfigError(
-            f"Not a document of any kind (by the records or the lock): {', '.join(unknown)}"
-        )
-    missing = [str(p) for p in paths if not p.is_file()]
-    if missing:
-        raise ConfigError(f"No such file: {', '.join(missing)}")
-    # Absolute, per the Linter contract: the paths came relative to the working directory,
-    # the linter runs in the project root.
-    unique = dict.fromkeys(p.resolve() for p in paths)
-    return _linter(project).lint(list(unique), LintContext(root=project.root))
+        project = _load(ctx, require_data=False)
+        result = ops.lint_record(project, kind, _record_input(project, kind, source))
+    _echo_raw(result.lint.output, err=not result.lint.problems)
+    _finish(result)
 
 
 @app.command(epilog=EPILOG)
@@ -423,26 +322,8 @@ def schema(
 
     Exit codes: 0 success, 1 configuration error or unknown name, 6 internal error.
     """
-    project = _load(ctx, require_data=False)
-    if name == SchemaTarget.CONFIG:
-        root = project.root_model.model if project.root_model else None
-        base = config_class(root, project.keys)
-        result = config_model(project.registry, base=base).model_json_schema()
-    elif name == SchemaTarget.DATA:
-        model = (
-            project.root_model.model
-            if project.root_model
-            else project.registry.root_model()
-        )
-        result = model.model_json_schema()
-    elif name == SchemaTarget.PROVIDER:
-        result = ProviderManifest.model_json_schema(by_alias=True)
-    elif name == SchemaTarget.LOCK:
-        result = Lock.model_json_schema(by_alias=True)
-    else:
-        spec, part = project.registry.lookup(name)
-        result = spec.model_for(part).model_json_schema()
-    typer.echo(json.dumps(result, indent=2, ensure_ascii=False))
+    result = ops.schema(_load(ctx, require_data=False), name)
+    typer.echo(json.dumps(result.json_schema, indent=2, ensure_ascii=False))
 
 
 @app.command("hash", epilog=EPILOG)
@@ -459,13 +340,9 @@ def hash_command(
     Exit codes: 0 success, 1 configuration error or unknown ID, 2 invalid input,
     6 internal error.
     """
-    project = _load(ctx)
-    wanted = [project.resolve_id(i) for i in ids] if ids else sorted(project.records)
-    unknown = [i for i in wanted if i not in project.records]
-    if unknown:
-        raise ConfigError(f"Unknown record IDs: {', '.join(unknown)}")
-    for record_id in wanted:
-        typer.echo(f"{record_id}\t{data_hash(project.records[record_id][1])}")
+    result = ops.hash_records(_load(ctx), ids or ())
+    for entry in result.hashes:
+        typer.echo(f"{entry.id}\t{entry.data_hash}")
 
 
 @app.command(epilog=EPILOG)
@@ -501,27 +378,15 @@ def build(
     7 write blocked (also under --check while an interrupted write awaits `recover`).
     """
     project = _load(ctx, reading=False)
-    result = run_build(project, check=check)
-    for rel, status in result.statuses:
-        if not (quiet and status == "unchanged"):
-            typer.echo(f"{status}\t{rel}")
-        if status == "untracked" and rel not in result.kept_for_missing_data:
-            typer.echo(
-                f"warning: {rel} is named like a document but no record produces it; "
-                "kept (protonotary only deletes files it wrote)",
-                err=True,
-            )
-    if result.lock_changed:
-        typer.echo(f"{'stale' if check else 'updated'}\t{project.config.lock}")
-    for degradation in result.degradations:
-        typer.echo(
-            f"degradation: {degradation.code}: {degradation.subject}: {degradation.message}",
-            err=True,
-        )
-    if check and result.drift:
-        raise ResultCode(ExitCode.DRIFT)
-    if strict and result.degradations:
-        raise ResultCode(ExitCode.DEGRADED)
+    # `ops.build`, with the run looked up here so a test can replace it
+    built = run_build(project, check=check)
+    result = ops.build_report(project, built, check=check, strict=strict)
+    for document in result.documents:
+        if not (quiet and document.status == "unchanged"):
+            typer.echo(f"{document.status}\t{document.path}")
+    if result.lock.status != "unchanged":
+        typer.echo(f"{result.lock.status}\t{result.lock.path}")
+    _finish(result)
 
 
 @app.command(epilog=EPILOG)
@@ -563,47 +428,13 @@ def recover(
     --check, 6 internal error or I/O failure, 7 write lock held by a running process, or from
     another host, without --break-lock.
     """
-    project = _load(ctx, reading=False)
-    pipeline = Pipeline(project.root, project.state_dir)
-    result = recover_writes(pipeline, check=check, break_lock=break_lock)
-    _report_recovery(result, relative(project.root, pipeline.lock_path))
-    if result.failed or (result.kept and not check):
-        raise ResultCode(ExitCode.CONFIG)
-    if check and result.acted:
-        raise ResultCode(ExitCode.DRIFT)
-
-
-def _report_recovery(result: Recovery, lock: str) -> None:
-    done = not result.checked
+    result = ops.recover(_load(ctx, reading=False), check=check, break_lock=break_lock)
     if result.lock is not None:
-        typer.echo(f"unlocked\t{lock}")
-        verb = "removed" if done else "would remove"
-        typer.echo(f"{verb} the stale lock: {result.lock}", err=True)
-    for settlement in result.settlements:
+        typer.echo(f"unlocked\t{result.lock_path}")
+    for settlement in result.transactions:
         for step in settlement.steps:
             typer.echo(f"{step.action}\t{step.path}")
-        failed = settlement.failed or settlement.damaged
-        if failed is not None:
-            typer.echo(
-                f"error: transaction {settlement.tx} "
-                f"{'could not' if done else 'cannot'} be settled: "
-                f"{failed}; its journal stays incomplete",
-                err=True,
-            )
-            continue
-        typer.echo(settlement.summary(done=done), err=True)
-        for step in settlement.kept:
-            if step.beside is not None:
-                where = f"its earlier content {'is' if done else 'would go'} in {step.beside}"
-            else:
-                where = "the transaction had created it"
-            typer.echo(
-                f"kept: {step.path} changed since transaction {settlement.tx} wrote it; "
-                + where,
-                err=True,
-            )
-    if not result.acted:
-        typer.echo("nothing to recover", err=True)
+    _finish(result)
 
 
 @app.command(epilog=EPILOG)
@@ -615,21 +446,17 @@ def providers(ctx: typer.Context) -> None:
 
     Exit codes: 0 success, 1 configuration error, 2 invalid input, 6 internal error.
     """
-    project = _load(ctx, require_data=False)
-    fingerprints = project.registry.fingerprints()
-    for provider in project.registry.providers:
-        kinds = ", ".join(sorted(provider.manifest.kinds)) or "-"
-        kind_of = "code" if provider.code else "declarative"
+    result = ops.providers(_load(ctx, require_data=False))
+    for p in result.providers:
+        kinds = ", ".join(p.kinds) or "-"
+        typer.echo(f"{p.name}\t{p.origin}\t{p.type}\t{p.fingerprint}\t{kinds}")
+    for o in result.model_overrides:
         typer.echo(
-            f"{provider.name}\t{provider.origin}\t{kind_of}\t{fingerprints[provider.name]}\t{kinds}"
+            f"model:{o.kind}\t{', '.join(o.origins)}\tcode\t{o.fingerprint}\t"
+            f"{', '.join(o.references)}"
         )
-    for kind, override in sorted(project.model_overrides.items()):
-        typer.echo(
-            f"model:{kind}\t{', '.join(override.origins)}\tcode\t{override.fingerprint}\t"
-            f"{', '.join(override.references)}"
-        )
-    if project.root_model is not None:
-        info = project.root_model
+    if result.data_model is not None:
+        info = result.data_model
         typer.echo(
             f"data_model\t{info.origin}\tcode\t{info.fingerprint}\t{info.reference}"
         )
@@ -650,8 +477,7 @@ def explain(
     Exit codes: 0 success, 1 configuration error or unknown ID, 2 invalid input,
     6 internal error.
     """
-    project = _load(ctx)
-    for line in explain_record(project, project.resolve_id(record_id)):
+    for line in ops.explain(_load(ctx), record_id).lines:
         typer.echo(line)
 
 
@@ -664,20 +490,12 @@ def doctor(ctx: typer.Context) -> None:
     Exit codes: 0 no problems (notes may be printed), 1 configuration problems, 2 record data
     problems (such as one-sided links) and no configuration problems, 6 internal error.
     """
-    report = diagnose(_data(ctx), overrides=(ctx.obj or {}).get("overrides"))
+    report = ops.doctor(_data(ctx), overrides=(ctx.obj or {}).get("overrides"))
     for note in report.notes:
         typer.echo(f"note: {note}")
     for problem in [*report.problems, *report.input_problems]:
         typer.echo(f"problem: {problem}")
-    if report.problems:
-        raise ResultCode(ExitCode.CONFIG)
-    if report.input_problems:
-        raise ResultCode(ExitCode.INPUT)
-
-
-def _linter(project: Project) -> Linter:
-    """The configured linter (config/protonotary/linter), built from its arguments."""
-    return project.linter()
+    _finish(report)
 
 
 USAGE_EXIT = 2
