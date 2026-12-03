@@ -1,6 +1,7 @@
 ---
 title: Specification Documentation Core Document
 id: S0000
+uuid: d20b6f98-a688-4487-a65f-d00aba5a05d0
 short_title: Specification Core
 description: Rules for the specification records of the sample project and their index.
 tags: []
@@ -12,7 +13,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-01'
     description: Initial record.
-data_hash: c1:sha256:9eef0c8b6bff55b0d4865f7a0c9fcbc7e07071fb6a1463f102621253a4571144
+data_hash: c1:sha256:8fa8f29d43f0ee081c30eb12d485d3222835ecf9693f64fd187b5af40c441cfb
 ---
 
 ## Introduction

@@ -26,6 +26,7 @@ from pydantic_settings import (
 )
 
 from .api import (
+    DATA_API_VERSION,
     ApiMeta,
     ConfigLoader,
     KindConfig,
@@ -41,9 +42,6 @@ from .registry import Registry
 from .yamlio import parse_plain_value
 
 logger = logging.getLogger(__name__)
-
-DATA_API_VERSION = "2.0.0"
-"""Format version of the data tree, independent of the package version."""
 
 DATA_KIND = "project_records"
 

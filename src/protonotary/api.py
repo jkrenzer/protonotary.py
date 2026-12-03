@@ -40,11 +40,13 @@ from typing import (
 )
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
     GetJsonSchemaHandler,
+    WithJsonSchema,
     field_validator,
     model_validator,
 )
@@ -265,6 +267,36 @@ def collect_refs(instance: BaseModel) -> list[str]:
     return [link.id for link in collect_ref_links(instance)]
 
 
+# Record identity (0.1.0:D0057, 0.1.0:D0058)
+
+UUID_PATTERN = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
+"""The canonical spelling of a UUID: lowercase, hyphenated, 36 characters."""
+
+
+def is_uuid(value: Any) -> bool:
+    """Whether `value` is a UUID in its canonical spelling (any version)."""
+    return isinstance(value, str) and UUID_PATTERN.fullmatch(value) is not None
+
+
+def _canonical_uuid(value: str) -> str:
+    if not is_uuid(value):
+        raise ValueError(
+            "must be a UUID in canonical form: 36 characters, lowercase hex digits and "
+            "hyphens, e.g. 0b7c2f4e-9d1a-4c3b-8e5f-6a7b8c9d0e1f (no braces, no urn:uuid:)"
+        )
+    return value
+
+
+RecordUuid: TypeAlias = Annotated[
+    str,
+    AfterValidator(_canonical_uuid),
+    WithJsonSchema(
+        {"type": "string", "format": "uuid", "pattern": f"^{UUID_PATTERN.pattern}$"}
+    ),
+]
+"""A record's stable identity: a UUID in canonical lowercase form, any version."""
+
+
 # Models
 
 
@@ -299,6 +331,10 @@ class Model(BaseModel):
     5. `model_serialize`: the document data templates and front matter see.
     6. `model_save`: the data written back into the data tree.
 
+    Every record has `id` and `uuid`: the ID may change, the `uuid` is its stable identity
+    (0.1.0:D0057). The field is optional to the model, so a record without one validates and
+    renders, but the project data needs it: `propose` and `build` fill it in (0.1.0:D0058).
+
     `front_matter` names the keys of `model_serialize` written into a document's front
     matter, in order; `None` writes none. `inverse_refs` maps a `RecordRef` field to the field
     of the referenced record that must list this record back, e.g. `{"addresses":
@@ -323,6 +359,14 @@ class Model(BaseModel):
     inverse_refs: ClassVar[Mapping[str, str]] = {}
 
     id: str = Field(description="Record identifier, unique within the project.")
+    uuid: RecordUuid | None = Field(
+        default=None,
+        description=(
+            "The record's stable identity, a UUID in canonical lowercase form. Every record "
+            "needs one: `propose` and `build` fill it in when it is missing. Never change or "
+            "reuse it; drop it when copying a record, so the copy gets its own."
+        ),
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -389,10 +433,37 @@ class _Tree(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
+DATA_API_VERSION = "0.3.0"
+"""Format version of the data tree (0.1.0:D0059): 0.3.0 gives every record a `uuid`."""
+
+MANIFEST_API_VERSION = "0.1.0"
+"""Format version of a provider manifest (0.1.0:D0059)."""
+
+
+def format_version_check(expected: str, former: str) -> Any:
+    """A before-validator accepting only `expected`; the message names it and, for `former`,
+    the version the format declared before it moved to major 0, says so (0.1.0:D0060).
+    """
+
+    def check(value: Any) -> Any:
+        text = _version_text(value)
+        if text == expected:
+            return text
+        moved = "; the file formats moved to major 0" if text == former else ""
+        raise ValueError(
+            f"format version {text!r} is not read by this release, which reads "
+            f'"{expected}"{moved}. Declare version: "{expected}"'
+        )
+
+    return BeforeValidator(check)
+
+
 class ApiMeta(_Tree):
     """`_api/protonotary`: identifies the data tree as protonotary input and its format."""
 
-    version: Literal["2.0.0"] = Field(description='Format version; quote it ("2.0.0").')
+    version: Annotated[
+        Literal["0.3.0"], format_version_check(DATA_API_VERSION, "2.0.0")
+    ] = Field(description='Format version; quote it ("0.3.0").')
     kind: Literal["project_records"] = Field(description="Always `project_records`.")
 
 
@@ -724,7 +795,9 @@ class _Strict(BaseModel):
 class ManifestApi(_Strict):
     """Identifies a provider manifest and the manifest format version."""
 
-    version: Literal["1.0.0"] = Field(description="Manifest format version.")
+    version: Annotated[
+        Literal["0.1.0"], format_version_check(MANIFEST_API_VERSION, "1.0.0")
+    ] = Field(description='Manifest format version; quote it ("0.1.0").')
     kind: Literal["protonotary_provider"] = Field(
         description="Always `protonotary_provider`."
     )
@@ -1083,7 +1156,9 @@ __all__ = [
     "ProtonotaryConfig",
     "ApiTree",
     "ApiMeta",
+    "DATA_API_VERSION",
     "EXTENSION_POINTS",
+    "MANIFEST_API_VERSION",
     "MANIFEST_FILE",
     "ConfigLoader",
     "CoreModel",
@@ -1109,10 +1184,12 @@ __all__ = [
     "Depends",
     "RecordRef",
     "RecordRefs",
+    "RecordUuid",
     "RefLink",
     "RootModel",
     "TemplatesDecl",
     "collect_ref_links",
+    "is_uuid",
     "collect_refs",
     "ref_field_paths",
     "marked_fields",

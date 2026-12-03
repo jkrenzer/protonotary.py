@@ -12,7 +12,7 @@ Nothing here writes a file: the result is the file's new bytes, which a proposal
 write pipeline applies.
 """
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from io import StringIO
 from pathlib import Path
@@ -221,10 +221,15 @@ def _file_for(project: Project, kind: str, origin: str | None) -> tuple[str, boo
     return origin, origin in tree.kind_files
 
 
-def _open(project: Project, rel: str) -> tuple[Path, bytes | None, _Document]:
+def _open(
+    project: Project, rel: str, staged: Mapping[Path, bytes] | None = None
+) -> tuple[Path, bytes | None, _Document]:
+    """The data file `rel`: its path, its bytes on disk and its round-trip document, read
+    from `staged` bytes instead when they hold the file (a change not written yet)."""
     path = confine(project.root, rel, setting="data file", absolute=True)
     before = path.read_bytes() if path.is_file() else None
-    return path, before, _read(path, rel, before)
+    current = (staged or {}).get(path, before)
+    return path, before, _read(path, rel, current)
 
 
 def _origin(project: Project, kind: str, part: str, record: Model) -> str | None:
@@ -266,24 +271,120 @@ def _put(
     return "added"
 
 
-def write_record(
-    project: Project, kind: str, part: str, record: Model
-) -> tuple[DataEdit, Literal["added", "replaced"]]:
-    """The data file holding `record` (validated, of `kind`) after inserting or replacing it;
-    `part` is `records` or `core_document`, which replaces the kind's core."""
-    rel, whole = _file_for(project, kind, _origin(project, kind, part, record))
-    path, before, document = _open(project, rel)
+def _put_record(
+    project: Project,
+    document: _Document,
+    rel: str,
+    item: tuple[str, str, Model],
+    was: Model | None = None,
+) -> Literal["added", "replaced"]:
+    """Insert or replace one record in `document`; with `was`, the record as the data holds
+    it now, only the keys whose `model_save` value differs are written, where the record's
+    data is a mapping (`_amend`)."""
+    kind, part, record = item
+    whole = rel in (project.tree.kind_files if project.tree is not None else {})
     writer = _Writer(document.indent, project.config.wrap_width)
     try:
         section = _section(document, kind, whole)
         saved = record.model_save()
         if part != "core_document":
             saved["id"] = record.id  # the key `_put` finds it by, always written
-        action = _put(section, part, saved, writer, 0 if whole else writer.mapping)
+        column = 0 if whole else writer.mapping
+        if was is not None and _amend(
+            section, part, saved, was.model_save(), writer, column
+        ):
+            return "replaced"
+        return _put(section, part, saved, writer, column)
     except InputError as exc:
         raise InputError(f"{rel}: {exc}") from exc
+
+
+def _amend(
+    section: CommentedMap,
+    part: str,
+    saved: dict[str, Any],
+    was: Any,
+    writer: "_Writer",
+    column: int,
+) -> bool:
+    """Write into the record's mapping only the keys of `saved` whose value differs from
+    `was`, each placed after the key that precedes it in `saved`; every other node stays as
+    the file has it. `False`, changing nothing, where the record's data is no mapping (a
+    model reading another shape through `model_load`) or cannot be found."""
+    if part == "core_document":
+        node = section.get("core")
+        value_column = column + 2 * writer.mapping
+    else:
+        records = section.get("records")
+        matches = (
+            [records[i] for i, rid in _ids(records) if rid == saved.get("id")]
+            if isinstance(records, CommentedSeq)
+            else []
+        )
+        node = matches[0] if matches else None
+        value_column = column + writer.sequence + writer.mapping
+    if not isinstance(node, CommentedMap) or not isinstance(was, dict):
+        return False
+    keys = list(saved)
+    for index, key in enumerate(keys):
+        if key in was and _same(was[key], saved[key]):
+            continue
+        earlier = [k for k in keys[:index] if k in node]
+        position = list(node).index(earlier[-1]) + 1 if earlier else 0
+        if key in node:
+            node[key] = writer.merge(node[key], saved[key], value_column)
+        else:
+            node.insert(position, key, writer.styled(saved[key], value_column))
+    return True
+
+
+def write_record(
+    project: Project, kind: str, part: str, record: Model
+) -> tuple[DataEdit, Literal["added", "replaced"]]:
+    """The data file holding `record` (validated, of `kind`) after inserting or replacing it;
+    `part` is `records` or `core_document`, which replaces the kind's core."""
+    rel, _ = _file_for(project, kind, _origin(project, kind, part, record))
+    path, before, document = _open(project, rel)
+    action = _put_record(project, document, rel, (kind, part, record))
     edit = DataEdit(path, rel, before, _write(document), not document.exact)
     return edit, action
+
+
+def _now(project: Project, kind: str, part: str, record: Model) -> Model | None:
+    """The record of the project that `record` replaces, as the data holds it now."""
+    if part == "core_document":
+        section = project.sections.get(kind)
+        return section.core if section is not None else None
+    found = project.records.get(record.id)
+    return found[1] if found is not None and found[0] == kind else None
+
+
+def write_records(
+    project: Project,
+    items: Sequence[tuple[str, str, Model]],
+    staged: Mapping[Path, bytes] | None = None,
+) -> list[DataEdit]:
+    """The data files holding `items`, each `(kind, part, record)` replacing a record of the
+    project, after the change; one edit per file, in the order the files first occur. Only
+    the keys whose `model_save` value changed are written where the record's data is a
+    mapping, so the rest of the file keeps its form. A file in `staged` is edited from those
+    bytes (a change not written yet); `before` is always the file on disk."""
+    edits: dict[str, tuple[Path, bytes | None, _Document]] = {}
+    for kind, part, record in items:
+        rel, _ = _file_for(project, kind, _origin(project, kind, part, record))
+        if rel not in edits:
+            edits[rel] = _open(project, rel, staged)
+        _put_record(
+            project,
+            edits[rel][2],
+            rel,
+            (kind, part, record),
+            was=_now(project, kind, part, record),
+        )
+    return [
+        DataEdit(path, rel, before, _write(document), not document.exact)
+        for rel, (path, before, document) in edits.items()
+    ]
 
 
 def delete_record(project: Project, record_id: str) -> tuple[DataEdit, str]:

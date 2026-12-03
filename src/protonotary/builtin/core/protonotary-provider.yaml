@@ -1,6 +1,6 @@
 # Types addressed as builtin.<name>. Versioned with the protonotary distribution.
 _api:
-  version: 1.0.0
+  version: "0.1.0"
   kind: protonotary_provider
 name: builtin
 formatters:

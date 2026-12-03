@@ -175,6 +175,7 @@ class Document(Model):
     front_matter: ClassVar[tuple[str, ...] | None] = (
         "title",
         "id",
+        "uuid",
         "short_title",
         "description",
         "tags",
@@ -294,7 +295,7 @@ class Record(Document):
 
 def _with_link(front_matter: tuple[str, ...] | None, link: str) -> tuple[str, ...]:
     keys = list(front_matter or ())
-    keys.insert(keys.index("id") + 1, link)
+    keys.insert(keys.index("uuid") + 1, link)
     return tuple(keys)
 
 

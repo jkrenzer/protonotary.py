@@ -1,6 +1,7 @@
 ---
 title: Requirement Documentation Core Document
 id: R0000
+uuid: 5a851c0d-574b-4b88-a76e-fd7bbdd0faec
 short_title: Requirement Core
 description: Rules for the requirement records of the sample project and their index.
 tags: []
@@ -12,7 +13,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-01'
     description: Initial record.
-data_hash: c1:sha256:4ad6ae9606e9e21e75a09247179a1274746ddef0d0ca1c00cf390d8544cfe4d2
+data_hash: c1:sha256:d1030e0e571e211e2f3d8db2d9028af2b7b261385722d4997c282572bf72893e
 ---
 
 ## Introduction

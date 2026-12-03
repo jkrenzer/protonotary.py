@@ -21,7 +21,7 @@ its records, and one decision record:
 ```yaml
 _api:
   protonotary:
-    version: "2.0.0"
+    version: "0.3.0"
     kind: project_records
 decisions:
   core:
@@ -70,12 +70,16 @@ $ protonotary build
 new  arch/decisions/D0000-decisions.md
 new  arch/decisions/D0001-records-as-data.md
 updated  protonotary.lock
+gave 2 item(s) a uuid, written into protonotary.yaml: decisions.D0000, decisions.D0001
 ```
 
 The build writes one document per record into the kind's folder, `arch/decisions`, and records in
-`protonotary.lock` what each document was rendered from. It also creates `.protonotary/`, its state
-tree for write journals and backups, which ignores itself in git. Commit `protonotary.yaml`, the
-documents and the lock.
+`protonotary.lock` what each document was rendered from. It also gives every record a `uuid`, its
+stable identity, and writes it into `protonotary.yaml` below the record's `id`. Never edit a `uuid`,
+and drop it when you copy a record to start a new one (see
+{ref}`record identity <record-identity>`). It also creates `.protonotary/`, its state tree for write
+journals and backups, which ignores itself in git. Commit `protonotary.yaml`, the documents and the
+lock.
 
 `protonotary build --check` compares the documents with the data without writing; exit code 0 means
 they match. `protonotary doctor` checks the project as a whole; a record that no other record
@@ -99,7 +103,7 @@ $ protonotary build
 ```
 
 The build renders only the documents whose inputs changed. A new record under `records` gets its own
-document, and the core document lists it.
+document and a `uuid`, and the core document lists it.
 
 ## Next steps
 

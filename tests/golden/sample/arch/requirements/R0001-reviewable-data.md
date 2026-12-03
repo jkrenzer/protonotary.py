@@ -1,6 +1,7 @@
 ---
 title: Sample Data Must Be Reviewable
 id: R0001
+uuid: 5e94ca88-f81b-4fe7-80c2-d27354345b53
 addressed_by:
   - D0001
   - S0001
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-02'
     description: Initial record.
-data_hash: c1:sha256:7895da2b5db759b7296ceb2be734432e1da3b2b40c7d15bb70c138d468ea872b
+data_hash: c1:sha256:656272df4fa251d315229494f114b49123a627573823b3a90f9508740460d551
 ---
 
 ## Context

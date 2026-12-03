@@ -11,6 +11,7 @@ from typing import Any, get_args
 
 from pydantic import BaseModel
 
+from . import identity
 from .api import MANIFEST_FILE
 from .build import plan, untracked_by_kind
 from .config import bootstrap
@@ -71,6 +72,7 @@ def diagnose(
         loaded(project)
     _check_writes(project, report)
     _check_sections(project, report)
+    _check_identity(project, report)
     _check_links(project, report)
     for kind, record_id, ref in project.historic_refs:
         report.notes.append(
@@ -151,6 +153,16 @@ def _check_declared_providers(
                 f"provider {entry.name} is declared in config but {entry.path}/{MANIFEST_FILE} "
                 "is missing"
             )
+
+
+def _check_identity(project: Project, report: Report) -> None:
+    """Each item without `uuid`, and each break of the identity the lock recorded, is a
+    record-data problem (0.1.0:D0058, 0.1.0:D0060)."""
+    for item in identity.missing(project):
+        report.input_problems.append(f"no uuid: {item.label}; {identity.FILL_COMMANDS}")
+    lock = read_lock(confine(project.root, project.config.lock, setting="lock"))
+    for problem in identity.lock_problems(project, lock):
+        report.input_problems.append(f"record identity changed: {problem[2:]}")
 
 
 def _check_sections(project: Project, report: Report) -> None:

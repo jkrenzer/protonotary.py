@@ -1,6 +1,7 @@
 ---
 title: Sample Data File Format
 id: S0001
+uuid: a4148246-003e-47c4-b57e-0f56420a0a99
 addresses:
   - R0001
 short_title: Data File Format
@@ -15,7 +16,7 @@ revisions:
   - version: 1.0.0
     date: '2026-10-03'
     description: Initial record.
-data_hash: c1:sha256:d47b4b469a61f90d104f5cec80ef920017333ea912217a0e4e132dab6cbb5374
+data_hash: c1:sha256:6a3c3fb227d309ae60be40dd04a37cfaddd8aaca27a114adb9e6e94953ae2107
 ---
 
 ## Context
