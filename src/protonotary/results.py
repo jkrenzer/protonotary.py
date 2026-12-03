@@ -243,7 +243,9 @@ class ProposalSummary(Result):
 
     id: str
     created: str = Field(description="When it was staged, UTC.")
-    source: str = Field(description="`cli`, or `mcp:<tool>` for an agent tool.")
+    source: str = Field(
+        description="`cli`, `mcp:<tool>` for an MCP tool or `pydantic-ai:<tool>` for a toolset tool."
+    )
     command: str = Field(description="The command that staged it.")
     summary: str
     stale: bool = Field(
