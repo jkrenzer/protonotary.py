@@ -24,7 +24,9 @@ Each was hit while building protonotary.py's container. Check the target repo ag
   `.claude/skills`). `repair_links` in `lib.sh` recreates them on every start. How Git for Windows
   on the host treats links created from the container is untested.
 - **No executable bits** (`core.filemode=false`): run scripts as `bash <script>`; the Dockerfile
-  sets modes for root helpers; commands on PATH are wrapper scripts.
+  sets modes for root helpers; commands on PATH are wrapper scripts. New scripts are committed as
+  100644 and fail on Linux clones: set the bit in the index (`git update-index --chmod=+x`), and add
+  pre-commit-hooks' `check-shebang-scripts-are-executable` and `check-executables-have-shebangs`.
 - **`localhost` resolves to `::1`** in Windows' ssh: connect to `127.0.0.1`.
 - **Line endings**: suggest `.gitattributes` with `*.sh text eol=lf` if scripts fail with `\r`.
 
