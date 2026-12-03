@@ -11,8 +11,10 @@ a command hands its result and messages to the structured run instead, which pri
 JSON envelope (0.1.0:S0014); `--json-input` reads the command line as a JSON request.
 """
 
+import importlib.util
 import json
 import logging
+import os
 import sys
 import traceback
 from collections.abc import Callable
@@ -32,7 +34,7 @@ from .errors import (
     ResultCode,
     not_utf8,
 )
-from .ops import SchemaTarget
+from .ops import SchemaTarget, tools
 from .paths import RootOptions
 from .project import Project
 from .results import BuildReport, ErrorInfo, Message, MessageLevel, Result, VersionInfo
@@ -838,6 +840,100 @@ def doctor(ctx: typer.Context) -> None:
             typer.echo(f"problem: {problem}")
 
     _deliver(report, show)
+
+
+MCP_EXTRA_HINT = (
+    "serve needs the [mcp] extra, which brings fastmcp: pip install 'protonotary[mcp]'"
+)
+
+
+@app.command("serve", epilog=EPILOG)
+def serve_command(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    ctx: typer.Context,
+    tier: Annotated[
+        str | None,
+        typer.Option(
+            "--tier",
+            metavar="read|propose|apply|admin",
+            show_default=False,
+            help="The authority the agent gets: read only reads; propose also stages "
+            "proposals; apply also writes the project; admin also discards proposals. "
+            "Default: $PROTONOTARY_SERVE_TIER, else propose.",
+        ),
+    ] = None,
+    allow_exec: Annotated[
+        bool,
+        typer.Option(
+            "--allow-exec",
+            help="Let tools run a configured linter that executes a program "
+            "(builtin.shell, builtin.python); in every tier, off by default.",
+        ),
+    ] = False,
+    tool_names: Annotated[
+        str | None,
+        typer.Option(
+            "--tools",
+            metavar="NAME,...",
+            show_default=False,
+            help="Offer only these tools, within the tier.",
+        ),
+    ] = None,
+    mode: Annotated[
+        str | None,
+        typer.Option(
+            "--mode",
+            metavar="tools|search|code",
+            show_default=False,
+            help="How tools are disclosed: tools lists them all; search lists search_tools "
+            "and call_tool; code (experimental, needs the [mcp-code] extra, not with "
+            "--allow-exec) lists search, get_schema and execute, which runs Python in a "
+            "sandbox. Default: $PROTONOTARY_SERVE_MODE, else config/protonotary/serve/mode, "
+            "else tools.",
+        ),
+    ] = None,
+) -> None:
+    """Start the MCP server `protonotary-records` over stdio, with the agent tools of its
+    authority tier; it runs until the client closes the connection.
+
+    stdout is the MCP protocol channel; logs and warnings go to stderr. Every tool call loads
+    the project again, so changes to the data or configuration apply to the next call.
+    config/protonotary/serve/max_tier and serve/allow_exec: false can lower the tier and turn
+    --allow-exec off, never raise either. Tiers do not gate project code: loading the project
+    imports its local providers, model overrides and loaders in every tier. Needs the [mcp]
+    extra.
+
+    Exit codes: 0 the client closed the connection, 1 configuration error: no [mcp] extra,
+    an invalid option or environment value, an unknown tool name, --mode code without the
+    [mcp-code] extra or with --allow-exec; 6 internal error.
+    """
+    if importlib.util.find_spec("fastmcp") is None:
+        raise ConfigError(MCP_EXTRA_HINT)
+    from . import serve  # pylint: disable=import-outside-toplevel
+
+    loading = tools.Loading(
+        data=_data(ctx), overrides=(ctx.obj or {}).get("overrides"), root=_root(ctx)
+    )
+    try:
+        project: Project | None = loading.load(require_data=False)
+    except ProtonotaryError as exc:
+        project = None
+        typer.echo(
+            f"warning: the project does not load; calls fail until it does, and doctor "
+            f"says why: {exc}",
+            err=True,
+        )
+    found = tools.settings(
+        tier=tier,
+        allow_exec=allow_exec,
+        tools=tools.split_names(tool_names) if tool_names is not None else None,
+        mode=mode,
+        environ=os.environ,
+        project=project,
+    )
+    for note in found.notes:
+        typer.echo(f"note: {note}", err=True)
+    serve.check_mode(found.mode)
+    serve.run(tools.Toolbox(found.grant, loading), found.mode, project)
 
 
 USAGE_EXIT = 2

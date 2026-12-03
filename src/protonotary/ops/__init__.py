@@ -8,6 +8,7 @@ they read input, call an operation, and print, serialise or return its result mo
 
 from .core import (
     EXECUTION_NOT_ALLOWED,
+    NO_LINTER_SET,
     SchemaTarget,
     build,
     build_report,
@@ -55,6 +56,7 @@ __all__ = [
     "BY_NAME",
     "DEFAULT_TIER",
     "EXECUTION_NOT_ALLOWED",
+    "NO_LINTER_SET",
     "OPERATIONS",
     "Effect",
     "Executes",

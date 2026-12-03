@@ -20,6 +20,8 @@ from ..results import (
     ProposalList,
     ProposeReport,
     ProvidersReport,
+    RecordKinds,
+    RecordList,
     RecoveryReport,
     RenderedRecord,
     Result,
@@ -67,7 +69,8 @@ class Operation:
     operation has no command."""
     tools: tuple[str, ...]
     """The agent tools it backs (0.1.0:S0013)."""
-    result: type[Result]
+    result: type[Result] | None
+    """Its result model; `None` for `serve`, which speaks MCP and has no result of its own."""
 
     @property
     def command(self) -> str | None:
@@ -101,6 +104,33 @@ OPERATIONS: tuple[Operation, ...] = (
         cli="lint KIND INPUT | lint --files PATH...",
         tools=("lint_record_markdown",),
         result=LintReport,
+    ),
+    Operation(
+        name="list_record_kinds",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.STABLE,
+        cli=None,
+        tools=("list_record_kinds",),
+        result=RecordKinds,
+    ),
+    Operation(
+        name="list_records",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli=None,
+        tools=("list_records",),
+        result=RecordList,
+    ),
+    Operation(
+        name="get_record",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli=None,
+        tools=("get_record",),
+        result=RenderedRecord,
     ),
     Operation(
         name="schema",
@@ -221,10 +251,21 @@ OPERATIONS: tuple[Operation, ...] = (
         tools=("doctor",),
         result=DoctorReport,
     ),
+    Operation(
+        # The server itself only loads the project; every tool it offers is a row of its
+        # own, gated by the server's tier (0.1.0:D0054). TODO(jörn): effect class of serve.
+        name="serve",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="serve [--tier read|propose|apply|admin] [--allow-exec] [--tools NAME,...] "
+        "[--mode tools|search|code]",
+        tools=(),
+        result=None,
+    ),
 )
 """Every operation. A command that serves several rows (`proposals`) has the union of their
-`cli` columns as its command line. Rows for operations of 0.1.0a2 that are not built yet
-(serve) are added by the lanes that build them."""
+`cli` columns as its command line."""
 
 BY_NAME: dict[str, Operation] = {op.name: op for op in OPERATIONS}
 
@@ -232,3 +273,18 @@ BY_NAME: dict[str, Operation] = {op.name: op for op in OPERATIONS}
 def operation(name: str) -> Operation:
     """The row of the operation `name`; a `KeyError` names an unknown one."""
     return BY_NAME[name]
+
+
+LEGACY_PROVIDER = "builtin.jkrenzer"
+"""The provider of the kinds the legacy render tools render."""
+
+LEGACY_RENDER_TOOLS: dict[str, str] = {
+    "render_decision": "adr",
+    "render_requirement": "arr",
+    "render_specification": "asr",
+    "render_decision_core": "adr-core",
+    "render_requirement_core": "arr-core",
+    "render_specification_core": "asr-core",
+}
+"""The render tools kept from the predecessor, each `render_record` with the kind fixed to
+the alias given here (0.1.0:S0013, 0.1.0:R0002)."""
