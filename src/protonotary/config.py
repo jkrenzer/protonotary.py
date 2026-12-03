@@ -353,6 +353,18 @@ def flatten(mapping: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     return flat
 
 
+def unflatten(flat: Mapping[str, Any]) -> dict[str, Any]:
+    """`{"a.b": 1}` as `{"a": {"b": 1}}`: the overrides a load applied, for loading again."""
+    nested: dict[str, Any] = {}
+    for key, value in flat.items():
+        *parents, last = key.split(".")
+        node = nested
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[last] = value
+    return nested
+
+
 def config_digest(settings: BaseModel) -> str:
     """Digest of the whole validated configuration, file-layout keys excluded: `include` and
     each kind's `data` path only say where data is read from (0.1.0:D0019); `snapshot` and

@@ -52,6 +52,7 @@ from ..write import Pipeline, lint_copy
 from ..write.journal import STATE_TEXT
 from ..write.recover import Recovery
 from ..write.recover import recover as recover_writes
+from .proposals import pending_messages
 from .tiers import check_permitted
 
 EXECUTION_NOT_ALLOWED = "execution not allowed"
@@ -340,6 +341,7 @@ def build_report(
             DegradationInfo(code=d.code, subject=d.subject, message=d.message)
             for d in built.degradations
         ],
+        transaction=built.transaction,
     )
     for rel, status in built.statuses:
         if status == "untracked" and rel not in built.kept_for_missing_data:
@@ -354,6 +356,8 @@ def build_report(
         result.say(
             "degradation", d.code, f"degradation: {d.code}: {d.subject}: {d.message}"
         )
+    # Proposals never expire, so a build names them and those it makes stale (A2-Q12).
+    result.messages.extend(pending_messages(project, built.changes, check=check))
     if check and built.drift:
         result.ending(ExitCode.DRIFT)
     elif strict and built.degradations:

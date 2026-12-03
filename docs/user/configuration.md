@@ -446,10 +446,11 @@ a lock stale.
 
 ## How protonotary writes
 
-Every file protonotary writes into the project, documents, the snapshot and the lock, goes through
-one write pipeline (`0.1.0:S0012`). Protonotary writes LF line endings. A document that differs from
-what the lock recorded only in its line endings, such as one that a git checkout converted to CRLF,
-counts as unchanged and is not rewritten. A `build` that changes anything applies its changes as one
+Every file protonotary writes into the project, documents, the snapshot, the lock and data files
+written back by a proposal, goes through one write pipeline (`0.1.0:S0012`). Protonotary writes
+documents, the lock and the snapshot with LF line endings. A document that differs from what the
+lock recorded only in its line endings, such as one that a git checkout converted to CRLF, counts as
+unchanged and is not rewritten. A `build` that changes anything applies its changes as one
 transaction:
 
 1. It takes the write lock, `write.lock` in the state tree, holding the process ID, host, command,
@@ -476,6 +477,27 @@ The state tree is `.protonotary/` at the project root; `config/protonotary/state
 the root. It holds a `.gitignore` that ignores the whole folder, so your own `.gitignore` needs no
 entry. Protonotary never reads data from it, and a data file, kind folder, lock or snapshot inside
 it is a configuration error (exit 1).
+
+(proposals)=
+
+### Proposals
+
+`protonotary propose` stages a change instead of writing it: the change set, with the bytes it would
+write, goes into `proposals/<id>/` in the state tree (`change-set.json` and the staged files below
+`files/`). Its ID has the transaction ID format. Each operation records the digest of the file it
+was planned against, its base. A proposal is `ready` while every base holds and `stale` once a file
+changed; `apply` applies a ready proposal through the write pipeline, as one transaction, and
+removes it after the commit. A stale proposal is refused with exit 7, never merged. Proposals never
+expire: `proposals --discard` removes one. While proposals are pending, `build` warns about them and
+names those its change makes stale.
+
+A record proposal writes the record into the data through a YAML round trip, so comments, key order
+and quoting stay where the round trip can keep them: unchanged values keep their form, a changed
+value is replaced in place, and a new record is inserted in ID order with its fields in model order.
+The values written are what the kind model's `model_save` returns. A data file with CRLF line
+endings keeps them. When a data file does not survive the round trip unchanged, for instance a flow
+mapping inside a flow list, `propose` warns that it rewrites more than the record; check the diff
+with `proposals --show`.
 
 A build that was killed, or whose roll-back failed, leaves an incomplete journal. While one exists,
 `build` and `build --check` exit 7 and name the transaction, `doctor` reports it as a problem, and

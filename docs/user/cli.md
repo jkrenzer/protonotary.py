@@ -105,9 +105,67 @@ an interrupted earlier write, blocks the build with exit 7 before anything is wr
 interrupted write blocks `--check` too. An I/O failure while writing rolls the build back and exits
 6; only when the roll-back fails as well does the message name `protonotary recover`.
 
+While proposals are pending, the build warns on stderr, naming them, and names each proposal its
+change makes stale (see {ref}`proposals <proposals>`).
+
 **stdout:** one line per document, `status<TAB>path`, then `updated<TAB>path` (`stale<TAB>path`
-under `--check`) when the lock changes. Warnings about untracked files and degradations go to
-stderr.
+under `--check`) when the lock changes. Warnings about untracked files, degradations and pending
+proposals go to stderr.
+
+### `protonotary propose [KIND INPUT] [--delete ID]`
+
+Stage a change as a proposal in the state tree instead of writing it (see
+{ref}`proposals <proposals>`). Nothing in the project changes; review the proposal with
+`proposals --show` and write it with `apply`.
+
+- Without arguments: stage exactly what `build` would write, documents, orphan deletes, snapshot and
+  lock.
+- `KIND INPUT`: validate one record, as `render` does, write it into the data and stage the data
+  file together with the documents, core index and lock that change. A record of an existing ID
+  replaces it in the file it came from; a new record goes to the kind's `kinds.<kind>.data` file
+  when one is set, else to the main data file, in ID order. A core kind (`adr-core`) replaces the
+  kind's core.
+- `--delete ID`: stage removing the record from its data file together with its documents. A record
+  that other records still refer to is refused with exit 2; remove the references first.
+
+With nothing to change, no proposal is staged and the command says so on stderr.
+
+**stdout:** the proposal's ID, or nothing.
+
+Exit codes: 0 success, also with nothing to change, 1 configuration error, an unknown ID or a core
+under `--delete`, 2 a record failing its model, a dangling reference or a record others refer to, 6
+an I/O failure while staging, 7 while an interrupted write awaits `recover`.
+
+### `protonotary proposals [--show ID | --discard ID [--check]]`
+
+List the pending proposals, oldest first. A proposal is `ready` while every file it changes still
+has the content it was staged against, and `stale` once one does not.
+
+- `--show ID`: print the proposal's change set as a unified diff, from the files now to the staged
+  content; a file that is not UTF-8 text shows as `Binary files ... differ`.
+- `--discard ID`: remove the proposal. Proposals never expire; this is the way to drop one.
+- `--check` (with `--discard`): remove nothing; exit 3 if the proposal exists.
+
+**stdout:** one line per proposal, `id<TAB>created<TAB>state<TAB>summary`; with `--show`, the diff;
+with `--discard`, `discarded<TAB>id` (also under `--check`).
+
+Exit codes: 0 success, 1 configuration error, an unknown proposal ID or `--check` without
+`--discard`, 3 under `--discard --check`.
+
+### `protonotary apply [ID] [--check]`
+
+Apply a proposal, without `ID` the only pending one, as one journalled transaction like `build`, and
+remove it. A stale proposal is refused with exit 7 and never merged: propose the change again and
+discard the stale one.
+
+- `--check`: write nothing; exit 3, since a proposal always changes something.
+
+**stdout:** one line per file the proposal changes, `status<TAB>path` (`new`, `changed`, `removed`),
+then `updated<TAB>path` (`stale<TAB>path` under `--check`) for the lock.
+
+Exit codes: 0 success, 1 configuration error, an unknown proposal ID, or no or several pending
+proposals without `ID`, 3 under `--check`, 6 an I/O failure while writing, 7 when the proposal is
+stale, the write lock is held or an interrupted write awaits `recover`.
 
 ### `protonotary recover [--check] [--break-lock]`
 

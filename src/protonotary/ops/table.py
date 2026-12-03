@@ -11,10 +11,14 @@ from enum import StrEnum
 
 from ..results import (
     BuildReport,
+    DiscardReport,
     DoctorReport,
     ExplainReport,
     HashReport,
     LintReport,
+    ProposalDetail,
+    ProposalList,
+    ProposeReport,
     ProvidersReport,
     RecoveryReport,
     RenderedRecord,
@@ -146,6 +150,51 @@ OPERATIONS: tuple[Operation, ...] = (
         result=RecoveryReport,
     ),
     Operation(
+        name="propose",
+        effect=Effect.STAGE,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="propose [KIND INPUT] [--delete ID]",
+        tools=("propose_build", "propose_record", "propose_delete_record"),
+        result=ProposeReport,
+    ),
+    Operation(
+        name="list_proposals",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="proposals",
+        tools=("list_proposals",),
+        result=ProposalList,
+    ),
+    Operation(
+        name="show_proposal",
+        effect=Effect.READ,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="proposals --show ID",
+        tools=("show_proposal",),
+        result=ProposalDetail,
+    ),
+    Operation(
+        name="discard_proposal",
+        effect=Effect.DESTRUCTIVE,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="proposals --discard ID [--check]",
+        tools=("discard_proposal",),
+        result=DiscardReport,
+    ),
+    Operation(
+        name="apply",
+        effect=Effect.WRITE,
+        executes=Executes.NEVER,
+        stability=Stability.PROVISIONAL,
+        cli="apply [ID] [--check]",
+        tools=("apply_proposal",),
+        result=BuildReport,
+    ),
+    Operation(
         name="providers",
         effect=Effect.READ,
         executes=Executes.NEVER,
@@ -173,8 +222,9 @@ OPERATIONS: tuple[Operation, ...] = (
         result=DoctorReport,
     ),
 )
-"""Every operation. Rows for operations of 0.1.0a2 that are not built yet (proposals, serve) are
-added by the lanes that build them."""
+"""Every operation. A command that serves several rows (`proposals`) has the union of their
+`cli` columns as its command line. Rows for operations of 0.1.0a2 that are not built yet
+(serve) are added by the lanes that build them."""
 
 BY_NAME: dict[str, Operation] = {op.name: op for op in OPERATIONS}
 

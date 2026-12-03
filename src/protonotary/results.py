@@ -153,8 +153,7 @@ class BuildReport(Result):
     degradations: list[DegradationInfo]
     transaction: str | None = Field(
         default=None,
-        description="The write transaction's ID; null when nothing was written. Not filled "
-        "yet in 0.1.0a2.",
+        description="The write transaction's ID; null when nothing was written.",
     )
 
     @property
@@ -163,6 +162,72 @@ class BuildReport(Result):
         return self.lock.status != "unchanged" or any(
             d.status not in ("unchanged", "untracked") for d in self.documents
         )
+
+
+class ProposalOperation(BaseModel):
+    """One operation of a proposal (0.1.0:S0012)."""
+
+    op: Literal["write", "delete"]
+    path: str = Field(description="The target, relative to the project root, POSIX.")
+    base: str | None = Field(
+        description="The target's digest when staged; null when it did not exist."
+    )
+    after: str | None = Field(
+        description="The target's digest once applied; null after a delete."
+    )
+
+
+class ProposalSummary(Result):
+    """A pending proposal (0.1.0:S0013)."""
+
+    id: str
+    created: str = Field(description="When it was staged, UTC.")
+    source: str = Field(description="`cli`, or `mcp:<tool>` for an agent tool.")
+    command: str = Field(description="The command that staged it.")
+    summary: str
+    stale: bool = Field(
+        description="Whether a base no longer holds: `apply` refuses it (exit 7)."
+    )
+    operations: list[ProposalOperation]
+
+    @property
+    def state(self) -> Literal["ready", "stale"]:
+        return "stale" if self.stale else "ready"
+
+
+class FileDiff(BaseModel):
+    """What applying a proposal changes in one file."""
+
+    path: str
+    diff: str | None = Field(
+        description="Unified diff from the file now to the staged bytes; null for a file "
+        "that is not UTF-8 text."
+    )
+
+
+class ProposalDetail(ProposalSummary):
+    """Result of `proposals --show`: a proposal with a unified diff per file."""
+
+    diffs: list[FileDiff]
+
+
+class ProposeReport(Result):
+    """Result of `propose`: the proposal staged, or none when nothing would change."""
+
+    proposal: ProposalSummary | None
+
+
+class ProposalList(Result):
+    """Result of `proposals`: the pending proposals, oldest first."""
+
+    proposals: list[ProposalSummary]
+
+
+class DiscardReport(Result):
+    """Result of `proposals --discard`."""
+
+    id: str
+    checked: bool = Field(description="Whether this was `--check`: nothing removed.")
 
 
 class RecoveryStep(BaseModel):

@@ -65,11 +65,19 @@ def test_every_command_has_a_row() -> None:
 
 
 @pytest.mark.parametrize(
-    "op", [op for op in ops.OPERATIONS if op.cli], ids=lambda op: op.name
+    "command", sorted({op.command for op in ops.OPERATIONS if op.command})
 )
-def test_command_line_matches_cli_column(op: ops.Operation) -> None:
-    assert op.cli is not None and op.command is not None
-    assert _actual(_commands()[op.command]) == _declared(op.cli)
+def test_command_line_matches_cli_column(command: str) -> None:
+    """A command serving several rows (`proposals`) takes the union of their `cli` columns."""
+    options: set[str] = set()
+    arguments: set[str] = set()
+    for op in ops.OPERATIONS:
+        if op.command == command:
+            assert op.cli is not None
+            declared = _declared(op.cli)
+            options |= declared[0]
+            arguments |= declared[1]
+    assert _actual(_commands()[command]) == (options, arguments)
 
 
 @pytest.mark.parametrize(

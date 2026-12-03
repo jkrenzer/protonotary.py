@@ -31,7 +31,7 @@ from .errors import (
 )
 from .ops import SchemaTarget
 from .project import Project
-from .results import Result
+from .results import BuildReport, Result
 from .yamlio import parse as parse_yaml
 
 EPILOG = "\b\nExit codes:\n" + EXIT_CODE_HELP
@@ -381,11 +381,178 @@ def build(
     # `ops.build`, with the run looked up here so a test can replace it
     built = run_build(project, check=check)
     result = ops.build_report(project, built, check=check, strict=strict)
+    _print_statuses(result, quiet=quiet)
+    _finish(result)
+
+
+def _print_statuses(result: BuildReport, *, quiet: bool = False) -> None:
+    """`status<TAB>path` per document, then the lock's line when it changes (0.1.0:D0049)."""
     for document in result.documents:
         if not (quiet and document.status == "unchanged"):
             typer.echo(f"{document.status}\t{document.path}")
     if result.lock.status != "unchanged":
         typer.echo(f"{result.lock.status}\t{result.lock.path}")
+
+
+@app.command(epilog=EPILOG)
+def propose(
+    ctx: typer.Context,
+    kind: Annotated[
+        str | None,
+        typer.Argument(
+            metavar="KIND",
+            show_default=False,
+            help="Kind or alias, as for render; with INPUT, propose that record.",
+        ),
+    ] = None,
+    source: Annotated[
+        Path | None,
+        typer.Argument(
+            metavar="INPUT",
+            show_default=False,
+            help="YAML mapping with the record; '-' reads stdin.",
+        ),
+    ] = None,
+    delete: Annotated[
+        str | None,
+        typer.Option(
+            "--delete",
+            metavar="ID",
+            show_default=False,
+            help="Propose removing this record, with its documents.",
+        ),
+    ] = None,
+) -> None:
+    """Stage a change as a proposal in the state tree, for review with `proposals --show`
+    and `apply`; nothing in the project is written.
+
+    Without arguments, it stages exactly what build would write. With KIND INPUT, it
+    validates one record, writes it into the data (replacing the record of its ID, or the
+    kind's core; a changed record goes back to its file, a new one to the kind's data file,
+    else the main data file) and stages the data file with the documents, core index and lock
+    it changes. With --delete ID, it stages removing the record from its data file together
+    with its documents. Proposals never expire; build warns while they are pending.
+
+    stdout carries the proposal's ID, or nothing when nothing would change.
+
+    Exit codes: 0 success, also with nothing to change, 1 configuration error or unknown ID,
+    2 invalid input (a record failing its model, a dangling reference, a record others still
+    refer to), 6 internal error or I/O failure while staging, 7 an interrupted write awaits
+    `recover`.
+    """
+    project = _load(ctx, reading=False)
+    if delete is not None:
+        if kind is not None or source is not None:
+            raise ConfigError("propose takes KIND INPUT or --delete ID, not both")
+        result = ops.propose_delete(project, delete)
+    elif kind is not None:
+        if source is None:
+            raise ConfigError("propose KIND needs INPUT, the record; '-' reads stdin")
+        result = ops.propose_record(project, kind, _record_input(project, kind, source))
+    else:
+        result = ops.propose_build(project)
+    if result.proposal is not None:
+        typer.echo(result.proposal.id)
+    _finish(result)
+
+
+@app.command("proposals", epilog=EPILOG)
+def proposals_command(
+    ctx: typer.Context,
+    show: Annotated[
+        str | None,
+        typer.Option(
+            "--show",
+            metavar="ID",
+            show_default=False,
+            help="Print the proposal's change set as a unified diff.",
+        ),
+    ] = None,
+    discard: Annotated[
+        str | None,
+        typer.Option(
+            "--discard",
+            metavar="ID",
+            show_default=False,
+            help="Remove the proposal.",
+        ),
+    ] = None,
+    check: Annotated[
+        bool,
+        typer.Option(
+            "--check", help="With --discard: remove nothing; exit 3 if it would."
+        ),
+    ] = False,
+) -> None:
+    """List, show or discard the pending proposals.
+
+    A proposal is ready while every file it changes still has the content it was staged
+    against, and stale once one does not; apply refuses a stale proposal.
+
+    stdout carries one line per proposal, `id<TAB>created<TAB>state<TAB>summary`, oldest
+    first, where state is ready or stale; with --show, the unified diff of its files, from
+    the files now to the staged content; with --discard, `discarded<TAB>id` (also under
+    --check).
+
+    Exit codes: 0 success, 1 configuration error, unknown proposal ID or --check without
+    --discard, 3 --discard --check found the proposal, 6 internal error or I/O failure.
+    """
+    if show is not None and discard is not None:
+        raise ConfigError("proposals takes --show ID or --discard ID, not both")
+    if check and discard is None:
+        raise ConfigError("--check goes with --discard ID")
+    project = _load(ctx)
+    if discard is not None:
+        result: Result = ops.discard_proposal(project, discard, check=check)
+        typer.echo(f"discarded\t{discard}")
+    elif show is not None:
+        detail = ops.show_proposal(project, show)
+        for diff in detail.diffs:
+            if diff.diff is None:
+                typer.echo(f"Binary files a/{diff.path} and b/{diff.path} differ")
+            else:
+                typer.echo(diff.diff, nl=False)
+        result = detail
+    else:
+        listed = ops.list_proposals(project)
+        for item in listed.proposals:
+            typer.echo(f"{item.id}\t{item.created}\t{item.state}\t{item.summary}")
+        result = listed
+    _finish(result)
+
+
+@app.command("apply", epilog=EPILOG)
+def apply_command(
+    ctx: typer.Context,
+    proposal_id: Annotated[
+        str | None,
+        typer.Argument(
+            metavar="ID",
+            show_default=False,
+            help="The proposal; default: the only pending one.",
+        ),
+    ] = None,
+    check: Annotated[
+        bool,
+        typer.Option("--check", help="Write nothing; exit 3 if anything would change."),
+    ] = False,
+) -> None:
+    """Apply a proposal while every file it changes still has the content it was staged
+    against, as one journalled transaction, and remove it.
+
+    Without ID it applies the only pending proposal. A stale proposal is refused, never
+    merged: propose the change again.
+
+    stdout carries one line per file the proposal changes, `status<TAB>path` (new, changed,
+    removed), then `updated<TAB>path` (`stale<TAB>path` under --check) for the lock.
+
+    Exit codes: 0 success, 1 configuration error, unknown proposal ID, or no or several
+    pending proposals without ID, 3 changes found by --check, 6 internal error or I/O failure
+    while writing, 7 write blocked: the proposal is stale, another writer holds the write
+    lock, or an interrupted write awaits `recover`.
+    """
+    result = ops.apply(_load(ctx, reading=False), proposal_id, check=check)
+    _print_statuses(result)
     _finish(result)
 
 

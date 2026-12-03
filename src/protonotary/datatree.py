@@ -16,6 +16,7 @@ from typing import Any
 from .errors import ConfigError, InputError
 from .keys import ModuleKeys
 from .paths import confine, relative
+from .reads import overlay_text
 from .yamlio import load as load_yaml
 
 logger = logging.getLogger(__name__)
@@ -126,7 +127,7 @@ def merge_kind_data(
             f"kinds.{kind}.data: {name} is already the data file of {claimed}"
         )
     tree.kind_files[name] = kind
-    if not path.is_file():
+    if not path.is_file() and overlay_text(path) is None:
         # No data yet, by design; the build guards existing documents of the kind (a typo in
         # the path must not delete them, 0.1.0:D0019).
         logger.info(

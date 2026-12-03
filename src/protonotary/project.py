@@ -45,6 +45,7 @@ from .config import (
     flatten,
     load_config,
     type_argument_errors,
+    unflatten,
 )
 from .datatree import DataTree, check_scoped, location_for, merge_kind_data, read_tree
 from .errors import ConfigError, InputError, ProtonotaryError, location_text
@@ -59,7 +60,7 @@ from .paths import (
     template_suffix,
 )
 from .providers import builtin_providers, local_providers, plugin_providers
-from .reads import note_read, recording_reads
+from .reads import note_read, overlaid, recording_reads
 from .registry import Registry
 from .versions import SCHEME_ALIASES, absolute_id, split_absolute
 from .yamlio import load as load_yaml
@@ -162,6 +163,18 @@ class Project:
             )
         project.read_files = reads
         return project
+
+    def reload(self, texts: Mapping[Path, str] | None = None) -> "Project":
+        """The project loaded again from the same data file with the same overrides; data
+        files in `texts` read as the text given there (a proposal's data, 0.1.0:S0012).
+        """
+        with overlaid(texts or {}):
+            return type(self).load(
+                self.data_file,
+                keys=self.keys,
+                require_data=self.data_file is not None,
+                overrides=unflatten(self.cli_overrides),
+            )
 
     def reading(self) -> AbstractContextManager[set[Path]]:
         """Record further reads (templates while planning, say) into `read_files`."""

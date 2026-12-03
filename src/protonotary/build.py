@@ -80,6 +80,10 @@ class BuildResult:
     # Kept because their kind's data file is missing; reported once per kind at INFO
     # (0.1.0:D0019), so the per-document untracked warning is not repeated for them.
     kept_for_missing_data: frozenset[str] = frozenset()
+    changes: ChangeSet = field(default_factory=ChangeSet)
+    """What the build writes, or would write: documents and the snapshot, deletes, the lock."""
+    transaction: str | None = None
+    """The write transaction's ID; `None` under `check` or when nothing was written."""
 
     @property
     def drift(self) -> bool:
@@ -269,6 +273,17 @@ def run(
     snapshot, then deletes, then the lock. `store` replaces the file system, for tests.
     """
     pipeline = Pipeline(project.root, project.state_dir, store)
+    result = prepare(project, pipeline)
+    if not check:
+        result.transaction = pipeline.apply(result.changes, command="build")
+    return result
+
+
+def prepare(project: Project, pipeline: Pipeline | None = None) -> BuildResult:
+    """Plan the build and the change set that carries it out, writing nothing: what `build`
+    applies and `propose` stages (0.1.0:S0012). Exit 7 while an earlier write is incomplete.
+    """
+    pipeline = pipeline or Pipeline(project.root, project.state_dir)
     pipeline.refuse_if_incomplete()
     built = plan(project)
     old = read_lock(built.lock_path)
@@ -314,13 +329,12 @@ def run(
         changes.write(
             built.lock_path, lock.text().encode("utf-8"), _digest_or_none(old_bytes)
         )
-    if not check:
-        pipeline.apply(changes, command="build")
     return BuildResult(
         statuses=statuses,
         lock_changed=lock_changed,
         degradations=degradations,
         kept_for_missing_data=kept_for_missing_data,
+        changes=changes,
     )
 
 
@@ -588,4 +602,4 @@ def _explain_config(old: Lock | None, built: Plan) -> str:
     return "config/protonotary changed: CLI override " + "; ".join(details)
 
 
-__all__ = ["BuildResult", "PlannedDocument", "explain", "plan", "run"]
+__all__ = ["BuildResult", "PlannedDocument", "explain", "plan", "prepare", "run"]
