@@ -194,7 +194,7 @@ def _keep_uuid(project: Project, kind: str, part: str, record: Model) -> Model:
         current = found[1] if found is not None and found[0] == kind else None
     if current is None or current.uuid is None:
         return record
-    # TODO(jörn): a replacement without `uuid` keeps the replaced item's uuid; confirm.
+    # A replacement without `uuid` keeps the replaced item's uuid (0.1.0:D0058).
     return record.model_copy(update={"uuid": current.uuid})
 
 
