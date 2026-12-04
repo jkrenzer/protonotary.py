@@ -38,6 +38,10 @@ jobs:
         run: poetry install
 
       - name: Run pre-commit
+        # records-lock needs Python 3.14 and the dynamic version; the test workflow's `records`
+        # job makes that check.
+        env:
+          SKIP: records-lock
         run: poetry run pre-commit run --all-files --show-diff-on-failure
 
       # The commit-msg hook's check (cz check) on the subject of every commit of the pull

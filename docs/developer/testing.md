@@ -46,4 +46,9 @@ poetry run protonotary doctor
 ```
 
 The records' lock includes the Python version, so the check uses Python 3.14, as the dev container
-does. Rebuild `arch/` after changing code in `src/` ({doc}`design-records`).
+does. The pre-commit hook `records-lock` (`arch/check_lock.py`) makes the same check before a commit
+that touches `arch/`, `src/protonotary/` or the dependencies. It first compares the installed
+protonotary with the release git leads to: an editable install made on a release tag keeps that
+tag's version, and its lock then differs from CI's. When it says so, run
+`poetry install --only-root`, then `protonotary build`. Rebuild `arch/` after changing code in
+`src/` ({doc}`design-records`).

@@ -77,6 +77,20 @@ repos:
           sys.exit(0 if ok else 'pyproject.toml still holds a build-time version from'
           ' poetry-dynamic-versioning: restore the version lines from git')"
 
+  # protonotary's own records: the lock must not be stale, the same check CI's `records` job
+  # makes. Runs when anything that feeds the lock changes. It uses the environment's protonotary
+  # (language: system) and first checks that this install builds the release git leads to,
+  # because an install made on a release tag still reports that release. CI's prek job skips it
+  # (SKIP): it runs on another Python, and the `records` job makes the check there.
+  - repo: local
+    hooks:
+      - id: records-lock
+        name: arch/protonotary.lock not stale
+        language: system
+        files: ^(arch/|src/protonotary/|protonotary\.yaml$|pyproject\.toml$|poetry\.lock$)
+        pass_filenames: false
+        entry: python arch/check_lock.py
+
   # The project was renamed to protonotary and keeps nothing of its old name: no file name, no
   # content. The patterns spell the old name with a character class, so this file does not hold
   # it. The one exception is the rename note of a single decision record: one mention in its
