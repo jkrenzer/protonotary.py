@@ -11,6 +11,8 @@ Protonotary's own architecture records, managed with protonotary itself (dogfood
 - `data/`: record data, one YAML file per kind, named in `/protonotary.yaml` under
   `kinds.<kind>.data`. The source of truth for every record.
 - `protonotary.lock`: protonotary's lock file; written by `protonotary build` only.
+- `check_lock.py`: the pre-commit hook `records-lock`; refuses a commit with a stale lock or an
+  install that builds another release than git leads to.
 - `decisions/`: decision records.
 - `requirements/`: requirements.
 - `specifications/`: specifications.

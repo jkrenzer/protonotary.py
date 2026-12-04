@@ -306,6 +306,10 @@ def test_id_change_keeping_the_uuid_is_an_edit(cli, project_dir: Path) -> None:
     code, out, _ = cli("explain", "D0007")
     assert code == 0
     assert f"same item (uuid {uuid}) as D0002 in the lock" in out
+    code, out, _ = cli("explain", "D0002")
+    assert code == 0
+    assert "in the lock only: no record produces it, so it is an orphan" in out
+    assert f"same item (uuid {uuid}) is now D0007" in out
     code, out, _ = cli("build")
     assert code == 0
     assert (
@@ -315,6 +319,15 @@ def test_id_change_keeping_the_uuid_is_an_edit(cli, project_dir: Path) -> None:
     assert "new\tarch/decisions/D0007-render-documents-without-network-access.md" in out
     entries = _lock(project_dir)["documents"].values()
     assert {e["id"] for e in entries if e["uuid"] == uuid} == {"D0007"}
+
+
+def test_explain_of_an_id_the_lock_does_not_know_exits_1(
+    cli, project_dir: Path
+) -> None:
+    del project_dir
+    assert cli("build")[0] == 0
+    code, _, err = cli("explain", "D0099")
+    assert code == 1 and "No document for D0099" in err
 
 
 def test_shared_uuid_exits_2_across_kinds(cli, project_dir: Path) -> None:

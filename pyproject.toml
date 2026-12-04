@@ -76,6 +76,8 @@ dev = [
   "mdformat-gfm-alerts>=2.1.0,<3",
   "mdformat-myst>=0.3.0,<0.4",
   "pytest>=9.1.1,<10",
+  # Runs the suite on all cores (`poetry do test`); `poetry do test-serial` runs it on one.
+  "pytest-xdist>=3.8.0,<4",
   "pre-commit>=4.7.0,<5",
   # Checks commit messages, bumps the version, tags and writes CHANGELOG.md (releasing.md).
   "commitizen>=4.20.1,<5",
@@ -238,7 +240,8 @@ lint = [
   { shell = "git ls-files -co --exclude-standard -- '*.md' | while read -r f; do [ -e \"$f\" ] && printf '%s\\0' \"$f\"; done | xargs -0 -r mdformat --check" },
   { cmd = "pymarkdown scan -r --respect-gitignore ." },
 ]
-test = "pytest"
+test = { cmd = "pytest -n auto", help = "Run the tests on all cores (pytest-xdist)" }
+test-serial = { cmd = "pytest", help = "Run the tests in one process, e.g. for a debugger or -x" }
 golden = { cmd = "pytest tests/test_rendering.py::test_golden --update-golden", help = "Rewrite the golden files; pair with a version bump" }
 docs = "sphinx-build -W --keep-going -b html docs docs/_build/html"
 docs-md = "sphinx-build -W --keep-going -b markdown docs docs/_build/markdown"

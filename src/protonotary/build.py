@@ -576,6 +576,9 @@ def explain(project: Project, record_id: str) -> list[str]:
     old = read_lock(built.lock_path)
     documents = [d for d in built.documents if d.id == record_id]
     if not documents:
+        gone = _explain_lock_only(record_id, built, old)
+        if gone:
+            return gone
         known = sorted({d.id for d in built.documents} - {SNAPSHOT_KIND})
         raise ConfigError(f"No document for {record_id}; known IDs: {', '.join(known)}")
     lines: list[str] = []
@@ -610,6 +613,28 @@ def _explain_renamed(document: PlannedDocument, old: Lock | None) -> list[str]:
         for rel, entry in sorted(old.documents.items())
         if entry.uuid == record_uuid and rel != document.rel
     ]
+
+
+def _explain_lock_only(record_id: str, built: Plan, old: Lock | None) -> list[str]:
+    """For an ID only the lock knows: its documents are orphans; where the same `uuid` now
+    has another ID, name it (0.1.0:D0058, 0.1.0:D0062)."""
+    if old is None:
+        return []
+    by_uuid = {
+        d.record.uuid: d.id
+        for d in built.documents
+        if d.record is not None and d.record.uuid is not None
+    }
+    lines: list[str] = []
+    for rel, entry in sorted(old.documents.items()):
+        if entry.id != record_id:
+            continue
+        lines.append(f"{rel} ({entry.kind}, {entry.part})")
+        lines.append("  in the lock only: no record produces it, so it is an orphan")
+        now = by_uuid.get(entry.uuid) if entry.uuid is not None else None
+        if now is not None and now != record_id:
+            lines.append(f"  same item (uuid {entry.uuid}) is now {now}")
+    return lines
 
 
 def _explain_part(name: str, old: Lock | None, built: Plan) -> str:

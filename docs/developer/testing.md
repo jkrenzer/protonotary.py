@@ -8,6 +8,18 @@ The tests live in `tests/` and run with pytest. CI runs them on every supported 
 to 3.14, against the editable install, and once more against the built wheel, installed as a user
 would get it.
 
+`poetry do test` spreads the tests over all cores with pytest-xdist (`pytest -n auto`). For a
+debugger, `-x` or output that follows the test order, run them in one process:
+
+```bash
+poetry do test-serial
+poetry do test-serial tests/test_cli.py -x
+```
+
+Every test works in its own `tmp_path`, which is also its working folder, so tests can run in any
+order and in parallel. Keep new tests that way: do not write into the repository or share state
+between tests through files or module globals.
+
 ## Golden files
 
 `tests/fixtures/sample/` is a sample project and `tests/golden/sample/` the documents protonotary
@@ -34,4 +46,9 @@ poetry run protonotary doctor
 ```
 
 The records' lock includes the Python version, so the check uses Python 3.14, as the dev container
-does. Rebuild `arch/` after changing code in `src/` ({doc}`design-records`).
+does. The pre-commit hook `records-lock` (`arch/check_lock.py`) makes the same check before a commit
+that touches `arch/`, `src/protonotary/` or the dependencies. It first compares the installed
+protonotary with the release git leads to: an editable install made on a release tag keeps that
+tag's version, and its lock then differs from CI's. When it says so, run
+`poetry install --only-root`, then `protonotary build`. Rebuild `arch/` after changing code in
+`src/` ({doc}`design-records`).

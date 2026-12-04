@@ -2792,6 +2792,9 @@ records:
       - version: 1.0.0
         date: 2026-12-03
         description: Initial record.
+      - version: 1.1.0
+        date: 2026-12-03
+        description: '`explain` of the old ID after an ID change.'
     context: >-
       D0057 fixes the `uuid` field, UUID4 assignment, its record in the lock and the error
       on a change. The maintainer answered the points it leaves open on 2026-12-03: which
@@ -2861,7 +2864,10 @@ records:
       - Two items sharing a `uuid`, also across files and kinds, exit 2.
       - >-
         An ID change that keeps the `uuid` is an edit: the old document becomes an orphan, the
-        new one is written, and `explain` names the old and the new ID.
+        new one is written, and `explain` names the old and the new ID from either side:
+        `explain` of the old ID, which only the lock knows, reports its document as an orphan
+        and names the ID the same `uuid` has now; an ID neither the data nor the lock knows
+        exits 1.
       - >-
         A record deleted leaves the lock with the build that deletes it; added again later
         with a new `uuid` it is a new item. Deleted and added again with the same ID and a new
@@ -2947,7 +2953,8 @@ records:
       implementation settled: the field optional to the model, the `uuid` kept by a
       replacing `propose`, the fill-in writing only the `uuid` keys, and the front-matter
       position. The `uuid` in the agent tool results is implemented with the MCP server
-      (S0013).
+      (S0013). Revision 1.1.0, `explain` of the old ID, was recommended and accepted by the
+      maintainer on 2026-12-03.
   - title: Keep Every File Format Version in Major Zero Before Protonotary 1.0.0
     id: D0059
     uuid: 8a2cbcd7-b31e-4f1f-8811-7727425d36db
@@ -3173,6 +3180,11 @@ records:
       - version: 1.0.0
         date: 2026-12-03
         description: Initial record.
+      - version: 1.1.0
+        date: 2026-12-03
+        description: >-
+          Root without a data file, an unknown preference beside a named root, both notes
+          under `-v`.
     context: >-
       D0061 records the maintainer's hierarchy and leaves open the names, the precedence
       between option, environment and configuration, how a named root combines with
@@ -3187,6 +3199,9 @@ records:
         `protonotary.yaml` upwards; with a named root the search starts at the working
         directory when it lies inside the root, else at the root, and never goes above the
         root; a data file outside a named root exits 1 (D0051).
+      - >-
+        Without a data file and without a named root, the root is the working directory,
+        whatever lies above it; `init` in an empty folder relies on this.
       - >-
         The preference is the setting `root_discovery` with the values `data-file`, the
         default, and `repository`; `data-file` makes the folder holding the data file the
@@ -3214,10 +3229,12 @@ records:
         `$PROTONOTARY_ROOT`, or the preference with its source (option, environment,
         configuration or default); under `data-file`, when a `pyproject.toml` or `.git` lies
         above the root, a second note names that folder and the `repository` preference.
-        Neither is a problem. `-v` logs the same line.
+        Neither is a problem. `-v` logs the same notes.
       - >-
-        A named root that is not an existing folder, an unknown preference value, a data file
-        outside a named root and `--set root_discovery=...` exit 1, configuration.
+        A named root that is not an existing folder, an unknown preference value, also when a
+        named root makes the preference moot, a data file outside a named root and `--set
+        root_discovery=...` exit 1, configuration; a misspelt option or variable shows at once
+        rather than when the named root is dropped.
       - Accepted as proposed by the maintainer, 2026-12-03.
     alternatives:
       - >-
@@ -3256,4 +3273,6 @@ records:
           - '[S0011: Commands and Options](../specifications/S0011-commands-and-options.md)'
     notes: >-
       Recommended by the architecture recorder; the maintainer accepted all points as
-      proposed on 2026-12-03. Implemented for 0.1.0a2.
+      proposed on 2026-12-03. Implemented for 0.1.0a2. Revision 1.1.0 records the root
+      without a data file, the unknown preference beside a named root and both notes under
+      `-v`, as recommended and accepted by the maintainer on 2026-12-03.
